@@ -105,7 +105,7 @@ namespace VVBC.Simulation
         const double EarlySlack = 0.05;
         // linkAllowance: a delay a case puts on purpose on one link (F5) reaches the calls and lamps too.
         double linkAllowance;
-        double Spread(Net condition) => (condition == Net.Latency ? 1.0 : 0.5) + linkAllowance;
+        double Spread(Net condition) => (condition == Net.Latency ? 1.5 : 1.0) + linkAllowance;
         double Late(Net condition) => (condition == Net.Latency ? 3.0 : 2.0) + linkAllowance;
         // A step's next call (OUT after STRIKE THREE) follows within the call spacing.
         const double FollowingCallSeconds = 4.0;

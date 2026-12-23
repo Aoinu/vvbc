@@ -23,8 +23,9 @@ public partial class BallBehaviour
     [UdonSynced] private double _serverTime;
     // Hit supplies the batter ID and the hit sound code (HitSoundCode: strength 0-1, a Bunt as
     // -1 - strength). Possession uses the ID for the holder, and Pitch or HandPitch uses the float
-    // for the wake coefficient. Possession and Throw use the float for the pitch-catch flag
-    // (FromPitchFlag: 1 when the state continues a catch of the pitch flight itself).
+    // for the wake coefficient. Possession and Throw use the float for the catch code (CatchCode:
+    // whether the state continues a catch of the pitch flight itself, and whether the ball had
+    // touched the ground before that client took it).
     [UdonSynced] private int _batterOrHolderId;
     [UdonSynced] private float _hitStrengthOrWakeCoefficient;
     [UdonSynced] private byte _hold;
@@ -94,6 +95,8 @@ public partial class BallBehaviour
     // not of a batted ball or a throw of one: a Hit of that pitch means the catch never happened
     // (the batter struck the pitch first).
     private bool _acceptedFromPitch;
+    // The ball had touched the ground before its publisher took it (GroundedBeforeTake there).
+    private bool _acceptedGrounded;
     // The pitch lineage of the newest Hit of a pitch this client accepted or struck: a pitch catch
     // of that lineage is rejected, whenever it was made or arrives (CatchOfAHitPitch).
     private PitchLineage _hitLineage;
@@ -144,6 +147,7 @@ public partial class BallBehaviour
     private readonly WakeProfile[] _candidateWake = new WakeProfile[CandidateSlots];
     private readonly PitchLineage[] _candidateLineage = new PitchLineage[CandidateSlots];
     private readonly bool[] _candidateFromPitch = new bool[CandidateSlots];
+    private readonly bool[] _candidateGrounded = new bool[CandidateSlots];
     private readonly int[] _candidateArrival = new int[CandidateSlots];
     private int _candidateClock;
     private bool _candidateCheckScheduled;
@@ -164,6 +168,23 @@ public partial class BallBehaviour
     private bool _ownershipRequested;
     private bool _ownershipCheckScheduled;
     private int _ownershipAttempts;
+    // The wait before this client takes the ball for itself after another player took it
+    // (TakeOwnership): the newest transfer's timer ends it, and what was wanted runs then.
+    private int _retakeTimers;
+    private bool _retakeWanted;
+    private bool _reassertWanted;
+    private int _reassertSequence;
+    // Another player's recall was followed and their possession has not arrived (FollowRecall).
+    private bool _recallWait;
+    private int _recallWaitBy;
+    private int _recallWaitTimers;
+    // A requested send that OnPreSerialization has not answered yet (ball.ownerStall).
+    private bool _sendWaiting;
+    private int _sendSerial;
+    private bool _stallCheckScheduled;
+    private int _stallCheckSerial;
+    private bool _sendRecent;
+    private string _takeCause = "none";
 
     // The newest local action waiting for ownership; a later action replaces it.
     private bool _pending;
@@ -180,6 +201,7 @@ public partial class BallBehaviour
     // Whether the candidate AcceptCandidateOf last took repeated the accepted state.
     private bool _candidateRepeated;
     private bool _pendingFromPitch;
+    private bool _pendingGrounded;
     private int _publishedSequence, _publishedKind;
     private int _serializationRetries;
     // Release time of a pitch this client already launched from the shared schedule, and the
@@ -289,6 +311,7 @@ public partial class BallBehaviour
         _lineage = new PitchLineage();
         StartFlight(state.position, state.velocity, state.spin, false, battedSpinHalfLife);
         _flightOrigin = HitState;
+        MarkLeavingGlove(state.position, state.velocity);
         NotifyBattedFlightListeners();
         if (_catchUpBeforeGround) ExpectGroundBounce();
         return true;
@@ -423,7 +446,7 @@ public partial class BallBehaviour
         {
             _ownershipRequested = true;
             _ownershipAttempts = 0;
-            Networking.SetOwner(Networking.LocalPlayer, gameObject);
+            TakeOwnership("pending");
             // SetOwner takes ownership on this client at once; its notification may come later
             // (or inline, which has already published). Publish without waiting for it.
             if (_pending && IsLocalOwner())
@@ -434,6 +457,71 @@ public partial class BallBehaviour
             }
         }
         if (_pending) ScheduleOwnershipCheck();
+    }
+
+    // ---- Taking the ball for this client (issue #60) ----
+
+    // A request made within a few hundredths of a second after another player took the ball can be
+    // lost: this client then sees itself as the owner, every other client sees that player, and
+    // nothing either sends arrives at the other. In the logs of 2026-12-20, 5 of 7 requests made
+    // less than 0.05 s after the notice were lost and none of the 12 made after 0.05 to 0.5 s.
+    private const float RetakeDelaySeconds = 0.15f;
+
+    // Every request of the ball for this client, except the recall's (RetakeAfterRecall). Within
+    // RetakeDelaySeconds of another player's transfer it is made once when that time has passed
+    // (_RetakeOwnership); false then. What is shown here never waits for it.
+    private bool TakeOwnership(string cause)
+    {
+        if (_retakeTimers > 0)
+        {
+            _retakeWanted = true;
+            if (networkDiagnostics) Diag("take ownership waits cause=" + cause);
+            return false;
+        }
+        _retakeWanted = false;
+        _takeCause = cause;
+        Networking.SetOwner(Networking.LocalPlayer, gameObject);
+        return true;
+    }
+
+    private void NoteOtherTransfer()
+    {
+        _takeCause = "none";
+        _retakeTimers++;
+        SendCustomEventDelayedSeconds(nameof(_RetakeOwnership), RetakeDelaySeconds);
+    }
+
+#if VVBC_PROFILING
+    public void _RetakeOwnership()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RetakeOwnership();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RetakeOwnership()
+#else
+    public void _RetakeOwnership()
+#endif
+    {
+        // Only the timer of the newest transfer ends the wait.
+        if (_retakeTimers > 0) _retakeTimers--;
+        if (_retakeTimers > 0 || !_retakeWanted) return;
+        _retakeWanted = false;
+        bool reassert = _reassertWanted;
+        _reassertWanted = false;
+        if (_pending)
+        {
+            // A held pitch catch is requested by its own timer.
+            if (_catchPublishHeld) return;
+            if (!IsLocalOwner()) TakeOwnership("pendingDelayed");
+            if (_pending && IsLocalOwner())
+            {
+                _ownershipRequested = false;
+                PublishPending();
+            }
+            return;
+        }
+        if (reassert && _acceptedSequence == _reassertSequence) ReassertAccepted();
     }
 
     // This client's catch of the pitch flight (or its move to the hand) while the ball's owner is
@@ -493,6 +581,31 @@ public partial class BallBehaviour
         RequestPendingOwnership(_pendingKind);
     }
 
+    // Another player's published catch (or its throw) of the very pitch whose catch this client
+    // holds back, or has not requested yet (TakeOwnership): that player published first and keeps
+    // the ball. Taking it back would undo a play every other client has seen, moments after their
+    // transfer (issue #60).
+    private bool OthersCatchOfHeldPitch(int kind, bool fromPitch, PitchLineage lineage, int publisher)
+    {
+        return (_catchPublishHeld || (_retakeWanted && _pending && _pendingKind == PossessionState && _pendingFromPitch)) &&
+            fromPitch && CarriesFromPitch(kind) && publisher != LocalId() &&
+            _pendingLineage.IsPitch() && SameLineage(lineage, _pendingLineage);
+    }
+
+    // The held catch is given up without a request. The ball stays in the glove here until the
+    // other player's catch is shown (it can be held back itself, DeferCatch); the ownership check
+    // converges on the owner's state should that never happen.
+    private void CancelHeldCatch()
+    {
+        if (networkDiagnostics) Diag("cancel own pitch catch: another player's catch of it arrived");
+        _pending = false;
+        _catchPublishHeld = false;
+        _ownershipRequested = false;
+        _retakeWanted = false;
+        _lossSuspected = true;
+        ScheduleOwnershipCheck();
+    }
+
     private bool IsFieldingKind(int kind)
     {
         return kind == PossessionState || kind == ThrowState || kind == HandPitchState;
@@ -548,6 +661,7 @@ public partial class BallBehaviour
         _pendingWake = IsPitchKind(kind) ? wake : new WakeProfile();
         _pendingLineage = LineageFor(kind);
         _pendingFromPitch = CarriesFromPitch(kind) && _localFromPitch;
+        _pendingGrounded = CarriesFromPitch(kind) && _localGrounded;
         // The batter's own contact rejects a catch of that pitch even before it is published.
         if (kind == HitState) NoteHit(_pendingLineage, serverTime);
     }
@@ -587,7 +701,7 @@ public partial class BallBehaviour
         if (!_lossSuspected && _ownershipAttempts < maximumSerializationRetries)
         {
             _ownershipAttempts++;
-            Networking.SetOwner(Networking.LocalPlayer, gameObject);
+            TakeOwnership("check");
             if (SpeculationUnresolved() && !IsLocalOwner()) ScheduleOwnershipCheck();
             return;
         }
@@ -633,6 +747,7 @@ public partial class BallBehaviour
                 " isOwner=" + Networking.IsOwner(gameObject) + " accepted=" + _acceptedSequence + "/" + _acceptedPublisherId +
                 " pending=" + _pending + " lossSuspected=" + _lossSuspected);
         if (!Utilities.IsValid(player)) return;
+        if (player.playerId != LocalId()) NoteOtherTransfer();
         SettleOwnership();
     }
 
@@ -695,8 +810,9 @@ public partial class BallBehaviour
     private void SettleRemoteOwnership(int owner)
     {
         NoteOwner(owner);
-        // A pitcher or hit request cannot be published by this client any more.
-        if (_pending && !IsFieldingKind(_pendingKind)) _pending = false;
+        // A pitcher or hit request cannot be published by this client any more, unless it still
+        // waits to be made (TakeOwnership).
+        if (_pending && !IsFieldingKind(_pendingKind) && !_retakeWanted) _pending = false;
         // The owner's newest candidate becomes the accepted state.
         bool accepted = AcceptCandidateOf(owner);
         // A notification alone does not decide a contest: ownership can still be on its way
@@ -775,6 +891,7 @@ public partial class BallBehaviour
         _acceptedWake = _pendingWake;
         _acceptedLineage = _pendingLineage;
         _acceptedFromPitch = _pendingFromPitch;
+        _acceptedGrounded = _pendingGrounded;
         _acceptedPublisherId = LocalId();
         _publishedSequence = _acceptedSequence;
         _publishedKind = _acceptedKind;
@@ -845,7 +962,7 @@ public partial class BallBehaviour
         _serverTime = _acceptedServerTime;
         _batterOrHolderId = _acceptedKind == PossessionState ? _acceptedHolderId : _acceptedBatterId;
         _hitStrengthOrWakeCoefficient = _acceptedKind == HitState ? _acceptedHitStrength :
-            CarriesFromPitch(_acceptedKind) ? (_acceptedFromPitch ? FromPitchFlag : 0f) : _acceptedWake.coefficient;
+            CarriesFromPitch(_acceptedKind) ? CatchCode(_acceptedFromPitch, _acceptedGrounded) : _acceptedWake.coefficient;
         _hold = (byte)_acceptedHold;
         _publisherId = _acceptedPublisherId;
         _wakeMode = (byte)_acceptedWake.mode;
@@ -875,7 +992,8 @@ public partial class BallBehaviour
     }
 
     private int SyncedBatterId() => _kind == HitState ? _batterOrHolderId : -1;
-    private bool SyncedFromPitch() => CarriesFromPitch(_kind) && _hitStrengthOrWakeCoefficient > FromPitchFlag * 0.5f;
+    private bool SyncedFromPitch() => CarriesFromPitch(_kind) && _hitStrengthOrWakeCoefficient > 0.5f && _hitStrengthOrWakeCoefficient < 2.5f;
+    private bool SyncedGrounded() => CarriesFromPitch(_kind) && _hitStrengthOrWakeCoefficient > 1.5f;
     private int SyncedHolderId() => _kind == PossessionState ? _batterOrHolderId : 0;
     private float SyncedHitStrength() => _kind == HitState ? _hitStrengthOrWakeCoefficient : 0f;
 
@@ -884,7 +1002,77 @@ public partial class BallBehaviour
     {
         if (localOnly) return;
         if (networkDiagnostics) _sendRequestedAt = Time.realtimeSinceStartup;
+        if (!_sendWaiting) WatchSend();
         RequestSerialization();
+    }
+
+    // ---- A send that is never made (issue #60) ----
+
+    // An owner's requested send is normally made within 0.21 s. A client that sees itself as the
+    // owner while the others do not is not asked for its data until its view is repaired: a send
+    // still not made after OwnerStallSeconds is logged once. A log only: a crowded instance can be
+    // this slow as well, so nothing is repaired from it.
+    private const float OwnerStallSeconds = 1f;
+
+    // One check at a time: a send requested while an earlier check runs is looked at once more.
+    private void WatchSend()
+    {
+        _sendWaiting = true;
+        _sendSerial++;
+        _sendRecent = _retakeTimers > 0;
+        ScheduleStallCheck();
+    }
+
+    private void ScheduleStallCheck()
+    {
+        if (_stallCheckScheduled) return;
+        _stallCheckScheduled = true;
+        _stallCheckSerial = _sendSerial;
+        SendCustomEventDelayedSeconds(nameof(_CheckSendStall), OwnerStallSeconds);
+    }
+
+#if VVBC_PROFILING
+    public void _CheckSendStall()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_CheckSendStall();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_CheckSendStall()
+#else
+    public void _CheckSendStall()
+#endif
+    {
+        if (SendStalled() && VRCPlayerApi.GetPlayerCount() > 1) LogOwnerStall();
+    }
+
+    // True once for a send that has waited for a whole check.
+    private bool SendStalled()
+    {
+        _stallCheckScheduled = false;
+        if (!_sendWaiting) return false;
+        if (!IsLocalOwner())
+        {
+            _sendWaiting = false;
+            return false;
+        }
+        if (_sendSerial != _stallCheckSerial)
+        {
+            ScheduleStallCheck();
+            return false;
+        }
+        _sendWaiting = false;
+        return true;
+    }
+
+    // recent: another player's transfer was less than RetakeDelaySeconds old when the send was
+    // requested. cause: this client's last own request of the ball since that transfer.
+    private void LogOwnerStall()
+    {
+        Debug.LogWarning("[VVBC-EVT] {\"fmt\":1,\"comp\":\"ball\",\"ev\":\"ball.ownerStall\",\"sv\":1,\"rt\":" + DiagFixed(Time.realtimeSinceStartupAsDouble) +
+            ",\"st\":" + DiagFixed(Networking.GetServerTimeInSeconds()) + ",\"obs\":" + LocalId() +
+            ",\"ball\":\"" + gameObject.name + "\",\"owner\":" + OwnerId() + ",\"seq\":" + _acceptedSequence + ",\"kind\":" + _acceptedKind +
+            ",\"lastOther\":" + _lastRemoteOwner + ",\"recent\":" + (_sendRecent ? "true" : "false") + ",\"cause\":\"" + _takeCause + "\"}");
     }
 
     private void AcceptSynced()
@@ -903,6 +1091,8 @@ public partial class BallBehaviour
         _acceptedWake = SyncedWake();
         _acceptedLineage = SyncedLineage();
         _acceptedFromPitch = SyncedFromPitch();
+        _acceptedGrounded = SyncedGrounded();
+        NoteRecallArrival();
         RecordAcceptedHistory();
         // The publisher's own older candidate can never be taken any more.
         int slot = FindCandidate(_acceptedPublisherId);
@@ -974,6 +1164,7 @@ public partial class BallBehaviour
         _candidateWake[slot] = SyncedWake();
         _candidateLineage[slot] = SyncedLineage();
         _candidateFromPitch[slot] = SyncedFromPitch();
+        _candidateGrounded[slot] = SyncedGrounded();
         _candidateArrival[slot] = ++_candidateClock;
     }
 
@@ -983,6 +1174,7 @@ public partial class BallBehaviour
     {
         int slot = FindCandidate(publisher);
         if (slot < 0) return false;
+        if (OthersCatchOfHeldPitch(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], publisher)) CancelHeldCatch();
         if (CatchAhead(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidatePosition[slot]) ||
             HitMayStillArrive(_candidateKind[slot], _candidateFromPitch[slot], _candidateLineage[slot], _candidateServerTime[slot]))
         {
@@ -1013,7 +1205,9 @@ public partial class BallBehaviour
         _acceptedWake = _candidateWake[slot];
         _acceptedLineage = _candidateLineage[slot];
         _acceptedFromPitch = _candidateFromPitch[slot];
+        _acceptedGrounded = _candidateGrounded[slot];
         _acceptedPublisherId = publisher;
+        NoteRecallArrival();
         RecordAcceptedHistory();
         return true;
     }
@@ -1068,6 +1262,7 @@ public partial class BallBehaviour
     public override void OnPreSerialization()
 #endif
     {
+        _sendWaiting = false;
         if (IsLocalOwner()) CopyAccepted();
         if (networkDiagnostics)
             Diag("send kind=" + _kind + " seq=" + _sequence + " time=" + _serverTime + " requestedAgo=" + (Time.realtimeSinceStartup - _sendRequestedAt));
@@ -1179,7 +1374,7 @@ public partial class BallBehaviour
             if (!HitExpired())
             {
                 if (networkDiagnostics) Diag("ignore: catch of a pitch the batter hit first seq=" + _sequence + "/" + _publisherId);
-                ReassertAccepted(false);
+                ReassertAccepted();
                 return;
             }
             // The catch side still publishes its catch HitAcceptSeconds after the contact: the Hit
@@ -1191,6 +1386,11 @@ public partial class BallBehaviour
         }
         int owner = OwnerId();
         NoteOwner(owner);
+        if (_kind == HitState && OwnPendingHit(lineage))
+        {
+            TakeOwnHitAsAccepted();
+            return;
+        }
         // A Hit of the pitch whose catch this client shows or holds: the catch never happened.
         // The Hit wins whoever owns the ball; an owner republishes it as its own.
         if (_kind == HitState && HoldsPitchCatchOf(lineage))
@@ -1201,6 +1401,7 @@ public partial class BallBehaviour
             return;
         }
         int decision = SnapshotDecision(_sequence, _kind, _publisherId, owner);
+        if (decision == SnapshotAccept && OthersCatchOfHeldPitch(_kind, SyncedFromPitch(), lineage, _publisherId)) CancelHeldCatch();
         if (networkDiagnostics) Diag("decision " + DecisionText(decision, owner));
         // A Hit of the pitch this client still shows as pitched, from a player who does not own
         // the ball here any more (ownership went on to the catcher before the Hit arrived): the
@@ -1243,6 +1444,27 @@ public partial class BallBehaviour
         }
     }
 
+    // The Hit received is this client's own, still waiting to be published here (TakeOwnership):
+    // the owner took it from the Hit event and published it as its own state.
+    private bool OwnPendingHit(PitchLineage lineage)
+    {
+        return _pending && _pendingKind == HitState && _batterOrHolderId == _pendingBatterId &&
+            lineage.IsPitch() && SameLineage(lineage, _pendingLineage);
+    }
+
+    // The ball already flies that Hit here, so it is only recorded: nothing is requested and the
+    // flight is not started again.
+    private void TakeOwnHitAsAccepted()
+    {
+        if (networkDiagnostics) Diag("own hit published by the owner seq=" + _sequence + "/" + _publisherId);
+        _pending = false;
+        _ownershipRequested = false;
+        _lossSuspected = false;
+        _catchDeferred = false;
+        AcceptSynced();
+        NotifyPresentationListeners();
+    }
+
     // The received snapshot describes the accepted state: every field that gives it meaning
     // matches. Sequence and publisher are not compared; they only order the streams.
     // A Hit of the accepted Hit's pitch by its batter is that Hit whatever its values: one pitch is
@@ -1256,7 +1478,8 @@ public partial class BallBehaviour
             _position == _acceptedPosition && _velocity == _acceptedVelocity && _spin == _acceptedSpin &&
             SyncedBatterId() == _acceptedBatterId && SyncedHitStrength() == _acceptedHitStrength &&
             _hold == _acceptedHold && SyncedHolderId() == _acceptedHolderId && SameWake(SyncedWake(), _acceptedWake) &&
-            SameLineage(SyncedLineage(), _acceptedLineage) && SyncedFromPitch() == _acceptedFromPitch;
+            SameLineage(SyncedLineage(), _acceptedLineage) && SyncedFromPitch() == _acceptedFromPitch &&
+            SyncedGrounded() == _acceptedGrounded;
     }
 
     // The candidate in the slot describes the accepted state (the fields SameAsAccepted compares).
@@ -1270,7 +1493,8 @@ public partial class BallBehaviour
             _candidateSpin[slot] == _acceptedSpin && _candidateBatterId[slot] == _acceptedBatterId &&
             _candidateHitStrength[slot] == _acceptedHitStrength && _candidateHold[slot] == _acceptedHold &&
             _candidateHolderId[slot] == _acceptedHolderId && SameWake(_candidateWake[slot], _acceptedWake) &&
-            SameLineage(_candidateLineage[slot], _acceptedLineage) && _candidateFromPitch[slot] == _acceptedFromPitch;
+            SameLineage(_candidateLineage[slot], _acceptedLineage) && _candidateFromPitch[slot] == _acceptedFromPitch &&
+            _candidateGrounded[slot] == _acceptedGrounded;
     }
 
     // A candidate taken once its publisher owns the ball is presented like a received snapshot:
@@ -1525,9 +1749,55 @@ public partial class BallBehaviour
         _catchPublishHeld = false;
         _lossSuspected = false;
         _ownershipRequested = false;
+        _reassertWanted = false;
+        StartRecallWait(caller.playerId);
         DropLocalSpeculation(released);
         if (OwnerId() != caller.playerId) Networking.SetOwner(caller, gameObject);
         return true;
+    }
+
+    // From a followed recall until the recalling player's possession arrives nobody takes the ball
+    // here: no glove or AI catch, no pickup, no throw of an AI holder. The ball dropped from a glove
+    // starts inside it, and catching it again (or an AI throw) would request the ball moments after
+    // it was handed over, which splits the views again. The possession normally arrives within
+    // 0.2 s; after RecallWaitSeconds the ball is free for everybody again.
+    private const float RecallWaitSeconds = 1f;
+
+    private void StartRecallWait(int by)
+    {
+        _recallWait = true;
+        _recallWaitBy = by;
+        _recallWaitTimers++;
+        SendCustomEventDelayedSeconds(nameof(_EndRecallWait), RecallWaitSeconds);
+        UpdatePickupable();
+    }
+
+#if VVBC_PROFILING
+    public void _EndRecallWait()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_EndRecallWait();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_EndRecallWait()
+#else
+    public void _EndRecallWait()
+#endif
+    {
+        // Only the timer of the newest recall ends the wait.
+        if (_recallWaitTimers > 0) _recallWaitTimers--;
+        if (_recallWaitTimers > 0 || !_recallWait) return;
+        _recallWait = false;
+        UpdatePickupable();
+        // The AI director decides again: a throw refused meanwhile is not repeated by itself.
+        NotifyPresentationListeners();
+    }
+
+    // The accepted state was just replaced: the recalling player's possession, or the throw that
+    // followed it before it was sent, ends the wait.
+    private void NoteRecallArrival()
+    {
+        if (_recallWait && _acceptedPublisherId == _recallWaitBy && IsFieldingKind(_acceptedKind)) _recallWait = false;
     }
 
     // Culture-independent fixed point with three decimals.
@@ -1647,7 +1917,7 @@ public partial class BallBehaviour
         // The stretch a late snapshot skips is still tested against this client's glove as it is
         // now: a throw or batted ball that passed through it while the snapshot was on its way
         // is caught there (at that point and time), not flown on past the fielder.
-        _catchUpGlove = !pitch && _localHold == HoldFree && Time.time >= _catchBlockedUntil ? ReadyCatchGlove() : null;
+        _catchUpGlove = !pitch && _localHold == HoldFree && !_recallWait && Time.time >= _catchBlockedUntil ? ReadyCatchGlove() : null;
         _catchUpCaught = false;
         // A throw is held back before this client's glove (a short throw in a rundown would
         // otherwise appear right at, or past, its receiver).
@@ -1665,6 +1935,8 @@ public partial class BallBehaviour
             _heldBackSeconds = _catchUpHeldBack ? duration - state.time : 0.0;
             _flightOrigin = _acceptedKind;
             _flightFromPitch = _acceptedKind == ThrowState && _acceptedFromPitch;
+            _flightCarriedGround = _acceptedKind == ThrowState && _acceptedGrounded;
+            if (_acceptedKind == HitState && !_catchUpCaught) MarkLeavingGlove(state.position, state.velocity);
             // StartFlight notifies before the origin is known; a batted flight is announced here.
             if (_acceptedKind == HitState) NotifyBattedFlightListeners();
             int local = LocalId();
@@ -1756,6 +2028,9 @@ public partial class BallBehaviour
             _catchUpTouching = true;
             return state;
         }
+        // A hit struck out of the glove it starts in is caught only after it has left it once.
+        bool leaving = glove != null && _acceptedKind == HitState &&
+            FieldingMath.LeavingCapsule(position - gloveCenter, velocity, halfAxis, catchRadius);
         bool lead = _catchUpLead && glove != null && throwReactionLeadSeconds > 0f;
         float leadSeconds = throwReactionLeadSeconds;
         float reach = throwReceiverReach;
@@ -1775,7 +2050,8 @@ public partial class BallBehaviour
             state = BallFlightModel.Step(state, stepSpin, gravity, dragCoefficient, magnusCoefficient, wake, dt);
             state.spin = BallFlightModel.DecaySpin(stepSpin, spinHalfLife, dt);
             remaining -= dt;
-            if (glove != null)
+            if (leaving) leaving = FieldingMath.InsideCapsule(state.position - gloveCenter, halfAxis, catchRadius);
+            else if (glove != null)
             {
                 Vector3 motion = state.position - from;
                 float fraction = FieldingMath.CatchFraction(from - gloveCenter, motion, halfAxis, catchRadius);
@@ -1994,7 +2270,14 @@ public partial class BallBehaviour
 
     // ---- Pitch catch against a hit of the same pitch ----
 
-    private const float FromPitchFlag = 1f;
+    // The catch code of a Possession or Throw, synced in the wake float and kept in the history
+    // (MatchBallQueryBehaviour.HistoryCatch): 0 neither, 1 from the pitch flight itself, 2 from the
+    // pitch flight after it touched the ground, 3 any other ball after it touched the ground.
+    private static int CatchCode(bool fromPitch, bool grounded)
+    {
+        if (fromPitch) return grounded ? 2 : 1;
+        return grounded ? 3 : 0;
+    }
 
     private bool CarriesFromPitch(int kind)
     {
@@ -2055,6 +2338,7 @@ public partial class BallBehaviour
         _ownershipRequested = false;
         _releaseReassert = false;
         _localFromPitch = false;
+        _localGrounded = false;
         _catchDeferred = false;
         if (HeldLocally()) ExitHold();
         AcceptSynced();
@@ -2081,15 +2365,20 @@ public partial class BallBehaviour
     // and ignores the owner's catch of the pitch that was hit. That owner may never have received
     // the Hit (the data of a player who no longer owns the ball can be dropped) and nobody takes
     // what it publishes, so this client takes the ball back and publishes its state again,
-    // bounded like a conflict republish. retake: the ball is requested even when this client
-    // already sees itself as its owner (the views of the owner are split, RepairHitOwnership).
-    private void ReassertAccepted(bool retake)
+    // bounded like a conflict republish. While the request waits (TakeOwnership) nothing is
+    // published; it is done then if that state is still the accepted one.
+    private void ReassertAccepted()
     {
         int local = LocalId();
         if (local <= 0 || _pending || _acceptedSequence <= 0 || _acceptedPublisherId != local || !CanRepublishConflict()) return;
+        if (!IsLocalOwner() && !TakeOwnership("reassert"))
+        {
+            _reassertWanted = true;
+            _reassertSequence = _acceptedSequence;
+            return;
+        }
         if (networkDiagnostics) Diag("reassert accepted kind=" + _acceptedKind + " seq=" + _acceptedSequence);
         _conflictRepublishes++;
-        if (retake || !IsLocalOwner()) Networking.SetOwner(Networking.LocalPlayer, gameObject);
         _acceptedSequence = Mathf.Max(_acceptedSequence, _maxSeenSequence) + 1;
         _publishedSequence = _acceptedSequence;
         _publishedKind = _acceptedKind;
@@ -2362,7 +2651,7 @@ public partial class BallBehaviour
     {
         _lateHitRefused = true;
         if (networkDiagnostics) Diag("refuse late hit seq=" + _sequence + "/" + _publisherId + " time=" + _serverTime);
-        ReassertAccepted(false);
+        ReassertAccepted();
     }
 
     // The newest noted Hit is older than HitAcceptSeconds at this reception.
@@ -2457,7 +2746,7 @@ public partial class BallBehaviour
         int local = LocalId();
         if (!Utilities.IsValid(caller) || local <= 0 || batter != local || caller.playerId == local) return;
         if (!StandsByHit(pitcher, number)) return;
-        if (verdict == HitAnswerSplit) RepairHitOwnership();
+        if (verdict == HitAnswerSplit) RepairHitOwnership(caller);
         else if (verdict == HitAnswerRefused) FollowCatchSide(caller);
     }
 
@@ -2469,16 +2758,23 @@ public partial class BallBehaviour
         return _acceptedKind == HitState && _acceptedPublisherId == LocalId() && _acceptedLineage.SamePitch(pitcher, number);
     }
 
-    // The views of the owner are split: the ball is taken again and the Hit sent again as its
-    // owner's state (bounded like a conflict republish).
-    private void RepairHitOwnership()
+    // The views of the owner are split. A client that already sees itself as the owner cannot
+    // repair that by asking for the ball again (it had no effect in the logs of issue #60); it hands
+    // its view to the answering owner, which has published the Hit as its own state. Otherwise the
+    // ball is taken and the Hit sent again (bounded like a conflict republish).
+    private void RepairHitOwnership(VRCPlayerApi owner)
     {
+        if (IsLocalOwner())
+        {
+            Networking.SetOwner(owner, gameObject);
+            return;
+        }
         if (_pending)
         {
             RequestPendingOwnership(HitState);
             return;
         }
-        ReassertAccepted(true);
+        ReassertAccepted();
     }
 
     // The Hit reached the owner too late and was refused there: this client gives it up and takes

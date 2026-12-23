@@ -96,6 +96,28 @@ public static class FieldingMath
         return gap.sqrMagnitude <= radius * radius ? s : -1f;
     }
 
+    // The nearest point of the capsule axis (-halfAxis .. +halfAxis) to a point, seen from it:
+    // the point relative to the axis.
+    private static Vector3 AxisGap(Vector3 relative, Vector3 halfAxis)
+    {
+        float e = Vector3.Dot(halfAxis, halfAxis);
+        if (e <= 0.0000001f) return relative;
+        return relative - halfAxis * Mathf.Clamp(Vector3.Dot(relative, halfAxis) / e, -1f, 1f);
+    }
+
+    // Whether a point relative to the capsule's midpoint is inside the capsule.
+    public static bool InsideCapsule(Vector3 relative, Vector3 halfAxis, float radius)
+    {
+        return AxisGap(relative, halfAxis).sqrMagnitude <= radius * radius;
+    }
+
+    // Whether a ball there is inside the capsule and moves away from its axis.
+    public static bool LeavingCapsule(Vector3 relative, Vector3 velocity, Vector3 halfAxis, float radius)
+    {
+        Vector3 gap = AxisGap(relative, halfAxis);
+        return gap.sqrMagnitude <= radius * radius && Vector3.Dot(gap, velocity) >= 0f;
+    }
+
     // Game cue for the aim marker, not the launch angle: the no-drag elevation that
     // reaches the distance at the reference speed, scaled and clamped.
     public static float AimElevationDegrees(float horizontalDistance, float referenceSpeed, float gain, float maxDegrees)

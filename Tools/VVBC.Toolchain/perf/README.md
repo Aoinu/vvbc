@@ -35,7 +35,7 @@ pwsh -File Tools/VVBC.Toolchain/Run-PerformanceTests.ps1 -Check          # stati
 python Tools/VVBC.Toolchain/perf/run.py                                  # same, without PowerShell
 ```
 
-Requirements: Python 3.11+, .NET 8+ (`dotnet`) and the installed `com.tsukimicode.udon-tools` 0.10.2
+Requirements: Python 3.11+, .NET 8+ (`dotnet`) and the installed `com.tsukimicode.udon-tools` 0.11.0
 package. **No Unity Editor is needed**; the runner uses the package's MCP server (`Server~/TsukimiCode.Mcp.dll`).
 `-CompilerRoot`/`VVBC_COMPILER_ROOT` points to another project that provides the package (e.g. measuring a second checkout such as a worktree: `--root <worktree> --compiler-root <main project>`).
 
@@ -64,7 +64,7 @@ over the limit each is, and the command to rerun it. Then:
 ```jsonc
 {
   "schema": 1,
-  "environment": { "tsukimiVersion": "0.10.2", "measurementMethod": "...", "recordedAgainstProductionCommit": "<sha>" },
+  "environment": { "tsukimiVersion": "0.11.0", "measurementMethod": "...", "recordedAgainstProductionCommit": "<sha>" },
   "scenarios": [{
     "id": "feedback_c4_90fps",                  // C#-identifier-like, unique
     "component": "BattingFeedbackBehaviour", "function": "Scan",
@@ -89,7 +89,7 @@ over the limit each is, and the command to rerun it. Then:
 | Driver (component.function) | Scenarios |
 |---|---|
 | `feedback-scan` (`BattingFeedbackBehaviour.Scan`) | C1 outside the zone; C2 in zone, outside bat region; C3 in zone, inside region; C4 normal swing with closest-point search; C5 fast swing - each at 90/60/30/15 fps for one frame, with a 0.2 s and a 0.5 s backlog, and C1-C5 `_warm` (second consecutive 90 fps frame, cached outline) |
-| `contact-pose` (`BatContactBehaviour.OnBatContactPose` -> `ScanInterval`, `Evaluate`, `AcceptCandidate`) | out of zone (the far phase: the harness zone is 500 m away), zone entry without crossing, plane crossing rejected by bat width / by timing yaw, accepted hit (static and swinging bat, 90/30 fps), 0.2 s backlog variants |
+| `contact-pose` (`BatContactBehaviour.OnBatContactPose` -> `ScanInterval`, `Evaluate`, `AcceptCandidate`) | out of zone (the far phase: the harness zone is 500 m away), zone entry without crossing, plane crossing rejected by bat width / by timing yaw, accepted hit (static and swinging bat, 90/30 fps), 0.2 s backlog variants; with a timing window set (`window` parameter): zone entry outside the window, every point tested and rejected, early and late line contact |
 | `motion-pose` (`BatMotionBehaviour.PostLateUpdate`, `Configure`, `StopMotion`, `RecordContactPose`) | first pickup, second pickup, one hand -> two hands, -> Lock Grip, drop; steady-state frames for one hand (idle, normal, fast swing), two hands, Lock Grip, and 30 fps |
 | `match-notify` (`MatchControllerBehaviour.NotifyChanged`, `_NotifyDeferred`; with `rulings`: `PracticeGameStateBehaviour.ApplyRuling` -> `Publish` -> `_PracticeChanged`) | one change and three changes in one frame (the same-frame listeners), the next frame (the next-frame listener and the first spread listeners), the frames after it until every spread display has drawn the change, and the whole deferred round after three changes; for practice: the notice of a new practice play, then the same frames for a ruling of that play, where the listeners read the practice state through the controller |
 | `engine-batted` (`UmpireEngineBehaviour.Decide`) | the pass that decides a batted ball in play with a runner on first (fair ball, force at second, out at first), and a later pass of the same play with nothing new |
@@ -217,6 +217,33 @@ Scenarios that cost more than on 2026-11-26 (Contact hit +19 % externs, Motion f
 production changes since then, each inside its old limit; the causes were not broken down) keep the old limit and so have less than
 30 % headroom (`contact_hit_90fps`: 24,340 of 26,666). The match notification, practice ruling and umpire
 engine scenarios were added in the same change.
+
+## Tsukimi 0.11.0 re-record (2026-12-23)
+
+All 72 baselines were re-recorded with Tsukimi 0.11.0 at `05f6aa0`. Every limit and ceiling is the lower of
+its old value and the measurement +30 % / +50 %, so **no limit was raised**. The same sources were measured
+with 0.10.2 before, so the difference is the compiler and its test runner alone:
+
+| Scenarios | Steps | Externs |
+|---|---|---|
+| Feedback (35) | +0.8 % to +2.0 % | +0.8 % to +2.2 % |
+| Contact (14) | +0.8 % to +1.2 % | +0.9 % to +1.3 % |
+| Motion (11) | 0 % to +0.8 % | 0 % to +0.8 % |
+| Umpire engine (2) | +0.1 % to +0.7 % | +0.2 % to +1.1 % |
+| Match / practice notice, frame of the change and next frame (7) | +1.2 % to +6.5 % | +1.1 % to +6.4 % |
+| Match / practice notice, rounds with the spread listeners (3) | +15.3 % to +20.2 % | +18.7 % to +26.4 % |
+
+- 0.11.0 saves and restores more around a call that can come back into the caller. In a small probe, one
+  `SendCustomEvent` to another Behaviour went from about 127 to 266 steps and from 29 to 63 externs. The
+  notices consist of such calls; their individual share of the increase was not broken down.
+- Little headroom is left in `match_notify_spread_round` (14,488 of 14,904 externs, 2.9 %),
+  `practice_ruling_spread_round` (6.9 %) and `match_notify_burst_deferred_round` (9.5 %).
+- `inspect` with `cost: true` now lists the saves of each call in `facts.cost.frameSaves`.
+- Harness: the 0.11.0 runner refuses `SendCustomEventDelayedSeconds` inside a Behaviour other than the one
+  under test (0.10.2 accepted it), which left the five practice scenarios `notRunnable`. Four stub rules
+  drop those sends in the receiver, the log sync and the tag detector.
+- The runner needs the Udon API database (`Library/Tsukimi`, written by Unity). Without it the reply of the
+  0.11.0 server carries an extra warning text and the run ends with `Non-JSON reply from tool test`.
 
 ## Adding or changing a scenario
 

@@ -642,6 +642,150 @@ public partial class BallBehaviour
         Assert.AreEqual(b.playerId, OwnerId());
     }
 
+    // ---- Recall: nobody takes the ball back before the recalled possession arrives (issue #60) ----
+
+    // Every timer of the wait after another player's transfer has run.
+    private void RetakeWaitPassesForTest()
+    {
+        while (_retakeTimers > 0) _RetakeOwnership();
+    }
+
+    [TsukimiTest]
+    public void ARecallBlocksTakingTheBallUntilTheRecalledPossessionArrives()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        VRCPlayerApi c = Mimic.Join();
+        Mimic.Become(b);
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        Networking.SetOwner(c, gameObject);
+        Assert.IsTrue(FollowRecall(a), "also on a client that did not hold the ball");
+        Assert.IsTrue(_recallWait);
+        Arrive(8, PossessionState, HoldGlove, c.playerId, c.playerId, 19.0);
+        Assert.IsTrue(_recallWait, "another player's state does not end the wait");
+        Arrive(9, PossessionState, HoldGlove, a.playerId, a.playerId, 20.0);
+        Assert.IsFalse(_recallWait);
+        Assert.AreEqual(a.playerId, LocalHolderId());
+        _EndRecallWait();
+        Assert.AreEqual(a.playerId, LocalHolderId(), "the timer changes nothing any more");
+    }
+
+    [TsukimiTest]
+    public void AThrowThatOvertookTheRecalledPossessionEndsTheWait()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        Mimic.Become(b);
+        FollowRecall(a);
+        Arrive(9, ThrowState, HoldFree, 0, a.playerId, 20.0);
+        Assert.IsFalse(_recallWait);
+    }
+
+    [TsukimiTest]
+    public void OnlyTheNewestRecallsTimerEndsTheWait()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        VRCPlayerApi c = Mimic.Join();
+        Mimic.Become(b);
+        FollowRecall(a);
+        FollowRecall(c);
+        _EndRecallWait();
+        Assert.IsTrue(_recallWait, "the first recall's timer");
+        _EndRecallWait();
+        Assert.IsFalse(_recallWait, "nothing arrived: the ball is free again");
+    }
+
+    // ---- The wait before the ball is taken back (issue #60) ----
+
+    [TsukimiTest]
+    public void ACatchRightAfterAnotherPlayersTransferIsRequestedOnceTheWaitIsOver()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        Mimic.Join();
+        VRCPlayerApi c = Mimic.Join();
+        Mimic.Become(b);
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        Networking.SetOwner(c, gameObject);
+        EnterHold(HoldGlove, b.playerId, Vector3.zero);
+        QueueSnapshot(PossessionState, Vector3.one, Vector3.zero, Vector3.zero, 10.0, -1, 0f, HoldGlove, b.playerId);
+        Assert.AreEqual(c.playerId, OwnerId(), "not requested yet");
+        Assert.IsTrue(_pending);
+        Assert.AreEqual(b.playerId, LocalHolderId(), "but shown at once");
+        // Another transfer starts the wait again.
+        Networking.SetOwner(a, gameObject);
+        _RetakeOwnership();
+        Assert.AreEqual(a.playerId, OwnerId(), "the older transfer's timer");
+        _RetakeOwnership();
+        Assert.AreEqual(b.playerId, OwnerId());
+        Assert.IsFalse(_pending);
+        Assert.AreEqual(b.playerId, _acceptedPublisherId);
+        Assert.AreEqual(PossessionState, _acceptedKind);
+    }
+
+    [TsukimiTest]
+    public void ACatchAfterTheWaitIsRequestedAtOnce()
+    {
+        Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        VRCPlayerApi c = Mimic.Join();
+        Mimic.Become(b);
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        Networking.SetOwner(c, gameObject);
+        RetakeWaitPassesForTest();
+        EnterHold(HoldGlove, b.playerId, Vector3.zero);
+        QueueSnapshot(PossessionState, Vector3.one, Vector3.zero, Vector3.zero, 10.0, -1, 0f, HoldGlove, b.playerId);
+        Assert.AreEqual(b.playerId, OwnerId());
+        Assert.IsFalse(_pending);
+    }
+
+    [TsukimiTest]
+    public void NothingIsRequestedAfterTheWaitForAnActionThatEnded()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        VRCPlayerApi c = Mimic.Join();
+        Mimic.Become(b);
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        Networking.SetOwner(c, gameObject);
+        EnterHold(HoldGlove, b.playerId, Vector3.zero);
+        QueueSnapshot(PossessionState, Vector3.one, Vector3.zero, Vector3.zero, 10.0, -1, 0f, HoldGlove, b.playerId);
+        FollowRecall(a);
+        RetakeWaitPassesForTest();
+        Assert.AreEqual(a.playerId, OwnerId(), "the recalling player keeps the ball");
+    }
+
+    // ---- A requested send that is never made (issue #60) ----
+
+    [TsukimiTest]
+    public void ASendThatIsNeverMadeIsReportedOnce()
+    {
+        VRCPlayerApi a = Mimic.Join();
+        VRCPlayerApi b = Mimic.Join();
+        Networking.SetOwner(a, gameObject);
+        _sendWaiting = false;
+        _stallCheckScheduled = false;
+        WatchSend();
+        _sendWaiting = false;
+        Assert.IsFalse(SendStalled(), "the send was made");
+        WatchSend();
+        // Made, and another one requested before the check: looked at once more.
+        _sendWaiting = false;
+        WatchSend();
+        Assert.IsFalse(SendStalled(), "the newer send has not waited for a whole check");
+        Assert.IsTrue(_stallCheckScheduled);
+        Assert.IsTrue(SendStalled());
+        Assert.IsFalse(SendStalled(), "once");
+        WatchSend();
+        Networking.SetOwner(b, gameObject);
+        Assert.IsFalse(SendStalled(), "no longer the owner here");
+    }
+
     // ---- A pitch catch against a Hit whose data is late or lost (issues #14, #15) ----
 
     // The pitch (pitcher, number) released by publisher is the accepted state and flies here.
@@ -666,7 +810,7 @@ public partial class BallBehaviour
         _spin = Vector3.zero;
         _serverTime = time;
         _batterOrHolderId = kind == PossessionState ? holder : -1;
-        _hitStrengthOrWakeCoefficient = fromPitch ? FromPitchFlag : 0f;
+        _hitStrengthOrWakeCoefficient = CatchCode(fromPitch, false);
         _hold = (byte)hold;
         _publisherId = publisher;
         _pitchPitcher = pitcher;
@@ -734,6 +878,7 @@ public partial class BallBehaviour
         Assert.AreEqual(batter.playerId, OwnerId(), "the ownership check does not end the wait");
         _PublishHeldCatch();
         Assert.IsFalse(_catchPublishHeld);
+        RetakeWaitPassesForTest();
         Assert.AreEqual(catcher.playerId, OwnerId());
         Assert.AreEqual(PossessionState, _acceptedKind);
         Assert.AreEqual(HoldHand, _acceptedHold, "the newest action is what is published");
@@ -757,9 +902,95 @@ public partial class BallBehaviour
         // The owner adopted the pitch as its own (an automatic transfer): nothing contradicts the catch.
         Arrive(2, PossessionState, HoldGlove, other.playerId, other.playerId, 9.9);
         Assert.IsFalse(_catchPublishHeld);
+        RetakeWaitPassesForTest();
         Assert.AreEqual(catcher.playerId, OwnerId(), "the contest goes on as for any fielding action");
         Assert.AreEqual(catcher.playerId, _acceptedPublisherId);
         Assert.AreEqual(catcher.playerId, LocalHolderId());
+    }
+
+    // The catcher holds its catch of pitch 7 back while other owns the ball, and other's catch of
+    // the same pitch arrives.
+    private void OthersCatchReachesAHeldCatchForTest(VRCPlayerApi pitcher, VRCPlayerApi other, VRCPlayerApi catcher)
+    {
+        pitchCatchHitWaitSeconds = 0f;
+        AcceptedPitchForTest(pitcher.playerId, pitcher.playerId, 7);
+        Networking.SetOwner(other, gameObject);
+        CatchPitchForTest(catcher.playerId);
+        ArriveOfPitch(2, PossessionState, HoldGlove, other.playerId, other.playerId, 9.9, pitcher.playerId, 7, true);
+    }
+
+    [TsukimiTest]
+    public void AHeldPitchCatchIsGivenUpWhenAnotherPlayersCatchOfThatPitchArrives()
+    {
+        VRCPlayerApi pitcher = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        VRCPlayerApi catcher = Mimic.Join();
+        Networking.SetOwner(pitcher, gameObject);
+        Mimic.Become(catcher);
+        OthersCatchReachesAHeldCatchForTest(pitcher, other, catcher);
+        Assert.IsFalse(_catchPublishHeld);
+        Assert.IsFalse(_pending);
+        Assert.AreEqual(other.playerId, LocalHolderId(), "the player who published first has the ball");
+        _PublishHeldCatch();
+        RetakeWaitPassesForTest();
+        _CheckPendingOwnership();
+        Assert.AreEqual(other.playerId, OwnerId(), "nothing is requested");
+        Assert.AreEqual(other.playerId, LocalHolderId());
+    }
+
+    // The hold's timer ran right after the other player's transfer: the request still waits when
+    // that player's catch arrives.
+    [TsukimiTest]
+    public void AReleasedPitchCatchThatIsNotRequestedYetIsGivenUpAsWell()
+    {
+        VRCPlayerApi pitcher = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        VRCPlayerApi catcher = Mimic.Join();
+        Networking.SetOwner(pitcher, gameObject);
+        Mimic.Become(catcher);
+        pitchCatchHitWaitSeconds = 0f;
+        AcceptedPitchForTest(pitcher.playerId, pitcher.playerId, 7);
+        Networking.SetOwner(other, gameObject);
+        CatchPitchForTest(catcher.playerId);
+        _PublishHeldCatch();
+        Assert.IsFalse(_catchPublishHeld);
+        Assert.IsTrue(_pending);
+        ArriveOfPitch(2, PossessionState, HoldGlove, other.playerId, other.playerId, 9.9, pitcher.playerId, 7, true);
+        Assert.IsFalse(_pending);
+        RetakeWaitPassesForTest();
+        Assert.AreEqual(other.playerId, OwnerId(), "nothing is requested");
+        Assert.AreEqual(other.playerId, LocalHolderId());
+    }
+
+    // The log of 2026-12-20: the other catch is itself held back here, and the timer ran meanwhile.
+    [TsukimiTest]
+    public void AHeldPitchCatchIsGivenUpWhileTheOtherPlayersCatchIsHeldBack()
+    {
+        VRCPlayerApi pitcher = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        VRCPlayerApi catcher = Mimic.Join();
+        Networking.SetOwner(pitcher, gameObject);
+        Mimic.Become(catcher);
+        // A hand pitch not released here yet holds the received catch back (CatchAhead).
+        _handPitchWaiting = true;
+        _waitingLineage = LineageForTest(pitcher.playerId, 7);
+        AcceptedPitchForTest(pitcher.playerId, pitcher.playerId, 7);
+        Networking.SetOwner(other, gameObject);
+        CatchPitchForTest(catcher.playerId);
+        _handPitchWaiting = true;
+        _waitingLineage = LineageForTest(pitcher.playerId, 7);
+        ArriveOfPitch(2, PossessionState, HoldGlove, other.playerId, other.playerId, 9.9, pitcher.playerId, 7, true);
+        Assert.IsTrue(_catchDeferred, "the other catch waits to be shown");
+        Assert.IsFalse(_pending);
+        Assert.AreEqual(catcher.playerId, LocalHolderId(), "the ball stays in the glove here until then");
+        _PublishHeldCatch();
+        RetakeWaitPassesForTest();
+        Assert.AreEqual(other.playerId, OwnerId(), "the timer requests nothing");
+        // A Hit of the pitch still wins over both catches.
+        ArriveOfPitch(3, HitState, HoldFree, 0, other.playerId, 9.8, pitcher.playerId, 7, false);
+        Assert.AreEqual(HitState, _acceptedKind);
+        Assert.AreEqual(HoldFree, LocalHoldState());
+        Assert.IsFalse(_catchDeferred);
     }
 
     [TsukimiTest]
@@ -863,6 +1094,8 @@ public partial class BallBehaviour
         Assert.AreEqual(pitcher.playerId, _acceptedPublisherId);
         Networking.SetOwner(catcher, gameObject);
         ArriveOfPitch(published + 1, PossessionState, HoldHand, catcher.playerId, catcher.playerId, 11.0, pitcher.playerId, 7, true);
+        Assert.AreEqual(published, _acceptedSequence, "nothing is published while the request waits");
+        RetakeWaitPassesForTest();
         Assert.AreEqual(pitcher.playerId, OwnerId(), "taken back: nobody accepts what that owner publishes");
         Assert.AreEqual(pitcher.playerId, _acceptedPublisherId);
         Assert.IsTrue(_acceptedSequence > published + 1, "published again above everything seen");

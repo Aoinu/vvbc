@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "environment": {
-    "tsukimiVersion": "0.10.2",
+    "tsukimiVersion": "0.11.0",
     "measurementMethod": "Tsukimi MCP test runner, default Udon path (steps = instructions, externs = extern calls), run minus setup",
-    "recordedAt": "2026-12-22",
-    "recordedAgainstProductionCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
+    "recordedAt": "2026-12-23",
+    "recordedAgainstProductionCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
     "note": "Steps and externs are Udon instruction and extern counts from the Tsukimi test runner, not CPU time. Production sources are compiled with the reviewed stub rules in perf/harness.py."
   },
   "scenarios": [
@@ -32,15 +32,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 4290,
-        "externs": 807
+        "steps": 4374,
+        "externs": 825
       },
       "limits": {
         "steps": 5577,
         "externs": 1050
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 6435,
         "externs": 1211
@@ -70,15 +70,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 4290,
-        "externs": 807
+        "steps": 4374,
+        "externs": 825
       },
       "limits": {
         "steps": 5577,
         "externs": 1050
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 6435,
         "externs": 1211
@@ -108,15 +108,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 4290,
-        "externs": 807
+        "steps": 4374,
+        "externs": 825
       },
       "limits": {
         "steps": 5577,
         "externs": 1050
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 6435,
         "externs": 1211
@@ -146,15 +146,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 4290,
-        "externs": 807
+        "steps": 4374,
+        "externs": 825
       },
       "limits": {
         "steps": 5577,
         "externs": 1050
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 6435,
         "externs": 1211
@@ -184,15 +184,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 4290,
-        "externs": 807
+        "steps": 4374,
+        "externs": 825
       },
       "limits": {
         "steps": 5577,
         "externs": 1050
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 6435,
         "externs": 1211
@@ -222,15 +222,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 4290,
-        "externs": 807
+        "steps": 4374,
+        "externs": 825
       },
       "limits": {
         "steps": 5577,
         "externs": 1050
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 6435,
         "externs": 1211
@@ -260,15 +260,15 @@
         "run": "m2"
       },
       "baseline": {
-        "steps": 8239,
-        "externs": 1568
+        "steps": 8393,
+        "externs": 1601
       },
       "limits": {
         "steps": 10711,
         "externs": 2039
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 12359,
         "externs": 2352
@@ -298,15 +298,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 190472,
-        "externs": 39091
+        "steps": 192124,
+        "externs": 39445
       },
       "limits": {
         "steps": 234484,
         "externs": 49884
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 270558,
         "externs": 57558
@@ -336,15 +336,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 340406,
-        "externs": 71678
+        "steps": 343248,
+        "externs": 72287
       },
       "limits": {
         "steps": 418392,
         "externs": 91449
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 482760,
         "externs": 105518
@@ -374,15 +374,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 490577,
-        "externs": 104266
+        "steps": 494609,
+        "externs": 105130
       },
       "limits": {
         "steps": 602618,
         "externs": 133019
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 695328,
         "externs": 153483
@@ -412,15 +412,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 641526,
-        "externs": 136987
+        "steps": 646748,
+        "externs": 138106
       },
       "limits": {
         "steps": 787852,
         "externs": 174762
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 909060,
         "externs": 201648
@@ -450,15 +450,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2389095,
-        "externs": 515299
+        "steps": 2407435,
+        "externs": 519229
       },
       "limits": {
         "steps": 2937133,
         "externs": 657474
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 3389000,
         "externs": 758624
@@ -488,15 +488,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2400807,
-        "externs": 517540
+        "steps": 2419147,
+        "externs": 521470
       },
       "limits": {
         "steps": 2951598,
         "externs": 660134
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 3405690,
         "externs": 761693
@@ -526,15 +526,15 @@
         "run": "m2"
       },
       "baseline": {
-        "steps": 313475,
-        "externs": 66530
+        "steps": 315925,
+        "externs": 67055
       },
       "limits": {
         "steps": 385382,
         "externs": 84896
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 444671,
         "externs": 97956
@@ -564,15 +564,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 152440,
-        "externs": 32964
+        "steps": 153854,
+        "externs": 33267
       },
       "limits": {
         "steps": 193226,
         "externs": 41919
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 222953,
         "externs": 48368
@@ -602,15 +602,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 278236,
-        "externs": 62077
+        "steps": 280840,
+        "externs": 62635
       },
       "limits": {
         "steps": 352857,
         "externs": 78968
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 407142,
         "externs": 91116
@@ -640,15 +640,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 404269,
-        "externs": 91191
+        "steps": 408063,
+        "externs": 92004
       },
       "limits": {
         "steps": 512805,
         "externs": 116022
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 591698,
         "externs": 133871
@@ -678,15 +678,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 531080,
-        "externs": 120438
+        "steps": 536064,
+        "externs": 121506
       },
       "limits": {
         "steps": 673762,
         "externs": 153248
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 777417,
         "externs": 176825
@@ -716,15 +716,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2013131,
-        "externs": 460536
+        "steps": 2031233,
+        "externs": 464415
       },
       "limits": {
         "steps": 2555990,
         "externs": 586282
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 2949219,
         "externs": 676479
@@ -754,15 +754,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2024843,
-        "externs": 462777
+        "steps": 2042945,
+        "externs": 466656
       },
       "limits": {
         "steps": 2570455,
         "externs": 588942
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 2965910,
         "externs": 679548
@@ -792,15 +792,15 @@
         "run": "m2"
       },
       "baseline": {
-        "steps": 265199,
-        "externs": 59582
+        "steps": 267649,
+        "externs": 60107
       },
       "limits": {
         "steps": 336827,
         "externs": 75863
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 388646,
         "externs": 87534
@@ -830,15 +830,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 875313,
-        "externs": 174463
+        "steps": 888543,
+        "externs": 177298
       },
       "limits": {
         "steps": 1120272,
         "externs": 225478
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1292621,
         "externs": 260166
@@ -868,15 +868,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 886818,
-        "externs": 180757
+        "steps": 899208,
+        "externs": 183412
       },
       "limits": {
         "steps": 1129036,
         "externs": 232940
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1302734,
         "externs": 268776
@@ -906,15 +906,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 744264,
-        "externs": 160530
+        "steps": 753420,
+        "externs": 162492
       },
       "limits": {
         "steps": 930161,
         "externs": 205962
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1073262,
         "externs": 237648
@@ -944,15 +944,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 919660,
-        "externs": 197018
+        "steps": 930090,
+        "externs": 199253
       },
       "limits": {
         "steps": 1159106,
         "externs": 256124
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1337430,
         "externs": 295527
@@ -982,15 +982,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 3325188,
-        "externs": 711947
+        "steps": 3359208,
+        "externs": 719237
       },
       "limits": {
         "steps": 4111214,
         "externs": 912850
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 4743708,
         "externs": 1053288
@@ -1020,15 +1020,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2570155,
-        "externs": 543289
+        "steps": 2589979,
+        "externs": 547537
       },
       "limits": {
         "steps": 3109715,
         "externs": 694301
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 3588132,
         "externs": 801116
@@ -1058,15 +1058,15 @@
         "run": "m2"
       },
       "baseline": {
-        "steps": 307505,
-        "externs": 65816
+        "steps": 310123,
+        "externs": 66377
       },
       "limits": {
         "steps": 378074,
         "externs": 83988
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 436239,
         "externs": 96909
@@ -1096,15 +1096,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 606506,
-        "externs": 121559
+        "steps": 615228,
+        "externs": 123428
       },
       "limits": {
         "steps": 772789,
         "externs": 156858
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 891680,
         "externs": 180990
@@ -1134,15 +1134,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 630964,
-        "externs": 129768
+        "steps": 638846,
+        "externs": 131457
       },
       "limits": {
         "steps": 794484,
         "externs": 166810
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 916712,
         "externs": 192473
@@ -1172,15 +1172,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 652386,
-        "externs": 138666
+        "steps": 659288,
+        "externs": 140145
       },
       "limits": {
         "steps": 804304,
         "externs": 177643
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 928043,
         "externs": 204972
@@ -1210,15 +1210,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 817062,
-        "externs": 173521
+        "steps": 825238,
+        "externs": 175273
       },
       "limits": {
         "steps": 1003043,
         "externs": 222170
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1157357,
         "externs": 256350
@@ -1248,15 +1248,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2979147,
-        "externs": 634046
+        "steps": 3006405,
+        "externs": 639887
       },
       "limits": {
         "steps": 3649113,
         "externs": 811891
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 4210515,
         "externs": 936797
@@ -1286,15 +1286,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2570146,
-        "externs": 543286
+        "steps": 2589970,
+        "externs": 547534
       },
       "limits": {
         "steps": 3109703,
         "externs": 694297
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 3588119,
         "externs": 801111
@@ -1324,15 +1324,15 @@
         "run": "m2"
       },
       "baseline": {
-        "steps": 330688,
-        "externs": 69283
+        "steps": 333306,
+        "externs": 69844
       },
       "limits": {
         "steps": 401157,
         "externs": 88495
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above (optimized practice-feedback Scan with cached outline). Regression limit = baseline +30%; absolute ceiling = baseline +50% so repeated reviewed bumps cannot walk away. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 462873,
         "externs": 102110
@@ -1363,15 +1363,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2438,
-        "externs": 514
+        "steps": 2498,
+        "externs": 528
       },
       "limits": {
         "steps": 3170,
         "externs": 669
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 3657,
         "externs": 771
@@ -1402,15 +1402,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 43842,
-        "externs": 8526
+        "steps": 44614,
+        "externs": 8699
       },
       "limits": {
         "steps": 54996,
         "externs": 10581
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 63456,
         "externs": 12209
@@ -1441,18 +1441,18 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 100689,
-        "externs": 19144
+        "steps": 93464,
+        "externs": 17295
       },
       "limits": {
-        "steps": 123582,
-        "externs": 22983
+        "steps": 121504,
+        "externs": 22484
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
-        "steps": 142595,
-        "externs": 26519
+        "steps": 140196,
+        "externs": 25943
       }
     },
     {
@@ -1480,15 +1480,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 89420,
-        "externs": 16734
+        "steps": 86417,
+        "externs": 15950
       },
       "limits": {
         "steps": 106801,
         "externs": 19416
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 123231,
         "externs": 22403
@@ -1519,15 +1519,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 123071,
-        "externs": 24340
+        "steps": 109223,
+        "externs": 20819
       },
       "limits": {
         "steps": 139267,
         "externs": 26666
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 160692,
         "externs": 30768
@@ -1558,15 +1558,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 123134,
-        "externs": 24353
+        "steps": 109286,
+        "externs": 20832
       },
       "limits": {
         "steps": 139349,
         "externs": 26683
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 160787,
         "externs": 30788
@@ -1597,15 +1597,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 146314,
-        "externs": 31046
+        "steps": 133054,
+        "externs": 27657
       },
       "limits": {
         "steps": 168495,
         "externs": 35123
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 194417,
         "externs": 40526
@@ -1636,15 +1636,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 243495,
-        "externs": 50740
+        "steps": 231417,
+        "externs": 47620
       },
       "limits": {
         "steps": 292910,
         "externs": 60284
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 337973,
         "externs": 69558
@@ -1675,15 +1675,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 2438,
-        "externs": 514
+        "steps": 2498,
+        "externs": 528
       },
       "limits": {
         "steps": 3170,
         "externs": 669
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded after the broad-phase / pruned-contour / deferred-metrics optimization (reviewed lowering). Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 3657,
         "externs": 771
@@ -1714,18 +1714,182 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 473915,
-        "externs": 98697
+        "steps": 472622,
+        "externs": 98193
       },
       "limits": {
         "steps": 599317,
         "externs": 124069
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 691520,
         "externs": 143156
+      }
+    },
+    {
+      "id": "contact_window_zone_entry_90fps",
+      "component": "BatContactBehaviour",
+      "function": "OnBatContactPose",
+      "driver": "contact-pose",
+      "description": "Timing window 30 ms set, Ball in the zone but more than the window from the Bat plane: no line point, 1 frame at 90 fps",
+      "params": {
+        "y0": 0.0,
+        "vy": 0.0,
+        "speed": 30.0,
+        "crossSeconds": -0.04,
+        "tilt": 80.0,
+        "zone": true,
+        "fps": 90,
+        "frames": 1,
+        "window": 0.03
+      },
+      "expect": {
+        "contactValid": false,
+        "enteredZone": true,
+        "lineHeld": false
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 49439,
+        "externs": 9701
+      },
+      "limits": {
+        "steps": 63742,
+        "externs": 12498
+      },
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Added with the timing window (line evaluation). Baseline measured on the change that introduces it, on top of the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "absoluteLimits": {
+        "steps": 73549,
+        "externs": 14421
+      }
+    },
+    {
+      "id": "contact_window_reject_width_90fps",
+      "component": "BatContactBehaviour",
+      "function": "OnBatContactPose",
+      "driver": "contact-pose",
+      "description": "Timing window 30 ms, every scan point inside it but the Bat 0.3 m off the line: each point runs the plane tests and none is a candidate, 1 frame at 90 fps",
+      "params": {
+        "y0": 0.3,
+        "vy": 0.0,
+        "speed": 30.0,
+        "crossSeconds": 0.005556,
+        "tilt": 80.0,
+        "zone": true,
+        "fps": 90,
+        "frames": 1,
+        "window": 0.03
+      },
+      "expect": {
+        "contactValid": false,
+        "enteredZone": true,
+        "lineHeld": false
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 132156,
+        "externs": 24530
+      },
+      "limits": {
+        "steps": 169855,
+        "externs": 31471
+      },
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Added with the timing window (line evaluation). Baseline measured on the change that introduces it, on top of the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "absoluteLimits": {
+        "steps": 195987,
+        "externs": 36313
+      }
+    },
+    {
+      "id": "contact_window_early_hit_90fps",
+      "component": "BatContactBehaviour",
+      "function": "OnBatContactPose",
+      "driver": "contact-pose",
+      "description": "Timing window 10 ms, the Bat sweeps through the line 5 ms before the Ball crosses the plane (off the Bat at the crossing): an early line candidate is remembered and confirmed at the crossing, 1 frame at 90 fps",
+      "params": {
+        "y0": 0.0,
+        "vy": 20.0,
+        "speed": 30.0,
+        "crossSeconds": 0.0005,
+        "tilt": 80.0,
+        "zone": true,
+        "fps": 90,
+        "frames": 1,
+        "window": 0.01
+      },
+      "expect": {
+        "contactValid": true,
+        "opportunityEnded": true,
+        "lineContact": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 134901,
+        "externs": 25356
+      },
+      "limits": {
+        "steps": 173678,
+        "externs": 32600
+      },
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Added with the timing window (line evaluation). Baseline measured on the change that introduces it, on top of the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "absoluteLimits": {
+        "steps": 200398,
+        "externs": 37615
+      }
+    },
+    {
+      "id": "contact_window_late_hit_90fps",
+      "component": "BatContactBehaviour",
+      "function": "OnBatContactPose",
+      "driver": "contact-pose",
+      "description": "Timing window 10 ms, the Ball crosses the plane off the Bat and the Bat sweeps through the line after it: the first square late line candidate is the contact, 1 frame at 90 fps",
+      "params": {
+        "y0": 0.0,
+        "vy": 20.0,
+        "speed": 30.0,
+        "crossSeconds": 0.0105,
+        "tilt": 80.0,
+        "zone": true,
+        "fps": 90,
+        "frames": 1,
+        "window": 0.01
+      },
+      "expect": {
+        "contactValid": true,
+        "opportunityEnded": true,
+        "lineContact": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 111786,
+        "externs": 21350
+      },
+      "limits": {
+        "steps": 144011,
+        "externs": 27474
+      },
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Added with the timing window (line evaluation). Baseline measured on the change that introduces it, on top of the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Ball hand-off (ApplyContactResult) is stubbed and excluded. Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "absoluteLimits": {
+        "steps": 166167,
+        "externs": 31701
       }
     },
     {
@@ -1756,8 +1920,8 @@
         "steps": 897,
         "externs": 89
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1035,
         "externs": 102
@@ -1791,8 +1955,8 @@
         "steps": 897,
         "externs": 89
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1035,
         "externs": 102
@@ -1826,8 +1990,8 @@
         "steps": 1194,
         "externs": 164
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1377,
         "externs": 189
@@ -1862,8 +2026,8 @@
         "steps": 1089,
         "externs": 110
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 1256,
         "externs": 126
@@ -1896,8 +2060,8 @@
         "steps": 172,
         "externs": 16
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 198,
         "externs": 18
@@ -1924,15 +2088,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 7411,
-        "externs": 1535
+        "steps": 7467,
+        "externs": 1547
       },
       "limits": {
         "steps": 8556,
         "externs": 1759
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 9872,
         "externs": 2030
@@ -1959,15 +2123,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 7411,
-        "externs": 1535
+        "steps": 7467,
+        "externs": 1547
       },
       "limits": {
         "steps": 8556,
         "externs": 1759
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 9872,
         "externs": 2030
@@ -1994,15 +2158,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 7411,
-        "externs": 1535
+        "steps": 7467,
+        "externs": 1547
       },
       "limits": {
         "steps": 8556,
         "externs": 1759
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 9872,
         "externs": 2030
@@ -2029,15 +2193,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 7584,
-        "externs": 1584
+        "steps": 7640,
+        "externs": 1596
       },
       "limits": {
         "steps": 8781,
         "externs": 1823
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 10131,
         "externs": 2103
@@ -2064,15 +2228,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 7281,
-        "externs": 1503
+        "steps": 7337,
+        "externs": 1515
       },
       "limits": {
         "steps": 8387,
         "externs": 1718
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 9677,
         "externs": 1982
@@ -2099,15 +2263,15 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 7411,
-        "externs": 1535
+        "steps": 7467,
+        "externs": 1547
       },
       "limits": {
         "steps": 8556,
         "externs": 1759
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at the production commit above (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Pickup events are replaced by the Configure/StopMotion calls the controller makes. Re-recorded for Tsukimi 0.10.2 (same harness and scenario, reviewed lowering; see perf/README.md \"Tsukimi 0.10.2 re-record\"). Re-recorded 2026-12-22 at 1e4c9e1 (production changes since 3c46a6e): baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised).",
       "absoluteLimits": {
         "steps": 9872,
         "externs": 2030
@@ -2130,8 +2294,8 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 11895,
-        "externs": 2612
+        "steps": 12671,
+        "externs": 2779
       },
       "limits": {
         "steps": 15464,
@@ -2141,8 +2305,8 @@
         "steps": 17843,
         "externs": 3918
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "match_notify_burst_change_frame",
@@ -2161,8 +2325,8 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 35557,
-        "externs": 7816
+        "steps": 37885,
+        "externs": 8317
       },
       "limits": {
         "steps": 46225,
@@ -2172,8 +2336,8 @@
         "steps": 53336,
         "externs": 11724
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "match_notify_next_frame",
@@ -2190,8 +2354,8 @@
         "run": "m2"
       },
       "baseline": {
-        "steps": 21126,
-        "externs": 5020
+        "steps": 21395,
+        "externs": 5077
       },
       "limits": {
         "steps": 27464,
@@ -2201,8 +2365,8 @@
         "steps": 31689,
         "externs": 7530
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "match_notify_spread_round",
@@ -2222,8 +2386,8 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 60922,
-        "externs": 11464
+        "steps": 73207,
+        "externs": 14488
       },
       "limits": {
         "steps": 79199,
@@ -2233,8 +2397,8 @@
         "steps": 91383,
         "externs": 17196
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "match_notify_burst_deferred_round",
@@ -2254,8 +2418,8 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 82048,
-        "externs": 16484
+        "steps": 94602,
+        "externs": 19565
       },
       "limits": {
         "steps": 106663,
@@ -2265,8 +2429,8 @@
         "steps": 123072,
         "externs": 24726
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "practice_play_start_change_frame",
@@ -2286,8 +2450,8 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 95277,
-        "externs": 20727
+        "steps": 100879,
+        "externs": 21889
       },
       "limits": {
         "steps": 123861,
@@ -2297,8 +2461,8 @@
         "steps": 142916,
         "externs": 31091
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "practice_ruling_change_frame",
@@ -2318,8 +2482,8 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 24631,
-        "externs": 5103
+        "steps": 26067,
+        "externs": 5405
       },
       "limits": {
         "steps": 32021,
@@ -2329,8 +2493,8 @@
         "steps": 36947,
         "externs": 7655
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "practice_ruling_burst_change_frame",
@@ -2350,8 +2514,8 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 72402,
-        "externs": 15008
+        "steps": 76564,
+        "externs": 15884
       },
       "limits": {
         "steps": 94123,
@@ -2361,8 +2525,8 @@
         "steps": 108603,
         "externs": 22512
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "practice_ruling_next_frame",
@@ -2378,8 +2542,8 @@
         "run": "m4"
       },
       "baseline": {
-        "steps": 20060,
-        "externs": 4773
+        "steps": 20301,
+        "externs": 4824
       },
       "limits": {
         "steps": 26078,
@@ -2389,8 +2553,8 @@
         "steps": 30090,
         "externs": 7160
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "practice_ruling_spread_round",
@@ -2410,8 +2574,8 @@
         "run": "m5"
       },
       "baseline": {
-        "steps": 49816,
-        "externs": 10654
+        "steps": 59263,
+        "externs": 12954
       },
       "limits": {
         "steps": 64761,
@@ -2421,8 +2585,8 @@
         "steps": 74724,
         "externs": 15981
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "engine_batted_double_play_pass",
@@ -2439,8 +2603,8 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 52603,
-        "externs": 5548
+        "steps": 52783,
+        "externs": 5568
       },
       "limits": {
         "steps": 68384,
@@ -2450,8 +2614,8 @@
         "steps": 78905,
         "externs": 8322
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     },
     {
       "id": "engine_batted_idle_pass",
@@ -2468,8 +2632,8 @@
         "run": "m2"
       },
       "baseline": {
-        "steps": 6444,
-        "externs": 829
+        "steps": 6497,
+        "externs": 839
       },
       "limits": {
         "steps": 8378,
@@ -2479,8 +2643,8 @@
         "steps": 9666,
         "externs": 1244
       },
-      "baselineCommit": "1e4c9e17667e6154c522e17f0b8a9a3460265ffe",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md)."
+      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
+      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
     }
   ]
 }

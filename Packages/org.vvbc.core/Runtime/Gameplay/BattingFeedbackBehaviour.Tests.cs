@@ -4,6 +4,15 @@ using UnityEngine;
 public partial class BattingFeedbackBehaviour
 {
     [TsukimiTest]
+    public void TimingOffsetIsShownOnlyForAContactOfTheTimingWindow()
+    {
+        Assert.AreEqual("", TimingOffsetText(0f), "a plane-crossing contact");
+        Assert.AreEqual("  +8 ms early", TimingOffsetText(0.008f));
+        Assert.AreEqual("  -12 ms late", TimingOffsetText(-0.012f));
+        Assert.AreEqual("", TimingOffsetText(float.NaN));
+    }
+
+    [TsukimiTest]
     public void YawUsesHorizontalProjectionAndColorIsSymmetric()
     {
         Vector3 axis = new Vector3(Mathf.Cos(15f * Mathf.Deg2Rad), 0f, Mathf.Sin(15f * Mathf.Deg2Rad));

@@ -107,6 +107,48 @@ public static class BattingAssist
         return Mathf.Clamp01((absY - normalHalfWidth) / (effectiveHalfWidth - normalHalfWidth));
     }
 
+    // ---- Timing window (bat-contact.md, line evaluation) ----
+
+    // Seconds until the Ball centre reaches the Bat plane along its velocity: planeValue is the
+    // Ball's signed distance from the plane, closingSpeed its velocity along the plane normal.
+    // Positive: the Ball has not arrived (an early swing); negative: it has passed (late); 0 at
+    // the plane crossing. NaN when the Ball does not move through the plane.
+    public static float LineOffset(float planeValue, float closingSpeed)
+    {
+        if (!BatGeometry.Finite(planeValue) || !BatGeometry.Finite(closingSpeed) || closingSpeed < 0.1f) return float.NaN;
+        return -planeValue / closingSpeed;
+    }
+
+    // A line candidate's offset: inside the window and not the plane crossing itself.
+    public static bool InsideWindow(float offset, float window)
+    {
+        return window > 0f && offset != 0f && offset <= window && offset >= -window;
+    }
+
+    // Whether the Bat yaw is within squareDegrees of perpendicular to the batting direction.
+    public static bool IsSquare(float sine, float squareDegrees)
+    {
+        return BatGeometry.Finite(sine) && Mathf.Abs(sine) <= Mathf.Sin(squareDegrees * Mathf.Deg2Rad);
+    }
+
+    // Whether a later candidate replaces the remembered one: the first square candidate stays;
+    // before one, a square candidate or a squarer one (smaller |sine|) replaces it.
+    public static bool ReplacesCandidate(bool held, bool heldSquare, float heldAbsSine, bool square, float absSine)
+    {
+        if (!BatGeometry.Finite(absSine)) return false;
+        if (!held) return true;
+        if (heldSquare) return false;
+        return square || absSine < heldAbsSine;
+    }
+
+    // Whether the remembered candidate is decided at a scan point with this offset: the Ball
+    // has passed the Bat plane and either the candidate is square (nothing later can replace
+    // it) or the window is over.
+    public static bool DecidesHeld(bool held, bool heldSquare, float offset, float window)
+    {
+        return held && offset < 0f && (heldSquare || offset < -window);
+    }
+
     // power already includes the existing hand-history cap.
     public static float BuntPower(float power, float buntPowerCap, bool pulled)
     {

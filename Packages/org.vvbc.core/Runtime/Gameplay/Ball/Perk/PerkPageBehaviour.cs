@@ -669,6 +669,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         int early = perks.GetStatState(PerkCatalog.AbilityTimingEarly);
         text += "\nTiming yaw: early " + YawText(perks, PerkCatalog.AbilityTimingEarly) + ", late " + YawText(perks, PerkCatalog.AbilityTimingLate)
             + (early == PlayerPerkBehaviour.StatApplied ? "" : " - not reported (no Bat)");
+        text += "\nTiming window: " + perks.GetValueOrStandard(PerkCatalog.AbilityTimingWindow).ToString("F0") + " ms each side of the plane crossing";
         return text;
     }
 

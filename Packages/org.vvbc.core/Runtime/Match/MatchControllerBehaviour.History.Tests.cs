@@ -24,6 +24,7 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(PlayRules.ResultApplied, ApplyRulingAt(playId, 7, 1, 101.0, PlayRules.JudgeBall, 0, 0, true, 101.0));
         Mimic.Deliver();
         Mimic.Become(other);
+        HoldRosterSweepForTest();
         roster = null;
         Mimic.Leave(owner);
         Assert.IsTrue(IsLive(), "resumed");
@@ -238,6 +239,7 @@ public partial class MatchControllerBehaviour
         Mimic.Become(other);
         Assert.AreEqual(1, GetHistoryPlayCount(), "the last committed play");
         Assert.AreEqual(3, GetHistoryEntryCount(0));
+        HoldRosterSweepForTest();
         roster = null;
         Mimic.Leave(owner);
         Assert.IsTrue(IsMatchReady());

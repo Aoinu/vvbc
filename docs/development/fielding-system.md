@@ -391,8 +391,7 @@ owner seen before an unseen intermediate owner would be taken as the source.
 A catcher can catch a pitch on its own client before the batter's Hit of that pitch reaches it, and
 then win ownership. Ownership alone would let that catch replace the hit everywhere. A Possession
 or Throw therefore carries whether it continues a catch (or pickup) of the pitch flight itself (the
-pitch, or a throw of a ball caught from it) in the float that Hit and Pitch use for strength and
-wake (`FromPitchFlag`); no synced field was added.
+pitch, or a throw of a ball caught from it) in the [catch code](#the-catch-code).
 
 The order of a Hit and a catch of the same pitch is where they happened along the pitch's path, not
 their server-time stamps: a hand pitch is shown on each client later by that client's view of the
@@ -450,9 +449,15 @@ throw). So:
   values), so it is accepted without starting the flight or its contact sound again;
 - a client that saw itself as the owner when the event arrived and still does
   `HitOwnerCheckSeconds` (0.3 s) later answers the batter with one event (`HitAnswer`). In ordinary
-  play the batter's ownership has arrived by then and nothing is sent. On `split` the batter
-  requests the ball again, even though it already sees itself as the owner, and sends its Hit again
-  (`RepairHitOwnership`, bounded like a conflict republish); this works with diagnostics off;
+  play the batter's ownership has arrived by then and nothing is sent. On `split` a batter that sees
+  itself as the owner hands its view of the ball to the answering player, which has published the Hit
+  as its own state (asking for the ball again had no effect there, issue #60); otherwise it requests
+  the ball and sends its Hit again (`RepairHitOwnership`, bounded like a conflict republish). This
+  works with diagnostics off;
+- a Hit struck within `RetakeDelaySeconds` of another player's transfer waits for its ownership
+  request ([ball network](ball-network-prototype.md#diagnostics)), not for its event. When the owner's
+  copy of that Hit arrives first, it is accepted without a request and without starting the flight
+  again;
 - **a Hit that does not arrive within `HitAcceptSeconds` (2 s) of its contact is discarded.** A Hit
   event older than that is not applied; a Hit snapshot that reaches a client showing a catch of that
   pitch (or what followed it) later than that does not replace it, and the publisher of the
@@ -466,8 +471,7 @@ throw). So:
   ([server time](server-time.md)); a snapshot handled without a reception clock, and a late Hit
   that meets no catch of its pitch, are not discarded.
 
-The split itself can only be confirmed on devices (it is not known whether a client that already
-sees itself as the owner sends a real ownership request); the simulation covers the batter's
+The split itself can only be confirmed on devices; the simulation covers the batter's
 snapshots never arriving ([simulation](clientsim-simulation.md), `F5_Catcher_HitSnapshotLost_*`).
 
 **The catcher's own catch waits for a new owner's state (issue #14).** VRChat drops what other
@@ -480,6 +484,10 @@ published: the catcher sees the ball in the glove, nobody else sees a catch, and
 it. The wait ends when
 
 - a Hit of that pitch arrives: the catch is cancelled and the batted ball shown (`YieldToHit`);
+- that owner's own catch of the same pitch (or its throw) arrives, even while it is itself held back
+  here: the player who published first keeps the ball. The catch is given up without a request, and
+  the ball stays in this glove until the other catch is shown (issue #60: requesting it at the end of
+  the wait, moments after the transfer, split the views of the owner);
 - any other state of that owner is accepted: the catch is requested and contested as usual;
 - `OwnPitchCatchHoldSeconds` (0.75 s) pass: the catch is requested and published.
 
@@ -498,6 +506,33 @@ capsule meets at once). Throws, batted balls and any other flight are caught ins
 anywhere else. A pitch below, above or wide of the box (in the dirt, for example) cannot be hit and
 is caught as usual. The rule holds on every lane, bullpens included. The main plate's zone ends
 0.70 m behind the plate's rear tip, so the catcher receives the pitch behind that.
+
+### The catch code
+
+A Possession or Throw carries how its publisher came to the ball in the float that Hit and Pitch use
+for strength and wake (`CatchCode`; no synced field was added):
+
+| Code | Meaning |
+|---|---|
+| 0 | neither of the below |
+| 1 | from the pitch flight itself, not on the ground before |
+| 2 | from the pitch flight itself, after it had touched the ground |
+| 3 | any other ball, after it had touched the ground |
+
+"Touched the ground" is what the publisher's own flight showed when the ball was taken (glove, hand or
+AI actor). It stays with the ball from the glove to the hand and into the throw, and is cleared by a
+recall, a departed holder, a rejected pickup, a hit that replaces the catch and every pitch or hit.
+The umpire reads it for third strikes and foul tips only
+([automatic-umpire.md](automatic-umpire.md#third-strike)).
+
+### A hit that starts inside a glove
+
+The contact point can lie inside the catcher's catch capsule (issue #69: a fair or foul ball was
+caught at flight time 0 on the catcher's client). A batted ball that starts inside this client's
+capsule is caught there only when it moves toward the capsule's axis (a foul tip); one that moves away
+is not caught, neither in the catch-up nor in the free flight, before it has left the capsule once
+(`FieldingMath.LeavingCapsule`, `_leavingFlight`). It holds for every fielder's glove. AI actors catch
+by their own reach and are not covered.
 
 ### Catches during network catch-up
 

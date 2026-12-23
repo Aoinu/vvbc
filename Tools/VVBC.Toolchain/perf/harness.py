@@ -126,7 +126,7 @@ RULES = [
     rule('Contact zone transform', 'contactZone.InverseTransformPoint(position)',
          'PerfUnity.InverseTransformPoint(perfZoneCenter, position)', 1, files=['BatContactBehaviour.cs']),
     rule('Contact Ball hand-off (ApplyContactResult)',
-         'flight.ApplyContactResult(_sequence, time, _ballPosition, _ballVelocity, _ballSpin,\n            result.linearVelocity, result.angularVelocity, batterId, strength, bunt)',
+         'flight.ApplyContactResult(_sequence, _handoffTime, _handoffPosition, _handoffVelocity, _handoffSpin,\n            result.linearVelocity, result.angularVelocity, batterId, strength, bunt)',
          'PerfUnity.HandOff(batterId, strength)', 1, files=['BatContactBehaviour.cs']),
     rule('Contact bat effects lookup', 'BatBehaviour bat = motion.GetComponentInParent<BatBehaviour>();', 'BatBehaviour bat = null;', 1,
          files=['BatContactBehaviour.cs']),
@@ -165,6 +165,17 @@ RULES = [
     # one under test (the practice scenarios are driven from the controller).
     rule('Practice publish send', '        RequestSerialization();\n        NotifyChanged();', '        NotifyChanged();', 1,
          files=['PracticeGameStateBehaviour.cs']),
+    # Delayed sends of the change listeners (Tsukimi 0.11.0): the runner refuses one inside a Behaviour
+    # other than the one under test. Each only queues work for a later frame, which no scenario measures.
+    rule('Receiver delayed send', '            SendCustomEventDelayedSeconds(nameof(_SendPending), 0.05f);\n', '', 1,
+         files=['MatchEventReceiverBehaviour.cs']),
+    rule('Log sync delayed send (play end)', '        SendCustomEventDelayedSeconds(nameof(_Flush), 0.05f);\n', '', 1,
+         files=['PlayEventLogSyncBehaviour.cs']),
+    rule('Log sync delayed send (dirty)',
+         '        SendCustomEventDelayedSeconds(nameof(_Flush), Mathf.Max(0.05f, SendWait(now)));\n', '', 1,
+         files=['PlayEventLogSyncBehaviour.cs']),
+    rule('Tag detector delayed poll', '        SendCustomEventDelayedSeconds(nameof(_Poll), 0.05f);\n', '', 1,
+         files=['TagContactDetectorBehaviour.cs']),
     # Ball collider / contact zone Transform (feedback).
     rule('Feedback ball collider presence', 'flight.ballCollider != null', 'flight.perfBallRadius > 0f', 1,
          files=['BattingFeedbackBehaviour.Scan.cs']),

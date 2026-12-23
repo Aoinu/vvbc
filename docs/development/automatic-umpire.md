@@ -300,8 +300,8 @@ pitch or the player) and kept for diagnostics and the simulation (the newest `Ma
 | `NoCrossing` | no plate crossing found, no swing | ball |
 | `PitchNotAccepted` | the state takes no pitch (not live, a batter-runner on the way, the half over) | dropped |
 | `PitchOverlap` | the next pitch was released before this one was called | dropped (never called late) |
-| `ThirdStrikeUnknown` | strike three, neither a catch nor a ground contact within `thirdStrikeWaitSeconds` (3) | not caught (`JudgeThirdStrikeUncaught`) |
-| `CatchGroundOrder` | a catch (of the pitch or the batted ball) and the ground contact within the tolerance | caught |
+| `ThirdStrikeUnknown` | strike three, neither a catch nor a ground contact within `thirdStrikeWaitSeconds` (2) of the strike | not caught (`JudgeThirdStrikeUncaught`) |
+| `CatchGroundOrder` | a catch of the batted ball and the ground contact within the tolerance | caught |
 | `GroundUnknown` | a catch, the ground contact before it not known (the flight not seen from its start here) | caught |
 | `HitMismatch` | the ball's hit names another batter than the one at the plate | the batted ball goes on as the plate appearance's |
 | `FairFoulUnknown` | fair / foul undecided after `battedBallTimeoutSeconds` (15), or no field geometry | where the ball was last seen (fair ground: fair, else foul); no geometry: foul |
@@ -317,7 +317,7 @@ pitch or the player) and kept for diagnostics and the simulation (the newest `Ma
 | `RulingRefused` | the rules refuse the ruling | dropped |
 
 A third strike still waiting for its catch when the next pitch is released is settled at once from
-what is known (a catch not known to be after the ground: caught; else not caught), so it never
+what is known (the catcher's catch before the ground: caught; else not caught), so it never
 blocks the pitches after it.
 
 ### Pitch call
@@ -344,16 +344,35 @@ pass reliably, so it stays the umpire's (`JudgeHitByPitch` by hand).
 
 ### Third strike
 
-After the call made strike three (`PendingStrikeout`): caught (the catcher's possession of the
-pitch, unless this client saw the pitch touch the ground before it, see
-[Ground contact of a flight](#ground-contact-of-a-flight)) → `JudgeStrikeoutCaught`, also when the
-ground contact is unknown or within the tolerance of the catch (defaults `GroundUnknown`,
-`CatchGroundOrder`); bounced before the plate, or the ground first → `JudgeThirdStrikeUncaught`
-(`PlayRules`: out with 1B occupied and fewer than two out, else the batter-runner, forces apply —
-the uncaught-third-strike force play then runs like any force); neither a catch nor a ground
-contact within `thirdStrikeWaitSeconds` (3) → `JudgeThirdStrikeUncaught` (default
-`ThirdStrikeUnknown`). The next pitch released first settles it at once. A foul tip caught for
-strike three resolves the same way.
+After the call made strike three (`PendingStrikeout`) the **catcher's own client** says whether the
+pitch was caught or had touched the ground (issue #68, 2026-12-22). A hand pitch is shown on each
+client later by that client's view of the pitcher's avatar, while a pitcher who is the MatchManager
+Owner sees it with no delay: this client's ground contact and the catcher's catch lie on two time
+lines and are never ordered against each other. The Ball publishes with every Possession and Throw
+whether the ball had touched the ground when its publisher took it
+([catch code](fielding-system.md#the-catch-code)); the history keeps it as `HistoryCatch`. The first
+row that holds decides:
+
+| Facts | Ruling |
+|---|---|
+| the pitch was ruled a foul tip | `JudgeStrikeoutCaught`, whatever the pitch had touched before the bat (a foul tip is a catch) |
+| the batter's result: bounced before the plate | `JudgeThirdStrikeUncaught` |
+| the catcher's first hold of the pitch, not after the ground | `JudgeStrikeoutCaught`, whatever ground contact this client saw |
+| … after the ground | `JudgeThirdStrikeUncaught` |
+| no hold of the catcher yet | wait until `thirdStrikeWaitSeconds` (2) after the strike |
+| … then, or the next pitch released: this client saw the pitch touch the ground | `JudgeThirdStrikeUncaught` |
+| … then, or the next pitch released: nothing seen | `JudgeThirdStrikeUncaught` (default `ThirdStrikeUnknown`) |
+
+`JudgeThirdStrikeUncaught` is `PlayRules`' matter: out with 1B occupied and fewer than two out, else
+the batter-runner, forces apply — the uncaught-third-strike force play then runs like any force. With
+no catcher in the roster nobody is waited for: this client's ground contact decides at once. When the
+Possession of the catch never reached this client (the next state overwrote it), the catcher's own
+Throw of the ball caught from the pitch stands for it, at the strike's time (not for an AI catcher,
+whose host publishes the throw). A catch that arrives after the wait changes nothing; the umpire
+corrects by hand.
+
+Each ruling is logged as `umpire.thirdStrike` with what decided it (`basis`) and the times it had; a
+catch arriving after the wait is logged with the basis `lateCatch` / `lateBounce`.
 
 ### Fair / foul
 
@@ -367,7 +386,7 @@ contacts from the ball, samples every `trackIntervalSeconds` 0.05 only until dec
 | the ball's hit names another batter than the one at the plate | goes on as the plate appearance's batted ball (default `HitMismatch`; a batting-order mistake is an appeal, ruled by hand) |
 | caught, not seen touching the ground before (above) | `JudgeCatch` (fly out, fair or foul; a catch beats the foul dead ball) |
 | caught, the ground contact before it not known | `JudgeCatch` (default `GroundUnknown`: a contact that was not observed did not happen) |
-| … by the catcher within `foulTipMaxSeconds` (0.3) and `foulTipMaxDistance` (3 m) of home | `JudgeFoulTip` |
+| … by the catcher within `foulTipMaxSeconds` (0.3) and `foulTipMaxDistance` (3 m) of home | `JudgeFoulTip`, unless the catcher's own client saw the ball touch the ground first (`HistoryCatch`, issue #69): then it was fielded after a bounce, and the touch decides fair / foul. Other catches do not use that code |
 | catch and ground within tolerance | `JudgeCatch` (default `CatchGroundOrder`) |
 | first landing past first / third base | by the landing point* |
 | touches a fence, wall or net (anything but the ground) while open | by where it touched*: over foul ground foul there; over fair ground past first / third base fair; over fair ground before the bases nothing |

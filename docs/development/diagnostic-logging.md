@@ -104,6 +104,7 @@
 | `umpire.default` / `umpire.dropped` | 観測できなかった・前後を決められなかった場面を既定の判定で裁いたとき（default）、適用できない判定や投球を捨てたとき（dropped）。プレーごとに同じ内容は 1 回 | `note`（`NoPitchResult`、`SwingUnknown`、`RulingRefused` など）、`code`、`play`、`t`、投球（`pitcher`、`pitch`）または対象のプレイヤー。既定の判定の一覧は [automatic-umpire.md](automatic-umpire.md#default-rulings) |
 | `umpire.tag` | タッグを 1 件判定するごと（issue #32） | `play`、`fielder`、`runner`、`t`（判定に使った時刻。人のタッグは「実際の時刻 − 表示の遅れ」と捕球時刻の遅いほう）、`raw`（タッグの実際の時刻）、`delay_ms`（野手のクライアントが測った走者の表示の遅れ。0 以下は未計測）、`near`（直近の `touch` / `leave`）と `base`、`gap`（その触塁・離塁と `t` の時間差。負は `t` より前）、`ruling`（判定コード。0 は判定なし）、`result`（`out` / `safe`）。セーフのときだけ `late`（走者の判定が確定した後に届いた）、`unknown`（触塁が不明だった塁と理由 `塁:番号`。1 = イベントか触塁ビットの欠落、2 = プレー開始前、3 = 保持ログより前、4 = 開始時の状態と矛盾、5 = 状態が分からない、6 = 現在の触塁ビットと矛盾）と `log`（保持ログの件数） |
 | `umpire.passing` | 前の走者を追い越す位置の触塁を無視したとき（アウトにはしない。手動判定の根拠にする） | `runner`、`from`（いまの塁）、`touched`（触れた塁）、`ahead`（前の走者）、`aheadBase`、`play`、`t` |
+| `umpire.thirdStrike` | 2026-12-22 追加（常時、issue #68）。第 3 ストライクの捕球 / 振り逃げを決めたとき。待ち時間のあとに捕手の捕球が届いたときも 1 行（判定は変えない） | `basis`（`catcherCatch` 捕手の捕球 / `catcherBounce` 捕手側でバウンド後 / `ownerGround` 捕球が届かず Owner 側の接地 / `timeout` どちらも無し / `bouncedBeforePlate` / `foulTip` / `lateCatch`・`lateBounce` 判定後に届いた）、`pitcher`、`pitch`、`play`、`strike`、`catch`（捕球のみ届かず送球で代用したときは `throw`）、`ownerGround`。`catch` と `ownerGround` は別のクライアントの時刻なので前後を比べない |
 | `umpire.fairFoul` | 2026-12-19 追加（常時）。打球のフェア / ファウルを決めたとき（野手のタッチが決定を置き換えたときも、もう 1 行） | `decision`（`fair` / `foul`）、`basis`（`landing` 塁より先の落下 / `bag` 一・三塁ベース / `pass` 塁の通過 / `settle` 静止 / `earlyFoul` / `fence` フェンス等 / `touch` 野手のタッチ / `timeout`）、`x` `y` `z`（決めた点）、`t`、`pitcher`、`pitch`。[フェア/ファウルマーカー](fair-foul-markers.md)と突き合わせる。場外とノーバウンド捕球は `umpire.ruling` |
 | `events.accept`（`BaseTouchEnter` / `BaseTouchExit`） | 受け付けた触塁・離塁のすべて | `source`（プレイヤー）、`base`、`t`（事象の時刻）、`play`、`seq`。触塁の順序をログから復元できる |
 | `umpire.timeout` | 待ち時間切れで判断を打ち切ったとき | 何を待っていたか（投球結果、打球の確定、着地…）、経過時間 |
@@ -162,6 +163,7 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 `capReason` に理由（`oneHand` 片手、`wrist` 手首、`push` 押し出し、`spike` トラッキングの跳び）を書き、上限なしは
 `none`。`capped` は `cap` が `raw` より小さく実際に下げた場合 1。`bunt`、`buntCap`、`pulled` はバント、`final` は
 最終パワー、`quality` はコンタクトクオリティー、`nx / ny` は接触位置の正規化座標、`band` は Contact Range の弱い帯の割合、
+`tauMs` は Timing Tolerance の許容時間で成立した接触のずれ（ms、正は早振り、負は振り遅れ、面を横切る点での接触は 0）、
 `hands` は保持していた手（左 1、右 2）、`extrapolated` は外挿した履歴（バット 1、ボール 2）。打球は `exitKmh`（初速 km/h）、
 `launchDeg`（打ち出し角）、`exit`（ワールドの速度、0.01 m/s）、`spinRpm`。
 
@@ -204,6 +206,7 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 | `ball.conflict` | 打球と捕球が競合したとき（打球に譲る / 捕球を無視 / 打球を拒否） | どちらを採用し、なぜか |
 | `ball.ownerView` | 実装済み（2026-12-11、Ball の `networkDiagnostics` が有効なときだけ）。他クライアントが 10 秒ごとに送る「自分が見ている Owner と最新 sequence」を受け取り、自分の認識と食い違ったとき（warning） | `finding`（`split`: Owner の認識が違う / `behind`: 相手のほうが新しい sequence を見ていて、こちらは 3 秒以上受信がなく、さらに 3 秒後に見直してもその sequence が届いていない（#59: 相手は送信直前の sequence を申告するので、申告が先に届くだけの場合は記録しない））、ボール名、自分の `owner` と `seen`、相手 `by` の `byOwner` と `bySeen`、受理状態、最後の受信からの秒数。移転直後の 1 行は移転の途中でも出る。繰り返し出るなら所有権認識の分裂（[ball network](ball-network-prototype.md#diagnostics)） |
 | `ball.recall` | 実装済み（2026-12-18、常時）。ほかのプレイヤーがボールを Recall（審判の Ball to P、マウンドの Recall Ball）したと知らされたクライアント（`RecallOwner` の受信時） | ボール名、`by`（Recall したプレイヤー）、`ownerBefore`（受信時点で自分が見ていた Owner。`by` と違えば自分の Owner 認識を `by` に向け直した）、`dropped`（自分の未送信の操作や保持を捨てたか）、受理状態。所有権認識の分裂（#60）からの手動復旧の記録（[ball network](ball-network-prototype.md#diagnostics)） |
+| `ball.ownerStall` | 実装済み（2026-12-23、常時、warning）。自分がボールの Owner だと認識していて送信を要求したのに、1 秒後も `OnPreSerialization` が来ていないとき（通常は最大 0.21 秒、分裂時は約 2 秒以上） | ボール名、`owner`、`seq`、`kind`（受理状態）、`lastOther`（最後に Owner と見た他プレイヤー）、`recent`（他プレイヤーへの移転を知ってから 0.15 秒以内に送信を要求したか）、`cause`（最後の他プレイヤーへの移転より後に、自分がボールを要求した経路。`pending` / `pendingDelayed` / `check` / `reassert`、VRCPickup や Recall などは `none`）。所有権認識の分裂（#60）の候補を示すだけで、混雑でも出る（[ball network](ball-network-prototype.md#diagnostics)） |
 
 ### 3.9 打席（`batterbox`、全クライアント）
 

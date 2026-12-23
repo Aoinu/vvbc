@@ -114,4 +114,17 @@ public partial class AiActorBehaviour
         slot = -1;
         Assert.AreEqual(-1, GloveRole());
     }
+
+    [TsukimiTest]
+    public void TheBodyStandsUntilItsPlansStartAndRunsFromThenOn()
+    {
+        _length = 10f;
+        Assert.IsFalse(OnTheRun(-0.45f, 0f), "the reaction time: no running animation, no turn toward the run");
+        Assert.IsFalse(OnTheRun(-0.01f, 0f));
+        Assert.IsTrue(OnTheRun(0f, 0f), "the first step");
+        Assert.IsTrue(OnTheRun(1f, 4.5f));
+        Assert.IsFalse(OnTheRun(3f, 10f), "it arrived");
+        _length = 0f;
+        Assert.IsFalse(OnTheRun(1f, 0f), "nowhere to go");
+    }
 }

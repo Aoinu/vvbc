@@ -168,6 +168,16 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     [HideInInspector] public Vector3 resultBatPosition, resultBallPosition;
     [HideInInspector] public Quaternion resultBatRotation;
     [HideInInspector] public float timingYaw;
+    // Timing window offset of the contact (s; positive early, 0 at a plane crossing).
+    private float _timingOffset;
+
+    // " +8 ms early" for a contact the timing window gave, "" for a plane-crossing contact.
+    public static string TimingOffsetText(float seconds)
+    {
+        if (seconds == 0f || float.IsNaN(seconds)) return "";
+        float ms = seconds * 1000f;
+        return "  " + (ms > 0f ? "+" : "") + ms.ToString("F0") + " ms " + (ms > 0f ? "early" : "late");
+    }
     // A result the panel has not been told of yet. It is told at the start of the next Update, so
     // no large method (OnContactConfirmed, Scan) holds the call: a call into another Behaviour saves
     // every local of the method that makes it.
@@ -412,6 +422,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         _planeX = contact.snapshotPlaneX; _planeY = contact.snapshotPlaneY;
         _normalizedX = contact.snapshotNormalizedX; _normalizedY = contact.snapshotNormalizedY; _quality = contact.contactQuality;
         timingYaw = TimingYaw(contact.snapshotX, contact.CenterDirection());
+        _timingOffset = contact.snapshotTimingOffset;
         _resultVelocity = contact.resultVelocity; _resultSpin = contact.resultSpin;
         _trailReady = false; _trailCount = 0; contact.feedbackTrailActive = true;
         _feedbackMotion = contact.motion;
@@ -544,7 +555,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
             ? "X " + (_planeX * 100f).ToString("F1") + " cm  Y " + (_planeY * 100f).ToString("F1") + " cm" : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactNormalized] = resultIsContact
             ? "X " + FormatNormalizedX(_normalizedX) + "  Y " + _normalizedY.ToString("F2") : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotTiming] = resultIsContact ? timingYaw.ToString("F1") + "°" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotTiming] = resultIsContact ? timingYaw.ToString("F1") + "°" + TimingOffsetText(_timingOffset) : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotContactTime] = resultIsContact ? _time.ToString("F3") + " s" : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotClosest] = resultIsContact ? none : (_distance * 100f).ToString("F1") + " cm";
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerRaw] = resultIsContact ? (_rawPower * 100f).ToString("F1") + "%" : none;
