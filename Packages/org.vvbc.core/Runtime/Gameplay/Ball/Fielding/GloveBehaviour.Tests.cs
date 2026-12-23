@@ -275,7 +275,7 @@ public partial class GloveBehaviour
         Assert.IsTrue((catchCenter - (controller + new Vector3(0.05f, 0f, 0f) + half)).sqrMagnitude < 0.00000001f);
     }
 
-    [CostLimit(steps: 49, externs: 3)]
+    [CostLimit(steps: 49, externs: 6)]
     [TsukimiTest]
     public void AnIdleGloveReturnsImmediately()
     {

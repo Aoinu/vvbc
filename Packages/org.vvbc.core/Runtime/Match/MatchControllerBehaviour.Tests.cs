@@ -694,6 +694,13 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(MatchRules.PhaseNotStarted, GetPhase());
     }
 
+    // The roster answers a leaving player with a delayed sweep, which the runner refuses inside another
+    // Behaviour (Tsukimi 0.11.0). With a sweep already scheduled on this client it sends none.
+    private void HoldRosterSweepForTest()
+    {
+        roster.SetProgramVariable("_sweepScheduled", true);
+    }
+
     [TsukimiTest]
     public void OwnerLeavingDuringLivePlayResumesOnTheNewOwner()
     {
@@ -705,6 +712,7 @@ public partial class MatchControllerBehaviour
         RulingForTest(PlayRules.JudgeBall);
         Mimic.Deliver();
         Mimic.Become(other);
+        HoldRosterSweepForTest();
         roster = null;   // fields are per client
         int playId = GetPlayId();
         Mimic.Leave(owner);
