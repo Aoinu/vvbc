@@ -7,7 +7,9 @@
 // _Mode 0, fit volume: the VRChat camera (photo / stream camera, any camera mode) while it is
 //   inside this renderer's unit cube (the transform is the volume). Only the camera that sits at
 //   _VRChatPhotoCameraPos draws it, so the player's own view and other cameras do not.
-// _Mode 1, desktop full screen: the desktop screen camera (_VRChatScreenCameraPos), not in VR.
+// _Mode 1, desktop full screen: every camera that draws the renderer's layer. The renderer sits on
+//   PlayerLocal, which the player's own camera draws and the broadcast cameras do not, and the
+//   controller enables it only while a desktop player stands in the fit volume.
 // Never in mirrors.
 Shader "VVBC/Broadcast Fit"
 {
@@ -49,10 +51,8 @@ Shader "VVBC/Broadcast Fit"
             float _Mode;
 
             // VRChat globals.
-            float _VRChatCameraMode;
             float _VRChatMirrorMode;
             float3 _VRChatPhotoCameraPos;
-            float3 _VRChatScreenCameraPos;
 
             // The camera now rendering is the one at `position` (within 5 cm).
             static const float SameCamera = 0.05;
@@ -80,7 +80,7 @@ Shader "VVBC/Broadcast Fit"
                     bool inside = all(abs(local) <= 0.5);
                     return inside && distance(_WorldSpaceCameraPos, _VRChatPhotoCameraPos) < SameCamera;
                 }
-                return _VRChatCameraMode == 0 && distance(_WorldSpaceCameraPos, _VRChatScreenCameraPos) < SameCamera;
+                return true;
             }
 
             v2f vert(appdata v)

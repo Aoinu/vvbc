@@ -106,4 +106,24 @@ public partial class BroadcastDirectorBehaviour
         Assert.IsFalse(BroadcastRules.InsideUnitBox(new Vector3(0f, 0.51f, 0f)));
         Assert.IsFalse(BroadcastRules.InsideUnitBox(new Vector3(0f, 0f, -0.6f)));
     }
+
+    [TsukimiTest]
+    public void TheFeedFillsTheScreenOfADesktopPlayerInTheVolume()
+    {
+        Vector3 inside = new Vector3(0.2f, -0.06f, 0.4f);
+        Assert.IsTrue(BroadcastRules.FillsScreen(false, false, inside));
+        Assert.IsFalse(BroadcastRules.FillsScreen(true, false, inside));
+        Assert.IsFalse(BroadcastRules.FillsScreen(false, true, inside));
+        Assert.IsFalse(BroadcastRules.FillsScreen(false, false, new Vector3(0.6f, -0.06f, 0f)));
+    }
+
+    // The volume stands 0.3 m above the floor and is 1.6 m high (BroadcastBuilder.VolumeSize).
+    [TsukimiTest]
+    public void ThePointAboveTheFeetIsInsideTheRaisedVolume()
+    {
+        float feet = -(0.3f + 0.8f) / 1.6f;
+        float lifted = (BroadcastRules.ViewerLift - 0.3f - 0.8f) / 1.6f;
+        Assert.IsFalse(BroadcastRules.InsideUnitBox(new Vector3(0f, feet, 0f)));
+        Assert.IsTrue(BroadcastRules.InsideUnitBox(new Vector3(0f, lifted, 0f)));
+    }
 }

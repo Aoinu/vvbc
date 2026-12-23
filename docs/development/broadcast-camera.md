@@ -16,7 +16,7 @@ screen, from where OBS or any other tool records or streams it.
 | R2 | Camera positions and shots modelled on NPB broadcasts (MLB conventions where NPB sources are silent), as complete as practical. |
 | R3 | Score bug (inning, score, B-S-O, runners, pitch count) and batter caption (batting order, position, name). Player display names shown; caption text English only, names in any script. Replay: not in v1. |
 | R4 | Usable by participating and non-participating players. **Off by default with zero runtime cost**; a streamer starts it, and it runs only on that client (local, no sync). |
-| R5 | Fit shader: a VRChat camera placed inside a designated volume shows the feed filling its frame, in every camera mode. On desktop, an additional mode fills the normal screen. |
+| R5 | Fit shader: a VRChat camera placed inside a designated volume shows the feed filling its frame, in every camera mode. On desktop, the feed also fills the normal screen while the player stands in that volume (2026-12-23, [Desktop full-screen](#desktop-full-screen)). |
 | R6 | 1920×1080 default; selectable 4K / 1080p / 720p; the RenderTexture is created dynamically (none while off). |
 | R7 | Audio: a hidden streaming room under the mound; the streamer's listener stays there (or the VRChat camera's *Audio from Camera*). Participating streamers fix their VRChat camera in the room and use *Audio from Camera* (D1). |
 | R8 | UI, menus, batting result panel, practice markers and switches never appear in the feed. |
@@ -79,7 +79,7 @@ BroadcastSystem (Ballpark, inactive by default)
 ├── Graphics        (T#: score bug + batter caption on a world-space canvas in an isolated spot, UI layer)
 ├── Output
 │   ├── FitVolume   (box mesh + fit shader, in the hidden room)
-│   └── DesktopOverlay (camera, Target Eye None, shows the feed full-screen on desktop)
+│   └── DesktopFullScreen (quad, shows the feed full-screen to a desktop player in the volume)
 ├── Controller      (T#: start/stop, resolution, mode, keyboard input)
 └── HiddenRoom      (under the mound: switcher desk, fit volume, start switch, spawn/teleport point)
 ```
@@ -123,7 +123,7 @@ VVBCBroadcast (active)
 ├── Room             12 m under the mound (floor y −12), closed 8 × 6 × 3.2 m box
 │   ├── Shell        floor, ceiling, walls (colliders, emissive MT_BroadcastRoom)
 │   ├── FitVolume    fit quad (its transform is the volume) + translucent marker cube
-│   ├── DesktopFullScreen
+│   ├── DesktopFullScreen   full-screen quad, PlayerLocal layer
 │   ├── Desk         BroadcastDeskBehaviour on the vrcui canvas
 │   └── Exit         TeleportGateBehaviour (interact) back to the 1B dugout passage
 ├── Gates            Entry (interact plate in the 1B dugout back passage) + arrival points
@@ -136,7 +136,7 @@ is its own virtual camera with a `CinemachineGroupComposer` (zoom only, FOV rang
 the zoom-in is a brain blend from the wide shot.
 
 Desk: 15 camera buttons (5 × 3, labelled with the desktop key; K = keypad), AUTO, resolution,
-GRAPHICS (on by default, saved as `vvbc.broadcast.graphics`) and desktop full screen.
+GRAPHICS (on by default, saved as `vvbc.broadcast.graphics`) and the desktop full-screen hint.
 
 Graphics: score bug (teams' first three letters, runs, inning TOP/BOT n or FINAL, B-S-O dots,
 bases, current pitcher's pitch count, the last hand pitch's speed for 4 s), batter caption
@@ -439,7 +439,6 @@ back to C1) and four with one (plus C1 → follow → C1).
   | `1` C1 Center, `2` C2 High 1B, `3` C3 Low 1B, `4` C4 Low 3B, `5` C5 High home, `6` C6 High 3B, `7` C7 LF stand, `8` C8 RF stand, `9` C11 Wide stadium | cut to camera |
   | `0` | back to Auto |
   | Keypad `1` C1W, `2` C9, `3` C10, `4` C12, `5` C13, `6` C14 | cut to camera |
-  | Keypad `.` | desktop full screen on / off (the only way back from it without the desk) |
 
   Number keys collide with nothing in VVBC today (to be rechecked against the menu and
   desktop avatar gestures during implementation). The keys are polled in `Update` only while
@@ -479,7 +478,7 @@ at desk height (top edge ≈1.3 m).
 │                                               │ OUTPUT                                │
 ├───────────────────────────────────────────────┤ RESOLUTION  [ 720p ][ 1080p ][ 4K ]   │
 │ VRC CAMERA IN FRAME  ● YES / ○ NO             │ GRAPHICS            [ Off | On ]      │
-│ Keys: 1–9 cameras · 0 AUTO · keypad 1–6 · .   │ DESKTOP FULL SCREEN [ Off | On ]      │
+│ Keys: 1–9 cameras · 0 AUTO · keypad 1–6       │ DESKTOP: STEP INTO THE AREA FOR ...   │
 └───────────────────────────────────────────────┴──────────────────────────────────────┘
 ```
 
@@ -494,21 +493,19 @@ at desk height (top edge ≈1.3 m).
 | Camera buttons (15) | `SelectButton` in one ToggleGroup with AUTO | label = key + name; the on-air camera is lit (tally) in Auto and in manual; pressing one cuts to it and switches to manual. Buttons sent back by the controller like the menu's tabs, so two can never be on |
 | RESOLUTION | three `SelectButton`s in a ToggleGroup | 720p / 1080p / 4K; changes the RenderTexture at once (below) |
 | GRAPHICS | `TextLSlideSwitch` Off / On | score bug and captions |
-| DESKTOP FULL SCREEN | `TextLSlideSwitch` Off / On | desktop players only; disabled (greyed) in VR |
+| DESKTOP: STEP INTO THE AREA FOR FULL SCREEN | TextMeshPro | fixed text (2026-12-23; replaces the DESKTOP FULL SCREEN switch) |
 | VRC CAMERA IN FRAME | TextMeshPro + dot | YES while `VRCCameraSettings.PhotoCamera` is active and inside the fit volume, so the streamer sees that the feed reaches the VRChat camera |
 | Key help | TextMeshPro | one line |
 
 The desk is a view in the menu's sense: `BroadcastDeskBehaviour` draws the controller's state
 and forwards presses; `BroadcastControllerBehaviour` decides. While the broadcast is off the desk
-shows OFF and only START, RESOLUTION, GRAPHICS and DESKTOP FULL SCREEN (preset for the next
-start) react; camera buttons are disabled. The desk is drawn only on changes (and the
+shows OFF and only START, RESOLUTION and GRAPHICS (preset for the next start) react; camera buttons are disabled. The desk is drawn only on changes (and the
 VRC CAMERA IN FRAME dot at 2 Hz while started), never every frame.
 
 Settings are **saved in PlayerData** (decided 2026-12-16), local to the player, restored in
 `OnPlayerRestored` before they are applied (no write before the restore, as the ball-visibility
 settings do): `vvbc.broadcast.resolution` (int: 0 = 720p, 1 = 1080p, 2 = 4K; default 1),
-`vvbc.broadcast.graphics` (bool, default true), `vvbc.broadcast.desktopFullScreen` (bool,
-default false). Whether the broadcast is running is never saved: it always starts off.
+`vvbc.broadcast.graphics` (bool, default true). Whether the broadcast is running is never saved: it always starts off.
 
 **No Main Menu page** (decided 2026-12-16): the camera UI exists only on the desk. A
 participating streamer starts the broadcast and fixes the VRChat camera at the desk, then plays
@@ -564,9 +561,66 @@ the volume does not trigger it (condition 2 uses the photo camera only).
 
 ### Desktop full-screen
 
-A camera with depth above the main camera, Target Eye None, rendering only a quad of the feed
-(or a screen-space overlay of the RenderTexture), toggled locally. Desktop users only; it
-replaces their view, so it is meant for dedicated streamers in the hidden room.
+**Implemented 2026-12-23; checked in ClientSim (in, out, STOP inside), device check pending.** The
+VRChat stream camera is not usable on desktop,
+so a desktop streamer needs the feed on the normal screen. The fit volume does both jobs: a VRChat
+camera placed in it shows the feed (unchanged), and a desktop player who walks into it gets the
+feed over the whole screen.
+
+| State (broadcast started) | Player's own screen | VRChat camera in the volume |
+|---|---|---|
+| Desktop, in the volume, VRChat camera off | feed, full screen | — |
+| Desktop, in the volume, VRChat camera on | normal view | feed (fit) |
+| Desktop, outside the volume | normal view | feed (fit) |
+| VR, anywhere | normal view | feed (fit) |
+
+While the broadcast is off, nothing is drawn anywhere. The VRChat camera takes priority so that
+walking in to place it does not cover the view needed to place it. The player leaves full screen by
+walking out; STOP, a respawn or a teleport out also ends it. The number keys keep working in it.
+
+**Why the 2026-12-16 version showed nothing.** The full-screen quad was drawn only when
+`_VRChatCameraMode == 0` and the rendering camera was within 5 cm of `_VRChatScreenCameraPos`.
+ClientSim (SDK 3.10.6) never sets that global, so it could not work there. On device the fit quad
+works on desktop with the same mesh, texture and shader, which leaves this condition as the main
+suspect; which half fails was not measured. The new design uses neither value.
+
+**Decision** (`BroadcastControllerBehaviour._CheckCamera`, the existing 2 Hz loop that runs only
+while started; no new loop, collider or trigger event):
+
+- `cameraActive` = `PhotoCamera` is not null and `Active` (null in ClientSim = off).
+- `viewerInArea` = not in VR, not `cameraActive`, and the point 1 m above
+  `Networking.LocalPlayer.GetPosition()` is inside the volume (`BroadcastRules.InsideUnitBox`).
+  The feet position is used, not the eyes, so the avatar's height does not matter; the 1 m lift
+  is needed because the volume starts 0.3 m above the floor.
+- On a change only: `ApplyOutputs`, where
+  `screenRenderer.enabled = started && viewerInArea`. START and STOP clear `viewerInArea`.
+- Entering and leaving take effect within 0.5 s.
+
+The room arrival (x 0) and the desk (x ±0.8) are outside the volume (x 1.7–3.1), so arriving and
+using the desk never turn full screen on.
+
+**Drawing** (`VVBC/Broadcast Fit`, `_Mode` 1): the clip-space quad stays, and its only shader
+condition is `_VRChatMirrorMode == 0`. The camera is chosen by layer instead: the
+`DesktopFullScreen` object moves from Default to **PlayerLocal (10)**, which the player's own
+camera draws and neither broadcast camera does (program mask excludes 10, graphics camera draws UI
+only), so the feed cannot contain itself. `_Mode` 0 is not changed. Letterboxing is not changed.
+
+**Removed**: the desk's DESKTOP FULL SCREEN switch, keypad `.`, `SetDesktopFullScreen`,
+`ToggleDesktopFullScreen`, `desktopFullScreen` and its PlayerData key. A value already saved under
+`vvbc.broadcast.desktopFullScreen` is left unread. Full screen outside the volume is no longer
+possible. In place of the switch the desk shows one line: `DESKTOP: STEP INTO THE AREA FOR FULL SCREEN`.
+
+**To check on device** (desktop):
+
+1. The feed fills the screen in the volume and goes away outside it, also while moving and turning.
+2. The VRChat menu (Esc) appears over the feed. If it does not, full screen has to end while the
+   menu is open; that is designed only if needed.
+3. The Ballpark post-processing also applies to the feed on this path; compare with the desk monitor.
+4. Placing the VRChat camera in the volume works as before, and the camera never shows the
+   full-screen quad.
+
+If the quad is still not drawn, the fallback is a camera above the main camera's depth, Target Eye
+None, drawing only the feed, enabled from Udon.
 
 ### Resolution (R6)
 
@@ -640,10 +694,12 @@ VR and desktop with the menu closed. If the UI-layer approach fails, the fallbac
 ## Validation plan
 
 - T# tests: director state transitions from synthetic event sequences; caption/score text
-  formatting; fit-volume inclusion maths (mirrored in C# for the shader).
+  formatting; fit-volume inclusion maths (mirrored in C# for the shader); the desktop full-screen
+  rule (VR, VRChat camera on, feet inside / outside).
 - ClientSim: start/stop, zero listeners before start, shot sequence over a simulated plate
   appearance, resolution switch. `PhotoCamera` is null in ClientSim, so the fit shader is
-  checked in the Editor with a test camera and the globals set by hand.
+  checked in the Editor with a test camera and the globals set by hand. Desktop full screen needs
+  no VRChat global, so walking in and out of the volume is checked in ClientSim.
 - Real device (required): VR and desktop handheld/stream camera, Spout, *Audio from Camera*,
   mirrors present, OBS capture at 1080p and 4K, a participating streamer.
 
@@ -660,6 +716,8 @@ VR and desktop with the menu closed. If the UI-layer approach fails, the fallbac
 - **D6** T# supports what UdonSharp supports, so Cinemachine and `VRCCameraSettings` are used
   directly (no feasibility probe).
 - **D7** `Runtime/Broadcast/`, reading Ball and Match through root adapters.
+- **D8** (2026-12-23) Desktop full screen follows the player standing in the fit volume; the
+  VRChat camera keeps priority; the switch and keypad `.` are removed.
 
 ## Open items
 

@@ -127,7 +127,6 @@ public partial class BroadcastDeskBehaviour : TsukimiBehaviour
     [Tooltip("720p, 1080p, 4K.")]
     public Toggle[] resolutionToggles = new Toggle[0];
     public Toggle graphicsToggle;
-    public Toggle fullScreenToggle;
     public TextMeshProUGUI cameraInFrameText;
     public Image cameraInFrameDot;
 
@@ -186,11 +185,6 @@ public partial class BroadcastDeskBehaviour : TsukimiBehaviour
             if (toggle != null && toggle.isOn != (i == resolution)) toggle.isOn = i == resolution;
         }
         if (graphicsToggle != null && graphicsToggle.isOn != controller.graphicsOn) graphicsToggle.isOn = controller.graphicsOn;
-        if (fullScreenToggle != null)
-        {
-            fullScreenToggle.interactable = !controller.inVr;
-            if (fullScreenToggle.isOn != controller.desktopFullScreen) fullScreenToggle.isOn = controller.desktopFullScreen;
-        }
         _applying = false;
         ShowObjects(started);
     }
@@ -303,16 +297,5 @@ public partial class BroadcastDeskBehaviour : TsukimiBehaviour
     {
         if (_applying || controller == null || graphicsToggle == null) return;
         controller.SetGraphics(graphicsToggle.isOn);
-    }
-
-#if VVBC_PROFILING
-    public void _FullScreenToggled() { double vvbcStart = VvbcBegin(false); VvbcBodyU_FullScreenToggled(); VvbcEnd(vvbcStart); }
-    private void VvbcBodyU_FullScreenToggled()
-#else
-    public void _FullScreenToggled()
-#endif
-    {
-        if (_applying || controller == null || fullScreenToggle == null) return;
-        controller.SetDesktopFullScreen(fullScreenToggle.isOn);
     }
 }

@@ -2,8 +2,7 @@ using Tsukimi;
 using UnityEngine;
 
 // Desktop keys of the broadcast camera (docs/development/broadcast-camera.md#manual-mode): 1-8 C1-C8,
-// 9 C11, keypad 1-6 C1W, C9, C10, C12, C13, C14, 0 back to Auto, keypad . desktop full screen on /
-// off. Its object sits under the rig and is active only while the broadcast is started on desktop,
+// 9 C11, keypad 1-6 C1W, C9, C10, C12, C13, C14, 0 back to Auto. Its object sits under the rig and is active only while the broadcast is started on desktop,
 // so Update runs only then.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BroadcastKeysBehaviour : TsukimiBehaviour
@@ -88,7 +87,6 @@ public partial class BroadcastKeysBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    public BroadcastControllerBehaviour controller;
     public BroadcastDirectorBehaviour director;
 
 #if VVBC_PROFILING
@@ -116,11 +114,6 @@ public partial class BroadcastKeysBehaviour : TsukimiBehaviour
         else if (Input.GetKeyDown(KeyCode.Keypad4)) camera = BroadcastDirectorBehaviour.CameraC12;
         else if (Input.GetKeyDown(KeyCode.Keypad5)) camera = BroadcastDirectorBehaviour.CameraC13;
         else if (Input.GetKeyDown(KeyCode.Keypad6)) camera = BroadcastDirectorBehaviour.CameraC14;
-        else if (Input.GetKeyDown(KeyCode.KeypadPeriod))
-        {
-            if (controller != null) controller.ToggleDesktopFullScreen();
-            return;
-        }
         if (camera >= 0) Select(camera);
     }
 

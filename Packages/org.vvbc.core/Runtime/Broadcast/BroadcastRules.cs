@@ -107,6 +107,17 @@ public static class BroadcastRules
         return local.x >= -0.5f && local.x <= 0.5f && local.y >= -0.5f && local.y <= 0.5f && local.z >= -0.5f && local.z <= 0.5f;
     }
 
+    // The desktop player's place is judged this far above the feet: the fit volume starts above the
+    // floor, and the avatar's eye height must not matter.
+    public const float ViewerLift = 1f;
+
+    // The feed fills the player's own screen: on desktop, with the VRChat camera off (it has
+    // priority) and the player's point (local to the fit volume) inside.
+    public static bool FillsScreen(bool inVr, bool cameraActive, Vector3 local)
+    {
+        return !inVr && !cameraActive && InsideUnitBox(local);
+    }
+
     // A batter standing on the first-base side of the plate (x < 0) bats left-handed.
     public static bool BatsLeft(Vector3 batter) { return batter.x < 0f; }
 
