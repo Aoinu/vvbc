@@ -623,15 +623,15 @@ extern, 5.4 ns per other step), not a measurement on a client:
 
 | Frame | Before (steps / externs) | After (steps / externs) | ms (estimate) |
 |---|---|---|---|
-| A match play goes live, Owner | 362,277 / 75,383 | 41,391 / 6,863 | 7.35 → 0.71 |
-| A practice play starts, Owner | 320,483 / 70,016 | 27,695 / 5,426 | 6.74 → 0.54 |
-| One contact event, match, Owner | 330,528 / 70,996 | 39,534 / 8,326 | 6.87 → 0.81 |
-| One contact event, practice, Owner | 288,895 / 64,142 | 40,348 / 8,529 | 6.15 → 0.83 |
-| An engine pass with nothing new, match | 112,972 / 23,841 | 10,209 / 2,177 | 2.32 → 0.21 |
-| An engine pass with nothing new, practice | 78,874 / 17,515 | 10,487 / 2,231 | 1.68 → 0.22 |
+| A match play goes live, Owner | 362,277 / 75,383 | 41,720 / 6,907 | 7.35 → 0.72 |
+| A practice play starts, Owner | 320,483 / 70,016 | 27,832 / 5,446 | 6.74 → 0.54 |
+| One contact event, match, Owner | 330,528 / 70,996 | 39,743 / 8,360 | 6.87 → 0.81 |
+| One contact event, practice, Owner | 288,895 / 64,142 | 40,557 / 8,563 | 6.15 → 0.83 |
+| An engine pass with nothing new, match | 112,972 / 23,841 | 10,304 / 2,193 | 2.32 → 0.21 |
+| An engine pass with nothing new, practice | 78,874 / 17,515 | 10,582 / 2,247 | 1.68 → 0.22 |
 | A match play goes live, another client | 29,536 / 4,396 | 25,011 / 3,591 | 0.47 → 0.39 |
 | A practice play starts, another client | 16,462 / 3,008 | 13,933 / 2,436 | 0.30 → 0.25 |
-| The receiver's scan for a new play: ten players, five later frames together | (in the frame of the start) | 61,967 / 13,204 | 1.28 |
+| The receiver's scan for a new play: ten players, five later frames together | (in the frame of the start) | 60,568 / 12,925 | 1.25 |
 | Next frame: umpire call, nothing new, match | 76,014 / 15,544 | 263 / 26 | 1.52 → 0.00 |
 | Next frame: umpire call, nothing new, practice | 176,745 / 38,107 | 263 / 26 | 3.68 → 0.00 |
 | Next frame: umpire call, one new ruling, match | 95,631 / 19,405 | 8,186 / 1,336 | 1.91 → 0.14 |

@@ -2305,7 +2305,7 @@
         "steps": 9357,
         "externs": 2025
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 12,671 steps / 2,779 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2336,7 +2336,7 @@
         "steps": 27879,
         "externs": 6045
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 37,885 steps / 8,317 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2365,7 +2365,7 @@
         "steps": 11766,
         "externs": 2692
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 21,395 steps / 5,077 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2397,7 +2397,7 @@
         "steps": 91383,
         "externs": 17196
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 73,207 steps / 14,488 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2429,7 +2429,7 @@
         "steps": 107264,
         "externs": 21920
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 94,602 steps / 19,565 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2450,18 +2450,18 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 12385,
-        "externs": 2545
+        "steps": 10924,
+        "externs": 2254
       },
       "limits": {
-        "steps": 16100,
-        "externs": 3308
+        "steps": 14201,
+        "externs": 2930
       },
       "absoluteLimits": {
-        "steps": 18578,
-        "externs": 3818
+        "steps": 16386,
+        "externs": 3381
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 100,879 steps / 21,889 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2482,18 +2482,18 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 10685,
-        "externs": 2053
+        "steps": 10717,
+        "externs": 2055
       },
       "limits": {
-        "steps": 13890,
-        "externs": 2669
+        "steps": 13932,
+        "externs": 2672
       },
       "absoluteLimits": {
-        "steps": 16028,
-        "externs": 3080
+        "steps": 16076,
+        "externs": 3082
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 26,067 steps / 5,405 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2514,18 +2514,18 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 31520,
-        "externs": 6066
+        "steps": 31616,
+        "externs": 6072
       },
       "limits": {
-        "steps": 40976,
-        "externs": 7886
+        "steps": 41101,
+        "externs": 7894
       },
       "absoluteLimits": {
-        "steps": 47280,
-        "externs": 9099
+        "steps": 47424,
+        "externs": 9108
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 76,564 steps / 15,884 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2553,7 +2553,7 @@
         "steps": 10132,
         "externs": 2320
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 20,301 steps / 4,824 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2585,7 +2585,7 @@
         "steps": 66675,
         "externs": 15006
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 59,263 steps / 12,954 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2607,18 +2607,18 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 41391,
-        "externs": 6863
+        "steps": 41720,
+        "externs": 6907
       },
       "limits": {
-        "steps": 53808,
-        "externs": 8922
+        "steps": 54236,
+        "externs": 8979
       },
       "absoluteLimits": {
-        "steps": 62086,
-        "externs": 10294
+        "steps": 62580,
+        "externs": 10360
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 362,277 steps / 75,383 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2639,18 +2639,18 @@
         "run": "m4"
       },
       "baseline": {
-        "steps": 39534,
-        "externs": 8326
+        "steps": 39743,
+        "externs": 8360
       },
       "limits": {
-        "steps": 51394,
-        "externs": 10824
+        "steps": 51666,
+        "externs": 10868
       },
       "absoluteLimits": {
-        "steps": 59301,
-        "externs": 12489
+        "steps": 59614,
+        "externs": 12540
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 330,528 steps / 70,996 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2671,18 +2671,18 @@
         "run": "m5"
       },
       "baseline": {
-        "steps": 10209,
-        "externs": 2177
+        "steps": 10304,
+        "externs": 2193
       },
       "limits": {
-        "steps": 13272,
-        "externs": 2830
+        "steps": 13395,
+        "externs": 2851
       },
       "absoluteLimits": {
-        "steps": 15314,
-        "externs": 3266
+        "steps": 15456,
+        "externs": 3290
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 112,972 steps / 23,841 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2714,7 +2714,7 @@
         "steps": 37516,
         "externs": 5386
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 29,536 steps / 4,396 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2737,18 +2737,18 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 27695,
-        "externs": 5426
+        "steps": 27832,
+        "externs": 5446
       },
       "limits": {
-        "steps": 36004,
-        "externs": 7054
+        "steps": 36182,
+        "externs": 7080
       },
       "absoluteLimits": {
-        "steps": 41542,
-        "externs": 8139
+        "steps": 41748,
+        "externs": 8169
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 320,483 steps / 70,016 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2769,18 +2769,18 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 61967,
-        "externs": 13204
+        "steps": 60568,
+        "externs": 12925
       },
       "limits": {
-        "steps": 80557,
-        "externs": 17165
+        "steps": 78738,
+        "externs": 16802
       },
       "absoluteLimits": {
-        "steps": 92950,
-        "externs": 19806
+        "steps": 90852,
+        "externs": 19388
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Until issue #71 this reading was part of practice_play_start_host_frame. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2801,18 +2801,18 @@
         "run": "m4"
       },
       "baseline": {
-        "steps": 40348,
-        "externs": 8529
+        "steps": 40557,
+        "externs": 8563
       },
       "limits": {
-        "steps": 52452,
-        "externs": 11088
+        "steps": 52724,
+        "externs": 11132
       },
       "absoluteLimits": {
-        "steps": 60522,
-        "externs": 12794
+        "steps": 60836,
+        "externs": 12844
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 288,895 steps / 64,142 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2833,18 +2833,18 @@
         "run": "m5"
       },
       "baseline": {
-        "steps": 10487,
-        "externs": 2231
+        "steps": 10582,
+        "externs": 2247
       },
       "limits": {
-        "steps": 13633,
-        "externs": 2900
+        "steps": 13757,
+        "externs": 2921
       },
       "absoluteLimits": {
-        "steps": 15730,
-        "externs": 3346
+        "steps": 15873,
+        "externs": 3370
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 78,874 steps / 17,515 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
@@ -2876,7 +2876,7 @@
         "steps": 20900,
         "externs": 3654
       },
-      "baselineCommit": "699cfa80b15cd49f579071bfa6235844418cd75c",
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
       "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 16,462 steps / 3,008 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {

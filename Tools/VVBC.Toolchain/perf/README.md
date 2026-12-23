@@ -267,20 +267,20 @@ sources measured with the harness of this change.
 | `match_notify_next_frame` | 21,395 / 5,077 | 7,844 / 1,795 | -65 % |
 | `match_notify_spread_round` | 73,207 / 14,488 | 63,665 / 12,818 | -12 % |
 | `match_notify_burst_deferred_round` | 94,602 / 19,565 | 71,509 / 14,613 | -25 % |
-| `practice_play_start_change_frame` | 100,879 / 21,889 | 12,385 / 2,545 | -88 % |
-| `practice_ruling_change_frame` | 26,067 / 5,405 | 10,685 / 2,053 | -62 % |
-| `practice_ruling_burst_change_frame` | 76,564 / 15,884 | 31,520 / 6,066 | -62 % |
+| `practice_play_start_change_frame` | 100,879 / 21,889 | 10,924 / 2,254 | -90 % |
+| `practice_ruling_change_frame` | 26,067 / 5,405 | 10,717 / 2,055 | -62 % |
+| `practice_ruling_burst_change_frame` | 76,564 / 15,884 | 31,616 / 6,072 | -62 % |
 | `practice_ruling_next_frame` | 20,301 / 4,824 | 6,755 / 1,547 | -68 % |
 | `practice_ruling_spread_round` | 59,263 / 12,954 | 44,450 / 10,004 | -23 % |
-| `match_live_start_change_frame` | 362,277 / 75,383 | 41,391 / 6,863 | -91 % |
-| `practice_play_start_host_frame` | 320,483 / 70,016 | 27,695 / 5,426 | -92 % |
-| `match_live_contact_event` | 330,528 / 70,996 | 39,534 / 8,326 | -88 % |
-| `practice_contact_event` | 288,895 / 64,142 | 40,348 / 8,529 | -87 % |
-| `match_live_engine_idle_pass` | 112,972 / 23,841 | 10,209 / 2,177 | -91 % |
-| `practice_engine_idle_pass` | 78,874 / 17,515 | 10,487 / 2,231 | -87 % |
+| `match_live_start_change_frame` | 362,277 / 75,383 | 41,720 / 6,907 | -91 % |
+| `practice_play_start_host_frame` | 320,483 / 70,016 | 27,832 / 5,446 | -92 % |
+| `match_live_contact_event` | 330,528 / 70,996 | 39,743 / 8,360 | -88 % |
+| `practice_contact_event` | 288,895 / 64,142 | 40,557 / 8,563 | -87 % |
+| `match_live_engine_idle_pass` | 112,972 / 23,841 | 10,304 / 2,193 | -91 % |
+| `practice_engine_idle_pass` | 78,874 / 17,515 | 10,582 / 2,247 | -87 % |
 | `match_received_live_start_frame` | 29,536 / 4,396 | 25,011 / 3,591 | -18 % |
 | `practice_received_play_frame` | 16,462 / 3,008 | 13,933 / 2,436 | -19 % |
-| `practice_new_play_scan_round` | (part of `practice_play_start_host_frame`) | 61,967 / 13,204 | new |
+| `practice_new_play_scan_round` | (part of `practice_play_start_host_frame`) | 60,568 / 12,925 | new |
 
 Nine scenarios are new (the `live` and `collectors` parameters). The ten that existed got new baselines; every
 limit and ceiling is the lower of its old value and the measurement +30 % / +50 %, so no limit was raised.
