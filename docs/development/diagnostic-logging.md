@@ -104,6 +104,7 @@
 | `umpire.default` / `umpire.dropped` | 観測できなかった・前後を決められなかった場面を既定の判定で裁いたとき（default）、適用できない判定や投球を捨てたとき（dropped）。プレーごとに同じ内容は 1 回 | `note`（`NoPitchResult`、`SwingUnknown`、`RulingRefused` など）、`code`、`play`、`t`、投球（`pitcher`、`pitch`）または対象のプレイヤー。既定の判定の一覧は [automatic-umpire.md](automatic-umpire.md#default-rulings) |
 | `umpire.tag` | タッグを 1 件判定するごと（issue #32） | `play`、`fielder`、`runner`、`t`（判定に使った時刻。既定はタッグの実際の時刻）、`raw`（タッグの実際の時刻）、`delay_ms`（野手のクライアントが測った走者の表示の遅れ。0 以下は未計測）、`near`（直近の `touch` / `leave`）と `base`、`gap`（その触塁・離塁とタッグの時間差。負はタッグより前）、`ruling`（判定コード。0 は判定なし）、`result`（`out` / `safe`） |
 | `umpire.passing` | 前の走者を追い越す位置の触塁を無視したとき（アウトにはしない。手動判定の根拠にする） | `runner`、`from`（いまの塁）、`touched`（触れた塁）、`ahead`（前の走者）、`aheadBase`、`play`、`t` |
+| `umpire.thirdStrike` | 2026-12-22 追加（常時、issue #68）。第 3 ストライクの捕球 / 振り逃げを決めたとき。待ち時間のあとに捕手の捕球が届いたときも 1 行（判定は変えない） | `basis`（`catcherCatch` 捕手の捕球 / `catcherBounce` 捕手側でバウンド後 / `ownerGround` 捕球が届かず Owner 側の接地 / `timeout` どちらも無し / `bouncedBeforePlate` / `foulTip` / `lateCatch`・`lateBounce` 判定後に届いた）、`pitcher`、`pitch`、`play`、`strike`、`catch`（捕球のみ届かず送球で代用したときは `throw`）、`ownerGround`。`catch` と `ownerGround` は別のクライアントの時刻なので前後を比べない |
 | `umpire.fairFoul` | 2026-12-19 追加（常時）。打球のフェア / ファウルを決めたとき（野手のタッチが決定を置き換えたときも、もう 1 行） | `decision`（`fair` / `foul`）、`basis`（`landing` 塁より先の落下 / `bag` 一・三塁ベース / `pass` 塁の通過 / `settle` 静止 / `earlyFoul` / `fence` フェンス等 / `touch` 野手のタッチ / `timeout`）、`x` `y` `z`（決めた点）、`t`、`pitcher`、`pitch`。[フェア/ファウルマーカー](fair-foul-markers.md)と突き合わせる。場外とノーバウンド捕球は `umpire.ruling` |
 | `events.accept`（`BaseTouchEnter` / `BaseTouchExit`） | 受け付けた触塁・離塁のすべて | `source`（プレイヤー）、`base`、`t`（事象の時刻）、`play`、`seq`。触塁の順序をログから復元できる |
 | `umpire.timeout` | 待ち時間切れで判断を打ち切ったとき | 何を待っていたか（投球結果、打球の確定、着地…）、経過時間 |
@@ -162,6 +163,7 @@ python Tools/VVBC.Toolchain/Diagnostics/swing_trace.py --frames output_log_1.txt
 `capReason` に理由（`oneHand` 片手、`wrist` 手首、`push` 押し出し、`spike` トラッキングの跳び）を書き、上限なしは
 `none`。`capped` は `cap` が `raw` より小さく実際に下げた場合 1。`bunt`、`buntCap`、`pulled` はバント、`final` は
 最終パワー、`quality` はコンタクトクオリティー、`nx / ny` は接触位置の正規化座標、`band` は Contact Range の弱い帯の割合、
+`tauMs` は Timing Tolerance の許容時間で成立した接触のずれ（ms、正は早振り、負は振り遅れ、面を横切る点での接触は 0）、
 `hands` は保持していた手（左 1、右 2）、`extrapolated` は外挿した履歴（バット 1、ボール 2）。打球は `exitKmh`（初速 km/h）、
 `launchDeg`（打ち出し角）、`exit`（ワールドの速度、0.01 m/s）、`spinRpm`。
 

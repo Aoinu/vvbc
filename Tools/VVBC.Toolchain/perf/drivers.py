@@ -48,7 +48,8 @@ def feedback_scan(scenario):
 
 
 def _contact_asserts(expect):
-    fields = {'contactValid': 'contactValid', 'enteredZone': '_enteredZone', 'opportunityEnded': '_opportunityEnded'}
+    fields = {'contactValid': 'contactValid', 'enteredZone': '_enteredZone', 'opportunityEnded': '_opportunityEnded',
+              'lineContact': 'snapshotTimingOffset != 0f', 'lineHeld': '_lineHeld'}
     lines = []
     for key, value in sorted((expect or {}).items()):
         if key not in fields:
@@ -62,8 +63,10 @@ def contact_pose(scenario):
     dt = 1.0 / p['fps']
     lines = []
     for mode in sorted({scenario['measure']['base'], scenario['measure']['run']}):
-        body = '        Mimic.Join();\n        PerfRun(%s, %s, %s, %s, %s, %s, %s, %d, %d);' % (
-            f(p['y0']), f(p['vy']), f(p['speed']), f(p['crossSeconds']), f(p['tilt']),
+        # Optional: the Timing Tolerance window (seconds) of the Bat, 0 without the key.
+        window = '\n        motion.timingWindowSeconds = %s;' % f(p['window']) if 'window' in p else ''
+        body = '        Mimic.Join();%s\n        PerfRun(%s, %s, %s, %s, %s, %s, %s, %d, %d);' % (
+            window, f(p['y0']), f(p['vy']), f(p['speed']), f(p['crossSeconds']), f(p['tilt']),
             'true' if p['zone'] else 'false', f(dt), p['frames'], mode_number(mode))
         asserts = _contact_asserts(scenario.get('expect')) if mode == scenario['measure']['run'] else []
         lines += ['    [TsukimiTest(maxSteps: 100000000)]',

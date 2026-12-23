@@ -240,6 +240,7 @@ namespace VVBC.Simulation
         {
             DriveRunners();
             SampleAiMatch();
+            TickOwnerGround();
             WatchEngineAtCommit();
             CheckPitcherModeOff();
             if (displayTracks == null) return;

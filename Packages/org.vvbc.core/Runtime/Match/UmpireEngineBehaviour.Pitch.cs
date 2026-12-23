@@ -122,6 +122,7 @@ public partial class UmpireEngineBehaviour
         ResetBatted(0, 0);
         _flyPitcher = 0; _flyNumber = 0; _flyTime = 0.0;
         _settleHeld = false;
+        _lateCatchPitcher = 0; _lateCatchNumber = 0;
     }
 
     private void ResetBatted(int pitcher, int number)
@@ -284,6 +285,33 @@ public partial class UmpireEngineBehaviour
         return -1;
     }
 
+    // The catcher's first hold of the pitch after 'after', -1 when none. When that Possession never
+    // reached this client (overwritten by the next state), the catcher's throw of the ball caught
+    // from the pitch stands for it. An AI catcher's throw is published by its host: not matched.
+    private int FindCatcherTake(int pitcher, int number, double after, int catcher)
+    {
+        for (int i = _histCount - 1; i >= 0; i--)
+        {
+            if (!SameLineage(i, pitcher, number) || ServerTimeRules.Before(_histTimes[i], after)) continue;
+            if (HistField(i, MatchBallQueryBehaviour.HistoryIsPossession) == 1)
+            {
+                if (HistField(i, MatchBallQueryBehaviour.HistoryHolder) == catcher) return i;
+                continue;
+            }
+            if (HistField(i, MatchBallQueryBehaviour.HistoryKind) != MatchBallQueryBehaviour.KindThrow || HistField(i, MatchBallQueryBehaviour.HistoryPublisher) != catcher) continue;
+            int how = HistField(i, MatchBallQueryBehaviour.HistoryCatch);
+            if (how == MatchBallQueryBehaviour.CatchFromPitch || how == MatchBallQueryBehaviour.CatchFromPitchGrounded) return i;
+        }
+        return -1;
+    }
+
+    // The ball had touched the ground before this holder took it, on that player's own client.
+    private bool TakenAfterGround(int entry)
+    {
+        int how = HistField(entry, MatchBallQueryBehaviour.HistoryCatch);
+        return how == MatchBallQueryBehaviour.CatchFromPitchGrounded || how == MatchBallQueryBehaviour.CatchGrounded;
+    }
+
     private int DefenseRole(int role) { return _p[PlayRules.SnapRoles + MatchRules.DefenseTeam(_m) * RosterRules.RoleCount + role]; }
 
     private int FindPitchResult(int pitcher, int number)
@@ -385,6 +413,7 @@ public partial class UmpireEngineBehaviour
         if (PitchStageDone(stage, _p[PlayRules.PendingStrikeout] == 1))
         {
             if (result >= 0) _evDecided[result] = true;
+            if (_lateCatchNumber == number && _lateCatchPitcher == pitcher) LogLateCatch(pitcher, number, release);
             // A fair ball already ruled may still leave the field (two bases, a home run).
             if (FairRuledFor(pitcher, number, stage)) DecideExitAfterFair(pitcher, number, release);
             return;
@@ -470,61 +499,90 @@ public partial class UmpireEngineBehaviour
 
     // Third strike: legally caught by the catcher (before the ball touched the ground) is a
     // strikeout; otherwise PlayRules decides (out with 1B occupied and fewer than two out, else the
-    // batter runs). A catch stands unless the ground contact is known to be first (too close to
-    // order, or the flight not seen from its start: caught); with neither a catch nor a ground
-    // contact after thirdStrikeWaitSeconds it is not caught. force: settle now from what is known
-    // (the next pitch was released).
+    // batter runs). The catcher's own client says whether its flight had touched the ground
+    // (HistoryCatch); this client's ground contact is never ordered against that catch, because
+    // each client shows a hand pitch at another time (issue #68). It only decides when no catch
+    // arrived within thirdStrikeWaitSeconds of the strike; with neither it is not caught. A foul tip
+    // is a catch already ruled. force: settle now from what is known (the next pitch was released).
     private void DecideStrikeout(int result, int pitcher, int number, double release, bool force)
     {
         double strike = _t[PlayRules.TimeLastPitch];
         int catcher = DefenseRole(RosterRules.RoleC);
-        int c = catcher > 0 ? FindCatch(pitcher, number, release, catcher) : -1;
-        bool bounced = result >= 0 && (_evParts[result] & ContactRules.PitchFlagBounced) != 0;
+        int c = catcher > 0 ? FindCatcherTake(pitcher, number, release, catcher) : -1;
+        // A throw says that its catch was made, not when.
+        double caught = c >= 0 && HistField(c, MatchBallQueryBehaviour.HistoryIsPossession) == 1 ? _histTimes[c] : strike;
         bool grounded = ObservedGround(ObsPitch, pitcher, number);
-        double groundTime = grounded ? _obsGroundTime[ObsPitch] : 0.0;
-        int code = 0;
-        int note = 0;
-        double time = strike;
-        if (bounced)
+        bool settle = force || ServerTimeRules.Delta(strike, _now) > thirdStrikeWaitSeconds;
+        int code = PlayRules.JudgeThirdStrikeUncaught;
+        int basis;
+        double time = grounded ? ServerTimeRules.Later(strike, _obsGroundTime[ObsPitch]) : strike;
+        if ((PlayRules.PhysicalStage(_p, pitcher, number) & PlayRules.PhysStageBattedBall) != 0) basis = StrikeFoulTip;
+        else if (result >= 0 && (_evParts[result] & ContactRules.PitchFlagBounced) != 0) basis = StrikeBounced;
+        else if (c >= 0) basis = TakenAfterGround(c) ? StrikeCatcherBounce : StrikeCatcherCatch;
+        else if (grounded && (settle || catcher <= 0)) basis = StrikeOwnerGround;
+        else if (settle) basis = StrikeTimeout;
+        else { _open = true; return; }
+        if (basis == StrikeFoulTip || basis == StrikeCatcherCatch)
         {
-            code = PlayRules.JudgeThirdStrikeUncaught;
-            if (grounded) time = ServerTimeRules.Later(strike, groundTime);
+            code = PlayRules.JudgeStrikeoutCaught;
+            time = ServerTimeRules.Later(strike, caught);
         }
-        else if (c >= 0)
-        {
-            int relation = GroundRelation(ObsPitch, pitcher, number, release, _histTimes[c], _histPositions[c].y);
-            if (relation == GroundBefore)
-            {
-                code = PlayRules.JudgeThirdStrikeUncaught;
-                time = ServerTimeRules.Later(strike, groundTime);
-            }
-            else
-            {
-                code = PlayRules.JudgeStrikeoutCaught;
-                time = ServerTimeRules.Later(strike, _histTimes[c]);
-                if (relation != GroundNotBefore) note = relation == GroundTooClose ? NoteCatchGroundOrder : NoteGroundUnknown;
-            }
-        }
-        else if (grounded)
-        {
-            code = PlayRules.JudgeThirdStrikeUncaught;
-            time = ServerTimeRules.Later(strike, groundTime);
-        }
-        if (code == 0)
-        {
-            if (!force && ServerTimeRules.Delta(strike, _now) <= thirdStrikeWaitSeconds) { _open = true; return; }
-            code = PlayRules.JudgeThirdStrikeUncaught;
-            note = NoteThirdStrikeUnknown;
-        }
-        else if (!force && ServerTimeRules.Delta(time, _now) < decisionDelaySeconds) { _open = true; return; }
-        if (note != 0) Note(note, pitcher, number, time);
+        if (!force && ServerTimeRules.Delta(time, _now) < decisionDelaySeconds) { _open = true; return; }
+        if (basis == StrikeTimeout) Note(NoteThirdStrikeUnknown, pitcher, number, time);
         int applied = Rule(code, 0, 0, time);
-        if (applied == PlayRules.ResultApplied) Mark(pitcher, number, PlayRules.PhysStageStrikeout);
+        if (applied == PlayRules.ResultApplied)
+        {
+            Mark(pitcher, number, PlayRules.PhysStageStrikeout);
+            _lateCatchPitcher = pitcher;
+            _lateCatchNumber = basis == StrikeOwnerGround || basis == StrikeTimeout ? number : 0;
+            if (_evtOn) LogThirdStrike(StrikeBasisName(basis), pitcher, number, strike, c, grounded);
+        }
         else
         {
             Note(NoteRulingRefused, pitcher, number, time);
             Mark(pitcher, number, PlayRules.PhysStageStrikeout | PlayRules.PhysStageDropped);
         }
+    }
+
+    // What decided a third strike (the umpire.thirdStrike log).
+    private const int StrikeCatcherCatch = 1;
+    private const int StrikeCatcherBounce = 2;
+    private const int StrikeOwnerGround = 3;
+    private const int StrikeTimeout = 4;
+    private const int StrikeBounced = 5;
+    private const int StrikeFoulTip = 6;
+
+    private static string StrikeBasisName(int basis)
+    {
+        if (basis == StrikeCatcherCatch) return "catcherCatch";
+        if (basis == StrikeCatcherBounce) return "catcherBounce";
+        if (basis == StrikeOwnerGround) return "ownerGround";
+        if (basis == StrikeTimeout) return "timeout";
+        if (basis == StrikeBounced) return "bouncedBeforePlate";
+        return "foulTip";
+    }
+
+    // The third strike ruled uncaught without the catcher's catch: one that arrives later changes
+    // nothing (the umpire corrects by hand), it is only logged. 0 when there is none.
+    private int _lateCatchPitcher;
+    private int _lateCatchNumber;
+
+    private void LogLateCatch(int pitcher, int number, double release)
+    {
+        int catcher = DefenseRole(RosterRules.RoleC);
+        int c = catcher > 0 ? FindCatcherTake(pitcher, number, release, catcher) : -1;
+        if (c < 0) return;
+        _lateCatchNumber = 0;
+        if (_evtOn) LogThirdStrike(TakenAfterGround(c) ? "lateBounce" : "lateCatch", pitcher, number, _t[PlayRules.TimeLastPitch], c,
+            ObservedGround(ObsPitch, pitcher, number));
+    }
+
+    private void LogThirdStrike(string basis, int pitcher, int number, double strike, int c, bool grounded)
+    {
+        Evt("umpire", "thirdStrike", "\"basis\":\"" + basis + "\",\"pitcher\":" + pitcher + ",\"pitch\":" + number + ",\"play\":" + _playId
+            + ",\"strike\":" + EvtFixed(strike)
+            + (c >= 0 ? ",\"" + (HistField(c, MatchBallQueryBehaviour.HistoryIsPossession) == 1 ? "catch" : "throw") + "\":" + EvtFixed(_histTimes[c]) : "")
+            + (grounded ? ",\"ownerGround\":" + EvtFixed(_obsGroundTime[ObsPitch]) : ""));
     }
 
     // ---- Batted ball ----
@@ -559,12 +617,15 @@ public partial class UmpireEngineBehaviour
             // ended its flight as the ground does: no fly caught, the contact's decision stands.
             if (relation != GroundBefore && _bbByObstacle && ServerTimeRules.Delta(_bbDecisionTime, caught) > catchGroundToleranceSeconds)
                 relation = GroundBefore;
+            // A ball the catcher picked up right after the contact is no foul tip: it was fielded.
+            bool tip = IsFoulTip(c, hitTime);
+            if (tip && TakenAfterGround(c)) relation = GroundBefore;
             if (relation != GroundBefore)
             {
                 // Caught before it touched the ground: a fly (fair or foul) caught, or a foul tip.
                 if (relation != GroundNotBefore && pitcher != PlayRules.KnockPitcher)
                     Note(relation == GroundTooClose ? NoteCatchGroundOrder : NoteGroundUnknown, pitcher, number, caught);
-                int code = IsFoulTip(c, hitTime) ? PlayRules.JudgeFoulTip : PlayRules.JudgeCatch;
+                int code = tip ? PlayRules.JudgeFoulTip : PlayRules.JudgeCatch;
                 int applied = Rule(code, 0, 0, caught);
                 if (applied == PlayRules.ResultApplied)
                 {

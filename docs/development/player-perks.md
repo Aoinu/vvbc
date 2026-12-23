@@ -319,8 +319,8 @@ they match.
 | 1051 / 1052 / 1053 | Sweet Spot Tolerance I / II / III | gamma 0.90 / 0.80 / 0.70 |
 | 1061 | Contact Range Debuff | half width -2.0 cm |
 | 1071 | Contact Range I | half width +2.5 cm |
-| 1081 | Timing Tolerance I | yaw early 60 / late 45 deg (std 30 / 30); designed 2026-12-21, not implemented: timing window 10 ms (std 0) |
-| 1082 / 1083 | Timing Tolerance II / III | designed 2026-12-21, not implemented: yaw 60 / 45 deg, timing window 20 / 30 ms |
+| 1081 | Timing Tolerance I | yaw early 60 / late 45 deg (std 30 / 30), timing window 10 ms (std 0) |
+| 1082 / 1083 | Timing Tolerance II / III | yaw 60 / 45 deg, timing window 20 / 30 ms (added 2026-12-22) |
 
 They are settings on the local Bat Motion (`battedSpeedBonusTopKmh`, `battedSpeedCapKmh`,
 `speedQualityGamma`, `contactWidthOffset`, `timingEarlyYawDegrees` / `timingLateYawDegrees`;
@@ -357,9 +357,10 @@ never reaches).
   pass a gate wide enough for either kind, then a normal swing its own early / late tolerance and
   a Bunt the symmetric `timingYawDegrees`. The time window, the candidate search and the quality
   are unchanged.
-- **Timing Tolerance, timing window** (designed 2026-12-21, not implemented): the series gets
-  three stages and a second effect, the timing window (`AbilityTimingWindow`, ability 21, level,
-  milliseconds, standard 0; `BatMotionBehaviour.SetTimingWindow`). Within the window a normal
+- **Timing Tolerance, timing window** (2026-12-22): the series has three stages and a third
+  effect next to the two yaw tolerances, the timing window (`AbilityTimingWindow`, ability 21,
+  level, milliseconds, standard 0; `BatMotionBehaviour.SetTimingWindow`, applied by
+  `PerkEffectsBehaviour` in seconds). Within the window a normal
   swing also makes contact where the Bat meets the line the Ball travels, chosen by the Bat yaw
   closest to perpendicular; no Power or speed penalty. There is no debuff (the standard is the
   point evaluation). Definition, selection order, cost limits and the estimate from the 12-20
@@ -672,7 +673,9 @@ The design is [Perk build](perk-build.md); this section lists where it lives in 
   only on faster hits, gamma on the speed only (direction and spin unchanged), the bonus reading
   the raw quality, the Contact Range band scale.
 - `BatContactBehaviour.Tests.cs`: early / late yaw (standard ±30, Timing Tolerance I 60 / 45 on
-  the right side only, left-hander mirror), a Bunt keeping the symmetric gate, Contact Range
+  the right side only, left-hander mirror), the timing window's rules (line offset, window ends,
+  which candidate is remembered and when it is decided, scan points rejected before any call into
+  the Bat, the line point with Homing), a Bunt keeping the symmetric gate, Contact Range
   widths (inside unchanged, band fraction, beyond still a miss, debuff, a Bunt without offset),
   snapshot values only for normal swings. `BatMotionBehaviour.Tests.cs`: setters and reset.
 - `LocomotionBehaviour.Tests.cs` / `FenceJumpZoneBehaviour.Tests.cs`: zone counting, overlaps,

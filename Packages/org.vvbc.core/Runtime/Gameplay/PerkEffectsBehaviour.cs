@@ -117,7 +117,7 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
     private float _appliedHomingRate;
     private bool _appliedBunt;
     private float _appliedBattedTop = -1f, _appliedBattedCap = -1f, _appliedGamma = -1f, _appliedWidthOffset = -1f;
-    private float _appliedEarlyYaw = -1f, _appliedLateYaw = -1f;
+    private float _appliedEarlyYaw = -1f, _appliedLateYaw = -1f, _appliedTimingWindow = -1f;
     private float _appliedCatchMultiplier = 1f;
     private bool _speedBaseCaptured;
     private float _baseSpeedMultiplier = 1f;
@@ -277,7 +277,7 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
 
     // Batted Ball Speed (a buff's top speed or the debuff's cap, km/h), Sweet Spot Tolerance
     // (gamma), Contact Range (cm -> m on the half width) and Timing Tolerance (early / late yaw;
-    // 0 keeps the Bat's own symmetric yaw). The first apply writes the neutral values too.
+    // 0 keeps the Bat's own symmetric yaw; and the timing window). The first apply writes the neutral values too.
     private void ApplyBattingPerks()
     {
         float standard = PerkCatalog.Standard(PerkCatalog.AbilityBattedBallSpeed);
@@ -300,11 +300,15 @@ public partial class PerkEffectsBehaviour : TsukimiBehaviour
             _appliedEarlyYaw = early;
             _appliedLateYaw = late;
         }
+        // Timing Tolerance's window: ms -> s; none without the perk.
+        float window = perks.HasEffect(PerkCatalog.AbilityTimingWindow) ? perks.GetEffectValue(PerkCatalog.AbilityTimingWindow) / 1000f : 0f;
+        if ((!_battingApplied || window != _appliedTimingWindow) && batMotion.SetTimingWindow(window)) _appliedTimingWindow = window;
         perks.ReportStat(PerkCatalog.AbilityBattedBallSpeed, standard, batted, PlayerPerkBehaviour.StatApplied);
         perks.ReportStat(PerkCatalog.AbilitySweetSpot, 1f, batMotion.speedQualityGamma, PlayerPerkBehaviour.StatApplied);
         perks.ReportStat(PerkCatalog.AbilityContactRange, 0f, batMotion.contactWidthOffset * 100f, PlayerPerkBehaviour.StatApplied);
         perks.ReportStat(PerkCatalog.AbilityTimingEarly, batMotion.timingYawDegrees, batMotion.NormalSwingEarlyYaw(), PlayerPerkBehaviour.StatApplied);
         perks.ReportStat(PerkCatalog.AbilityTimingLate, batMotion.timingYawDegrees, batMotion.NormalSwingLateYaw(), PlayerPerkBehaviour.StatApplied);
+        perks.ReportStat(PerkCatalog.AbilityTimingWindow, 0f, batMotion.timingWindowSeconds * 1000f, PlayerPerkBehaviour.StatApplied);
     }
 
     // ---- Fielding ----

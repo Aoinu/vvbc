@@ -155,6 +155,32 @@ public partial class BallBehaviour
     // the ball this client holds or threw was caught or picked up from such a flight.
     private bool _flightFromPitch;
     private bool _localFromPitch;
+    // The ball this client holds or threw had touched the ground since it was pitched or hit when
+    // it was taken, on the flight this client saw (issue #68: only the catcher's own client can
+    // order a catch and a bounce, because every client shows the pitch at another time). The
+    // flight keeps the same fact of the hold it was thrown from.
+    private bool _localGrounded;
+    private bool _flightCarriedGround;
+
+    private bool GroundedBeforeTake() { return _flightGrounded || _flightCarriedGround; }
+
+    // The Hit flight that started inside the local glove's catch capsule and heads out of it (the
+    // contact point can lie in the catcher's glove, issue #69): not caught before it has left the
+    // capsule once. The flightSequence of that flight, -1 when none.
+    private int _leavingFlight = -1;
+
+    private float HitCatchRadius(GloveBehaviour glove)
+    {
+        return CatchTestRadius(glove.catchRadius, BallRadius(), HitState, throwCatchRadiusMultiplier);
+    }
+
+    // Called when a batted flight starts here, with the state it starts from.
+    private void MarkLeavingGlove(Vector3 position, Vector3 velocity)
+    {
+        GloveBehaviour glove = _localGlove;
+        _leavingFlight = glove != null && FieldingMath.LeavingCapsule(position - glove.catchCenter, velocity,
+            glove.catchHalfAxis, HitCatchRadius(glove)) ? flightSequence : -1;
+    }
 
     private bool HeldLocally()
     {
@@ -188,6 +214,12 @@ public partial class BallBehaviour
         Vector3 previousGlove = _hasGloveSample ? _lastGloveCenter : gloveCenter;
         _lastGloveCenter = gloveCenter;
         _hasGloveSample = true;
+        if (_leavingFlight == flightSequence)
+        {
+            // The step that leaves the capsule is no catch either: it starts inside.
+            if (!FieldingMath.InsideCapsule(ballPosition - gloveCenter, glove.catchHalfAxis, HitCatchRadius(glove))) _leavingFlight = -1;
+            return;
+        }
         if (Time.timeAsDouble < _catchBlockedUntil) return;
         Vector3 previousBall = _sampleCount > 0 ? _positions[(_nextSample - 1 + HistoryCapacity) % HistoryCapacity] : ballPosition;
         // A pitch met inside the contact zone is caught on a later step, once it has left the
@@ -256,7 +288,7 @@ public partial class BallBehaviour
 #endif
     {
         if (!flying || _localHold != HoldFree || body == null || body.isKinematic || other == null) return;
-        if (Time.timeAsDouble < _catchBlockedUntil) return;
+        if (Time.timeAsDouble < _catchBlockedUntil || _leavingFlight == flightSequence) return;
         GloveBehaviour glove = LocalGlove();
         if (glove == null || !glove.catchReady || !glove.IsCatchCollider(other)) return;
         if (PitchInContactZone(body.position)) return;
@@ -276,6 +308,8 @@ public partial class BallBehaviour
         int flight = flightSequence;
         int origin = _flightOrigin;
         _localFromPitch = _flightFromPitch && _lineage.IsPitch();
+        // Read before EnterHold stops the flight and clears it.
+        _localGrounded = GroundedBeforeTake();
         EnterHold(HoldGlove, local, Vector3.zero);
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, local);
         // Played at once, without waiting for ownership or serialization.
@@ -321,6 +355,7 @@ public partial class BallBehaviour
         // A recalled ball no longer comes from any pitch.
         _lineage = new PitchLineage();
         _localFromPitch = false;
+        _localGrounded = false;
         // Every client's view of the owner follows this player (issue #60).
         bool owned = IsLocalOwner();
         AnnounceRecall();
@@ -463,6 +498,7 @@ public partial class BallBehaviour
         ClearWake();
         CancelHandPitchWait();
         _flightGrounded = false;
+        _flightCarriedGround = false;
         flying = false;
         flightSequence++;
         contactConsumed = true;
@@ -584,6 +620,7 @@ public partial class BallBehaviour
         bool acceptedHeld = _acceptedKind == PossessionState && _acceptedHold != HoldFree;
         Vector3 position = transform.position;
         _localFromPitch = false;
+        _localGrounded = false;
         if (_localHold != HoldFree)
         {
             ExitHold();
@@ -686,7 +723,11 @@ public partial class BallBehaviour
         if (!valid) offset = Vector3.zero;
         _handSession++;
         // A transfer from the own glove keeps where the ball came from; a pickup takes the flight's.
-        if (!(HeldLocally() && _localHold == HoldGlove)) _localFromPitch = _flightFromPitch && _lineage.IsPitch();
+        if (!(HeldLocally() && _localHold == HoldGlove))
+        {
+            _localFromPitch = _flightFromPitch && _lineage.IsPitch();
+            _localGrounded = GroundedBeforeTake();
+        }
         EnterHold(HoldHand, local, offset);
         double serverTime = Networking.GetServerTimeInSeconds();
         QueueSnapshot(PossessionState, position, offset, EncodeHandSession(_handSession),
@@ -779,6 +820,7 @@ public partial class BallBehaviour
         if (_localHold != HoldFree) return;
         Vector3 position = transform.position;
         _localFromPitch = false;
+        _localGrounded = false;
         StartFlight(position, Vector3.zero, Vector3.zero, false);
         QueueSnapshot(ThrowState, position, Vector3.zero, Vector3.zero,
             Networking.GetServerTimeInSeconds(), -1, 0f, HoldFree, 0);
@@ -967,6 +1009,7 @@ public partial class BallBehaviour
             StartFlight(position, velocity, spin, false);
             _flightOrigin = ThrowState;
             _flightFromPitch = _localFromPitch;
+            _flightCarriedGround = _localGrounded;
         }
         _releaseReassert = true;
         _releaseFlight = flightSequence;
