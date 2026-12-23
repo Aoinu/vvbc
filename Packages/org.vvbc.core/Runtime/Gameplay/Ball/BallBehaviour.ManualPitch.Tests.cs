@@ -346,6 +346,7 @@ public partial class BallBehaviour
         Assert.IsTrue(RecallToLocalGlove(13.0));
         Assert.AreEqual(HoldGlove, LocalHoldState());
         Assert.AreEqual(me.playerId, LocalHolderId());
+        RetakeWaitPassesForTest();
         Mimic.Deliver(other);
         Mimic.Become(other);
         // The new owner's recall is accepted: the ball leaves the former holder's glove at
