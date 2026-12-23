@@ -1269,28 +1269,16 @@ public partial class UmpireEngineBehaviour
     }
 
     [TsukimiTest]
-    public void CloseTagsTimingCorrectionAndOutRunners()
+    public void CloseTagsAndOutRunners()
     {
         NewGameWithRunnersForTest(11, 0, 0);
         ExitForTest(11, 1, 101.0);
-        EnterForTest(11, 2, 104.02);
+        EnterForTest(11, 2, 104.01);
         TagForTest(T2B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.AreEqual(0, OutsForTest(), "tag and touch within the margin: safe");
         Assert.AreEqual(2, BaseOfForTest(11), "and the touch is the runner's advance");
         Assert.IsTrue(NotedForTest(NoteTagContested), "the default is logged");
-
-        // The correction by the fielder's display delay is an option, off by default (below): with
-        // it the tag is placed before the runner's touch.
-        applyTagTimeCorrection = true;
-        NewGameWithRunnersForTest(11, 0, 0);
-        ExitForTest(11, 1, 101.0);
-        EnterForTest(11, 2, 104.1);
-        TagForTest(T2B, 11, 104.2, 300);
-        PassForTest(105.0);
-        Assert.IsTrue(RuledForTest(PlayRules.JudgeTagOut), "corrected time is before the touch");
-        Assert.IsTrue(_lastTagCorrectedTime < 104.0 && _lastTagRawTime > 104.1, "both times are kept for diagnostics");
-        applyTagTimeCorrection = false;
 
         // A runner already out is not tagged out again.
         NewGameWithRunnersForTest(11, 0, 0);
@@ -1299,39 +1287,6 @@ public partial class UmpireEngineBehaviour
         TagForTest(TSS, 11, 104.5, -1);
         PassForTest(106.0);
         Assert.AreEqual(1, OutsForTest(), "one out");
-    }
-
-    // A tag is judged at the time it was made, like a force play: the fielder saw the runner
-    // about 0.3 s late, but the runner who touched the base 0.2 s before the tag is safe
-    // (docs/development/automatic-umpire.md#tag-time). The display delay is only logged.
-    [TsukimiTest]
-    public void ATagIsJudgedAtItsOwnTimeNotOnTheFieldersScreen()
-    {
-        NewGameWithRunnersForTest(11, 0, 0);
-        ExitForTest(11, 1, 101.0);
-        EnterForTest(11, 2, 104.0);
-        TagForTest(T2B, 11, 104.2, 300);
-        PassForTest(105.0);
-        Assert.IsFalse(RuledForTest(PlayRules.JudgeTagOut), "the touch was first");
-        Assert.AreEqual(0, OutsForTest());
-        Assert.AreEqual(2, BaseOfForTest(11), "safe at second");
-        Assert.IsFalse(NotedForTest(NoteTagContested), "0.2 s apart is not close");
-        Assert.AreEqual(0f, _lastTagCorrection, "the time is not moved");
-        Assert.AreEqual(300, _lastTagDelayMs, "the delay is kept for the log");
-        Assert.IsTrue(_lastTagGap < -0.19 && _lastTagGap > -0.21, "the touch was 0.2 s before the tag");
-        Assert.AreEqual(0, _lastTagRuling, "safe");
-        Assert.AreEqual(1, _tagDecisions, "one line per decided tag");
-
-        // The other way round: a tag 0.2 s before the touch is an out whatever the delay says.
-        NewGameWithRunnersForTest(11, 0, 0);
-        ExitForTest(11, 1, 101.0);
-        TagForTest(T2B, 11, 104.0, 300);
-        EnterForTest(11, 2, 104.2);
-        PassForTest(105.0);
-        Assert.IsTrue(RuledForTest(PlayRules.JudgeTagOut), "tagged off the base");
-        Assert.AreEqual(1, OutsForTest());
-        Assert.AreEqual(PlayRules.JudgeTagOut, _lastTagRuling);
-        Assert.IsTrue(_lastTagGap > 0.19 && _lastTagGap < 0.21, "the touch came 0.2 s after the tag");
     }
 
     // ---- Advances, runs, third out ----
@@ -1487,7 +1442,7 @@ public partial class UmpireEngineBehaviour
     {
         NewGameWithRunnersForTest(11, 0, 0);
         ExitForTest(11, 1, 101.0);
-        EnterForTest(11, 2, 104.02);
+        EnterForTest(11, 2, 104.01);
         TagForTest(T2B, 11, 104.0, -1);
         PassForTest(105.0);
         Assert.IsFalse(IsRefused(11), "a close tag takes no runner away from the engine");

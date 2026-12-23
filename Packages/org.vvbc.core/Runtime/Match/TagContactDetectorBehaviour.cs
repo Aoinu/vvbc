@@ -122,7 +122,7 @@ public partial class TagContactDetectorBehaviour : TsukimiBehaviour
     public float releaseMargin = 0.03f;
     [Tooltip("A tag region that moved farther than this in one frame (a teleport) is tested at its new position only, in metres. Default 1.5.")]
     public float maxSweepDistance = 1.5f;
-    [Tooltip("Seconds between checks of the hold and the runners while live. Default 0.1.")]
+    [Tooltip("Seconds between checks of the hold and the runners while live (a new hold of the local player is checked at once). Default 0.1.")]
     public float pollSeconds = 0.1f;
 
     public const int Targets = RunnerRules.SlotCount;
@@ -176,7 +176,9 @@ public partial class TagContactDetectorBehaviour : TsukimiBehaviour
 #endif
     {
         enabled = false;
-        if (match != null) match.AddChangeListener((UdonBehaviour)GetComponent(typeof(UdonBehaviour)));
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        if (match != null) match.AddChangeListener(self);
+        if (ballQuery != null) ballQuery.RegisterBallListener(self);
         _OnMatchChanged();
     }
 
@@ -230,6 +232,34 @@ public partial class TagContactDetectorBehaviour : TsukimiBehaviour
             return;
         }
         SendCustomEventDelayedSeconds(nameof(_Poll), Mathf.Max(0.05f, pollSeconds));
+        _CheckHold();
+    }
+
+    // The ball changed state here: a hold of the local player just confirmed arms at once, so a tag
+    // made right after the catch is not lost until the next poll. Everything else is the poll's.
+#if VVBC_PROFILING
+    public void _OnBallPresentationChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnBallPresentationChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnBallPresentationChanged()
+#else
+    public void _OnBallPresentationChanged()
+#endif
+    {
+        if (!_polling || ballQuery == null || match == null) return;
+        int holder = ballQuery.ConfirmedHolderId();
+        if (holder <= 0) return;
+        VRCPlayerApi local = Networking.LocalPlayer;
+        if (!Utilities.IsValid(local) || local.playerId != holder || !match.AdjLive()) return;
+        _CheckHold();
+    }
+
+    // Arms or disarms by the current hold, fielder and runners (live play only).
+    public void _CheckHold()
+    {
         VRCPlayerApi local = Networking.LocalPlayer;
         int localId = Utilities.IsValid(local) ? local.playerId : 0;
         bool holding = ballQuery != null && ballQuery.HasConfirmedHold() && ballQuery.ConfirmedHolderId() == localId;
