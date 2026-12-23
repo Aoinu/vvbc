@@ -617,6 +617,36 @@ The listeners of the next frame read the same fields, and tables in one call ins
 
 The spread displays keep using the queries: two of them run per frame at most.
 
+Cost before (`333fcbce`) and after, counted by the T# test runner (0.11.0); for the umpire call with six rulings in
+the live play's log and six in the one before it. The milliseconds are an estimate from those counts (77 ns per
+extern, 5.4 ns per other step), not a measurement on a client:
+
+| Frame | Before (steps / externs) | After (steps / externs) | ms (estimate) |
+|---|---|---|---|
+| A match play goes live, Owner | 362,277 / 75,383 | 41,391 / 6,863 | 7.35 → 0.71 |
+| A practice play starts, Owner | 320,483 / 70,016 | 27,695 / 5,426 | 6.74 → 0.54 |
+| One contact event, match, Owner | 330,528 / 70,996 | 39,534 / 8,326 | 6.87 → 0.81 |
+| One contact event, practice, Owner | 288,895 / 64,142 | 40,348 / 8,529 | 6.15 → 0.83 |
+| An engine pass with nothing new, match | 112,972 / 23,841 | 10,209 / 2,177 | 2.32 → 0.21 |
+| An engine pass with nothing new, practice | 78,874 / 17,515 | 10,487 / 2,231 | 1.68 → 0.22 |
+| A match play goes live, another client | 29,536 / 4,396 | 25,011 / 3,591 | 0.47 → 0.39 |
+| A practice play starts, another client | 16,462 / 3,008 | 13,933 / 2,436 | 0.30 → 0.25 |
+| The receiver's scan for a new play: ten players, five later frames together | (in the frame of the start) | 61,967 / 13,204 | 1.28 |
+| Next frame: umpire call, nothing new, match | 76,014 / 15,544 | 263 / 26 | 1.52 → 0.00 |
+| Next frame: umpire call, nothing new, practice | 176,745 / 38,107 | 263 / 26 | 3.68 → 0.00 |
+| Next frame: umpire call, one new ruling, match | 95,631 / 19,405 | 8,186 / 1,336 | 1.91 → 0.14 |
+| Next frame: umpire call, one new ruling, practice | 217,530 / 46,679 | 8,893 / 1,461 | 4.52 → 0.15 |
+| Next frame: AI adapter, live match play | 97,140 / 22,120 | 56,400 / 12,612 | 2.11 → 1.21 |
+| Next frame: AI adapter, between plays | 100,177 / 24,042 | 51,766 / 12,367 | 2.26 → 1.17 |
+| Next frame: AI adapter, live practice play | 124,537 / 28,116 | 58,188 / 13,063 | 2.69 → 1.25 |
+| Next frame: match batter box, live match play | 30,826 / 7,124 | 16,475 / 3,708 | 0.68 → 0.35 |
+| Next frame: match batter box, practice | 22,029 / 5,258 | 9,576 / 2,247 | 0.50 → 0.21 |
+
+The next frame after a change therefore costs about 1.7 ms in a match and 1.6 ms in practice where it was 4.7 and
+7.7 ms (umpire call with a new ruling, AI adapter during a play, batter box). On top come, as before, the crowd's
+look (a handful of queries), the first two spread displays and, only where its page is shown, the redraw of the
+umpire console; these were not measured with it.
+
 #### The frame a play goes live
 
 The event receiver used to read the ring of every registered player in that frame, up to twenty rings of
