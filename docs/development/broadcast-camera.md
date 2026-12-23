@@ -561,7 +561,8 @@ the volume does not trigger it (condition 2 uses the photo camera only).
 
 ### Desktop full-screen
 
-**Redesigned 2026-12-23; scripts, shader and builder are done, the Ballpark scene is not rebuilt yet.** The VRChat stream camera is not usable on desktop,
+**Implemented 2026-12-23; checked in ClientSim (in, out, STOP inside), device check pending.** The
+VRChat stream camera is not usable on desktop,
 so a desktop streamer needs the feed on the normal screen. The fit volume does both jobs: a VRChat
 camera placed in it shows the feed (unchanged), and a desktop player who walks into it gets the
 feed over the whole screen.
