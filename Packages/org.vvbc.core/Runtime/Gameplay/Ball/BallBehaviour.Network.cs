@@ -279,12 +279,7 @@ public partial class BallBehaviour
             dragCoefficient, magnusCoefficient, BallAerodynamics.PrepareWake(wake, spin), (float)elapsed, Time.fixedDeltaTime, 0f);
         _localPitchTime = releaseTime;
         _hasLocalPitch = true;
-        _lineage = new PitchLineage();
-        _lineage.pitcher = lineagePitcher;
-        _lineage.number = lineageNumber;
         LaunchPitch(position, velocity, state.position, state.velocity, spin, wake, state.time, lineagePitcher, lineageNumber, releaseTime);
-        _lineage.pitcher = lineagePitcher;
-        _lineage.number = lineageNumber;
         _localPitchFlight = flightSequence;
         return true;
     }
