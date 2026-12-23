@@ -64,15 +64,25 @@ MonoBehaviour:
     __AcceptsEnter__SystemBoolean___t0: %SystemBoolean, null\n    __AcceptsEnter__SystemBoolean_ret:
     %SystemBoolean, null\n    .export __AcceptsEnter__SystemBoolean_ret\n    __AcceptsEnter__SystemBoolean_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
-    %SystemInt32, 0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
-    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
-    __const_6: %SystemDouble, 16\n    __const_7: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1:
+    %SystemInt32, 0\n    __recStack_VRCSDKBaseVRCPlayerApi: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recGrowSystemObjectArray:
+    %SystemObjectArray, null\n    __recGrowVRCSDKBaseVRCPlayerApiArray: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __recGrowSystemBooleanArray: %SystemBooleanArray, null\n    __recGrowCap:
+    %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32, 0\n    __recGrowSpLimit:
+    %SystemInt32, 1014\n    __recGrowFrame: %SystemInt32, 9\n    __recGrowEdge: %SystemInt32,
+    1014\n    __recGrowBase: %SystemInt32, 1014\n    __recGrowZeros: %SystemInt32,
+    0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond: %SystemBoolean, null\n   
+    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop: %SystemObjectArray,
+    null\n    __recGrowStopOut: %SystemObject, null\n    __returnValue: %SystemObject,
+    null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0: %SystemInt32,
+    1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1:
+    %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3: %SystemDouble,
+    1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n    __const_4: %SystemInt32,
+    13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
+    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
+    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
+    %SystemDouble, 16\n    __const_7: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1:
     %SystemBoolean, null\n    __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_5:
     %SystemDouble, 0\n    __const_9: %SystemInt32, 10\n    __VvbcEnd__SystemDouble_intnl_7:
     %SystemDouble, 0\n    __const_10: %SystemInt32, 11\n    __VvbcEnd__SystemDouble_intnl_9:
@@ -142,23 +152,25 @@ MonoBehaviour:
     0x00001160\n    __Start_intnl_0: %SystemDouble, 0\n    __const_46: %SystemBoolean,
     null\n    __retaddr_6: %SystemUInt32, 0x000011D4\n    __retaddr_7: %SystemUInt32,
     0x0000120C\n    __Interact_intnl_0: %SystemDouble, 0\n    __retaddr_8: %SystemUInt32,
-    0x00001264\n    __Interact_intnl_1: %SystemBoolean, null\n    __Interact_intnl_2:
+    0x000012A0\n    __retaddr_9: %SystemUInt32, 0x00001390\n    __Interact_intnl_1:
+    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x00001420\n    __Interact_intnl_2:
     %VRCSDKBaseVRCPlayerApi, null\n    __Interact_intnl_3: %SystemBoolean, null\n   
     __Interact_intnl_4: %UnityEngineVector3, null\n    __Interact_intnl_5: %UnityEngineQuaternion,
-    null\n    __recStack_VRCSDKBaseVRCPlayerApi: %VRCSDKBaseVRCPlayerApiArray, null\n   
-    __retaddr_9: %SystemUInt32, 0x00001754\n    __retaddr_10: %SystemUInt32, 0x000017CC\n   
-    __OnPlayerTriggerEnter_intnl_0: %SystemDouble, 0\n    __OnPlayerTriggerEnter_intnl_1:
+    null\n    __retaddr_11: %SystemUInt32, 0x00001588\n    __retaddr_12: %SystemUInt32,
+    0x00001AF8\n    __retaddr_13: %SystemUInt32, 0x00001B70\n    __OnPlayerTriggerEnter_intnl_0:
+    %SystemDouble, 0\n    __retaddr_14: %SystemUInt32, 0x00001C18\n    __OnPlayerTriggerEnter_intnl_1:
     %SystemBoolean, null\n    __OnPlayerTriggerEnter_intnl_2: %SystemBoolean, null\n   
-    __retaddr_11: %SystemUInt32, 0x000018A0\n    __OnPlayerTriggerEnter_intnl_3:
-    %SystemBoolean, null\n    __OnPlayerTriggerEnter_intnl_4: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnPlayerTriggerEnter_intnl_5: %SystemBoolean, null\n    __OnPlayerTriggerEnter_intnl_6:
-    %UnityEngineVector3, null\n    __OnPlayerTriggerEnter_intnl_7: %UnityEngineQuaternion,
-    null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n    __retaddr_12:
-    %SystemUInt32, 0x00002010\n    __const_47: %UnityEngineObject, null\n    __Accepts__SystemBoolean_intnl_0:
-    %SystemBoolean, null\n    __retaddr_13: %SystemUInt32, 0x0000216C\n    __AcceptsEnter__SystemBoolean_intnl_0:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    __retaddr_15: %SystemUInt32, 0x00001E30\n    __OnPlayerTriggerEnter_intnl_3:
+    %SystemBoolean, null\n    __retaddr_16: %SystemUInt32, 0x00001EC0\n    __OnPlayerTriggerEnter_intnl_4:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerTriggerEnter_intnl_5: %SystemBoolean,
+    null\n    __OnPlayerTriggerEnter_intnl_6: %UnityEngineVector3, null\n    __OnPlayerTriggerEnter_intnl_7:
+    %UnityEngineQuaternion, null\n    __retaddr_17: %SystemUInt32, 0x00002128\n   
+    __retaddr_18: %SystemUInt32, 0x00002958\n    __const_47: %UnityEngineObject,
+    null\n    __Accepts__SystemBoolean_intnl_0: %SystemBoolean, null\n    __retaddr_19:
+    %SystemUInt32, 0x00002AB4\n    __AcceptsEnter__SystemBoolean_intnl_0: %SystemBoolean,
+    null\n    __const_48: %SystemInt32, 10000\n    __const_49: %SystemInt32, 9999\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
+    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -456,21 +468,54 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_7\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __Interact_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
-    PUSH, __Interact_vvbcStart\n        COPY\n        PUSH, __const_45\n        PUSH,
-    __Accepts__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_8\n       
-    PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n        JUMP, __Accepts__SystemBoolean_body\n       
-    PUSH, __Accepts__SystemBoolean_ret\n        PUSH, __Interact_intnl_1\n       
-    COPY\n        PUSH, __Accepts__SystemBoolean_ret\n        JUMP_IF_FALSE, __Interact_L2\n       
-    PUSH, __Interact_intnl_2\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __Interact_intnl_2\n        PUSH, __Interact___inl5__local\n        COPY\n       
-    PUSH, __Interact_intnl_2\n        PUSH, __Interact_intnl_3\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __Interact_intnl_3\n        JUMP_IF_FALSE, __Interact_L2\n        PUSH,
-    destination\n        PUSH, __Interact_intnl_4\n        EXTERN, \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n       
-    PUSH, destination\n        PUSH, __Interact_intnl_5\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __Interact_vvbcStart\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L0\n        PUSH, __retaddr_8\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L0:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __const_45\n        PUSH, __Accepts__SystemBoolean_p_0\n        COPY\n       
+    PUSH, __retaddr_9\n        PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n       
+    JUMP, __Accepts__SystemBoolean_body\n        PUSH, __Accepts__SystemBoolean_ret\n       
+    PUSH, __Interact_intnl_1\n        COPY\n        PUSH, __Accepts__SystemBoolean_ret\n       
+    JUMP_IF_FALSE, __Interact_L2\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L3\n        PUSH, __retaddr_10\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L3:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Interact_intnl_2\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __Interact_intnl_2\n        PUSH, __Interact___inl5__local\n        COPY\n       
+    PUSH, __Interact_intnl_2\n        PUSH, __Interact_intnl_3\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __Interact_intnl_3\n        JUMP_IF_FALSE, __Interact_L4\n        PUSH,
+    destination\n        PUSH, __Interact_intnl_4\n        EXTERN, \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n       
+    PUSH, destination\n        PUSH, __Interact_intnl_5\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L6\n        PUSH, __retaddr_11\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L6:\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -501,6 +546,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Interact___inl5__local\n        PUSH, __Interact_intnl_4\n        PUSH,
     __Interact_intnl_5\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__TeleportTo__UnityEngineVector3_UnityEngineQuaternion__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_5\n       
@@ -522,46 +569,49 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n   
+    __Interact_L4:\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __Interact_L2:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_vvbcStart\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __Interact_L2:\n       
-    PUSH, __Interact_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_9\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
-    COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __Interact_retjump\n   
-    .export _onPlayerTriggerEnter\n    _onPlayerTriggerEnter:\n        PUSH, __recStack\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __Interact_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n       
+    PUSH, __retaddr_12\n        PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n       
+    JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __Interact_retjump\n    .export
+    _onPlayerTriggerEnter\n    _onPlayerTriggerEnter:\n        PUSH, __recStack\n       
     PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __const_45\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
-    PUSH, __retaddr_10\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    PUSH, __retaddr_13\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerTriggerEnter_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerTriggerEnter_vvbcStart\n        COPY\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    PUSH, __OnPlayerTriggerEnter___inl3__player\n        COPY\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_1\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_1\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L1\n       
-    PUSH, __OnPlayerTriggerEnter___inl3__player\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
-    EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_isLocal__SystemBoolean\"\n        PUSH,
-    __OnPlayerTriggerEnter_intnl_2\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    COPY\n    __OnPlayerTriggerEnter_L1:\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    PUSH, __AcceptsEnter__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_11\n       
-    PUSH, __AcceptsEnter__SystemBoolean_retjump\n        COPY\n        JUMP, __AcceptsEnter__SystemBoolean_body\n       
-    PUSH, __AcceptsEnter__SystemBoolean_ret\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
-    COPY\n        PUSH, __AcceptsEnter__SystemBoolean_ret\n        JUMP_IF_FALSE,
-    __OnPlayerTriggerEnter_L4\n        PUSH, __OnPlayerTriggerEnter_intnl_4\n       
-    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n       
-    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter_intnl_5\n       
-    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_5\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L4\n       
-    PUSH, destination\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n        EXTERN,
-    \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n        PUSH, destination\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __OnPlayerTriggerEnter___inl3__player\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L0\n       
+    PUSH, __retaddr_14\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L0:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_vvbcStart\n       
@@ -578,6 +628,71 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnPlayerTriggerEnter___inl3__player\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_1\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L2\n       
+    PUSH, __OnPlayerTriggerEnter___inl3__player\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
+    EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_isLocal__SystemBoolean\"\n        PUSH,
+    __OnPlayerTriggerEnter_intnl_2\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    COPY\n    __OnPlayerTriggerEnter_L2:\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    PUSH, __AcceptsEnter__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_15\n       
+    PUSH, __AcceptsEnter__SystemBoolean_retjump\n        COPY\n        JUMP, __AcceptsEnter__SystemBoolean_body\n       
+    PUSH, __AcceptsEnter__SystemBoolean_ret\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    COPY\n        PUSH, __AcceptsEnter__SystemBoolean_ret\n        JUMP_IF_FALSE,
+    __OnPlayerTriggerEnter_L4\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L5\n       
+    PUSH, __retaddr_16\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L5:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n        EXTERN,
+    \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_4\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n       
+    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter_intnl_5\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_5\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L6\n       
+    PUSH, destination\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n        EXTERN,
+    \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n        PUSH, destination\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L8\n       
+    PUSH, __retaddr_17\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L8:\n        PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n       
+    PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n        EXTERN,
+    \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
@@ -614,6 +729,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnPlayerTriggerEnter___inl6__local\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n       
     PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__TeleportTo__UnityEngineVector3_UnityEngineQuaternion__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_7\n       
@@ -641,6 +758,36 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n   
+    __OnPlayerTriggerEnter_L6:\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerTriggerEnter_L4:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -654,9 +801,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerTriggerEnter_L4:\n       
-    PUSH, __OnPlayerTriggerEnter_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_12\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __OnPlayerTriggerEnter_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
+    COPY\n        PUSH, __retaddr_18\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnPlayerTriggerEnter_retjump\n   
     .export Accepts__SystemBoolean\n    Accepts__SystemBoolean:\n        PUSH, __retaddr_end\n       
     PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n    __Accepts__SystemBoolean_body:\n       
@@ -678,18 +825,58 @@ MonoBehaviour:
     COPY\n    __AcceptsEnter__SystemBoolean_body:\n        PUSH, __AcceptsEnter__SystemBoolean_p_0\n       
     PUSH, __AcceptsEnter__SystemBoolean___t0\n        COPY\n        PUSH, __AcceptsEnter__SystemBoolean_p_0\n       
     JUMP_IF_FALSE, __AcceptsEnter__SystemBoolean_L1\n        PUSH, __const_46\n       
-    PUSH, __Accepts__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_13\n       
+    PUSH, __Accepts__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_19\n       
     PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n        JUMP, __Accepts__SystemBoolean_body\n       
     PUSH, __Accepts__SystemBoolean_ret\n        PUSH, __AcceptsEnter__SystemBoolean___t0\n       
     COPY\n    __AcceptsEnter__SystemBoolean_L1:\n        PUSH, __AcceptsEnter__SystemBoolean___t0\n       
     PUSH, __AcceptsEnter__SystemBoolean_ret\n        COPY\n        PUSH, __AcceptsEnter__SystemBoolean___t0\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __AcceptsEnter__SystemBoolean_retjump\n       
-    JUMP_INDIRECT, __AcceptsEnter__SystemBoolean_retjump\n.code_end\n"
+    JUMP_INDIRECT, __AcceptsEnter__SystemBoolean_retjump\n    __recGrowBlock:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowZeros\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_48\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n       
+    EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__ctor__SystemInt32__VRCSDKBaseVRCPlayerApiArray\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n        PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __recGrowSystemBooleanArray\n       
+    EXTERN, \"SystemBooleanArray.__ctor__SystemInt32__SystemBooleanArray\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recGrowSystemBooleanArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemBooleanArray\n        PUSH, __recStack_SystemBoolean\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_0\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowEdge\n        PUSH, __const_49\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_49\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 1aa061cecedfbeb4f91159a33b823a85, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 2fccd706ed86cf2aebd6bf846f701aa2451f5243aaf391c4551cfc88243fab04
-  compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
+  sourceFingerprint: 3e638a26c1cc438a3f243b7a01132dee5b09db6e48cf8ffaeb87ed3d78bcaf80
+  compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
   generatedGpuMaterials: []
@@ -780,31 +967,40 @@ MonoBehaviour:
     __AcceptsEnter__SystemBoolean___t0: %SystemBoolean, null\n    __AcceptsEnter__SystemBoolean_ret:
     %SystemBoolean, null\n    .export __AcceptsEnter__SystemBoolean_ret\n    __AcceptsEnter__SystemBoolean_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
-    %SystemInt32, 0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
-    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
-    %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
-    %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
-    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
-    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10: %SystemDouble,
-    0\n    __VvbcEnd__SystemDouble_intnl_0: %SystemInt32, 0\n    __const_7: %SystemDouble,
-    0\n    __VvbcEnd__SystemDouble_intnl_1: %SystemBoolean, null\n    __VvbcEnd__SystemDouble_intnl_2:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_3: %SystemDouble, 0\n   
-    __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_4: %SystemDouble,
-    0\n    __VvbcEnd__SystemDouble_intnl_5: %SystemDouble, 0\n    __const_9: %SystemInt32,
-    10\n    __VvbcEnd__SystemDouble_intnl_6: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_7:
-    %SystemDouble, 0\n    __const_10: %SystemInt32, 11\n    __VvbcEnd__SystemDouble_intnl_8:
-    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_9: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble_intnl_10: %SystemDouble, 0\n    __const_11: %SystemInt32,
-    12\n    __VvbcEnd__SystemDouble_intnl_11: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_12:
-    %SystemBoolean, null\n    __VvbcEnd__SystemDouble_intnl_13: %SystemDouble, 0\n   
-    __VvbcEnd__SystemDouble_intnl_14: %SystemBoolean, null\n    __const_12: %SystemInt32,
-    0\n    __const_13: %SystemDouble, 10\n    __VvbcEnd__SystemDouble_intnl_15: %SystemDouble,
-    0\n    __const_14: %SystemDouble, 100000\n    __VvbcEnd__SystemDouble_intnl_16:
+    %SystemInt32, 0\n    __recStack_VRCSDKBaseVRCPlayerApi: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recGrowSystemObjectArray:
+    %SystemObjectArray, null\n    __recGrowVRCSDKBaseVRCPlayerApiArray: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __recGrowSystemBooleanArray: %SystemBooleanArray, null\n    __recGrowCap:
+    %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32, 0\n    __recGrowSpLimit:
+    %SystemInt32, 1014\n    __recGrowFrame: %SystemInt32, 9\n    __recGrowEdge: %SystemInt32,
+    1014\n    __recGrowBase: %SystemInt32, 1014\n    __recGrowZeros: %SystemInt32,
+    0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond: %SystemBoolean, null\n   
+    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop: %SystemObjectArray,
+    null\n    __recGrowStopOut: %SystemObject, null\n    __returnValue: %SystemObject,
+    null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0: %SystemInt32,
+    1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1:
+    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
+    8\n    __VvbcBegin__SystemBoolean_intnl_2: %SystemDouble, 0\n    __const_3: %SystemDouble,
+    1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n    __const_4: %SystemInt32,
+    13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n   
+    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n    __const_5: %SystemInt32,
+    15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9:
+    %SystemBoolean, null\n    __const_6: %SystemDouble, 16\n    __VvbcBegin__SystemBoolean_intnl_10:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_0: %SystemInt32, 0\n    __const_7:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1: %SystemBoolean, null\n   
+    __VvbcEnd__SystemDouble_intnl_2: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_3:
+    %SystemDouble, 0\n    __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_4:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_5: %SystemDouble, 0\n   
+    __const_9: %SystemInt32, 10\n    __VvbcEnd__SystemDouble_intnl_6: %SystemDouble,
+    0\n    __VvbcEnd__SystemDouble_intnl_7: %SystemDouble, 0\n    __const_10: %SystemInt32,
+    11\n    __VvbcEnd__SystemDouble_intnl_8: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_9:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_10: %SystemDouble, 0\n   
+    __const_11: %SystemInt32, 12\n    __VvbcEnd__SystemDouble_intnl_11: %SystemDouble,
+    0\n    __VvbcEnd__SystemDouble_intnl_12: %SystemBoolean, null\n    __VvbcEnd__SystemDouble_intnl_13:
+    %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_14: %SystemBoolean, null\n   
+    __const_12: %SystemInt32, 0\n    __const_13: %SystemDouble, 10\n    __VvbcEnd__SystemDouble_intnl_15:
+    %SystemDouble, 0\n    __const_14: %SystemDouble, 100000\n    __VvbcEnd__SystemDouble_intnl_16:
     %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_17: %SystemDouble, 0\n   
     __VvbcEnd__SystemDouble_intnl_18: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_19:
     %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_20: %SystemBoolean, null\n   
@@ -874,25 +1070,27 @@ MonoBehaviour:
     null\n    __const_45: %SystemBoolean, null\n    __retaddr_5: %SystemUInt32, 0x000014F4\n   
     __Start_intnl_0: %SystemDouble, 0\n    __const_46: %SystemBoolean, null\n   
     __retaddr_6: %SystemUInt32, 0x0000157C\n    __retaddr_7: %SystemUInt32, 0x000015B4\n   
-    __Interact_intnl_0: %SystemDouble, 0\n    __retaddr_8: %SystemUInt32, 0x0000160C\n   
-    __Interact_intnl_1: %SystemBoolean, null\n    __Interact_intnl_2: %VRCSDKBaseVRCPlayerApi,
+    __Interact_intnl_0: %SystemDouble, 0\n    __retaddr_8: %SystemUInt32, 0x00001648\n   
+    __retaddr_9: %SystemUInt32, 0x00001738\n    __Interact_intnl_1: %SystemBoolean,
+    null\n    __retaddr_10: %SystemUInt32, 0x000017C8\n    __Interact_intnl_2: %VRCSDKBaseVRCPlayerApi,
     null\n    __Interact_intnl_3: %SystemBoolean, null\n    __Interact_intnl_4: %UnityEngineVector3,
-    null\n    __Interact_intnl_5: %UnityEngineQuaternion, null\n    __recStack_VRCSDKBaseVRCPlayerApi:
-    %VRCSDKBaseVRCPlayerApiArray, null\n    __retaddr_9: %SystemUInt32, 0x00001B04\n   
-    __retaddr_10: %SystemUInt32, 0x00001B7C\n    __OnPlayerTriggerEnter_intnl_0:
-    %SystemDouble, 0\n    __OnPlayerTriggerEnter_intnl_1: %SystemBoolean, null\n   
-    __OnPlayerTriggerEnter_intnl_2: %SystemBoolean, null\n    __retaddr_11: %SystemUInt32,
-    0x00001C50\n    __OnPlayerTriggerEnter_intnl_3: %SystemBoolean, null\n    __OnPlayerTriggerEnter_intnl_4:
+    null\n    __Interact_intnl_5: %UnityEngineQuaternion, null\n    __retaddr_11:
+    %SystemUInt32, 0x00001930\n    __retaddr_12: %SystemUInt32, 0x00001EA8\n    __retaddr_13:
+    %SystemUInt32, 0x00001F20\n    __OnPlayerTriggerEnter_intnl_0: %SystemDouble,
+    0\n    __retaddr_14: %SystemUInt32, 0x00001FC8\n    __OnPlayerTriggerEnter_intnl_1:
+    %SystemBoolean, null\n    __OnPlayerTriggerEnter_intnl_2: %SystemBoolean, null\n   
+    __retaddr_15: %SystemUInt32, 0x000021E0\n    __OnPlayerTriggerEnter_intnl_3:
+    %SystemBoolean, null\n    __retaddr_16: %SystemUInt32, 0x00002270\n    __OnPlayerTriggerEnter_intnl_4:
     %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerTriggerEnter_intnl_5: %SystemBoolean,
     null\n    __OnPlayerTriggerEnter_intnl_6: %UnityEngineVector3, null\n    __OnPlayerTriggerEnter_intnl_7:
-    %UnityEngineQuaternion, null\n    __recStack_SystemBoolean: %SystemBooleanArray,
-    null\n    __retaddr_12: %SystemUInt32, 0x000023C8\n    __const_47: %UnityEngineObject,
-    null\n    __Accepts__SystemBoolean_intnl_0: %SystemBoolean, null\n    __retaddr_13:
-    %SystemUInt32, 0x00002534\n    __AcceptsEnter__SystemBoolean_intnl_0: %SystemBoolean,
-    null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
-    PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
-    PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN,
-    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %UnityEngineQuaternion, null\n    __retaddr_17: %SystemUInt32, 0x000024D8\n   
+    __retaddr_18: %SystemUInt32, 0x00002D10\n    __const_47: %UnityEngineObject,
+    null\n    __Accepts__SystemBoolean_intnl_0: %SystemBoolean, null\n    __retaddr_19:
+    %SystemUInt32, 0x00002E7C\n    __AcceptsEnter__SystemBoolean_intnl_0: %SystemBoolean,
+    null\n    __const_48: %SystemInt32, 10000\n    __const_49: %SystemInt32, 9999\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
+    COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
+    PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -1239,22 +1437,55 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_7\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __Interact_intnl_0\n        COPY\n        PUSH, __Interact_intnl_0\n       
-    PUSH, __Interact_vvbcStart\n        COPY\n        PUSH, __const_45\n        PUSH,
-    __Accepts__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_8\n       
-    PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n        JUMP, __Accepts__SystemBoolean_body\n       
-    PUSH, __Accepts__SystemBoolean_ret\n        PUSH, __Interact_intnl_1\n       
-    COPY\n        PUSH, __Interact_intnl_1\n        JUMP_IF_FALSE, __Interact_L2\n       
-    PUSH, __Interact_intnl_2\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __Interact_intnl_2\n        PUSH, __Interact___inl5__local\n        COPY\n       
-    PUSH, __Interact___inl5__local\n        PUSH, __Interact_intnl_3\n        EXTERN,
-    \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n        PUSH,
-    __Interact_intnl_3\n        JUMP_IF_FALSE, __Interact_L2\n        PUSH, destination\n       
-    PUSH, __Interact_intnl_4\n        EXTERN, \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n       
-    PUSH, destination\n        PUSH, __Interact_intnl_5\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __Interact_vvbcStart\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L0\n        PUSH, __retaddr_8\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L0:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __const_45\n        PUSH, __Accepts__SystemBoolean_p_0\n        COPY\n       
+    PUSH, __retaddr_9\n        PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n       
+    JUMP, __Accepts__SystemBoolean_body\n        PUSH, __Accepts__SystemBoolean_ret\n       
+    PUSH, __Interact_intnl_1\n        COPY\n        PUSH, __Interact_intnl_1\n       
+    JUMP_IF_FALSE, __Interact_L2\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L3\n        PUSH, __retaddr_10\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L3:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Interact_intnl_2\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __Interact_intnl_2\n        PUSH, __Interact___inl5__local\n        COPY\n       
+    PUSH, __Interact___inl5__local\n        PUSH, __Interact_intnl_3\n        EXTERN,
+    \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n        PUSH,
+    __Interact_intnl_3\n        JUMP_IF_FALSE, __Interact_L4\n        PUSH, destination\n       
+    PUSH, __Interact_intnl_4\n        EXTERN, \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n       
+    PUSH, destination\n        PUSH, __Interact_intnl_5\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L6\n        PUSH, __retaddr_11\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L6:\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -1285,6 +1516,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Interact___inl5__local\n        PUSH, __Interact_intnl_4\n        PUSH,
     __Interact_intnl_5\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__TeleportTo__UnityEngineVector3_UnityEngineQuaternion__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_5\n       
@@ -1307,45 +1540,48 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    JUMP, __Interact_L4\n    __Interact_L4:\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __Interact_L2:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_vvbcStart\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP,
-    __Interact_L2\n    __Interact_L2:\n        PUSH, __Interact_vvbcStart\n       
-    PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_9\n       
-    PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
-    JUMP_INDIRECT, __Interact_retjump\n    .export _onPlayerTriggerEnter\n    _onPlayerTriggerEnter:\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __Interact_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n       
+    PUSH, __retaddr_12\n        PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n       
+    JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __Interact_retjump\n    .export
+    _onPlayerTriggerEnter\n    _onPlayerTriggerEnter:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __const_45\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
-    PUSH, __retaddr_10\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    PUSH, __retaddr_13\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerTriggerEnter_intnl_0\n        COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
     PUSH, __OnPlayerTriggerEnter_vvbcStart\n        COPY\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    PUSH, __OnPlayerTriggerEnter___inl3__player\n        COPY\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_1\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_1\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    COPY\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n        JUMP_IF_FALSE,
-    __OnPlayerTriggerEnter_L1\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_2\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_isLocal__SystemBoolean\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_2\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    COPY\n    __OnPlayerTriggerEnter_L1:\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    PUSH, __AcceptsEnter__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_11\n       
-    PUSH, __AcceptsEnter__SystemBoolean_retjump\n        COPY\n        JUMP, __AcceptsEnter__SystemBoolean_body\n       
-    PUSH, __AcceptsEnter__SystemBoolean_ret\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
-    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L4\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_4\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n       
-    COPY\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n        PUSH, __OnPlayerTriggerEnter_intnl_5\n       
-    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_5\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L4\n       
-    PUSH, destination\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n        EXTERN,
-    \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n        PUSH, destination\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __OnPlayerTriggerEnter___inl3__player\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L0\n       
+    PUSH, __retaddr_14\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L0:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_vvbcStart\n       
@@ -1362,6 +1598,71 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnPlayerTriggerEnter___inl3__player\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_1\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    COPY\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n        JUMP_IF_FALSE,
+    __OnPlayerTriggerEnter_L2\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_2\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_isLocal__SystemBoolean\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_2\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    COPY\n    __OnPlayerTriggerEnter_L2:\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    PUSH, __AcceptsEnter__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_15\n       
+    PUSH, __AcceptsEnter__SystemBoolean_retjump\n        COPY\n        JUMP, __AcceptsEnter__SystemBoolean_body\n       
+    PUSH, __AcceptsEnter__SystemBoolean_ret\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L4\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L5\n       
+    PUSH, __retaddr_16\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L5:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n        EXTERN,
+    \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_4\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n       
+    COPY\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n        PUSH, __OnPlayerTriggerEnter_intnl_5\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_5\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L6\n       
+    PUSH, destination\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n        EXTERN,
+    \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n        PUSH, destination\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L8\n       
+    PUSH, __retaddr_17\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L8:\n        PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n       
+    PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n        EXTERN,
+    \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
@@ -1398,6 +1699,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnPlayerTriggerEnter___inl6__local\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n       
     PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__TeleportTo__UnityEngineVector3_UnityEngineQuaternion__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_7\n       
@@ -1426,6 +1729,37 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
+    JUMP, __OnPlayerTriggerEnter_L6\n    __OnPlayerTriggerEnter_L6:\n        PUSH,
+    __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerTriggerEnter_L4:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
@@ -1438,15 +1772,14 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        JUMP,
-    __OnPlayerTriggerEnter_L4\n    __OnPlayerTriggerEnter_L4:\n        PUSH, __OnPlayerTriggerEnter_vvbcStart\n       
-    PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_12\n       
-    PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
-    JUMP_INDIRECT, __OnPlayerTriggerEnter_retjump\n    .export Accepts__SystemBoolean\n   
-    Accepts__SystemBoolean:\n        PUSH, __retaddr_end\n        PUSH, __Accepts__SystemBoolean_retjump\n       
-    COPY\n        JUMP, __Accepts__SystemBoolean_body\n    __Accepts__SystemBoolean_body:\n       
-    PUSH, destination\n        PUSH, __const_47\n        PUSH, __Accepts__SystemBoolean_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __OnPlayerTriggerEnter_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
+    COPY\n        PUSH, __retaddr_18\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
+    COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnPlayerTriggerEnter_retjump\n   
+    .export Accepts__SystemBoolean\n    Accepts__SystemBoolean:\n        PUSH, __retaddr_end\n       
+    PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n        JUMP, __Accepts__SystemBoolean_body\n   
+    __Accepts__SystemBoolean_body:\n        PUSH, destination\n        PUSH, __const_47\n       
+    PUSH, __Accepts__SystemBoolean_intnl_0\n        EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __Accepts__SystemBoolean_intnl_0\n        JUMP_IF_FALSE, __Accepts__SystemBoolean_L1\n       
     PUSH, __const_45\n        PUSH, __Accepts__SystemBoolean_ret\n        COPY\n       
     PUSH, __Accepts__SystemBoolean_ret\n        PUSH, __returnValue\n        COPY\n       
@@ -1464,14 +1797,53 @@ MonoBehaviour:
     PUSH, __AcceptsEnter__SystemBoolean_p_0\n        PUSH, __AcceptsEnter__SystemBoolean___t0\n       
     COPY\n        PUSH, __AcceptsEnter__SystemBoolean___t0\n        JUMP_IF_FALSE,
     __AcceptsEnter__SystemBoolean_L1\n        PUSH, __const_46\n        PUSH, __Accepts__SystemBoolean_p_0\n       
-    COPY\n        PUSH, __retaddr_13\n        PUSH, __Accepts__SystemBoolean_retjump\n       
+    COPY\n        PUSH, __retaddr_19\n        PUSH, __Accepts__SystemBoolean_retjump\n       
     COPY\n        JUMP, __Accepts__SystemBoolean_body\n        PUSH, __Accepts__SystemBoolean_ret\n       
     PUSH, __AcceptsEnter__SystemBoolean_intnl_0\n        COPY\n        PUSH, __AcceptsEnter__SystemBoolean_intnl_0\n       
     PUSH, __AcceptsEnter__SystemBoolean___t0\n        COPY\n    __AcceptsEnter__SystemBoolean_L1:\n       
     PUSH, __AcceptsEnter__SystemBoolean___t0\n        PUSH, __AcceptsEnter__SystemBoolean_ret\n       
     COPY\n        PUSH, __AcceptsEnter__SystemBoolean_ret\n        PUSH, __returnValue\n       
     COPY\n        JUMP_INDIRECT, __AcceptsEnter__SystemBoolean_retjump\n        JUMP_INDIRECT,
-    __AcceptsEnter__SystemBoolean_retjump\n.code_end\n"
+    __AcceptsEnter__SystemBoolean_retjump\n    __recGrowBlock:\n        PUSH, __recGrowBase\n       
+    PUSH, __recGrowSpLimit\n        PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_48\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n       
+    EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__ctor__SystemInt32__VRCSDKBaseVRCPlayerApiArray\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n        PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __recGrowSystemBooleanArray\n       
+    EXTERN, \"SystemBooleanArray.__ctor__SystemInt32__SystemBooleanArray\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recGrowSystemBooleanArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemBooleanArray\n        PUSH, __recStack_SystemBoolean\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_0\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowBase\n        PUSH, __const_49\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_49\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optAfterUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    destination: %UnityEngineTransform, null\n    .export destination\n   
@@ -1522,15 +1894,25 @@ MonoBehaviour:
     __AcceptsEnter__SystemBoolean___t0: %SystemBoolean, null\n    __AcceptsEnter__SystemBoolean_ret:
     %SystemBoolean, null\n    .export __AcceptsEnter__SystemBoolean_ret\n    __AcceptsEnter__SystemBoolean_retjump:
     %SystemUInt32, 0xFFFFFFFC\n    __recStack: %SystemObjectArray, null\n    __recSp:
-    %SystemInt32, 0\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
-    0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
-    %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
-    __const_6: %SystemDouble, 16\n    __const_7: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1:
+    %SystemInt32, 0\n    __recStack_VRCSDKBaseVRCPlayerApi: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n    __recGrowSystemObjectArray:
+    %SystemObjectArray, null\n    __recGrowVRCSDKBaseVRCPlayerApiArray: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __recGrowSystemBooleanArray: %SystemBooleanArray, null\n    __recGrowCap:
+    %SystemInt32, 1024\n    __recGrowDepth: %SystemInt32, 0\n    __recGrowSpLimit:
+    %SystemInt32, 1014\n    __recGrowFrame: %SystemInt32, 9\n    __recGrowEdge: %SystemInt32,
+    1014\n    __recGrowBase: %SystemInt32, 1014\n    __recGrowZeros: %SystemInt32,
+    0\n    __recGrowTotal: %SystemInt32, 0\n    __recGrowCond: %SystemBoolean, null\n   
+    __recGrowJump: %SystemUInt32, 0xFFFFFFFC\n    __recGrowStop: %SystemObjectArray,
+    null\n    __recGrowStopOut: %SystemObject, null\n    __returnValue: %SystemObject,
+    null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n    __const_0: %SystemInt32,
+    1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1:
+    %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3: %SystemDouble,
+    1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n    __const_4: %SystemInt32,
+    13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_6:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7: %SystemInt32, 0\n   
+    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8: %SystemInt32,
+    0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n    __const_6:
+    %SystemDouble, 16\n    __const_7: %SystemDouble, 0\n    __VvbcEnd__SystemDouble_intnl_1:
     %SystemBoolean, null\n    __const_8: %SystemInt32, 9\n    __VvbcEnd__SystemDouble_intnl_5:
     %SystemDouble, 0\n    __const_9: %SystemInt32, 10\n    __VvbcEnd__SystemDouble_intnl_7:
     %SystemDouble, 0\n    __const_10: %SystemInt32, 11\n    __VvbcEnd__SystemDouble_intnl_9:
@@ -1600,23 +1982,25 @@ MonoBehaviour:
     0x00001160\n    __Start_intnl_0: %SystemDouble, 0\n    __const_46: %SystemBoolean,
     null\n    __retaddr_6: %SystemUInt32, 0x000011D4\n    __retaddr_7: %SystemUInt32,
     0x0000120C\n    __Interact_intnl_0: %SystemDouble, 0\n    __retaddr_8: %SystemUInt32,
-    0x00001264\n    __Interact_intnl_1: %SystemBoolean, null\n    __Interact_intnl_2:
+    0x000012A0\n    __retaddr_9: %SystemUInt32, 0x00001390\n    __Interact_intnl_1:
+    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x00001420\n    __Interact_intnl_2:
     %VRCSDKBaseVRCPlayerApi, null\n    __Interact_intnl_3: %SystemBoolean, null\n   
     __Interact_intnl_4: %UnityEngineVector3, null\n    __Interact_intnl_5: %UnityEngineQuaternion,
-    null\n    __recStack_VRCSDKBaseVRCPlayerApi: %VRCSDKBaseVRCPlayerApiArray, null\n   
-    __retaddr_9: %SystemUInt32, 0x00001754\n    __retaddr_10: %SystemUInt32, 0x000017CC\n   
-    __OnPlayerTriggerEnter_intnl_0: %SystemDouble, 0\n    __OnPlayerTriggerEnter_intnl_1:
+    null\n    __retaddr_11: %SystemUInt32, 0x00001588\n    __retaddr_12: %SystemUInt32,
+    0x00001AF8\n    __retaddr_13: %SystemUInt32, 0x00001B70\n    __OnPlayerTriggerEnter_intnl_0:
+    %SystemDouble, 0\n    __retaddr_14: %SystemUInt32, 0x00001C18\n    __OnPlayerTriggerEnter_intnl_1:
     %SystemBoolean, null\n    __OnPlayerTriggerEnter_intnl_2: %SystemBoolean, null\n   
-    __retaddr_11: %SystemUInt32, 0x000018A0\n    __OnPlayerTriggerEnter_intnl_3:
-    %SystemBoolean, null\n    __OnPlayerTriggerEnter_intnl_4: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnPlayerTriggerEnter_intnl_5: %SystemBoolean, null\n    __OnPlayerTriggerEnter_intnl_6:
-    %UnityEngineVector3, null\n    __OnPlayerTriggerEnter_intnl_7: %UnityEngineQuaternion,
-    null\n    __recStack_SystemBoolean: %SystemBooleanArray, null\n    __retaddr_12:
-    %SystemUInt32, 0x00002010\n    __const_47: %UnityEngineObject, null\n    __Accepts__SystemBoolean_intnl_0:
-    %SystemBoolean, null\n    __retaddr_13: %SystemUInt32, 0x0000216C\n    __AcceptsEnter__SystemBoolean_intnl_0:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    __retaddr_15: %SystemUInt32, 0x00001E30\n    __OnPlayerTriggerEnter_intnl_3:
+    %SystemBoolean, null\n    __retaddr_16: %SystemUInt32, 0x00001EC0\n    __OnPlayerTriggerEnter_intnl_4:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerTriggerEnter_intnl_5: %SystemBoolean,
+    null\n    __OnPlayerTriggerEnter_intnl_6: %UnityEngineVector3, null\n    __OnPlayerTriggerEnter_intnl_7:
+    %UnityEngineQuaternion, null\n    __retaddr_17: %SystemUInt32, 0x00002128\n   
+    __retaddr_18: %SystemUInt32, 0x00002958\n    __const_47: %UnityEngineObject,
+    null\n    __Accepts__SystemBoolean_intnl_0: %SystemBoolean, null\n    __retaddr_19:
+    %SystemUInt32, 0x00002AB4\n    __AcceptsEnter__SystemBoolean_intnl_0: %SystemBoolean,
+    null\n    __const_48: %SystemInt32, 10000\n    __const_49: %SystemInt32, 9999\n.data_end\n.code_start\n   
+    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
+    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -1914,21 +2298,54 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_7\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __Interact_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
-    PUSH, __Interact_vvbcStart\n        COPY\n        PUSH, __const_45\n        PUSH,
-    __Accepts__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_8\n       
-    PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n        JUMP, __Accepts__SystemBoolean_body\n       
-    PUSH, __Accepts__SystemBoolean_ret\n        PUSH, __Interact_intnl_1\n       
-    COPY\n        PUSH, __Accepts__SystemBoolean_ret\n        JUMP_IF_FALSE, __Interact_L2\n       
-    PUSH, __Interact_intnl_2\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __Interact_intnl_2\n        PUSH, __Interact___inl5__local\n        COPY\n       
-    PUSH, __Interact_intnl_2\n        PUSH, __Interact_intnl_3\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __Interact_intnl_3\n        JUMP_IF_FALSE, __Interact_L2\n        PUSH,
-    destination\n        PUSH, __Interact_intnl_4\n        EXTERN, \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n       
-    PUSH, destination\n        PUSH, __Interact_intnl_5\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __Interact_vvbcStart\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L0\n        PUSH, __retaddr_8\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L0:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_vvbcStart\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __const_45\n        PUSH, __Accepts__SystemBoolean_p_0\n        COPY\n       
+    PUSH, __retaddr_9\n        PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n       
+    JUMP, __Accepts__SystemBoolean_body\n        PUSH, __Accepts__SystemBoolean_ret\n       
+    PUSH, __Interact_intnl_1\n        COPY\n        PUSH, __Accepts__SystemBoolean_ret\n       
+    JUMP_IF_FALSE, __Interact_L2\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L3\n        PUSH, __retaddr_10\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L3:\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Interact_intnl_2\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __Interact_intnl_2\n        PUSH, __Interact___inl5__local\n        COPY\n       
+    PUSH, __Interact_intnl_2\n        PUSH, __Interact_intnl_3\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __Interact_intnl_3\n        JUMP_IF_FALSE, __Interact_L4\n        PUSH,
+    destination\n        PUSH, __Interact_intnl_4\n        EXTERN, \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n       
+    PUSH, destination\n        PUSH, __Interact_intnl_5\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __Interact_L6\n        PUSH, __retaddr_11\n       
+    PUSH, __recGrowJump\n        COPY\n        JUMP, __recGrowBlock\n    __Interact_L6:\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -1959,6 +2376,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Interact___inl5__local\n        PUSH, __Interact_intnl_4\n        PUSH,
     __Interact_intnl_5\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__TeleportTo__UnityEngineVector3_UnityEngineQuaternion__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_5\n       
@@ -1980,46 +2399,49 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n   
+    __Interact_L4:\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __Interact_L2:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __Interact___inl5__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Interact_vvbcStart\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __Interact_L2:\n       
-    PUSH, __Interact_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_9\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
-    COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __Interact_retjump\n   
-    .export _onPlayerTriggerEnter\n    _onPlayerTriggerEnter:\n        PUSH, __recStack\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __Interact_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n       
+    PUSH, __retaddr_12\n        PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n       
+    JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __Interact_retjump\n    .export
+    _onPlayerTriggerEnter\n    _onPlayerTriggerEnter:\n        PUSH, __recStack\n       
     PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __const_45\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
-    PUSH, __retaddr_10\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
+    PUSH, __retaddr_13\n        PUSH, __VvbcBegin__SystemBoolean_retjump\n       
     COPY\n        JUMP, VvbcBegin__SystemBoolean\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerTriggerEnter_intnl_0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean_ret\n       
     PUSH, __OnPlayerTriggerEnter_vvbcStart\n        COPY\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    PUSH, __OnPlayerTriggerEnter___inl3__player\n        COPY\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_1\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_1\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L1\n       
-    PUSH, __OnPlayerTriggerEnter___inl3__player\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
-    EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_isLocal__SystemBoolean\"\n        PUSH,
-    __OnPlayerTriggerEnter_intnl_2\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    COPY\n    __OnPlayerTriggerEnter_L1:\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
-    PUSH, __AcceptsEnter__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_11\n       
-    PUSH, __AcceptsEnter__SystemBoolean_retjump\n        COPY\n        JUMP, __AcceptsEnter__SystemBoolean_body\n       
-    PUSH, __AcceptsEnter__SystemBoolean_ret\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
-    COPY\n        PUSH, __AcceptsEnter__SystemBoolean_ret\n        JUMP_IF_FALSE,
-    __OnPlayerTriggerEnter_L4\n        PUSH, __OnPlayerTriggerEnter_intnl_4\n       
-    EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n       
-    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter_intnl_5\n       
-    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_5\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L4\n       
-    PUSH, destination\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n        EXTERN,
-    \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n        PUSH, destination\n       
-    PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
-    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __OnPlayerTriggerEnter___inl3__player\n        COPY\n        PUSH, __recGrowDepth\n       
+    PUSH, __const_0\n        PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L0\n       
+    PUSH, __retaddr_14\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L0:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n        EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_vvbcStart\n       
@@ -2036,6 +2458,71 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnPlayerTriggerEnter___inl3__player\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_1\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L2\n       
+    PUSH, __OnPlayerTriggerEnter___inl3__player\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
+    EXTERN, \"VRCSDKBaseVRCPlayerApi.__get_isLocal__SystemBoolean\"\n        PUSH,
+    __OnPlayerTriggerEnter_intnl_2\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    COPY\n    __OnPlayerTriggerEnter_L2:\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    PUSH, __AcceptsEnter__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_15\n       
+    PUSH, __AcceptsEnter__SystemBoolean_retjump\n        COPY\n        JUMP, __AcceptsEnter__SystemBoolean_body\n       
+    PUSH, __AcceptsEnter__SystemBoolean_ret\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    COPY\n        PUSH, __AcceptsEnter__SystemBoolean_ret\n        JUMP_IF_FALSE,
+    __OnPlayerTriggerEnter_L4\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L5\n       
+    PUSH, __retaddr_16\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L5:\n        PUSH, __recStack\n       
+    PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n        EXTERN,
+    \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    EXTERN, \"SystemBooleanArray.__Set__SystemInt32_SystemBoolean__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_4\n        EXTERN, \"VRCSDKBaseNetworking.__get_LocalPlayer__VRCSDKBaseVRCPlayerApi\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n       
+    COPY\n        PUSH, __OnPlayerTriggerEnter_intnl_4\n        PUSH, __OnPlayerTriggerEnter_intnl_5\n       
+    EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_5\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L6\n       
+    PUSH, destination\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n        EXTERN,
+    \"UnityEngineTransform.__get_position__UnityEngineVector3\"\n        PUSH, destination\n       
+    PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"UnityEngineTransform.__get_rotation__UnityEngineQuaternion\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __OnPlayerTriggerEnter_L8\n       
+    PUSH, __retaddr_17\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
+    __recGrowBlock\n    __OnPlayerTriggerEnter_L8:\n        PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n       
+    PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl6__local\n        EXTERN,
+    \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
@@ -2072,6 +2559,8 @@ MonoBehaviour:
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __OnPlayerTriggerEnter___inl6__local\n        PUSH, __OnPlayerTriggerEnter_intnl_6\n       
     PUSH, __OnPlayerTriggerEnter_intnl_7\n        EXTERN, \"VRCSDKBaseVRCPlayerApi.__TeleportTo__UnityEngineVector3_UnityEngineQuaternion__SystemVoid\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_7\n       
@@ -2099,6 +2588,36 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
+    __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n   
+    __OnPlayerTriggerEnter_L6:\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n       
+    PUSH, __recGrowDepth\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_3\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_2\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3____t0\n       
+    EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter___inl3__player\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerTriggerEnter_L4:\n       
+    PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __OnPlayerTriggerEnter_intnl_0\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recSp\n        PUSH,
     __OnPlayerTriggerEnter___inl6__local\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Get__SystemInt32__VRCSDKBaseVRCPlayerApi\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -2112,9 +2631,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, onPlayerTriggerEnterPlayer\n       
-    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __OnPlayerTriggerEnter_L4:\n       
-    PUSH, __OnPlayerTriggerEnter_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
-    COPY\n        PUSH, __retaddr_12\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __OnPlayerTriggerEnter_vvbcStart\n        PUSH, __VvbcEnd__SystemDouble_p_0\n       
+    COPY\n        PUSH, __retaddr_18\n        PUSH, __VvbcEnd__SystemDouble_retjump\n       
     COPY\n        JUMP, VvbcEnd__SystemDouble\n        JUMP_INDIRECT, __OnPlayerTriggerEnter_retjump\n   
     .export Accepts__SystemBoolean\n    Accepts__SystemBoolean:\n        PUSH, __retaddr_end\n       
     PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n    __Accepts__SystemBoolean_body:\n       
@@ -2136,13 +2655,53 @@ MonoBehaviour:
     COPY\n    __AcceptsEnter__SystemBoolean_body:\n        PUSH, __AcceptsEnter__SystemBoolean_p_0\n       
     PUSH, __AcceptsEnter__SystemBoolean___t0\n        COPY\n        PUSH, __AcceptsEnter__SystemBoolean_p_0\n       
     JUMP_IF_FALSE, __AcceptsEnter__SystemBoolean_L1\n        PUSH, __const_46\n       
-    PUSH, __Accepts__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_13\n       
+    PUSH, __Accepts__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_19\n       
     PUSH, __Accepts__SystemBoolean_retjump\n        COPY\n        JUMP, __Accepts__SystemBoolean_body\n       
     PUSH, __Accepts__SystemBoolean_ret\n        PUSH, __AcceptsEnter__SystemBoolean___t0\n       
     COPY\n    __AcceptsEnter__SystemBoolean_L1:\n        PUSH, __AcceptsEnter__SystemBoolean___t0\n       
     PUSH, __AcceptsEnter__SystemBoolean_ret\n        COPY\n        PUSH, __AcceptsEnter__SystemBoolean___t0\n       
     PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __AcceptsEnter__SystemBoolean_retjump\n       
-    JUMP_INDIRECT, __AcceptsEnter__SystemBoolean_retjump\n.code_end\n"
+    JUMP_INDIRECT, __AcceptsEnter__SystemBoolean_retjump\n    __recGrowBlock:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowZeros\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_48\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
+    __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __recGrowBlockGrow:\n       
+    PUSH, __recSp\n        PUSH, __recGrowEdge\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockDone\n        PUSH,
+    __recGrowCap\n        PUSH, __recGrowCap\n        PUSH, __recGrowCap\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowSystemObjectArray\n        EXTERN,
+    \"SystemObjectArray.__ctor__SystemInt32__SystemObjectArray\"\n        PUSH, __recStack\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemObjectArray\n        PUSH, __recStack\n        COPY\n       
+    PUSH, __recGrowCap\n        PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n       
+    EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__ctor__SystemInt32__VRCSDKBaseVRCPlayerApiArray\"\n       
+    PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n        PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowVRCSDKBaseVRCPlayerApiArray\n        PUSH, __recStack_VRCSDKBaseVRCPlayerApi\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __recGrowSystemBooleanArray\n       
+    EXTERN, \"SystemBooleanArray.__ctor__SystemInt32__SystemBooleanArray\"\n       
+    PUSH, __recStack_SystemBoolean\n        PUSH, __recGrowSystemBooleanArray\n       
+    PUSH, __recSp\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
+    PUSH, __recGrowSystemBooleanArray\n        PUSH, __recStack_SystemBoolean\n       
+    COPY\n        PUSH, __recGrowCap\n        PUSH, __const_0\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
+    __recGrowEdge\n        PUSH, __const_49\n        PUSH, __recGrowCond\n       
+    EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
+    __const_49\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
+    EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
+    __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optBeforeInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=TeleportGateBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
@@ -2154,6 +2713,9 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_scaled\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_whole\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__recStack\tArrayAlloc\t=SystemObjectArray\t1024\t\t\t\t\t"
+  - "=__recStack_VRCSDKBaseVRCPlayerApi\tArrayAlloc\t=VRCSDKBaseVRCPlayerApiArray\t1024\t\t\t\t\t"
+  - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
+  - "=__recGrowStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__const_17\tEnumConst\t=VRCUdonCommonEnumsEventTiming\t0\t\tInt32:=0\t\t\t"
   - "=__const_24\tPrimConst\t=SystemChar\t0\tChar:= \t\t\t\t"
   - "=__const_25\tPrimConst\t=SystemChar\t0\tChar:=_\t\t\t\t"
@@ -2169,8 +2731,6 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_19\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__const_46\tBoolTrue\t\t0\t\t\t\t\t"
-  - "=__recStack_VRCSDKBaseVRCPlayerApi\tArrayAlloc\t=VRCSDKBaseVRCPlayerApiArray\t1024\t\t\t\t\t"
-  - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
   optAfterInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=TeleportGateBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
@@ -2182,6 +2742,9 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_scaled\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_whole\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__recStack\tArrayAlloc\t=SystemObjectArray\t1024\t\t\t\t\t"
+  - "=__recStack_VRCSDKBaseVRCPlayerApi\tArrayAlloc\t=VRCSDKBaseVRCPlayerApiArray\t1024\t\t\t\t\t"
+  - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
+  - "=__recGrowStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__const_17\tEnumConst\t=VRCUdonCommonEnumsEventTiming\t0\t\tInt32:=0\t\t\t"
   - "=__const_24\tPrimConst\t=SystemChar\t0\tChar:= \t\t\t\t"
   - "=__const_25\tPrimConst\t=SystemChar\t0\tChar:=_\t\t\t\t"
@@ -2195,13 +2758,11 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_19\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__const_46\tBoolTrue\t\t0\t\t\t\t\t"
-  - "=__recStack_VRCSDKBaseVRCPlayerApi\tArrayAlloc\t=VRCSDKBaseVRCPlayerApiArray\t1024\t\t\t\t\t"
-  - "=__recStack_SystemBoolean\tArrayAlloc\t=SystemBooleanArray\t1024\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 216
-  optExternAfter: 216
-  optInsnBefore: 1259
-  optInsnAfter: 1112
-  optBytesBefore: 9620
-  optBytesAfter: 8632
+  optExternBefore: 298
+  optExternAfter: 298
+  optInsnBefore: 1642
+  optInsnAfter: 1495
+  optBytesBefore: 12640
+  optBytesAfter: 11652
   optStage: ran

@@ -342,7 +342,9 @@ public partial class BatMotionBehaviour
         if (curve == null) return false;
         Keyframe[] keys = curve.keys;
         CaptureBattingDefaults();
-        powerCurve = new AnimationCurve(keys);
+        AnimationCurve copy = new AnimationCurve();
+        copy.keys = keys;
+        powerCurve = copy;
         return true;
     }
 
@@ -420,6 +422,10 @@ public partial class BatMotionBehaviour
     private AnimationCurve CloneCurve(AnimationCurve curve)
     {
         if (curve == null) return null;
-        return new AnimationCurve(curve.keys) { preWrapMode = curve.preWrapMode, postWrapMode = curve.postWrapMode };
+        AnimationCurve copy = new AnimationCurve();
+        copy.keys = curve.keys;
+        copy.preWrapMode = curve.preWrapMode;
+        copy.postWrapMode = curve.postWrapMode;
+        return copy;
     }
 }

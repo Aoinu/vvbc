@@ -73,7 +73,7 @@ jobs:
             and .unity == "2022.3"
             and .license == "MIT"
             and .vpmDependencies["com.vrchat.worlds"] == "3.10.6"
-            and .vpmDependencies["com.tsukimicode.udon-tools"] == "0.10.2"
+            and .vpmDependencies["com.tsukimicode.udon-tools"] == "0.11.0"
           ' Packages/org.vvbc.core/package.json > /dev/null
 
       - name: Validate assembly definitions

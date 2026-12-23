@@ -347,8 +347,8 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         if (typeTooltipBorder != null) _borderScale = typeTooltipBorder.transform.localScale;
         if (typeTooltipText != null)
         {
-            _textSize = typeTooltipText.rectTransform.sizeDelta;
-            _textPosition = typeTooltipText.transform.localPosition;
+            _textSize = ((RectTransform)((Component)typeTooltipText).transform).sizeDelta;
+            _textPosition = ((Component)typeTooltipText).transform.localPosition;
         }
     }
 
@@ -1046,9 +1046,9 @@ public partial class CatcherLeadBehaviour : TsukimiBehaviour
         {
             typeTooltipText.text = rejected ? "REJECTED" : PitchType.Code(_tooltipKey & 15);
             typeTooltipText.color = text;
-            typeTooltipText.rectTransform.sizeDelta = rejected
+            ((RectTransform)((Component)typeTooltipText).transform).sizeDelta = rejected
                 ? new Vector2(RejectedTextWidth(TooltipScale(_fillScale, true).x), _textSize.y) : _textSize;
-            typeTooltipText.transform.localPosition = rejected ? new Vector3(0f, _textPosition.y, _textPosition.z) : _textPosition;
+            ((Component)typeTooltipText).transform.localPosition = rejected ? new Vector3(0f, _textPosition.y, _textPosition.z) : _textPosition;
         }
     }
 

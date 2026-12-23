@@ -71,17 +71,17 @@ MonoBehaviour:
     %SystemSingle, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAt:
     %SystemDouble, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___retreatAt:
     %SystemDouble, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___previous:
-    %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"TagContactFeedbackBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __GetPlayedCount_ret: %SystemInt32, 0\n    .export __GetPlayedCount_ret\n   
-    __GetPlayedCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret:
-    %SystemInt32, 0\n    .export __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n   
-    .export __GetSkippedLateCount_ret\n    __GetSkippedLateCount_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __GetLastPosition_ret: %UnityEngineVector3, null\n    .export
-    __GetLastPosition_ret\n    __GetLastPosition_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0: %SystemInt32,
-    0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
+    %SystemBoolean, null\n    __castStop: %SystemObjectArray, null\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32,
+    0\n    .export __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export
+    __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n   
+    __GetSkippedLateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret:
+    %UnityEngineVector3, null\n    .export __GetLastPosition_ret\n    __GetLastPosition_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
+    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3:
     %UnityEngineVector3, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___t0:
@@ -135,7 +135,10 @@ MonoBehaviour:
     null\n    __Show__UnityEngineVector3___t2: %UnityEngineAudioSource, null\n   
     __Show__UnityEngineVector3___t3: %UnityEngineAudioSource, null\n    __Show__UnityEngineVector3___inl3__rootObject:
     %UnityEngineGameObject, null\n    __Show__UnityEngineVector3___inl3__config:
-    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl6__config: %VRCUdonUdonBehaviour,
+    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl3____t0: %SystemObject,
+    null\n    __Show__UnityEngineVector3___inl3____t1: %SystemBoolean, null\n   
+    __Show__UnityEngineVector3___inl3____t2: %SystemObject, null\n    __Show__UnityEngineVector3___inl3____t3:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3___inl6__config: %VRCUdonUdonBehaviour,
     null\n    __Show__UnityEngineVector3___inl6__name: %SystemString, null\n    __Show__UnityEngineVector3___inl6__fallback:
     %SystemSingle, 0\n    __Show__UnityEngineVector3___inl6__value: %SystemObject,
     null\n    __Show__UnityEngineVector3___inl6____t0: %SystemSingle, 0\n    __Show__UnityEngineVector3_retjump:
@@ -182,20 +185,23 @@ MonoBehaviour:
     %SystemType, null\n    __Show__UnityEngineVector3_intnl_7: %UnityEngineComponent,
     null\n    __Show__UnityEngineVector3_intnl_8: %SystemBoolean, null\n    __const_11:
     %SystemString, \"tagContactClip\"\n    __Show__UnityEngineVector3_intnl_9: %SystemObject,
-    null\n    __const_12: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_10:
-    %SystemObject, null\n    __const_13: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
-    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemSingle,
-    0\n    __Show__UnityEngineVector3_intnl_13: %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_14:
-    %UnityEngineTransform, null\n    __X15zServerTimeRules__m__Fold_intnl_0: %SystemBoolean,
-    null\n    __X15zServerTimeRules__m__Fold_intnl_1: %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_2:
-    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_3: %SystemDouble,
-    0\n    __X15zServerTimeRules__m__Fold_intnl_4: %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_5:
-    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_6: %SystemDouble,
-    0\n.data_end\n.code_start\n    .export GetPlayedCount\n    GetPlayedCount:\n       
-    PUSH, _played\n        PUSH, __GetPlayedCount_ret\n        COPY\n        PUSH,
-    _played\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n       
-    JUMP_INDIRECT, __GetPlayedCount_retjump\n    .export GetSkippedDuplicateCount\n   
-    GetSkippedDuplicateCount:\n        PUSH, _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n       
+    null\n    __const_12: %SystemType, null\n    __Show__UnityEngineVector3_intnl_10:
+    %SystemBoolean, null\n    __const_13: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemObject,
+    null\n    __const_14: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_13:
+    %SystemObject, null\n    __Show__UnityEngineVector3_intnl_14: %SystemBoolean,
+    null\n    __Show__UnityEngineVector3_intnl_15: %SystemSingle, 0\n    __Show__UnityEngineVector3_intnl_16:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_17: %UnityEngineTransform,
+    null\n    __X15zServerTimeRules__m__Fold_intnl_0: %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_1:
+    %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_2: %SystemDouble,
+    0\n    __X15zServerTimeRules__m__Fold_intnl_3: %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_4:
+    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_5: %SystemDouble,
+    0\n    __X15zServerTimeRules__m__Fold_intnl_6: %SystemDouble, 0\n.data_end\n.code_start\n   
+    .export GetPlayedCount\n    GetPlayedCount:\n        PUSH, _played\n        PUSH,
+    __GetPlayedCount_ret\n        COPY\n        PUSH, _played\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n        JUMP_INDIRECT,
+    __GetPlayedCount_retjump\n    .export GetSkippedDuplicateCount\n    GetSkippedDuplicateCount:\n       
+    PUSH, _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n       
     COPY\n        PUSH, _skippedDuplicate\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n   
     .export GetSkippedLateCount\n    GetSkippedLateCount:\n        PUSH, _skippedLate\n       
@@ -458,32 +464,47 @@ MonoBehaviour:
     JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L8:\n       
     PUSH, __Show__UnityEngineVector3___inl3__config\n        PUSH, __const_11\n       
     PUSH, __Show__UnityEngineVector3_intnl_9\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, clip\n        COPY\n       
-    PUSH, __Show__UnityEngineVector3___inl3__config\n        PUSH, __Show__UnityEngineVector3___inl6__config\n       
-    COPY\n        PUSH, __const_12\n        PUSH, __Show__UnityEngineVector3___inl6__name\n       
-    COPY\n        PUSH, volume\n        PUSH, __Show__UnityEngineVector3___inl6__fallback\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    COPY\n        PUSH, __const_12\n        PUSH, __Show__UnityEngineVector3_intnl_9\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl3____t1\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_10\n        JUMP_IF_FALSE,
+    __Show__UnityEngineVector3_L10\n        JUMP, __Show__UnityEngineVector3_L13\n   
+    __Show__UnityEngineVector3_L10:\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    PUSH, __const_13\n        PUSH, __Show__UnityEngineVector3_intnl_11\n       
+    EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        PUSH, __Show__UnityEngineVector3___inl3____t3\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_11\n        JUMP_IF_FALSE,
+    __Show__UnityEngineVector3_L13\n        PUSH, __castStop\n        PUSH, __const_7\n       
+    PUSH, __Show__UnityEngineVector3_intnl_12\n        EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl3____t2\n       
+    COPY\n    __Show__UnityEngineVector3_L13:\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    PUSH, clip\n        COPY\n        PUSH, __Show__UnityEngineVector3___inl3__config\n       
+    PUSH, __Show__UnityEngineVector3___inl6__config\n        COPY\n        PUSH,
+    volume\n        PUSH, __Show__UnityEngineVector3___inl6__fallback\n        COPY\n       
+    PUSH, __const_14\n        PUSH, __Show__UnityEngineVector3___inl6__name\n       
     COPY\n        PUSH, __Show__UnityEngineVector3___inl6__config\n        PUSH,
-    __Show__UnityEngineVector3___inl6__name\n        PUSH, __Show__UnityEngineVector3_intnl_10\n       
+    __Show__UnityEngineVector3___inl6__name\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl6__value\n       
-    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __const_13\n       
-    PUSH, __Show__UnityEngineVector3_intnl_11\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_11\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L10\n       
-    PUSH, __Show__UnityEngineVector3___inl6__value\n        PUSH, __Show__UnityEngineVector3_intnl_12\n       
+    PUSH, __Show__UnityEngineVector3_intnl_13\n        PUSH, __Show__UnityEngineVector3___inl6__value\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_13\n        PUSH, __const_13\n       
+    PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_14\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L14\n       
+    PUSH, __Show__UnityEngineVector3___inl6__value\n        PUSH, __Show__UnityEngineVector3_intnl_15\n       
     EXTERN, \"SystemConvert.__ToSingle__SystemObject__SystemSingle\"\n        PUSH,
-    __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
-    COPY\n        JUMP, __Show__UnityEngineVector3_L11\n    __Show__UnityEngineVector3_L10:\n       
+    __Show__UnityEngineVector3_intnl_15\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
+    COPY\n        JUMP, __Show__UnityEngineVector3_L15\n    __Show__UnityEngineVector3_L14:\n       
     PUSH, __Show__UnityEngineVector3___inl6__fallback\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
-    COPY\n    __Show__UnityEngineVector3_L11:\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
+    COPY\n    __Show__UnityEngineVector3_L15:\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
     PUSH, volume\n        COPY\n    __Show__UnityEngineVector3_L9:\n        PUSH,
-    clip\n        PUSH, __const_8\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
+    clip\n        PUSH, __const_8\n        PUSH, __Show__UnityEngineVector3_intnl_16\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_13\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L13\n       
-    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L13:\n       
-    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN,
+    PUSH, __Show__UnityEngineVector3_intnl_16\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L17\n       
+    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L17:\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_17\n        EXTERN,
     \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n        PUSH,
-    __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3___t1\n       
-    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3_p_0\n       
+    __Show__UnityEngineVector3_intnl_17\n        PUSH, __Show__UnityEngineVector3___t1\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_17\n        PUSH, __Show__UnityEngineVector3_p_0\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
     PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t2\n        COPY\n       
     PUSH, sound\n        PUSH, clip\n        EXTERN, \"UnityEngineAudioSource.__set_clip__UnityEngineAudioClip__SystemVoid\"\n       
@@ -520,8 +541,8 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 4850ba9545bc8394e95f6b1e5d852e89, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: acbcf61543ba93a2e4aa6f0a090ef6a329aea4558382f6ae2305666d19ab9ffd
-  compilerVersion: 0.10.2|b1e1531677144453ac5f1d5b96684569+fecff3cbd1d146cdbe9accd6088465ff.9539da8e063b4399bc817cda17558b95.043ae0ba494d4ac3a7ad11b49b5ed3be.4069ad7663d1464cbebc5f25574edd73.a7d3ec32b5e9468f8acd34d2a0b250e5
+  sourceFingerprint: b3a92ca9a6684605c1a1c22c6dd500eac0a7de481bd1b7522d28228f9186dca8
+  compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
   generatedGpuMaterials: []
@@ -639,17 +660,17 @@ MonoBehaviour:
     %SystemSingle, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAt:
     %SystemDouble, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___retreatAt:
     %SystemDouble, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___previous:
-    %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"TagContactFeedbackBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __GetPlayedCount_ret: %SystemInt32, 0\n    .export __GetPlayedCount_ret\n   
-    __GetPlayedCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret:
-    %SystemInt32, 0\n    .export __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n   
-    .export __GetSkippedLateCount_ret\n    __GetSkippedLateCount_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __GetLastPosition_ret: %UnityEngineVector3, null\n    .export
-    __GetLastPosition_ret\n    __GetLastPosition_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0: %SystemInt32,
-    0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
+    %SystemBoolean, null\n    __castStop: %SystemObjectArray, null\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32,
+    0\n    .export __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export
+    __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n   
+    __GetSkippedLateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret:
+    %UnityEngineVector3, null\n    .export __GetLastPosition_ret\n    __GetLastPosition_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
+    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3:
     %UnityEngineVector3, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___t0:
@@ -703,7 +724,10 @@ MonoBehaviour:
     null\n    __Show__UnityEngineVector3___t2: %UnityEngineAudioSource, null\n   
     __Show__UnityEngineVector3___t3: %UnityEngineAudioSource, null\n    __Show__UnityEngineVector3___inl3__rootObject:
     %UnityEngineGameObject, null\n    __Show__UnityEngineVector3___inl3__config:
-    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl6__config: %VRCUdonUdonBehaviour,
+    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl3____t0: %SystemObject,
+    null\n    __Show__UnityEngineVector3___inl3____t1: %SystemBoolean, null\n   
+    __Show__UnityEngineVector3___inl3____t2: %SystemObject, null\n    __Show__UnityEngineVector3___inl3____t3:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3___inl6__config: %VRCUdonUdonBehaviour,
     null\n    __Show__UnityEngineVector3___inl6__name: %SystemString, null\n    __Show__UnityEngineVector3___inl6__fallback:
     %SystemSingle, 0\n    __Show__UnityEngineVector3___inl6__value: %SystemObject,
     null\n    __Show__UnityEngineVector3___inl6____t0: %SystemSingle, 0\n    __Show__UnityEngineVector3_retjump:
@@ -750,31 +774,33 @@ MonoBehaviour:
     %SystemType, null\n    __Show__UnityEngineVector3_intnl_7: %UnityEngineComponent,
     null\n    __Show__UnityEngineVector3_intnl_8: %SystemBoolean, null\n    __const_11:
     %SystemString, \"tagContactClip\"\n    __Show__UnityEngineVector3_intnl_9: %SystemObject,
-    null\n    __const_12: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_10:
-    %SystemObject, null\n    __const_13: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
-    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemSingle,
-    0\n    __Show__UnityEngineVector3_intnl_13: %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_14:
-    %UnityEngineTransform, null\n    __X15zServerTimeRules__m__Fold_intnl_0: %SystemBoolean,
-    null\n    __X15zServerTimeRules__m__Fold_intnl_1: %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_2:
-    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_3: %SystemDouble,
-    0\n    __X15zServerTimeRules__m__Fold_intnl_4: %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_5:
-    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_6: %SystemDouble,
-    0\n.data_end\n.code_start\n    .export GetPlayedCount\n    GetPlayedCount:\n       
-    PUSH, _played\n        PUSH, __GetPlayedCount_ret\n        COPY\n        PUSH,
-    __GetPlayedCount_ret\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT,
-    __GetPlayedCount_retjump\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n   
-    .export GetSkippedDuplicateCount\n    GetSkippedDuplicateCount:\n        PUSH,
-    _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n        COPY\n       
-    PUSH, __GetSkippedDuplicateCount_ret\n        PUSH, __returnValue\n        COPY\n       
-    JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n   
-    .export GetSkippedLateCount\n    GetSkippedLateCount:\n        PUSH, _skippedLate\n       
-    PUSH, __GetSkippedLateCount_ret\n        COPY\n        PUSH, __GetSkippedLateCount_ret\n       
-    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetSkippedLateCount_retjump\n       
-    JUMP_INDIRECT, __GetSkippedLateCount_retjump\n    .export GetLastPosition\n   
-    GetLastPosition:\n        PUSH, _lastPosition\n        PUSH, __GetLastPosition_ret\n       
-    COPY\n        PUSH, __GetLastPosition_ret\n        PUSH, __returnValue\n       
-    COPY\n        JUMP_INDIRECT, __GetLastPosition_retjump\n        JUMP_INDIRECT,
-    __GetLastPosition_retjump\n    .export PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3\n   
+    null\n    __const_12: %SystemType, null\n    __Show__UnityEngineVector3_intnl_10:
+    %SystemBoolean, null\n    __const_13: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemObject,
+    null\n    __const_14: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_13:
+    %SystemObject, null\n    __Show__UnityEngineVector3_intnl_14: %SystemBoolean,
+    null\n    __Show__UnityEngineVector3_intnl_15: %SystemSingle, 0\n    __Show__UnityEngineVector3_intnl_16:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_17: %UnityEngineTransform,
+    null\n    __X15zServerTimeRules__m__Fold_intnl_0: %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_1:
+    %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_2: %SystemDouble,
+    0\n    __X15zServerTimeRules__m__Fold_intnl_3: %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_4:
+    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_5: %SystemDouble,
+    0\n    __X15zServerTimeRules__m__Fold_intnl_6: %SystemDouble, 0\n.data_end\n.code_start\n   
+    .export GetPlayedCount\n    GetPlayedCount:\n        PUSH, _played\n        PUSH,
+    __GetPlayedCount_ret\n        COPY\n        PUSH, __GetPlayedCount_ret\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n       
+    JUMP_INDIRECT, __GetPlayedCount_retjump\n    .export GetSkippedDuplicateCount\n   
+    GetSkippedDuplicateCount:\n        PUSH, _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n       
+    COPY\n        PUSH, __GetSkippedDuplicateCount_ret\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT,
+    __GetSkippedDuplicateCount_retjump\n    .export GetSkippedLateCount\n    GetSkippedLateCount:\n       
+    PUSH, _skippedLate\n        PUSH, __GetSkippedLateCount_ret\n        COPY\n       
+    PUSH, __GetSkippedLateCount_ret\n        PUSH, __returnValue\n        COPY\n       
+    JUMP_INDIRECT, __GetSkippedLateCount_retjump\n        JUMP_INDIRECT, __GetSkippedLateCount_retjump\n   
+    .export GetLastPosition\n    GetLastPosition:\n        PUSH, _lastPosition\n       
+    PUSH, __GetLastPosition_ret\n        COPY\n        PUSH, __GetLastPosition_ret\n       
+    PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetLastPosition_retjump\n       
+    JUMP_INDIRECT, __GetLastPosition_retjump\n    .export PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3\n   
     PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3:\n        PUSH,
     __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0\n       
     PUSH, __Seen__SystemInt32_SystemInt32_SystemInt32_p_0\n        COPY\n       
@@ -1045,31 +1071,46 @@ MonoBehaviour:
     JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L8:\n       
     PUSH, __Show__UnityEngineVector3___inl3__config\n        PUSH, __const_11\n       
     PUSH, __Show__UnityEngineVector3_intnl_9\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, clip\n        COPY\n       
-    PUSH, __Show__UnityEngineVector3___inl3__config\n        PUSH, __Show__UnityEngineVector3___inl6__config\n       
-    COPY\n        PUSH, __const_12\n        PUSH, __Show__UnityEngineVector3___inl6__name\n       
-    COPY\n        PUSH, volume\n        PUSH, __Show__UnityEngineVector3___inl6__fallback\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    COPY\n        PUSH, __const_12\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl3____t1\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___inl3____t1\n        JUMP_IF_FALSE,
+    __Show__UnityEngineVector3_L10\n        JUMP, __Show__UnityEngineVector3_L13\n   
+    __Show__UnityEngineVector3_L10:\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    PUSH, __const_13\n        PUSH, __Show__UnityEngineVector3_intnl_11\n       
+    EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        PUSH, __Show__UnityEngineVector3___inl3____t3\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3___inl3____t3\n        JUMP_IF_FALSE,
+    __Show__UnityEngineVector3_L13\n        PUSH, __castStop\n        PUSH, __const_7\n       
+    PUSH, __Show__UnityEngineVector3_intnl_12\n        EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl3____t2\n       
+    COPY\n    __Show__UnityEngineVector3_L13:\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    PUSH, clip\n        COPY\n        PUSH, __Show__UnityEngineVector3___inl3__config\n       
+    PUSH, __Show__UnityEngineVector3___inl6__config\n        COPY\n        PUSH,
+    volume\n        PUSH, __Show__UnityEngineVector3___inl6__fallback\n        COPY\n       
+    PUSH, __const_14\n        PUSH, __Show__UnityEngineVector3___inl6__name\n       
     COPY\n        PUSH, __Show__UnityEngineVector3___inl6__config\n        PUSH,
-    __Show__UnityEngineVector3___inl6__name\n        PUSH, __Show__UnityEngineVector3_intnl_10\n       
+    __Show__UnityEngineVector3___inl6__name\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl6__value\n       
+    PUSH, __Show__UnityEngineVector3_intnl_13\n        PUSH, __Show__UnityEngineVector3___inl6__value\n       
     COPY\n        PUSH, __Show__UnityEngineVector3___inl6__value\n        PUSH, __const_13\n       
-    PUSH, __Show__UnityEngineVector3_intnl_11\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_11\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L10\n       
-    PUSH, __Show__UnityEngineVector3___inl6__value\n        PUSH, __Show__UnityEngineVector3_intnl_12\n       
+    PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_14\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L14\n       
+    PUSH, __Show__UnityEngineVector3___inl6__value\n        PUSH, __Show__UnityEngineVector3_intnl_15\n       
     EXTERN, \"SystemConvert.__ToSingle__SystemObject__SystemSingle\"\n        PUSH,
-    __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
-    COPY\n        JUMP, __Show__UnityEngineVector3_L11\n    __Show__UnityEngineVector3_L10:\n       
+    __Show__UnityEngineVector3_intnl_15\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
+    COPY\n        JUMP, __Show__UnityEngineVector3_L15\n    __Show__UnityEngineVector3_L14:\n       
     PUSH, __Show__UnityEngineVector3___inl6__fallback\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
-    COPY\n    __Show__UnityEngineVector3_L11:\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
+    COPY\n    __Show__UnityEngineVector3_L15:\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
     PUSH, volume\n        COPY\n    __Show__UnityEngineVector3_L9:\n        PUSH,
-    clip\n        PUSH, __const_8\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
+    clip\n        PUSH, __const_8\n        PUSH, __Show__UnityEngineVector3_intnl_16\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_13\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L13\n       
-    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L13:\n       
-    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN,
+    PUSH, __Show__UnityEngineVector3_intnl_16\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L17\n       
+    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L17:\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_17\n        EXTERN,
     \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n        PUSH,
-    __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3___t1\n       
+    __Show__UnityEngineVector3_intnl_17\n        PUSH, __Show__UnityEngineVector3___t1\n       
     COPY\n        PUSH, __Show__UnityEngineVector3___t1\n        PUSH, __Show__UnityEngineVector3_p_0\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
     PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t2\n        COPY\n       
@@ -1161,17 +1202,17 @@ MonoBehaviour:
     %SystemSingle, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___baseAt:
     %SystemDouble, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___retreatAt:
     %SystemDouble, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___previous:
-    %SystemBoolean, null\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"TagContactFeedbackBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n    __GetPlayedCount_ret: %SystemInt32, 0\n    .export __GetPlayedCount_ret\n   
-    __GetPlayedCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret:
-    %SystemInt32, 0\n    .export __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n   
-    .export __GetSkippedLateCount_ret\n    __GetSkippedLateCount_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __GetLastPosition_ret: %UnityEngineVector3, null\n    .export
-    __GetLastPosition_ret\n    __GetLastPosition_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0: %SystemInt32,
-    0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
+    %SystemBoolean, null\n    __castStop: %SystemObjectArray, null\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"TagContactFeedbackBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n    __GetPlayedCount_ret: %SystemInt32,
+    0\n    .export __GetPlayedCount_ret\n    __GetPlayedCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedDuplicateCount_ret: %SystemInt32, 0\n    .export
+    __GetSkippedDuplicateCount_ret\n    __GetSkippedDuplicateCount_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __GetSkippedLateCount_ret: %SystemInt32, 0\n    .export __GetSkippedLateCount_ret\n   
+    __GetSkippedLateCount_retjump: %SystemUInt32, 0xFFFFFFFC\n    __GetLastPosition_ret:
+    %UnityEngineVector3, null\n    .export __GetLastPosition_ret\n    __GetLastPosition_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_0:
+    %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_1:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_2:
     %SystemInt32, 0\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_p_3:
     %UnityEngineVector3, null\n    __PlayLocal__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3___t0:
@@ -1225,7 +1266,10 @@ MonoBehaviour:
     null\n    __Show__UnityEngineVector3___t2: %UnityEngineAudioSource, null\n   
     __Show__UnityEngineVector3___t3: %UnityEngineAudioSource, null\n    __Show__UnityEngineVector3___inl3__rootObject:
     %UnityEngineGameObject, null\n    __Show__UnityEngineVector3___inl3__config:
-    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl6__config: %VRCUdonUdonBehaviour,
+    %VRCUdonUdonBehaviour, null\n    __Show__UnityEngineVector3___inl3____t0: %SystemObject,
+    null\n    __Show__UnityEngineVector3___inl3____t1: %SystemBoolean, null\n   
+    __Show__UnityEngineVector3___inl3____t2: %SystemObject, null\n    __Show__UnityEngineVector3___inl3____t3:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3___inl6__config: %VRCUdonUdonBehaviour,
     null\n    __Show__UnityEngineVector3___inl6__name: %SystemString, null\n    __Show__UnityEngineVector3___inl6__fallback:
     %SystemSingle, 0\n    __Show__UnityEngineVector3___inl6__value: %SystemObject,
     null\n    __Show__UnityEngineVector3___inl6____t0: %SystemSingle, 0\n    __Show__UnityEngineVector3_retjump:
@@ -1272,20 +1316,23 @@ MonoBehaviour:
     %SystemType, null\n    __Show__UnityEngineVector3_intnl_7: %UnityEngineComponent,
     null\n    __Show__UnityEngineVector3_intnl_8: %SystemBoolean, null\n    __const_11:
     %SystemString, \"tagContactClip\"\n    __Show__UnityEngineVector3_intnl_9: %SystemObject,
-    null\n    __const_12: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_10:
-    %SystemObject, null\n    __const_13: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
-    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemSingle,
-    0\n    __Show__UnityEngineVector3_intnl_13: %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_14:
-    %UnityEngineTransform, null\n    __X15zServerTimeRules__m__Fold_intnl_0: %SystemBoolean,
-    null\n    __X15zServerTimeRules__m__Fold_intnl_1: %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_2:
-    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_3: %SystemDouble,
-    0\n    __X15zServerTimeRules__m__Fold_intnl_4: %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_5:
-    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_6: %SystemDouble,
-    0\n.data_end\n.code_start\n    .export GetPlayedCount\n    GetPlayedCount:\n       
-    PUSH, _played\n        PUSH, __GetPlayedCount_ret\n        COPY\n        PUSH,
-    _played\n        PUSH, __returnValue\n        COPY\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n       
-    JUMP_INDIRECT, __GetPlayedCount_retjump\n    .export GetSkippedDuplicateCount\n   
-    GetSkippedDuplicateCount:\n        PUSH, _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n       
+    null\n    __const_12: %SystemType, null\n    __Show__UnityEngineVector3_intnl_10:
+    %SystemBoolean, null\n    __const_13: %SystemObject, null\n    __Show__UnityEngineVector3_intnl_11:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_12: %SystemObject,
+    null\n    __const_14: %SystemString, \"tagContactVolume\"\n    __Show__UnityEngineVector3_intnl_13:
+    %SystemObject, null\n    __Show__UnityEngineVector3_intnl_14: %SystemBoolean,
+    null\n    __Show__UnityEngineVector3_intnl_15: %SystemSingle, 0\n    __Show__UnityEngineVector3_intnl_16:
+    %SystemBoolean, null\n    __Show__UnityEngineVector3_intnl_17: %UnityEngineTransform,
+    null\n    __X15zServerTimeRules__m__Fold_intnl_0: %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_1:
+    %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_2: %SystemDouble,
+    0\n    __X15zServerTimeRules__m__Fold_intnl_3: %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_4:
+    %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_5: %SystemDouble,
+    0\n    __X15zServerTimeRules__m__Fold_intnl_6: %SystemDouble, 0\n.data_end\n.code_start\n   
+    .export GetPlayedCount\n    GetPlayedCount:\n        PUSH, _played\n        PUSH,
+    __GetPlayedCount_ret\n        COPY\n        PUSH, _played\n        PUSH, __returnValue\n       
+    COPY\n        JUMP_INDIRECT, __GetPlayedCount_retjump\n        JUMP_INDIRECT,
+    __GetPlayedCount_retjump\n    .export GetSkippedDuplicateCount\n    GetSkippedDuplicateCount:\n       
+    PUSH, _skippedDuplicate\n        PUSH, __GetSkippedDuplicateCount_ret\n       
     COPY\n        PUSH, _skippedDuplicate\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n        JUMP_INDIRECT, __GetSkippedDuplicateCount_retjump\n   
     .export GetSkippedLateCount\n    GetSkippedLateCount:\n        PUSH, _skippedLate\n       
@@ -1548,32 +1595,47 @@ MonoBehaviour:
     JUMP, __Show__UnityEngineVector3_L9\n    __Show__UnityEngineVector3_L8:\n       
     PUSH, __Show__UnityEngineVector3___inl3__config\n        PUSH, __const_11\n       
     PUSH, __Show__UnityEngineVector3_intnl_9\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, clip\n        COPY\n       
-    PUSH, __Show__UnityEngineVector3___inl3__config\n        PUSH, __Show__UnityEngineVector3___inl6__config\n       
-    COPY\n        PUSH, __const_12\n        PUSH, __Show__UnityEngineVector3___inl6__name\n       
-    COPY\n        PUSH, volume\n        PUSH, __Show__UnityEngineVector3___inl6__fallback\n       
+    PUSH, __Show__UnityEngineVector3_intnl_9\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    COPY\n        PUSH, __const_12\n        PUSH, __Show__UnityEngineVector3_intnl_9\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl3____t1\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_10\n        JUMP_IF_FALSE,
+    __Show__UnityEngineVector3_L10\n        JUMP, __Show__UnityEngineVector3_L13\n   
+    __Show__UnityEngineVector3_L10:\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    PUSH, __const_13\n        PUSH, __Show__UnityEngineVector3_intnl_11\n       
+    EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_11\n        PUSH, __Show__UnityEngineVector3___inl3____t3\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_11\n        JUMP_IF_FALSE,
+    __Show__UnityEngineVector3_L13\n        PUSH, __castStop\n        PUSH, __const_7\n       
+    PUSH, __Show__UnityEngineVector3_intnl_12\n        EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl3____t2\n       
+    COPY\n    __Show__UnityEngineVector3_L13:\n        PUSH, __Show__UnityEngineVector3___inl3____t0\n       
+    PUSH, clip\n        COPY\n        PUSH, __Show__UnityEngineVector3___inl3__config\n       
+    PUSH, __Show__UnityEngineVector3___inl6__config\n        COPY\n        PUSH,
+    volume\n        PUSH, __Show__UnityEngineVector3___inl6__fallback\n        COPY\n       
+    PUSH, __const_14\n        PUSH, __Show__UnityEngineVector3___inl6__name\n       
     COPY\n        PUSH, __Show__UnityEngineVector3___inl6__config\n        PUSH,
-    __Show__UnityEngineVector3___inl6__name\n        PUSH, __Show__UnityEngineVector3_intnl_10\n       
+    __Show__UnityEngineVector3___inl6__name\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __Show__UnityEngineVector3___inl6__value\n       
-    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_10\n        PUSH, __const_13\n       
-    PUSH, __Show__UnityEngineVector3_intnl_11\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_11\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L10\n       
-    PUSH, __Show__UnityEngineVector3___inl6__value\n        PUSH, __Show__UnityEngineVector3_intnl_12\n       
+    PUSH, __Show__UnityEngineVector3_intnl_13\n        PUSH, __Show__UnityEngineVector3___inl6__value\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_13\n        PUSH, __const_13\n       
+    PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN, \"SystemObject.__op_Inequality__SystemObject_SystemObject__SystemBoolean\"\n       
+    PUSH, __Show__UnityEngineVector3_intnl_14\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L14\n       
+    PUSH, __Show__UnityEngineVector3___inl6__value\n        PUSH, __Show__UnityEngineVector3_intnl_15\n       
     EXTERN, \"SystemConvert.__ToSingle__SystemObject__SystemSingle\"\n        PUSH,
-    __Show__UnityEngineVector3_intnl_12\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
-    COPY\n        JUMP, __Show__UnityEngineVector3_L11\n    __Show__UnityEngineVector3_L10:\n       
+    __Show__UnityEngineVector3_intnl_15\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
+    COPY\n        JUMP, __Show__UnityEngineVector3_L15\n    __Show__UnityEngineVector3_L14:\n       
     PUSH, __Show__UnityEngineVector3___inl6__fallback\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
-    COPY\n    __Show__UnityEngineVector3_L11:\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
+    COPY\n    __Show__UnityEngineVector3_L15:\n        PUSH, __Show__UnityEngineVector3___inl6____t0\n       
     PUSH, volume\n        COPY\n    __Show__UnityEngineVector3_L9:\n        PUSH,
-    clip\n        PUSH, __const_8\n        PUSH, __Show__UnityEngineVector3_intnl_13\n       
+    clip\n        PUSH, __const_8\n        PUSH, __Show__UnityEngineVector3_intnl_16\n       
     EXTERN, \"UnityEngineObject.__op_Equality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Show__UnityEngineVector3_intnl_13\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L13\n       
-    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L13:\n       
-    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        EXTERN,
+    PUSH, __Show__UnityEngineVector3_intnl_16\n        JUMP_IF_FALSE, __Show__UnityEngineVector3_L17\n       
+    JUMP_INDIRECT, __Show__UnityEngineVector3_retjump\n    __Show__UnityEngineVector3_L17:\n       
+    PUSH, sound\n        PUSH, __Show__UnityEngineVector3_intnl_17\n        EXTERN,
     \"UnityEngineAudioSource.__get_transform__UnityEngineTransform\"\n        PUSH,
-    __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3___t1\n       
-    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_14\n        PUSH, __Show__UnityEngineVector3_p_0\n       
+    __Show__UnityEngineVector3_intnl_17\n        PUSH, __Show__UnityEngineVector3___t1\n       
+    COPY\n        PUSH, __Show__UnityEngineVector3_intnl_17\n        PUSH, __Show__UnityEngineVector3_p_0\n       
     EXTERN, \"UnityEngineTransform.__set_position__UnityEngineVector3__SystemVoid\"\n       
     PUSH, sound\n        PUSH, __Show__UnityEngineVector3___t2\n        COPY\n       
     PUSH, sound\n        PUSH, clip\n        EXTERN, \"UnityEngineAudioSource.__set_clip__UnityEngineAudioClip__SystemVoid\"\n       
@@ -1611,6 +1673,7 @@ MonoBehaviour:
   - "=_seenPlay\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_seenSource\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_seenSeq\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
+  - "=__castStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-119323849998826562\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-119323849998826562"
   - "=__const_3\tPrimConst\t=SystemDouble\t0\tDouble:=-2147483.648\t\t\t\t"
@@ -1618,10 +1681,12 @@ MonoBehaviour:
   - "=__const_5\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"
   - "=__const_6\tBoolTrue\t\t0\t\t\t\t\t"
   - "=__const_10\tTypeConst\t=VRCUdonUdonBehaviour\t0\t\t\t\t\t"
+  - "=__const_12\tTypeConst\t=UnityEngineAudioClip\t0\t\t\t\t\t"
   optAfterInject:
   - "=_seenPlay\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_seenSource\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_seenSeq\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
+  - "=__castStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-119323849998826562\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-119323849998826562"
   - "=__const_3\tPrimConst\t=SystemDouble\t0\tDouble:=-2147483.648\t\t\t\t"
@@ -1629,11 +1694,12 @@ MonoBehaviour:
   - "=__const_5\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"
   - "=__const_6\tBoolTrue\t\t0\t\t\t\t\t"
   - "=__const_10\tTypeConst\t=VRCUdonUdonBehaviour\t0\t\t\t\t\t"
+  - "=__const_12\tTypeConst\t=UnityEngineAudioClip\t0\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 61
-  optExternAfter: 61
-  optInsnBefore: 590
-  optInsnAfter: 588
-  optBytesBefore: 4336
-  optBytesAfter: 4320
+  optExternBefore: 64
+  optExternAfter: 64
+  optInsnBefore: 619
+  optInsnAfter: 617
+  optBytesBefore: 4552
+  optBytesAfter: 4536
   optStage: ran

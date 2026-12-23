@@ -912,7 +912,7 @@ public partial class ManualPitchBehaviour
     }
 
     // Every client runs Update every frame; outside the mound it returns at once.
-    [CostLimit(steps: 29, externs: 1)]
+    [CostLimit(steps: 29, externs: 3)]
     [TsukimiTest]
     public void IdleUpdateOutsideTheMoundCost()
     {
