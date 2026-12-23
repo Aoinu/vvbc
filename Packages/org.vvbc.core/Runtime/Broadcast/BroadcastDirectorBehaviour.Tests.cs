@@ -416,6 +416,7 @@ public partial class BroadcastDirectorBehaviour
         BeginAt(0f);
         _pendingIntro = true;
         ShowOutBatter(5f, 3, new Vector3(0.9f, 0f, 0f), false);
+        Assert.IsTrue(NeedsFrame(), "he is followed every frame");
         Assert.AreEqual(ShotC3Batter, onAir);
         _batterReady = true;
         Assert.IsTrue(OutBatterStep(7.5f, true, new Vector3(2f, 0f, 2f)));

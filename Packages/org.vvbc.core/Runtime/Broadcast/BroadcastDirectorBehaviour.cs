@@ -544,7 +544,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         else _ticking = false;
     }
 
-    // Every frame while the ball or a batter-runner is followed.
+    // Every frame while the ball, a batter-runner or the batter who is out is followed.
 #if VVBC_PROFILING
     public void _Frame() { double vvbcStart = VvbcBegin(true); VvbcBodyU_Frame(); VvbcEnd(vvbcStart); }
     private void VvbcBodyU_Frame()
@@ -558,6 +558,14 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             return;
         }
         SendCustomEventDelayedFrames(nameof(_Frame), 1);
+        if (_phase == PhaseOutBatter)
+        {
+            // A teleport is left to the tick, which ends the close-up.
+            if (batterTarget != null && FindPlayer(_outBatter)
+                && (_found - _outPosition).sqrMagnitude <= OutTeleportDistance * OutTeleportDistance)
+                batterTarget.position = _found + new Vector3(0f, ChestHeight, 0f);
+            return;
+        }
         if (onAir == ShotC1Runner || onAir == ShotC14)
         {
             if (FindRunner() && runnerTarget != null) runnerTarget.position = _runnerPosition + new Vector3(0f, ChestHeight, 0f);
@@ -1028,8 +1036,8 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     {
         if (!running || onAir < 0) return false;
         int shot = onAir;
-        return _phase == PhaseWide || _phase == PhaseFollow || _phase == PhaseStands || shot == ShotC2Follow || shot == ShotC5Follow
-            || shot == ShotC1W || shot == ShotC6 || shot == ShotC7 || shot == ShotC8 || shot == ShotC14 || shot == ShotC1Runner;
+        return _phase == PhaseWide || _phase == PhaseFollow || _phase == PhaseStands || _phase == PhaseOutBatter
+            || shot == ShotC2Follow || shot == ShotC5Follow || shot == ShotC1W || shot == ShotC6 || shot == ShotC7 || shot == ShotC8 || shot == ShotC14 || shot == ShotC1Runner;
     }
 
     // ---- Targets ----
@@ -1061,11 +1069,8 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
                 if (pitcherTarget != null) pitcherTarget.position = at + new Vector3(0f, ChestHeight, 0f);
             }
         }
-        if (_phase == PhaseOutBatter)
-        {
-            if (batterTarget != null) batterTarget.position = _outPosition + new Vector3(0f, ChestHeight, 0f);
-        }
-        else if (shot == ShotC1Tight || shot == ShotC3Batter || shot == ShotC4Batter) UpdateBatter();
+        // The batter who is out is followed every frame (_Frame).
+        if (_phase != PhaseOutBatter && (shot == ShotC1Tight || shot == ShotC3Batter || shot == ShotC4Batter)) UpdateBatter();
         // C14 by hand outside a home run: the batter of now.
         if (shot == ShotC14 && _phase != PhaseBatted && _phase != PhaseWide && _phase != PhaseFollow && _phase != PhaseStands
             && _phase != PhaseTrot && _phase != PhaseDolly && _phase != PhaseHome && source != null) _runnerId = source.batterId;

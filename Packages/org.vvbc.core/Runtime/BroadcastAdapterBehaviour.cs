@@ -147,7 +147,12 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         if (ball != null) ball.SuspendEnlargement(suspended);
     }
 
-    public override Vector3 GetBattedVelocity() { return ball != null ? ball.sampledVelocity : Vector3.zero; }
+    // The flight itself: at the batted event sampledVelocity still holds the pitch's last sample.
+    public override Vector3 GetBattedVelocity()
+    {
+        if (ball == null) return Vector3.zero;
+        return ball.body != null ? ball.body.velocity : ball.sampledVelocity;
+    }
 
     public override int GetPitchKmh()
     {

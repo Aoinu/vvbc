@@ -154,6 +154,9 @@ namespace VVBC.Editor
             brain.m_CustomBlends = Blends();
             brain.m_ShowDebugText = false;
             brain.m_ShowCameraFrustum = false;
+            // Every camera is updated each frame. Smart Update leaves a camera that looks at the ball
+            // (moved by physics) on its old direction for the first frame after a cut.
+            brain.m_UpdateMethod = CinemachineBrain.UpdateMethod.LateUpdate;
 
             // Aim targets the director moves, and the target groups the group composers frame.
             var targets = Child(rig, "Targets");
@@ -197,6 +200,9 @@ namespace VVBC.Editor
             shots[9] = Aimed(Vcam(shotRoot, "C3PlateWide", C3Position, PlateAim, 14f), platePoint, false);
             shots[10] = Framed(Vcam(shotRoot, "C4Pitcher", C4Position, PitcherAim, 2.4f), pitcherGroup, 0.9f, 1.5f, 6f, true);
             shots[11] = Framed(Vcam(shotRoot, "C4Batter", C4Position, BatterAimLeft, 3f), batterGroup, 0.9f, 1.5f, 6f, true);
+            // A batter who walks off stays near the middle of these narrow close-ups.
+            foreach (int batterShot in new[] { 6, 11 })
+                shots[batterShot].GetCinemachineComponent<CinemachineGroupComposer>().m_SoftZoneWidth = 0.4f;
             shots[12] = Vcam(shotRoot, "C5", C5Position, C5Aim, 28f);
             shots[13] = Aimed(Vcam(shotRoot, "C5Wide", C5Position, C5Aim, 40f), ball.transform, false);
             shots[14] = Framed(Vcam(shotRoot, "C5Follow", C5Position, C5Aim, 40f), follow, 0.45f, 10f, 40f, false);

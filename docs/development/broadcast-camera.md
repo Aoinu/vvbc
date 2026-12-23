@@ -100,6 +100,8 @@ All state is local. Nothing is synced; no ownership is involved.
 
 Built into the open scene by **VVBC > Broadcast > Build In Open Scene** (`Editor/BroadcastBuilder.cs`;
 an existing `VVBCBroadcast` root is replaced):
+A rebuild replaces the whole object, which clears its entries in the scene descriptor's network ID
+list: give the new objects the same IDs again (or use the SDK's Network ID utility) before saving.
 
 ```
 VVBCBroadcast (active)
@@ -108,7 +110,7 @@ VVBCBroadcast (active)
 │   ├── Director     BroadcastDirectorBehaviour: shot choice, manual hold, 10 Hz follow tick
 │   └── Adapter      BroadcastAdapterBehaviour (Runtime/ root): ball, match, roster, team names
 ├── Rig (inactive until START)
-│   ├── ProgramCamera   Camera + CinemachineBrain (default Cut; EaseInOut 1.2 s for
+│   ├── ProgramCamera   Camera + CinemachineBrain (Late Update; default Cut; EaseInOut 1.2 s for
 │   │                   C2Wide→C2Follow, C5Wide→C5Follow, C3PlateWide→C3Plate)
 │   ├── Targets      Focus, Batter, Pitcher, Fielder, Runner, Plate, SkyAim (moved by the director)
 │   │                + target groups (Follow, Batter, Pitcher, Fielder, Plate, Runner)
@@ -284,7 +286,8 @@ The holder of a held ball is the fielder (player or AI) nearest to the ball.
 
 ### Batted-ball class
 
-Computed once at `_OnBallBattedFlightStarted` from the ball's velocity **v** (home plate at the
+Computed once at `_OnBallBattedFlightStarted` from the ball's Rigidbody velocity **v** (the sampled
+velocity is still the pitch's at that moment; home plate at the
 origin, center field −Z, first base −X):
 
 - exit speed `s = |v|`, launch angle `θ = asin(v.y / s)`;
@@ -344,7 +347,7 @@ pitcher / batter, dugouts, wide) do not track except the close-ups below.
 | 03 C1W | ball (1.0) + target base (1.0) | 15 % / 70 % | 0.5 s / 0.5 s | 0 | vFOV 6–14° |
 | 08 play at the plate | home plate (1.0) + runner (0.7) + ball (0.7) | 20 % / 80 % | 0.3 s / 0.3 s | 0 | vFOV 6–20° (2026-12-23) |
 | runner (C3 / C4) | runner's head | 10 % / 50 % | 0.2 s / 0.6 s | 0.2 s | runner's body 50 % of the frame height |
-| batter / pitcher close-up (06, 07, 09, 10) | the player's head | 20 % / 80 % | 1.0 s / 1.0 s | 0 | fixed vFOV (table above), distance-corrected so the chest-up framing holds if the player moves |
+| batter / pitcher close-up (06, 07, 09, 10) | the player's head | 20 % / 80 % (batter: 40 % of the width) | 1.0 s / 1.0 s | 0 | fixed vFOV (table above), distance-corrected so the chest-up framing holds if the player moves |
 
 The **focus** of a follow shot is, in order: the predicted landing point while a batted ball
 flies (landing indicator), the nearest fielder to the ball on the ground, the target base of a throw.
@@ -381,7 +384,7 @@ members every frame while the ball is followed (`_Frame`):
 
 The close-up (06 / 10, from the side he is on) lasts at least 3 s, until the next batter stands
 in the box, 6 s at most. It ends at once when he left or moved over 10 m within a tick
-(teleported). With runners on base the play first has to end (rule 11). A pitch always cuts to C1.
+(teleported). He is followed every frame, because he usually walks off. With runners on base the play first has to end (rule 11). A pitch always cuts to C1.
 
 #### Home run (decided 2026-12-16, sequence changed 2026-12-23)
 
@@ -447,7 +450,7 @@ between two fielders at similar distances. A change of fielder is faded (see *Fo
 
 The director decides on events and at **10 Hz** while a dynamic shot is on air (proxy target
 positions, the rules' distance checks); Cinemachine does the per-frame aiming natively. Only while
-the ball or a batter-runner is followed the director also moves the framing points every frame. Player
+the ball, a batter-runner or the batter who is out is followed the director also moves the framing points every frame. Player
 positions are read only for the targets of the current shot. Nothing runs while the broadcast is off.
 
 ### Switching frequency: low profile first (decided 2026-12-16)
