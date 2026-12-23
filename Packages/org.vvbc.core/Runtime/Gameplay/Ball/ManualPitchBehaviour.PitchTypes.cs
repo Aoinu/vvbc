@@ -373,30 +373,57 @@ public partial class ManualPitchBehaviour
     }
 
     // The course a release now would use, for that type only: the ready lock, else (no lock
-    // ready) the solved default course. Not ready when neither was solved for this type.
+    // ready) the default course, while it is solved again the one from before. Not ready when
+    // neither was solved for this type.
     public ManualPitchCourse CourseFor(int type)
     {
         ManualPitchCourse course = new ManualPitchCourse();
-        bool locked = state == StateLockedReady && _lockType == type;
-        bool centre = !locked && state != StateLockedReady && _defaultReady && _defaultType == type &&
-            (state == StateTargeting || state == StateSolving);
-        if (!locked && !centre) return course;
+        if (state == StateTargeting || state == StateSolving)
+        {
+            if (_defaultType != type) return course;
+            if (_previousDefaultCourse.ready) return _previousDefaultCourse;
+            return SolvedDefaultCourse();
+        }
+        if (state != StateLockedReady || _lockType != type) return course;
         course.ready = true;
-        course.isDefault = centre;
         course.pitchType = type;
-        course.build = centre ? _defaultBuild : _lockBuild;
-        course.target = centre ? _defaultTarget : _lockTarget;
-        course.release = centre ? _defaultRelease : _lockRelease;
-        course.direction = centre ? _defaultDirection : _lockDirection;
-        course.failureReady = centre ? _defaultFailureReady : _lockFailureReady;
-        course.failureDirection = centre ? _defaultFailureDirection : _lockFailureDirection;
-        course.predicted = centre ? _defaultPredicted : debugPredictedTarget;
-        course.solverError = centre ? _defaultSolverError : debugSolverError;
-        course.converged = centre ? _defaultConverged : _lockConverged;
-        course.speedMultiplier = centre ? _defaultSpeedMultiplier : _lockSpeedMultiplier;
-        course.solverSpeedKmh = centre ? _defaultSolverSpeedKmh : _lockSolverSpeedKmh;
-        course.maxSpeedKmh = centre ? _defaultMaxSpeedKmh : _lockMaxSpeedKmh;
-        course.ideal = centre ? _defaultIdeal : _lockIdeal;
+        course.build = _lockBuild;
+        course.target = _lockTarget;
+        course.release = _lockRelease;
+        course.direction = _lockDirection;
+        course.failureReady = _lockFailureReady;
+        course.failureDirection = _lockFailureDirection;
+        course.predicted = debugPredictedTarget;
+        course.solverError = debugSolverError;
+        course.converged = _lockConverged;
+        course.speedMultiplier = _lockSpeedMultiplier;
+        course.solverSpeedKmh = _lockSolverSpeedKmh;
+        course.maxSpeedKmh = _lockMaxSpeedKmh;
+        course.ideal = _lockIdeal;
+        return course;
+    }
+
+    // The default course as solved last, in any state. Not ready until its ideal solve ended.
+    private ManualPitchCourse SolvedDefaultCourse()
+    {
+        ManualPitchCourse course = new ManualPitchCourse();
+        if (!_defaultReady) return course;
+        course.ready = true;
+        course.isDefault = true;
+        course.pitchType = _defaultType;
+        course.build = _defaultBuild;
+        course.target = _defaultTarget;
+        course.release = _defaultRelease;
+        course.direction = _defaultDirection;
+        course.failureReady = _defaultFailureReady;
+        course.failureDirection = _defaultFailureDirection;
+        course.predicted = _defaultPredicted;
+        course.solverError = _defaultSolverError;
+        course.converged = _defaultConverged;
+        course.speedMultiplier = _defaultSpeedMultiplier;
+        course.solverSpeedKmh = _defaultSolverSpeedKmh;
+        course.maxSpeedKmh = _defaultMaxSpeedKmh;
+        course.ideal = _defaultIdeal;
         return course;
     }
 

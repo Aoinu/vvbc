@@ -73,8 +73,9 @@ public partial class BallBehaviour
     // A pitch released with its wake; elapsed is the flight time since the release that the
     // given state is at (non-zero after a network catch-up). releasePosition and
     // releaseVelocity are the pitch's own state at flight time 0 (equal to position and
-    // velocity when elapsed is 0). pitcher is the pitch's lineage pitcher (a player, a machine
-    // pitcher ID, or 0 for none), handed to the listeners as releasedPitchPitcher.
+    // velocity when elapsed is 0). pitcher and number are the pitch's lineage (a player, a machine
+    // pitcher ID, or 0 for none): the ball's own from here, before any listener is told, and
+    // handed to the listeners as releasedPitchPitcher and releasedPitchNumber.
     [HideInInspector] public int releasedPitchNumber;
     [HideInInspector] public double releasedPitchServerTime;
     [HideInInspector] public UdonBehaviour pitchFactListener;
@@ -92,6 +93,9 @@ public partial class BallBehaviour
     private void LaunchPitch(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 position, Vector3 velocity,
         Vector3 angularVelocity, WakeProfile wake, float elapsed, int pitcher, int number, double releaseServerTime)
     {
+        _lineage = new PitchLineage();
+        _lineage.pitcher = pitcher;
+        _lineage.number = number;
         StartFlight(position, velocity, angularVelocity, true);
         if (body == null) return;
         _wake = BallAerodynamics.PrepareWake(wake, angularVelocity);

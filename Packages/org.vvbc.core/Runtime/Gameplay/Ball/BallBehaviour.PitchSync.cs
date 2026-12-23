@@ -295,7 +295,6 @@ public partial class BallBehaviour
             contactConsumed = true;
             if (motionObserver != null) motionObserver.CancelPitch();
         }
-        _lineage = _acceptedLineage;
         if (pitchSyncDiagnostics)
             PitchDiag(_acceptedLineage, "launch elapsed=" + elapsed + " simulated=" + state.time + " stale=" + stale +
                 " start=" + state.position.ToString("F4") + " p0=" + _acceptedPosition.ToString("F4"));

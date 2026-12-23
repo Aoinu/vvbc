@@ -429,6 +429,10 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private bool _defaultReady, _defaultSolving, _defaultConverged;
     private bool _defaultDirty = true;
     private float _nextDefaultCheck;
+    // The default course from before the solve in progress (the centre moved, or a lock took the
+    // solver): a release uses it until the new one is solved for both flights. Only a course for
+    // the same type, release point and settings: InvalidateDefaultCourse drops it.
+    private ManualPitchCourse _previousDefaultCourse;
     private bool _resultDefaultCourse;
     private int _debugToken;
     // Diagnostics of the last release: the held ball against the tracking point (controller
@@ -1208,6 +1212,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // The default course is solved again before it is used next.
     private void InvalidateDefaultCourse()
     {
+        _previousDefaultCourse.ready = false;
         _defaultReady = false;
         _defaultSolving = false;
         _defaultFailurePhase = false;
@@ -1239,13 +1244,15 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     }
 
     // Starts the default-course solve toward target with the same inputs a lock snapshots. The
-    // previous default course is not used until this one ends. Refused while a lock is solved,
-    // while the plate is moved or without a release point.
+    // default course solved so far (not one that was invalidated) stays in use until this one
+    // ends, so a moved centre never leaves an unlocked release without a course (issue #81).
+    // Refused while a lock is solved, while the plate is moved or without a release point.
     public bool BeginDefaultCourseAt(Vector3 release, Vector3 planePoint, Vector3 planeNormal,
         Vector3 target, Vector3 gravity, float fixedStep)
     {
         if (state == StateInactive || state == StateSolving || _adjusting) return false;
         if (!ManualPitchMath.ValidPoint(release) || aimSolver == null || _ball == null) return false;
+        if (!_previousDefaultCourse.ready) _previousDefaultCourse = SolvedDefaultCourse();
         _defaultReady = false;
         _defaultDirty = false;
         _defaultFailurePhase = false;
@@ -1280,7 +1287,11 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _defaultSolverError = error;
         _defaultPredicted = crossing;
         _defaultReady = SolveAccepted(converged, error, direction);
-        if (!_defaultReady) return;
+        if (!_defaultReady)
+        {
+            _previousDefaultCourse.ready = false;
+            return;
+        }
         _defaultDirection = direction.normalized;
         // Then the same course for the failure flight (quality 0), with the same solver inputs.
         if (aimSolver == null || _ball == null) return;
@@ -1298,6 +1309,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         _defaultFailurePhase = false;
         _defaultFailureReady = SolveAccepted(converged, error, direction);
         if (_defaultFailureReady) _defaultFailureDirection = direction.normalized;
+        _previousDefaultCourse.ready = false;
     }
 
     // Converged, or the best solve within solverAcceptMeters, with a usable direction.
