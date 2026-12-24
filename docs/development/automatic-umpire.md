@@ -809,7 +809,8 @@ first deltas, a burst after a hitch) took the state of the last one: four balls 
 called "ball four" four times, and a third strike followed by its caught strikeout was "strike". Only the
 entries that came since the last look are gone through
 ([what a listener reads](match-state.md#what-a-listener-reads)), oldest first, so they are called in the
-order they happened: Play (new live play), Ball / Ball four, Strike / Strike three, Foul, Fair, Out (catch,
+order they happened: Play ball (the first live play of a match: a match serial this client has not
+seen started), Play (any other new live play), Ball / Ball four, Strike / Strike three, Foul, Fair, Out (catch,
 force, tag, strikeout, umpire's out), Safe (force / tag safe), Hit by pitch, Walk, Time (a commit by
 Time). OUT and SAFE are called for plays only: a tag (on or off a base), or a fielder holding the
 ball on a base the runner is or was forced to. A runner nobody tried to put out (defensive

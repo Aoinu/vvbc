@@ -395,6 +395,7 @@ namespace VVBC.Simulation
                 case CallWalk: return "BALL FOUR";
                 case CallSafe: return "SAFE";
                 case CallPlay: return "PLAY";
+                case CallPlayBall: return "PLAY BALL";
                 case CallTime: return "TIME";
             }
             return "call " + call;

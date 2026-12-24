@@ -52,6 +52,7 @@ MonoBehaviour:
   tagContactClip: {fileID: 8300000, guid: 7d602bb06f6580f4e9cf353bf23aee2e, type: 3}
   tagContactVolume: 0.8
   umpirePlayClip: {fileID: 8300000, guid: d9581f43ec7338d428c456eedb5809e4, type: 3}
+  umpirePlayBallClip: {fileID: 0}
   umpireBallClip: {fileID: 8300000, guid: 093cea1cf22129f4e9966b1bb3931600, type: 3}
   umpireStrikeClip: {fileID: 8300000, guid: 1f1eebf948189d54fb205010461b12d4, type: 3}
   umpireStrikeThreeClip: {fileID: 0}
@@ -64,6 +65,7 @@ MonoBehaviour:
   umpireHitByPitchClip: {fileID: 8300000, guid: e3fae2f0d68d44a45af1e805ef0b57b8,
     type: 3}
   umpirePlayVolume: 1
+  umpirePlayBallVolume: 1
   umpireBallVolume: 1
   umpireStrikeVolume: 1
   umpireStrikeThreeVolume: 1
@@ -105,8 +107,6 @@ MonoBehaviour:
   crowdTensionPostGame: 0.7
   crowdTensionPractice: 0.1
   crowdTensionPostGameSeconds: 30
-  crowdSwellClips:
-  - {fileID: 8300000, guid: 7ae120c8e02da7847b98c8a27d9fa168, type: 3}
   crowdCheerSmallClips:
   - {fileID: 8300000, guid: 6f13092643f259d469f24b8c62f6ef7b, type: 3}
   crowdCheerLargeClips:
@@ -126,7 +126,6 @@ MonoBehaviour:
   - {fileID: 8300000, guid: af6a4c9e130e2bc488b1f0d69c395982, type: 3}
   crowdGameEndClips:
   - {fileID: 8300000, guid: f635428a0bd1f944abc62d156f6b06e9, type: 3}
-  crowdSwellVolume: 1
   crowdCheerSmallVolume: 1
   crowdCheerLargeVolume: 1
   crowdHomeRunVolume: 1
@@ -144,10 +143,10 @@ MonoBehaviour:
   crowdBooLiftPitch: -3
   crowdBooLiftSeconds: 1
   crowdGameEndVolume: 1
-  crowdSwellMinSpeedKmh: 120
-  crowdSwellMinAngle: 15
-  crowdSwellMaxAngle: 50
-  crowdSwellMaxSeconds: 5
+  crowdStrongHitMinSpeedKmh: 120
+  crowdStrongHitMinAngle: 5
+  crowdStrongHitMaxAngle: 50
+  crowdBigFlyMinAngle: 15
   crowdPickoffMoundRadius: 2.5
   crowdOrganHalfInningClips:
   - {fileID: 8300000, guid: 14f1143a6b86ee948ba264f75feb96f7, type: 3}
@@ -155,6 +154,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 4c78ebe6454f54d4885b74e67c3b6bef, type: 3}
   crowdOrganTimeClips:
   - {fileID: 8300000, guid: affbfa2ac81de0242b8a32488bc07480, type: 3}
+  - {fileID: 8300000, guid: 1ea15dd6915347942ab35aae09ade04d, type: 3}
+  - {fileID: 8300000, guid: 3948e68b2616d6f4d987f68fc9cbdec8, type: 3}
   crowdOrganGameStartClips:
   - {fileID: 8300000, guid: 881cb04b2f6faab4695362116b494084, type: 3}
   crowdOrganGameEndClips:

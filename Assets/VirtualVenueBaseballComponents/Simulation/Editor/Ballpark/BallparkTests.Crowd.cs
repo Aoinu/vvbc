@@ -18,11 +18,11 @@ namespace VVBC.Simulation
     public partial class BallparkTests
     {
         // CrowdBehaviour.Reaction* and Moment*.
-        const int CrowdSwell = 1, CrowdCheerSmall = 2, CrowdCheerLarge = 3, CrowdHomeRun = 4, CrowdSigh = 5,
+        const int CrowdNone = 0, CrowdContact = 1, CrowdCheerSmall = 2, CrowdCheerLarge = 3, CrowdHomeRun = 4, CrowdSigh = 5,
             CrowdApplause = 6, CrowdSurprise = 7, CrowdBoo = 8, CrowdGameEnd = 9;
         const int OrganHalfInning = 1, OrganTime = 2, OrganGameStart = 3, OrganGameEnd = 4, OrganStrikeout = 5, OrganHomeRun = 6;
 
-        static readonly string[] CrowdReactionNames = { "None", "Swell", "CheerSmall", "CheerLarge", "HomeRun", "Sigh", "Applause", "Surprise", "Boo", "GameEnd" };
+        static readonly string[] CrowdReactionNames = { "None", "Contact", "CheerSmall", "CheerLarge", "HomeRun", "Sigh", "Applause", "Surprise", "Boo", "GameEnd" };
         static readonly string[] OrganMomentNames = { "None", "HalfInning", "Time", "GameStart", "GameEnd", "Strikeout", "HomeRun" };
 
         static string CrowdName(int kind) => kind >= 0 && kind < CrowdReactionNames.Length ? CrowdReactionNames[kind] : $"reaction {kind}";
@@ -36,7 +36,7 @@ namespace VVBC.Simulation
                 case CrowdHomeRun: case CrowdGameEnd: return 4;
                 case CrowdCheerLarge: case CrowdBoo: return 3;
                 case CrowdCheerSmall: case CrowdApplause: case CrowdSigh: return 2;
-                case CrowdSurprise: case CrowdSwell: return 1;
+                case CrowdSurprise: case CrowdContact: return 1;
             }
             return 0;
         }
@@ -57,11 +57,11 @@ namespace VVBC.Simulation
 
         // Per client: the crowd, the reactions and interludes started (-1: two in one editor frame,
         // the first unknown), the reactions dropped with the one then playing, each background
-        // reaction's lift, and what the last frame saw.
+        // reaction's lift, and what the last frame saw. An interlude keeps the reaction playing as it started.
         Dictionary<int, UdonBehaviour> crowds;
         Dictionary<int, List<(double serverTime, int kind)>> crowdReactions;
         Dictionary<int, List<(double serverTime, int playing)>> crowdDrops;
-        Dictionary<int, List<(double serverTime, int moment)>> crowdOrgan;
+        Dictionary<int, List<(double serverTime, int moment, int playing)>> crowdOrgan;
         Dictionary<int, List<CrowdLift>> crowdLifts;
         Dictionary<int, (int played, int dropped, int organ, float volume, float pitch)> crowdSeen;
 
@@ -70,7 +70,7 @@ namespace VVBC.Simulation
             crowds = Clients.ToDictionary(id => id, id => Presentation(id).GetProgramVariable("crowd") as UdonBehaviour);
             crowdReactions = Clients.ToDictionary(id => id, id => new List<(double, int)>());
             crowdDrops = Clients.ToDictionary(id => id, id => new List<(double, int)>());
-            crowdOrgan = Clients.ToDictionary(id => id, id => new List<(double, int)>());
+            crowdOrgan = Clients.ToDictionary(id => id, id => new List<(double, int, int)>());
             crowdLifts = Clients.ToDictionary(id => id, id => new List<CrowdLift>());
             crowdSeen = Clients.ToDictionary(id => id, id =>
             {
@@ -115,8 +115,8 @@ namespace VVBC.Simulation
             if (organ != seen.organ)
             {
                 int moment = (int)Call(crowd, "GetInterludeMoment");
-                for (int i = seen.organ; i < organ - 1; i++) crowdOrgan[id].Add((now, -1));
-                crowdOrgan[id].Add((now, moment));
+                for (int i = seen.organ; i < organ - 1; i++) crowdOrgan[id].Add((now, -1, CrowdNone));
+                crowdOrgan[id].Add((now, moment, (int)Call(crowd, "GetCurrentReaction")));
                 Record($"player {id}'s organ plays", "-", $"{OrganName(moment)} at {now:0.000}");
             }
             var lift = crowdLifts[id].LastOrDefault();
@@ -153,7 +153,8 @@ namespace VVBC.Simulation
         // (crowd-audio.md#triggers): the start (the GameStart organ), a change of sides (Applause,
         // the HalfInning organ), the end (GameEnd, then its organ), a run that is not a home run
         // (CheerLarge), TIME (its organ), a caught strikeout (Applause, the Strikeout organ), a home
-        // run (HomeRun, its organ; a run before it may cheer), and a batted ball's swell.
+        // run (HomeRun, its organ; a run before it may cheer), and a batted ball's contact cheer. Every out may applaud
+        // (the first out of a double play, a force out).
         CrowdExpectation ExpectCrowd(StepWindow w, StepOutcome o)
         {
             var e = new CrowdExpectation();
@@ -192,7 +193,8 @@ namespace VVBC.Simulation
                 e.reactions.Add(Either(CrowdHomeRun));
                 e.organ.Add(OrganHomeRun);
             }
-            if (contactServerTime >= w.opened) e.mayReact.Add(CrowdSwell);
+            if (contactServerTime >= w.opened) e.mayReact.Add(CrowdContact);
+            if (o.calls.Any(c => c.call == CallOut)) e.mayReact.Add(CrowdApplause);
             return e;
         }
 
@@ -200,6 +202,9 @@ namespace VVBC.Simulation
         {
             var played = crowdReactions[id].Skip(w.reactions[id]).Select(r => r.kind).ToArray();
             if (group.Any(k => played.Contains(k))) return true;
+            // An applause still playing goes on over the change of sides (CrowdBehaviour.QueueBreak).
+            if (group.Contains(CrowdApplause) &&
+                crowdOrgan[id].Skip(w.organ[id]).Any(x => x.moment == OrganHalfInning && x.playing == CrowdApplause)) return true;
             int priority = group.Min(CrowdPriority);
             return played.Any(k => CrowdPriority(k) > priority) ||
                 crowdDrops[id].Skip(w.drops[id]).Any(d => CrowdPriority(d.playing) >= priority);

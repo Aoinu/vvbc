@@ -82,6 +82,7 @@ namespace VVBC.Editor
 
         [Header("Umpire calls (empty clip: text only)")]
         public AudioClip umpirePlayClip;
+        [Tooltip("The first PLAY of a match. Empty: the Play clip and volume.")] public AudioClip umpirePlayBallClip;
         public AudioClip umpireBallClip;
         public AudioClip umpireStrikeClip;
         [Tooltip("Empty: the Strike clip and volume.")] public AudioClip umpireStrikeThreeClip;
@@ -93,6 +94,7 @@ namespace VVBC.Editor
         [Tooltip("Empty: the Ball clip and volume.")] public AudioClip umpireWalkClip;
         public AudioClip umpireHitByPitchClip;
         [Range(0f, 1f)] public float umpirePlayVolume = 1f;
+        [Range(0f, 1f)] public float umpirePlayBallVolume = 1f;
         [Range(0f, 1f)] public float umpireBallVolume = 1f;
         [Range(0f, 1f)] public float umpireStrikeVolume = 1f;
         [Range(0f, 1f)] public float umpireStrikeThreeVolume = 1f;
@@ -145,7 +147,6 @@ namespace VVBC.Editor
         [Tooltip("Seconds the post-game level lasts.")] public float crowdTensionPostGameSeconds = 30f;
 
         [Header("Crowd reactions (clip variations, picked at random without repeats)")]
-        public AudioClip[] crowdSwellClips = new AudioClip[0];
         public AudioClip[] crowdCheerSmallClips = new AudioClip[0];
         public AudioClip[] crowdCheerLargeClips = new AudioClip[0];
         public AudioClip[] crowdHomeRunClips = new AudioClip[0];
@@ -154,7 +155,6 @@ namespace VVBC.Editor
         public AudioClip[] crowdSurpriseClips = new AudioClip[0];
         public AudioClip[] crowdBooClips = new AudioClip[0];
         public AudioClip[] crowdGameEndClips = new AudioClip[0];
-        [Range(0f, 1f)] public float crowdSwellVolume = 1f;
         [Range(0f, 1f)] public float crowdCheerSmallVolume = 1f;
         [Range(0f, 1f)] public float crowdCheerLargeVolume = 1f;
         [Range(0f, 1f)] public float crowdHomeRunVolume = 1f;
@@ -173,10 +173,10 @@ namespace VVBC.Editor
         public float crowdBooLiftPitch = -3f;
         public float crowdBooLiftSeconds = 1f;
         [Range(0f, 1f)] public float crowdGameEndVolume = 1f;
-        [Tooltip("Every batted ball toward fair territory swells the crowd. A carried fly (at least this fast, in km/h, within the angles below) turns its catch into a sigh.")] public float crowdSwellMinSpeedKmh = 120f;
-        [Tooltip("Lowest launch angle of a carried fly, in degrees.")] public float crowdSwellMinAngle = 15f;
-        [Tooltip("Highest launch angle of a carried fly, in degrees.")] public float crowdSwellMaxAngle = 50f;
-        [Tooltip("An unresolved swell fades out after this many seconds.")] public float crowdSwellMaxSeconds = 5f;
+        [Tooltip("A batted ball toward fair territory is cheered at the contact: CheerLarge from this exit speed (km/h) within the angles below, else CheerSmall.")] public float crowdStrongHitMinSpeedKmh = 120f;
+        [Tooltip("Lowest launch angle of a strong hit, in degrees.")] public float crowdStrongHitMinAngle = 5f;
+        [Tooltip("Highest launch angle of a strong hit, in degrees.")] public float crowdStrongHitMaxAngle = 50f;
+        [Tooltip("A strong hit from this launch angle (degrees) is a big fly: its catch plays CheerLarge instead of Applause.")] public float crowdBigFlyMinAngle = 15f;
         [Tooltip("A batted-ball play holds the ambient at least at this tension (0-1) from the contact until the pitcher holds the ball, the ball is dead or the next pitch.")]
         [Range(0f, 1f)] public float crowdPlayLevel = 1f;
         [Tooltip("A batted-ball play's excitement ends after this many seconds at most.")] public float crowdPlayMaxSeconds = 20f;

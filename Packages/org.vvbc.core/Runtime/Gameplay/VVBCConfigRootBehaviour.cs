@@ -68,6 +68,7 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
 
     [Header("Umpire calls")]
     public AudioClip umpirePlayClip;
+    public AudioClip umpirePlayBallClip;
     public AudioClip umpireBallClip;
     public AudioClip umpireStrikeClip;
     public AudioClip umpireStrikeThreeClip;
@@ -79,6 +80,7 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public AudioClip umpireWalkClip;
     public AudioClip umpireHitByPitchClip;
     public float umpirePlayVolume;
+    public float umpirePlayBallVolume;
     public float umpireBallVolume;
     public float umpireStrikeVolume;
     public float umpireStrikeThreeVolume;
@@ -126,7 +128,6 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float crowdTensionPostGame;
     public float crowdTensionPractice;
     public float crowdTensionPostGameSeconds;
-    public AudioClip[] crowdSwellClips;
     public AudioClip[] crowdCheerSmallClips;
     public AudioClip[] crowdCheerLargeClips;
     public AudioClip[] crowdHomeRunClips;
@@ -135,7 +136,6 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public AudioClip[] crowdSurpriseClips;
     public AudioClip[] crowdBooClips;
     public AudioClip[] crowdGameEndClips;
-    public float crowdSwellVolume;
     public float crowdCheerSmallVolume;
     public float crowdCheerLargeVolume;
     public float crowdHomeRunVolume;
@@ -153,10 +153,10 @@ public class VVBCConfigRootBehaviour : TsukimiBehaviour
     public float crowdBooLiftPitch;
     public float crowdBooLiftSeconds;
     public float crowdGameEndVolume;
-    public float crowdSwellMinSpeedKmh;
-    public float crowdSwellMinAngle;
-    public float crowdSwellMaxAngle;
-    public float crowdSwellMaxSeconds;
+    public float crowdStrongHitMinSpeedKmh;
+    public float crowdStrongHitMinAngle;
+    public float crowdStrongHitMaxAngle;
+    public float crowdBigFlyMinAngle;
     public float crowdPlayLevel;
     public float crowdPlayMaxSeconds;
     public float crowdPickoffMoundRadius;
