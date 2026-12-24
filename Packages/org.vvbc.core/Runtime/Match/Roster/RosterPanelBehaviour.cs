@@ -127,6 +127,8 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public Transform[] teamRespawnPoints = new Transform[0];
     [Tooltip("Sent _Close after a teleport (the VVBC Main Menu). Optional.")]
     public UdonBehaviour closeAfterTeleport;
+    [Tooltip("Sent _LocalTeleported after a teleport or a team respawn (the scene's Dugout Voice). Optional.")]
+    public UdonBehaviour teleportListener;
 
     [Header("Tabs (menu page)")]
     [Tooltip("POSITIONS and BATTING ORDER tabs (by tab), toggles in one ToggleGroup sending _OnTabToggle. Optional.")]
@@ -511,6 +513,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         VRCPlayerApi local = Networking.LocalPlayer;
         if (point == null || !Utilities.IsValid(local)) return;
         local.TeleportTo(point.position, point.rotation);
+        if (teleportListener != null) teleportListener.SendCustomEvent("_LocalTeleported");
         if (closeAfterTeleport != null) closeAfterTeleport.SendCustomEvent("_Close");
     }
 
@@ -573,6 +576,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         Transform point = RespawnPointFor(manager.GetTeamOfPlayer(local.playerId));
         if (point == null) return;
         local.TeleportTo(point.position, point.rotation);
+        if (teleportListener != null) teleportListener.SendCustomEvent("_LocalTeleported");
     }
 
     // ---- Pure display rules (tested) ----
