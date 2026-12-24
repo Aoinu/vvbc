@@ -538,6 +538,7 @@ namespace VVBC.Simulation
             // straight to the P. Only AI fielders in between, the fetcher among them.
             ExpectChain("#4", "the AI infielder, the AI who fetched the throw, (the AI covering second,) P", h => h == fielder, h => h == pitcher, fetched);
             ExpectKind("#4", "an AI fielder back first up", AiKindBackup, Role2B, Role3B, RoleSS, RoleCF, RoleRF);
+            WantHit(TeamHome); // no error counted for the throw that went by
             WantBases(h1, 0, 0);
             yield return CloseStep("#4 H-P safe at first: the throw went by, the back-up fetched it", w, new StepOutcome { calls = new[] { FieldedFair(fielded) }, crowd = new[] { Either(CrowdCheerSmall) } });
             Go(LocalId, firstAt, RunSpeed, bagCenter[1]);
@@ -602,6 +603,7 @@ namespace VVBC.Simulation
                 () => $"runner {PositionOf(h3)}, AI 3B {AiFeet(TeamAway, Role3B)}, plan {AiPlan(LocalId)}", 20);
             double tagged = aiTagTimes[0];
             ExpectChain("#7", "the AI outfielder, the relay man (and the infield), the AI third baseman", h => h == outfielder, h => h == ai3B, aiSS);
+            WantHit(TeamHome);
             WantOut();
             yield return CloseStep("#7 H-P hit to left-centre, the runner tagged out at third by an AI: change of sides", w, new StepOutcome
             {
@@ -733,6 +735,7 @@ namespace VVBC.Simulation
             ExpectHolders(number, "the AI right fielder, the AI relay man, P", h => h == aiRF, h => h == aiRelay, h => h == pitcher);
             ExpectKind(number, "the relay man line up", AiKindRelay, Role2B);
             ExpectKind(number, "an AI outfielder back the ball up", AiKindBackup, RoleLF, RoleRF);
+            WantHit(TeamAway);
             want[St.Runners] = hitter;
             WantCount(0, 0);
             yield return CloseStep($"{number} single deep to right, back through the relay man", w, new StepOutcome { calls = new[] { FairCall() }, crowd = new[] { Either(CrowdCheerSmall) } });
