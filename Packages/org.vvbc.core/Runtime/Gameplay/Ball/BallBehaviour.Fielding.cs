@@ -363,6 +363,7 @@ public partial class BallBehaviour
         AnnounceRecall();
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, local);
         RetakeAfterRecall(owned);
+        NotifyRecalledListeners();
         return true;
     }
 

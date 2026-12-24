@@ -108,6 +108,36 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
+    public void AFielderPointStaysWithinTheAngleTheZoomCanShow()
+    {
+        Vector3 camera = new Vector3(0f, 10f, 40f);
+        Vector3 at = Vector3.zero;
+        Vector3 near = BroadcastRules.FramedPoint(camera, at, new Vector3(4f, 0f, 0f), 0.5f, 20f);
+        Assert.IsTrue(Near(2f, near.x, 0.001f));
+        Vector3 far = BroadcastRules.FramedPoint(camera, at, new Vector3(80f, 0f, 0f), 1f, 20f);
+        float angle = Vector3.Angle(at - camera, far - camera);
+        Assert.IsTrue(Near(20f, angle, 0.05f), "as far as both fit");
+    }
+
+    [TsukimiTest]
+    public void TheBallLeadIsLimitedAndStaysAboveTheField()
+    {
+        Vector3 lead = BroadcastRules.BallLead(new Vector3(0f, 1f, 0f), new Vector3(0f, -20f, -10f), 0.25f, 8f);
+        Assert.IsTrue(Near(0f, lead.y, 0.001f));
+        Assert.IsTrue(Near(-2.5f, lead.z, 0.001f));
+        lead = BroadcastRules.BallLead(Vector3.zero, new Vector3(60f, 0f, 0f), 0.25f, 8f);
+        Assert.IsTrue(Near(8f, lead.x, 0.001f));
+    }
+
+    [TsukimiTest]
+    public void AFadeTurnedRoundKeepsItsWeights()
+    {
+        Assert.IsTrue(Near(0f, BroadcastRules.Smooth(0f), 0.0001f));
+        Assert.IsTrue(Near(1f, BroadcastRules.Smooth(1f), 0.0001f));
+        Assert.IsTrue(Near(1f, BroadcastRules.Smooth(0.3f) + BroadcastRules.Smooth(0.7f), 0.0001f));
+    }
+
+    [TsukimiTest]
     public void TheFeedFillsTheScreenOfADesktopPlayerInTheVolume()
     {
         Vector3 inside = new Vector3(0.2f, -0.06f, 0.4f);

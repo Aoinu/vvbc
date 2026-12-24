@@ -883,6 +883,28 @@ public static class PlayRules
         return ResultApplied;
     }
 
+    // Whether player, whose plate appearance ended last in this play, is out: put out at the plate
+    // (BatterOut: a strikeout, a caught ball, the umpire's out; no slot), or by his newest slot as
+    // a batter-runner.
+    public static bool LastBatterOut(int[] p, int player)
+    {
+        int latest = -1;
+        int status = RunnerRules.StatusEmpty;
+        for (int s = 0; s < RunnerRules.SlotCount; s++)
+        {
+            int now = p[RunnerRules.At(s, RunnerRules.Status)];
+            if (now == RunnerRules.StatusEmpty || p[RunnerRules.At(s, RunnerRules.Player)] != player
+                || p[RunnerRules.At(s, RunnerRules.StartBase)] != RunnerRules.HomePlate) continue;
+            int pa = p[RunnerRules.At(s, RunnerRules.SourcePa)];
+            if (pa <= latest) continue;
+            latest = pa;
+            status = now;
+        }
+        int result = p[DLastPaResult];
+        if (p[DPaEnded] > 0 && (result == PaStrikeout || result == PaFlyOut || result == PaNone)) return true;
+        return status == RunnerRules.StatusOut;
+    }
+
     // The batter at the plate is out (no runner slot) and the plate appearance ends.
     private static int BatterOut(int[] p, double[] t, int[] m, int kind, int paResult, double time)
     {

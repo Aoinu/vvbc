@@ -98,6 +98,16 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
 
     private UdonBehaviour[] _listeners = new UdonBehaviour[0];
     private int[] _state;
+    // The batter up at the last read, and the batter whose plate appearance ended last with the
+    // outs and the half inning he was up at (whether he is out may be ruled later).
+    private int _upBatter;
+    private int _upPa;
+    private int _upOuts;
+    private int _upHalf;
+    private int _endedBatter;
+    private int _endedPa;
+    private int _endedOuts;
+    private int _endedHalf;
 
     public override void RegisterBallListener(UdonBehaviour listener)
     {
@@ -127,12 +137,22 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
 
     public override bool IsBallHeld() { return ball != null && ball.IsHeld(); }
 
+    public override int BatterInBox()
+    {
+        return match != null && match.ballQuery != null ? match.ballQuery.BatterInBox() : 0;
+    }
+
     public override void SuspendBallEnlargement(bool suspended)
     {
         if (ball != null) ball.SuspendEnlargement(suspended);
     }
 
-    public override Vector3 GetBattedVelocity() { return ball != null ? ball.sampledVelocity : Vector3.zero; }
+    // The flight itself: at the batted event sampledVelocity still holds the pitch's last sample.
+    public override Vector3 GetBattedVelocity()
+    {
+        if (ball == null) return Vector3.zero;
+        return ball.body != null ? ball.body.velocity : ball.sampledVelocity;
+    }
 
     public override int GetPitchKmh()
     {
@@ -181,7 +201,11 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         }
         if (_state == null) _state = new int[MatchRules.Length];
         matchReady = match != null && match.IsMatchMode() && match.CopyEffectiveState(_state);
-        if (!matchReady) return;
+        if (!matchReady)
+        {
+            ForgetBatters();
+            return;
+        }
         int[] m = _state;
         phase = m[MatchRules.Phase];
         live = match.IsLive();
@@ -195,7 +219,45 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         runnerMask = (m[MatchRules.Runners] != 0 ? 1 : 0) | (m[MatchRules.Runners + 1] != 0 ? 2 : 0) | (m[MatchRules.Runners + 2] != 0 ? 4 : 0);
         plateAppearance = m[MatchRules.PaId];
         batterId = match.GetShownBatterId();
+        if (EndedBatterMayBeOut(m[MatchRules.PaBatter], plateAppearance, outs, inning * 2 + half) && match.IsLastBatterOut(_endedBatter))
+        {
+            outBatterId = _endedBatter;
+            outPlateAppearance = _endedPa;
+        }
         ReadPeople(MatchRules.DefenseTeam(m));
+    }
+
+    private void ForgetBatters()
+    {
+        _upBatter = 0;
+        _endedBatter = 0;
+        outBatterId = 0;
+        outPlateAppearance = 0;
+    }
+
+    // Follows whose plate appearance ended. True while that batter is not known to be out and an
+    // out was counted (or the half inning ended) since he was up: only then is the play asked, so
+    // an earlier play's strikeout is never taken for his.
+    private bool EndedBatterMayBeOut(int batter, int pa, int outsNow, int halfNow)
+    {
+        // Plate appearance ids start again with a new match.
+        if (pa < outPlateAppearance || pa < _endedPa)
+        {
+            ForgetBatters();
+            _endedPa = 0;
+        }
+        if (_upBatter > 0 && (batter != _upBatter || pa != _upPa))
+        {
+            _endedBatter = _upBatter;
+            _endedPa = _upPa;
+            _endedOuts = _upOuts;
+            _endedHalf = _upHalf;
+        }
+        _upBatter = batter;
+        _upPa = pa;
+        _upOuts = outsNow;
+        _upHalf = halfNow;
+        return _endedBatter > 0 && outPlateAppearance != _endedPa && (outsNow > _endedOuts || halfNow != _endedHalf);
     }
 
     // The batter's order, position and name, and the defense's pitch count.

@@ -10,22 +10,27 @@ using VRC.Udon;
 // - a batted ball: C1 until 1.5 s after contact or the first bounce, then the batted-ball class's
 //   follow shot (C2 high 1B, C5 high home for pop-ups and fouls, C3 on the plate for weak contact),
 //   cut in wide, held 0.3 s and zoomed in (a brain blend) to the ball and the nearest fielder;
-// - play over (the pitcher holds the ball at the plate for 1 s, the play turned dead, or 40 s):
-//   the last shot is held 2 s, then what is pending: game end (C11, held), half-inning end (C11
-//   4 s, full score bug), new plate appearance (batter close-up from the batter-side low camera
-//   3 s with the caption), otherwise C1;
-// - a home run: the follow shot 2 s more (the stands), then the C14 infield dolly on the batter-runner
-//   until he is back at home (C1 1.5 s later), 40 s at most;
+// - play over (the pitcher holds the ball at the plate for 1 s, the play turned dead, the batter is
+//   out with nobody left on base, or 40 s): the last shot is held 2 s, then what is pending: the
+//   batter who is out (close-up, 3 to 6 s), game end (C11, held), half-inning end (C11 4 s, full
+//   score bug), the next batter once he stands in the batter's box (close-up from the batter-side low
+//   camera 8 s with the caption), otherwise C1. A strikeout: C1 1 s more, then the same;
+// - the ball recalled into a glove during a play: what is pending at once;
+// - a home run: the follow shot 3 s more (the stands), the batter-runner from the center camera until
+//   he has rounded second base, then the C14 infield dolly until he is back at home (C1 1.5 s
+//   later), 40 s at most;
 // - game start: C11 4 s.
 // A shot stays on air at least 2 s, except the forced cuts (pitch, the zoom blend, manual).
 //
 // A shot is a CinemachineVirtualCamera; the one on air has the highest priority and the brain cuts
 // or blends to it (the blends are the brain's settings). The dynamic shots aim at targets this
-// Behaviour moves at 10 Hz while they are on air (the nearest fielder, the batter, the pitcher, the
-// batter-runner); Cinemachine aims and zooms every frame natively. A manual camera holds until Auto
+// Behaviour moves while they are on air: at 10 Hz the batter and the pitcher, every frame the points
+// of the follow framing (the ball's lead, the nearest fielder faded in and out) and the
+// batter-runner; Cinemachine aims and zooms every frame natively. A manual camera holds until Auto
 // is chosen; the automatic choice is still followed meanwhile, so Auto resumes with the right shot.
-// Local only. Nothing runs while the broadcast is off: the events return at once, and the tick runs
-// only while a dynamic shot or a follow is on air.
+// Local only. Nothing runs while the broadcast is off: the events return at once, the tick runs only
+// while a dynamic shot or a follow is on air or a batter is awaited, the frame step only while the
+// ball or a batter-runner is followed.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
 {
@@ -134,7 +139,8 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     public const int ShotC12 = 21;
     public const int ShotC13 = 22;
     public const int ShotC14 = 23;
-    public const int ShotCount = 24;
+    public const int ShotC1Runner = 24;
+    public const int ShotCount = 25;
 
     // Cameras as the desk and the keys choose them (docs/development/broadcast-camera.md#manual-mode).
     public const int CameraAuto = 0;
@@ -169,12 +175,15 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     public const int PhaseIntro = 8;
     public const int PhaseBreak = 9;
     public const int PhaseGameEdge = 10;
+    public const int PhaseTrot = 11;
+    public const int PhaseOutLead = 12;
+    public const int PhaseOutBatter = 13;
 
     private const int ActNone = 0;
     private const int ActLeaveC1 = 1;
     private const int ActZoomIn = 2;
     private const int ActNext = 3;
-    private const int ActDolly = 4;
+    private const int ActTrot = 4;
 
     // Graphics modes (BroadcastGraphicsBehaviour).
     public const int GraphicsBug = 0;
@@ -187,18 +196,35 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     public const float PitcherSetSeconds = 1f;
     public const float PlayOverHoldSeconds = 2f;
     public const float FollowTimeoutSeconds = 40f;
-    public const float StandsSeconds = 2f;
+    public const float StandsSeconds = 3f;
     public const float HomeHoldSeconds = 1.5f;
-    public const float IntroSeconds = 3f;
+    public const float IntroSeconds = 8f;
+    // A batter who is out: C1 after a strikeout, then his close-up, at least OutMinSeconds and until
+    // the next batter stands in the box, OutMaxSeconds at most.
+    public const float OutLeadSeconds = 1f;
+    public const float OutMinSeconds = 3f;
+    public const float OutMaxSeconds = 6f;
+    // He moved further than this within a tick: teleported, no longer followed.
+    public const float OutTeleportDistance = 10f;
     public const float BreakSeconds = 4f;
     public const float MinShotSeconds = 2f;
     public const float PlateRadius = 3f;
     // A weak-contact follow (C3, framed on home plate) hands over to C2Follow once the ball is this
     // far from home on the ground plane, so a throw to a base stays in the picture.
     public const float BuntLeaveDistance = 12f;
+    // ... or this many degrees from it as seen from C3: both no longer fit into its widest zoom.
+    public const float PlateSpreadDegrees = 24f;
     public const float HomeTouchRadius = 1.5f;
     public const float LeftHomeDistance = 10f;
     public const float FielderHysteresis = 2f;
+    // The follow framing: a new fielder fades in (the last one out) in FadeSeconds; he counts for
+    // FielderPull of his distance from the ball; the ball leads by LeadSeconds.
+    public const float FadeSeconds = 1f;
+    public const float FielderPull = 0.67f;
+    public const float SpreadDegrees = 20f;
+    public const float SpreadDegreesC1W = 8f;
+    public const float LeadSeconds = 0.25f;
+    public const float LeadMax = 8f;
     public const float FocusHeight = 1f;
     public const float ChestHeight = 1.3f;
     public const int OnAirPriority = 100;
@@ -215,8 +241,10 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     [Header("Shots")]
     [Tooltip("In the order of the Shot constants.")]
     public CinemachineVirtualCamera[] shots = new CinemachineVirtualCamera[0];
-    [Tooltip("Member of the follow group, moved to the fielder nearest to the ball.")]
+    [Tooltip("Members of the follow group: the fielder nearest to the ball, the one before him fading out, the ball's lead.")]
     public Transform focus;
+    public Transform focusOut;
+    public Transform ballLead;
     [Tooltip("Aim targets of the close-ups and the dolly, moved while their shot is on air.")]
     public Transform batterTarget;
     public Transform pitcherTarget;
@@ -244,7 +272,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     private int _followShot = ShotC2Follow;
     private float _followStart;
     private float _heldSince = -1f;
-    private float _dollyStart;
+    private float _trotStart;
     private float _cutAt = -100f;
     private int _pendingShot = -1;
     private int _action;
@@ -262,12 +290,37 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     private bool _pendingIntro;
     private bool _pendingBreak;
     private bool _pendingEnd;
+    private int _pendingOut;
+    private int _lastOutPa;
+    private bool _basesEmpty;
+    private bool _batterReady;
     // People.
+    private int _outBatter;
+    private float _outStart;
+    private Vector3 _outPosition;
+    private Vector3 _found;
     private bool _batterLeft;
     private int _runnerId;
     private bool _runnerLeftHome;
+    private bool _runnerPastFirst;
+    private bool _runnerPastSecond;
+    private bool _runnerHome;
     private Vector3 _runnerPosition;
-    private int _nearestKey;
+    // The follow framing: the fielder fading in and the one fading out (0 = none), one fade for both.
+    private bool _framing;
+    private int _inKey;
+    private int _outKey;
+    private float _fade;
+    private Vector3 _inAt;
+    private Vector3 _outAt;
+    private Vector3 _inPosition;
+    private Vector3 _fadedPosition;
+    private bool _ballKnown;
+    private Vector3 _lastBall;
+    private Vector3 _ballVelocity;
+    private Vector3 _focusPoint;
+    private Vector3 _focusOutPoint;
+    private Vector3 _leadPoint;
     private int _pitcherKey;
     private VRCPlayerApi[] _players = new VRCPlayerApi[0];
     private Vector3[] _positions = new Vector3[0];
@@ -296,6 +349,10 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         _pendingIntro = false;
         _pendingBreak = false;
         _pendingEnd = false;
+        _pendingOut = 0;
+        _lastOutPa = source != null ? source.outPlateAppearance : 0;
+        _basesEmpty = false;
+        _batterReady = false;
         _matchKnown = false;
         _autoShot = ShotC1;
         onAir = -1;
@@ -377,7 +434,18 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     {
         if (!running) return;
         Vector3 velocity = source != null ? source.GetBattedVelocity() : Vector3.zero;
-        Batted(Time.time, velocity, source != null ? source.batterId : 0);
+        // Outside a match the snapshot's batter is an old one: no batter-runner to follow.
+        Batted(Time.time, velocity, source != null && source.matchReady ? source.batterId : 0);
+    }
+
+#if VVBC_PROFILING
+    public void _OnBallRecalled() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallRecalled(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_OnBallRecalled()
+#else
+    public void _OnBallRecalled()
+#endif
+    {
+        if (running) Recalled(Time.time);
     }
 
 #if VVBC_PROFILING
@@ -408,6 +476,13 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
 #endif
     {
         if (!running || source == null) return;
+        ReadBatterReady();
+        if (source.matchReady)
+        {
+            // Three outs count as nobody on base: the half inning is over, only not committed yet.
+            bool basesEmpty = source.runnerMask == 0 || source.outs >= 3;
+            BatterOutStep(Time.time, source.outBatterId, source.outPlateAppearance, basesEmpty);
+        }
         MatchStep(Time.time, source.matchReady, source.phase, source.inning, source.half, source.plateAppearance, source.live);
     }
 
@@ -418,7 +493,9 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     public void _Due()
 #endif
     {
-        if (running) Due(Time.time);
+        if (!running) return;
+        ReadBatterReady();
+        Due(Time.time);
     }
 
 #if VVBC_PROFILING
@@ -451,10 +528,57 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             bool held = source != null && source.IsBallHeld();
             FollowStep(now, held, ballPosition);
         }
-        else if (_phase == PhaseDolly) HomeRunStep(now, FindRunner(), _runnerPosition);
+        else if (_phase == PhaseStands || _phase == PhaseTrot || _phase == PhaseDolly) HomeRunStep(now, FindRunner(), _runnerPosition);
+        else if (_phase == PhaseOutBatter)
+        {
+            ReadBatterReady();
+            OutBatterStep(now, FindPlayer(_outBatter), _found);
+        }
+        else if (_pendingIntro && Between())
+        {
+            ReadBatterReady();
+            if (_batterReady) Next(now, false);
+        }
         UpdateTargets(ballPosition);
         if (NeedsTick()) SendCustomEventDelayedSeconds(nameof(_Tick), TickSeconds);
         else _ticking = false;
+    }
+
+    // Every frame while the ball, a batter-runner or the batter who is out is followed.
+#if VVBC_PROFILING
+    public void _Frame() { double vvbcStart = VvbcBegin(true); VvbcBodyU_Frame(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_Frame()
+#else
+    public void _Frame()
+#endif
+    {
+        if (!NeedsFrame())
+        {
+            _framing = false;
+            return;
+        }
+        SendCustomEventDelayedFrames(nameof(_Frame), 1);
+        if (_phase == PhaseOutBatter)
+        {
+            // A teleport is left to the tick, which ends the close-up.
+            if (batterTarget != null && FindPlayer(_outBatter)
+                && (_found - _outPosition).sqrMagnitude <= OutTeleportDistance * OutTeleportDistance)
+                batterTarget.position = _found + new Vector3(0f, ChestHeight, 0f);
+            return;
+        }
+        if (onAir == ShotC1Runner || onAir == ShotC14)
+        {
+            if (FindRunner() && runnerTarget != null) runnerTarget.position = _runnerPosition + new Vector3(0f, ChestHeight, 0f);
+            return;
+        }
+        if (ball == null) return;
+        Vector3 camera = onAir < shots.Length && shots[onAir] != null ? shots[onAir].transform.position : Vector3.zero;
+        FrameStep(camera, ball.position, Time.deltaTime);
+        if (focus != null) focus.position = _focusPoint;
+        if (focusOut != null) focusOut.position = _focusOutPoint;
+        if (ballLead != null) ballLead.position = _leadPoint;
+        if (fielderTarget != null && _inKey != 0)
+            fielderTarget.position = _outKey != 0 ? Vector3.Lerp(_fadedPosition, _inPosition, BroadcastRules.Smooth(_fade)) : _inPosition;
     }
 
     // ---- Steps ----
@@ -467,6 +591,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         _action = ActNone;
         _pendingIntro = false;
         _pendingBreak = false;
+        _pendingOut = 0;
         Choose(ShotC1, now, true);
         Present(GraphicsBug);
     }
@@ -498,8 +623,16 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             _phase = PhaseFollow;
             Choose(_followShot, now, true);
         }
-        else if (action == ActNext) Next(now);
-        else if (action == ActDolly) StartDolly(now);
+        else if (action == ActNext) Next(now, false);
+        else if (action == ActTrot) StartTrot(now);
+    }
+
+    // The ball went back into a glove by a recall: the play is over, and the shot that follows the
+    // ball must not swing after it. A home run's sequence goes on.
+    public void Recalled(float now)
+    {
+        if (!running) return;
+        if (_phase == PhaseBatted || _phase == PhaseWide || _phase == PhaseFollow || _phase == PhasePlayOver) Next(now, true);
     }
 
     public void HomeRun(float now)
@@ -507,7 +640,12 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (!running) return;
         if (_phase != PhaseBatted && _phase != PhaseWide && _phase != PhaseFollow && _phase != PhasePlayOver) return;
         _phase = PhaseStands;
-        Schedule(ActDolly, StandsSeconds, now);
+        _runnerLeftHome = false;
+        _runnerPastFirst = false;
+        _runnerPastSecond = false;
+        _runnerHome = false;
+        Schedule(ActTrot, StandsSeconds, now);
+        EnsureTick();
     }
 
     // One follow tick; false once the play is over (the pitcher holds the ball at the plate for
@@ -525,12 +663,17 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             BeginPlayOver(now);
             return false;
         }
-        if (now - _followStart >= FollowTimeoutSeconds)
+        if (_pendingOut > 0 && _basesEmpty)
         {
-            Next(now);
+            BeginPlayOver(now);
             return false;
         }
-        if (_followShot == ShotC3Plate && !BroadcastRules.AtPlate(ballPosition, homePlate, BuntLeaveDistance))
+        if (now - _followStart >= FollowTimeoutSeconds)
+        {
+            Next(now, false);
+            return false;
+        }
+        if (_followShot == ShotC3Plate && LeftPlateShot(ballPosition))
         {
             // Once only: the C2 follow keeps the rest of the play (a pending zoom to C3 is dropped).
             _wideShot = ShotC2Wide;
@@ -541,22 +684,73 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         return true;
     }
 
-    // One dolly tick; the batter-runner is back at home once he has been away from it.
+    private bool LeftPlateShot(Vector3 ballPosition)
+    {
+        if (!BroadcastRules.AtPlate(ballPosition, homePlate, BuntLeaveDistance)) return true;
+        if (shots.Length <= ShotC3Plate || shots[ShotC3Plate] == null) return false;
+        Vector3 camera = shots[ShotC3Plate].transform.position;
+        return Vector3.Angle(homePlate - camera, ballPosition - camera) > PlateSpreadDegrees;
+    }
+
+    // One tick of the home-run sequence: his way round the bases (also during the stands shot), the
+    // dolly from second base on, the end once he is back at home.
     public bool HomeRunStep(float now, bool found, Vector3 runner)
     {
-        if (!running || _phase != PhaseDolly) return false;
-        if (!found || now - _dollyStart >= FollowTimeoutSeconds)
+        if (!running || (_phase != PhaseStands && _phase != PhaseTrot && _phase != PhaseDolly)) return false;
+        if (found)
         {
-            Next(now);
+            if (!BroadcastRules.AtPlate(runner, homePlate, LeftHomeDistance)) _runnerLeftHome = true;
+            if (runner.x < -LeftHomeDistance) _runnerPastFirst = true;
+            if (_runnerPastFirst && BroadcastRules.PastSecond(runner)) _runnerPastSecond = true;
+            if (_runnerLeftHome && BroadcastRules.AtPlate(runner, homePlate, HomeTouchRadius)) _runnerHome = true;
+        }
+        if (_phase == PhaseStands) return true;
+        if (!found || now - _trotStart >= FollowTimeoutSeconds)
+        {
+            Next(now, false);
             return false;
         }
-        if (!BroadcastRules.AtPlate(runner, homePlate, LeftHomeDistance)) _runnerLeftHome = true;
-        if (_runnerLeftHome && BroadcastRules.AtPlate(runner, homePlate, HomeTouchRadius))
+        if (_runnerHome)
         {
             _phase = PhaseHome;
             Schedule(ActNext, HomeHoldSeconds, now);
             return false;
         }
+        if (_phase == PhaseTrot && _runnerPastSecond)
+        {
+            _phase = PhaseDolly;
+            Choose(ShotC14, now, false);
+        }
+        return true;
+    }
+
+    // The batter of plate appearance `pa` is out (once per plate appearance). Between pitches (a
+    // strikeout) C1 stays OutLeadSeconds, then his close-up; during a play he waits for its end
+    // (FollowStep ends it once the bases are empty).
+    public void BatterOutStep(float now, int batter, int pa, bool basesEmpty)
+    {
+        if (!running) return;
+        _basesEmpty = basesEmpty;
+        if (pa == _lastOutPa) return;
+        _lastOutPa = pa;
+        if (batter <= 0 || pa <= 0) return;
+        _pendingOut = batter;
+        if (!Between()) return;
+        _phase = PhaseOutLead;
+        Schedule(ActNext, OutLeadSeconds, now);
+    }
+
+    // One tick of an out batter's close-up; false once it is over (Due ends it after OutMaxSeconds).
+    public bool OutBatterStep(float now, bool found, Vector3 position)
+    {
+        if (!running || _phase != PhaseOutBatter) return false;
+        bool gone = !found || (position - _outPosition).sqrMagnitude > OutTeleportDistance * OutTeleportDistance;
+        if (gone || (_batterReady && _pendingIntro && now - _outStart >= OutMinSeconds - Early))
+        {
+            Next(now, gone);
+            return false;
+        }
+        _outPosition = position;
         return true;
     }
 
@@ -600,7 +794,14 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (halfChanged) _pendingBreak = true;
         if (paChanged && phase == BroadcastRules.MatchInProgress) _pendingIntro = true;
         if (turnedDead && (_phase == PhaseWide || _phase == PhaseFollow)) BeginPlayOver(now);
-        else if (Between() && (_pendingEnd || _pendingBreak || _pendingIntro)) Next(now);
+        else if (Between() && (_pendingEnd || _pendingBreak || (_pendingIntro && _batterReady))) Next(now, false);
+        EnsureTick();
+    }
+
+    // The next batter stands in the batter's box.
+    private void ReadBatterReady()
+    {
+        _batterReady = source != null && source.matchReady && source.batterId > 0 && source.BatterInBox() == source.batterId;
     }
 
     // Between pitches, with nothing timed running: a pending sequence may start at once.
@@ -616,13 +817,16 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         _phase = PhaseWide;
         _followStart = now;
         _heldSince = -1f;
-        _nearestKey = 0;
+        _inKey = 0;
+        _outKey = 0;
+        _fade = 0f;
+        _ballKnown = false;
         if (_class == BroadcastRules.ClassPopUp || _class == BroadcastRules.ClassFoul)
         {
             _wideShot = ShotC5Wide;
             _followShot = ShotC5Follow;
         }
-        else if (_class == BroadcastRules.ClassBunt)
+        else if (_class == BroadcastRules.ClassBunt && (ball == null || !LeftPlateShot(ball.position)))
         {
             _wideShot = ShotC3PlateWide;
             _followShot = ShotC3Plate;
@@ -632,7 +836,13 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             _wideShot = ShotC2Wide;
             _followShot = ShotC2Follow;
         }
-        if (focus != null && ball != null) focus.position = ball.position;
+        if (ball != null)
+        {
+            Vector3 at = ball.position;
+            if (focus != null) focus.position = at;
+            if (focusOut != null) focusOut.position = at;
+            if (ballLead != null) ballLead.position = at;
+        }
         float delay = manual || onAir < 0 ? 0f : Mathf.Max(0f, _cutAt + MinShotSeconds - now);
         Choose(_wideShot, now, false);
         Schedule(ActZoomIn, delay + WideHoldSeconds, now);
@@ -645,31 +855,57 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         Schedule(ActNext, PlayOverHoldSeconds, now);
     }
 
-    private void StartDolly(float now)
+    private void StartTrot(float now)
     {
-        if (_runnerId <= 0 || !FindRunner())
+        if (_runnerId <= 0 || _runnerHome || !FindRunner())
         {
-            Next(now);
+            Next(now, false);
             return;
         }
-        _phase = PhaseDolly;
-        _dollyStart = now;
-        _runnerLeftHome = false;
+        _phase = PhaseTrot;
+        _trotStart = now;
         if (runnerTarget != null) runnerTarget.position = _runnerPosition + new Vector3(0f, ChestHeight, 0f);
-        Choose(ShotC14, now, false);
+        Choose(ShotC1Runner, now, false);
     }
 
-    // After a play or a timed shot: game end, half-inning end, new batter, or C1.
-    private void Next(float now)
+    // The close-up of the batter who is out, from the low camera on his side: the batter's side at
+    // the plate, the side of the field he ran to otherwise.
+    private void ShowOutBatter(float now, int batter, Vector3 position, bool forced)
+    {
+        _phase = PhaseOutBatter;
+        _outBatter = batter;
+        _outStart = now;
+        _outPosition = position;
+        bool fromThird = BroadcastRules.AtPlate(position, homePlate, LeftHomeDistance) ? _batterLeft : position.x > 0f;
+        if (batterTarget != null) batterTarget.position = position + new Vector3(0f, ChestHeight, 0f);
+        Choose(fromThird ? ShotC4Batter : ShotC3Batter, now, forced);
+        Present(GraphicsBug);
+        Schedule(ActNext, OutMaxSeconds, now);
+        EnsureTick();
+    }
+
+    // After a play or a timed shot: the batter who is out, game end, half-inning end, the next batter
+    // in the box, or C1 (where the next batter is awaited). `forced`: without the minimum shot length.
+    private void Next(float now, bool forced)
     {
         _action = ActNone;
+        if (_pendingOut > 0)
+        {
+            int batter = _pendingOut;
+            _pendingOut = 0;
+            if (FindPlayer(batter))
+            {
+                ShowOutBatter(now, batter, _found, forced);
+                return;
+            }
+        }
         if (_pendingEnd)
         {
             _pendingEnd = false;
             _pendingBreak = false;
             _pendingIntro = false;
             _phase = PhaseGameEdge;
-            Choose(ShotC11, now, false);
+            Choose(ShotC11, now, forced);
             Present(GraphicsFull);
             return;
         }
@@ -677,17 +913,17 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         {
             _pendingBreak = false;
             _phase = PhaseBreak;
-            Choose(ShotC11, now, false);
+            Choose(ShotC11, now, forced);
             Present(GraphicsFull);
             Schedule(ActNext, BreakSeconds, now);
             return;
         }
-        if (_pendingIntro)
+        if (_pendingIntro && _batterReady)
         {
             _pendingIntro = false;
             _phase = PhaseIntro;
             UpdateBatter();
-            Choose(_batterLeft ? ShotC4Batter : ShotC3Batter, now, false);
+            Choose(_batterLeft ? ShotC4Batter : ShotC3Batter, now, forced);
             Present(GraphicsCaption);
             Schedule(ActNext, IntroSeconds, now);
             return;
@@ -695,7 +931,8 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         // The caption of a new batter stays on until his first pitch.
         if (_graphicsMode == GraphicsFull) Present(GraphicsBug);
         _phase = PhaseIdle;
-        Choose(ShotC1, now, false);
+        Choose(ShotC1, now, forced);
+        EnsureTick();
     }
 
     private void Schedule(int action, float seconds, float now)
@@ -748,7 +985,14 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (shot != onAir)
         {
             if (onAir >= 0 && onAir < shots.Length && shots[onAir] != null) shots[onAir].Priority = 0;
-            if (shot >= 0 && shot < shots.Length && shots[shot] != null) shots[shot].Priority = OnAirPriority;
+            if (shot >= 0 && shot < shots.Length && shots[shot] != null)
+            {
+                // Enabled again it starts on its target (Cinemachine drops the previous state): without
+                // this it would swing over from where it was when it was last on air.
+                shots[shot].enabled = false;
+                shots[shot].enabled = true;
+                shots[shot].Priority = OnAirPriority;
+            }
             onAir = shot;
             _cutAt = now;
             if (shot == ShotC13 && skyCart != null) skyCart.m_Position = 0f;
@@ -766,6 +1010,12 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
 
     private void EnsureTick()
     {
+        if (!_framing && NeedsFrame())
+        {
+            _framing = true;
+            _ballKnown = false;
+            SendCustomEventDelayedFrames(nameof(_Frame), 1);
+        }
         if (_ticking || !NeedsTick()) return;
         _ticking = true;
         SendCustomEventDelayedSeconds(nameof(_Tick), TickSeconds);
@@ -774,11 +1024,20 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     private bool NeedsTick()
     {
         if (!running) return false;
-        if (_phase == PhaseWide || _phase == PhaseFollow || _phase == PhaseStands || _phase == PhaseDolly) return true;
+        if (_phase == PhaseWide || _phase == PhaseFollow || _phase == PhaseStands || _phase == PhaseTrot || _phase == PhaseDolly
+            || _phase == PhaseOutBatter || (_pendingIntro && Between())) return true;
         int shot = onAir;
         return shot == ShotC2Follow || shot == ShotC5Follow || shot == ShotC1W || shot == ShotC1Tight || shot == ShotC3Batter
             || shot == ShotC4Batter || shot == ShotC3Pitcher || shot == ShotC4Pitcher || shot == ShotC6 || shot == ShotC7
             || shot == ShotC8 || shot == ShotC14;
+    }
+
+    private bool NeedsFrame()
+    {
+        if (!running || onAir < 0) return false;
+        int shot = onAir;
+        return _phase == PhaseWide || _phase == PhaseFollow || _phase == PhaseStands || _phase == PhaseOutBatter
+            || shot == ShotC2Follow || shot == ShotC5Follow || shot == ShotC1W || shot == ShotC6 || shot == ShotC7 || shot == ShotC8 || shot == ShotC14 || shot == ShotC1Runner;
     }
 
     // ---- Targets ----
@@ -797,10 +1056,11 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             int count = Gather();
             if (follow || fielder)
             {
-                _nearestKey = BroadcastRules.PickNearest(_positions, _keys, count, ballPosition, _nearestKey, FielderHysteresis);
-                Vector3 at = KeyPosition(_nearestKey, count, ballPosition);
-                if (follow && focus != null) focus.position = at + new Vector3(0f, FocusHeight, 0f);
-                if (fielder && fielderTarget != null) fielderTarget.position = at + new Vector3(0f, FocusHeight, 0f);
+                Vector3 up = new Vector3(0f, FocusHeight, 0f);
+                int key = BroadcastRules.PickNearest(_positions, _keys, count, ballPosition, _inKey, FielderHysteresis);
+                if (_inKey != 0) _inAt = KeyPosition(_inKey, count, _inAt - up) + up;
+                if (_outKey != 0) _outAt = KeyPosition(_outKey, count, _outAt - up) + up;
+                FadeTo(key, KeyPosition(key, count, ballPosition) + up);
             }
             if (pitcher)
             {
@@ -809,12 +1069,62 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
                 if (pitcherTarget != null) pitcherTarget.position = at + new Vector3(0f, ChestHeight, 0f);
             }
         }
-        if (shot == ShotC1Tight || shot == ShotC3Batter || shot == ShotC4Batter) UpdateBatter();
-        if (shot == ShotC14)
+        // The batter who is out is followed every frame (_Frame).
+        if (_phase != PhaseOutBatter && (shot == ShotC1Tight || shot == ShotC3Batter || shot == ShotC4Batter)) UpdateBatter();
+        // C14 by hand outside a home run: the batter of now.
+        if (shot == ShotC14 && _phase != PhaseBatted && _phase != PhaseWide && _phase != PhaseFollow && _phase != PhaseStands
+            && _phase != PhaseTrot && _phase != PhaseDolly && _phase != PhaseHome && source != null) _runnerId = source.batterId;
+    }
+
+    // The nearest fielder is now `key`. A new one fades in while the one before him fades out; one
+    // who comes back turns the fade round; a third one waits until the fade is done.
+    private void FadeTo(int key, Vector3 at)
+    {
+        if (key == 0 || key == _inKey) return;
+        if (key == _outKey)
         {
-            if (_phase != PhaseDolly && _phase != PhaseHome && source != null) _runnerId = source.batterId;
-            if (FindRunner() && runnerTarget != null) runnerTarget.position = _runnerPosition + new Vector3(0f, ChestHeight, 0f);
+            Vector3 position = _inPosition;
+            Vector3 target = _inAt;
+            _outKey = _inKey;
+            _inKey = key;
+            _inPosition = _fadedPosition;
+            _inAt = at;
+            _fadedPosition = position;
+            _outAt = target;
+            _fade = 1f - _fade;
+            return;
         }
+        if (_inKey != 0 && _fade < 1f) return;
+        _outKey = _inKey;
+        _fadedPosition = _inPosition;
+        _outAt = _inAt;
+        _inKey = key;
+        _inPosition = at;
+        _inAt = at;
+        _fade = 0f;
+    }
+
+    // One frame of the follow framing: the ball's lead and the two fielder points, seen from the
+    // camera on air. A weight is a distance from the ball, because Udon cannot set the target
+    // group's weights: 0 puts the point on the ball.
+    public void FrameStep(Vector3 camera, Vector3 ballPosition, float seconds)
+    {
+        if (seconds <= 0f) return;
+        float follow = Mathf.Min(1f, seconds * 10f);
+        Vector3 moved = ballPosition - _lastBall;
+        // A jump (a recall, a late correction) is no speed.
+        if (!_ballKnown || moved.magnitude > 2f + 80f * seconds) _ballVelocity = Vector3.zero;
+        else _ballVelocity += (moved / seconds - _ballVelocity) * follow;
+        _ballKnown = true;
+        _lastBall = ballPosition;
+        _leadPoint = BroadcastRules.BallLead(ballPosition, _ballVelocity, LeadSeconds, LeadMax);
+        if (_inKey != 0 && _fade < 1f) _fade = Mathf.Min(1f, _fade + seconds / FadeSeconds);
+        _inPosition += (_inAt - _inPosition) * follow;
+        _fadedPosition += (_outAt - _fadedPosition) * follow;
+        float weight = BroadcastRules.Smooth(_fade);
+        float limit = onAir == ShotC1W ? SpreadDegreesC1W : SpreadDegrees;
+        _focusPoint = _inKey != 0 ? BroadcastRules.FramedPoint(camera, ballPosition, _inPosition, weight * FielderPull, limit) : ballPosition;
+        _focusOutPoint = _outKey != 0 ? BroadcastRules.FramedPoint(camera, ballPosition, _fadedPosition, (1f - weight) * FielderPull, limit) : ballPosition;
     }
 
     // Players and active AI fielders into _positions / _keys (player id, or -(AI index + 1)).
@@ -872,10 +1182,18 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
 
     private bool FindRunner()
     {
-        if (_runnerId <= 0) return false;
-        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(_runnerId);
+        if (!FindPlayer(_runnerId)) return false;
+        _runnerPosition = _found;
+        return true;
+    }
+
+    // The player's position into _found; false when he is not in the instance.
+    private bool FindPlayer(int id)
+    {
+        if (id <= 0) return false;
+        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(id);
         if (!Utilities.IsValid(player)) return false;
-        _runnerPosition = player.GetPosition();
+        _found = player.GetPosition();
         return true;
     }
 }
