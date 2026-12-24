@@ -59,7 +59,6 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerkBuild));
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerks));
             Assert.AreEqual(CategoryPerks, CategoryOfPage(PagePerkPlayers));
-            Assert.AreEqual(-1, CategoryOfPage(12), "the old per-category page is not used (11 is Config / Sound)");
             Assert.AreEqual(CategoryMatch, CategoryOfPage(PagePerkRules), "Perk Rules is a Match tab");
             Assert.AreEqual(CategoryPitch, CategoryOfPage(PagePitchRepertoire));
             Assert.AreEqual(PagePitchRepertoire, FirstPageOf(CategoryPitch));
@@ -72,7 +71,14 @@ namespace VVBC.Menu
             Assert.IsTrue(SelectCategory(CategoryMatch));
             Assert.IsTrue(SelectCategory(CategoryPerks));
             Assert.AreEqual(PagePerkPlayers, CurrentPage(), "the Perks tab last shown");
-            Assert.IsFalse(SelectPage(12), "an unused page id");
+        }
+
+        [TsukimiTest]
+        public void DebugCategoryOpensTheFpsPage()
+        {
+            Assert.AreEqual(CategoryDebug, CategoryOfPage(PageFps));
+            Assert.IsTrue(SelectCategory(CategoryDebug));
+            Assert.AreEqual(PageFps, CurrentPage());
         }
 
         [TsukimiTest]

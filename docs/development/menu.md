@@ -70,18 +70,18 @@ VVBCMainMenu             container (the effect must not move with the menu)
 │   │           ├── Background (VRCUI Panel)
 │   │           ├── Header   Title "VVBC", Subtitle "Main Menu", Reset Position, Close (VRCUI Buttons)
 │   │           ├── Divider  (VRCUI HorizontalLine)
-│   │           ├── CategoryNavigation   Match, Practice, Player, Perks, Config (VRCUI CategoryItem
+│   │           ├── CategoryNavigation   Match, Practice, Player, Perks, Pitch, Config, Debug (VRCUI CategoryItem
 │   │           │                        with its icon, one ToggleGroup)
 │   │           └── ContentHost
 │   │               ├── TabNavigation    MatchTabs (Umpire, Roster, Perk Rules), PracticeTabs (Settings,
 │   │               │                    Batting Pitcher, Knock), PlayerTabs (Fielding, Batting), PerksTabs
-│   │               │                    (Build, Perks, Players), PitchTabs (Repertoire), ConfigTabs (Ball)
+│   │               │                    (Build, Perks, Players), PitchTabs (Repertoire), ConfigTabs (Ball), DebugTabs (FPS)
 │   │               └── PageHost         one page per page id in use (UmpirePage ... PerkPlayersPage)
 │   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
 │                        ManualPitchPanel, GloveLocker, BattingInfo, FieldModeMenu, PracticeEquipment,
 │                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility,
 │                        VVBCFieldingSettings, Perks, PerkBuild, PerkPlayers, PerkRules,
-│                        PitchRepertoire
+│                        PitchRepertoire, Fps
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
@@ -205,12 +205,12 @@ square viewport (`com.unity.vectorgraphics`, which core gets through its VPM dep
 ### Navigation
 
 `UnifiedMenuNavigationBehaviour` (local, Sync None). Category ids: Match 0, Player 1, Practice 2,
-Config 3 (the id once reserved as System), Perks 4; they are shown in the order Match, Practice,
-Player, Perks, Config. Page ids: Umpire 0, Roster 1 (Match), Fielding 2, Batting Info 3 (Player),
+Config 3 (the id once reserved as System), Perks 4, Pitch 5, Debug 6; they are shown in the order Match,
+Practice, Player, Perks, Pitch, Config, Debug. Page ids: Umpire 0, Roster 1 (Match), Fielding 2, Batting Info 3 (Player),
 Practice Settings 4, Batting Pitcher 5, Knock 6 (Practice), Ball Visibility 7 (Config), Perks 8,
 Build 15, Players 16 (Perks; Build is its first tab), Pitch Repertoire 13 (Pitch), Perk Rules 14
-(Match, the third tab). Ids 9-12 are unused (the former per-category perk pages). No summon route
-opens a Perks, Pitch or Perk Rules page.
+(Match, the third tab), Glove Style 9 (Player), Glove Display 10 and Sound 11 (Config), FPS 12
+(Debug). No summon route opens a Perks, Pitch, Perk Rules or Debug page.
 
 - **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu
   before it is placed), never while it stays open, in this order:
@@ -261,6 +261,7 @@ pitching on, as with the Pitcher row's own button.
 | Practice / Knock | `AutomaticKnockPanelBehaviour` (+ `PracticeEquipmentToggleBehaviour`) | [automatic knock](automatic-knock.md) |
 | Config / Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
 | Config / Sound | `CrowdSoundSettingsBehaviour` (`Logic/VVBCSoundSettings`) | [crowd audio](crowd-audio.md#personal-volume-d6) |
+| Debug / FPS | `FpsPageBehaviour` (`Logic/Fps`) | [FPS page](fps-page.md) |
 | Match / Perk Rules | `PerkRulesPageBehaviour` (`Logic/PerkRules`) | [perk build](perk-build.md#62-match--perk-rules-ページ新規) |
 | Perks / Build | `PerkBuildPageBehaviour` (`Logic/PerkBuild`) | [perk build](perk-build.md#115-build-タブ) |
 | Perks / Perks | `PerkPageBehaviour` (`Logic/Perks`) | [player perks](player-perks.md#menu-pages) |
@@ -443,6 +444,11 @@ role's types while the ball is dead), the worn type's fine adjustment and its re
 preset skins with previews, and the custom skin row (URL field, CUSTOM SKIN switch and its status).
 A skin slot (button and preview) is shown only for a preset skin that has a texture, and the SKIN
 heading only while the worn type shows one; the custom skin row stays for every type.
+
+### Debug
+
+**FPS.** The local client's frame rate graph and every player's average and lowest frame rate, measured
+only while somebody has the page open ([FPS page](fps-page.md)).
 
 ### Perks
 
