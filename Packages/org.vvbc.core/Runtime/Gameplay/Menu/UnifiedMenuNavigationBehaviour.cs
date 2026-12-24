@@ -105,7 +105,7 @@ namespace VVBC.Menu
             return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
         }
 #endif
-        // Category ids (shown Match, Practice, Player, Perks, Pitch, Config). Config takes the id that
+        // Category ids (shown Match, Practice, Player, Perks, Pitch, Config, Debug). Config takes the id that
         // was reserved as System.
         public const int CategoryMatch = 0;
         public const int CategoryPlayer = 1;
@@ -114,7 +114,9 @@ namespace VVBC.Menu
         public const int CategoryPerks = 4;
         // Pitch: the local player's pitch type repertoire (Pitch Repertoire perk).
         public const int CategoryPitch = 5;
-        public const int CategoryCount = 6;
+        // Debug: how the instance runs (docs/development/fps-page.md).
+        public const int CategoryDebug = 6;
+        public const int CategoryCount = 7;
 
         // Page ids.
         public const int PageUmpire = 0;
@@ -127,14 +129,16 @@ namespace VVBC.Menu
         public const int PageKnock = 6;
         public const int PageBallVisibility = 7;
         // Perks (docs/development/perk-build.md 6.0): the Build, Perks and Players tabs. The Perks
-        // tab is one scrolling page of every perk category; the old per-category id 12 is unused (11 is
-        // Config / Sound).
+        // tab is one scrolling page of every perk category; the old per-category ids are
+        // used by other categories.
         public const int PagePerks = 8;
         // Glove types and skins (docs/development/glove-variants.md): Player > Glove, Config > Glove.
         public const int PageGloveStyle = 9;
         public const int PageGloveDisplay = 10;
         // Config / Sound: the crowd volumes (CrowdSoundSettingsBehaviour).
         public const int PageSound = 11;
+        // Debug / FPS (FpsPageBehaviour).
+        public const int PageFps = 12;
         public const int PagePitchRepertoire = 13;
         // Match: the umpire's per-instance BAN and free grants.
         public const int PagePerkRules = 14;
@@ -142,7 +146,7 @@ namespace VVBC.Menu
         public const int PagePerkPlayers = 16;
         public const int PageCount = 17;
 
-        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, Glove Style, Glove Display, -, -, Pitch Repertoire, Perk Rules, Perk Build, Perk Players)")]
+        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, Glove Style, Glove Display, Sound, FPS, Pitch Repertoire, Perk Rules, Perk Build, Perk Players)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
@@ -154,7 +158,7 @@ namespace VVBC.Menu
         [Tooltip("The sub tab of each page (in its category's tab bar).")]
         public Toggle[] pageToggles = new Toggle[PageCount];
 
-        [Header("Categories (by category id: Match, Player, Practice, Config, Perks, Pitch)")]
+        [Header("Categories (by category id: Match, Player, Practice, Config, Perks, Pitch, Debug)")]
         [Tooltip("The category item of each category; empty for categories not shown.")]
         public Toggle[] categoryToggles = new Toggle[CategoryCount];
         [Tooltip("The tab bar of each category; only the selected category's is active.")]
@@ -227,6 +231,7 @@ namespace VVBC.Menu
                 case PageGloveStyle: return CategoryPlayer;
                 case PageGloveDisplay: return CategoryConfig;
                 case PageSound: return CategoryConfig;
+                case PageFps: return CategoryDebug;
                 case PagePerks: return CategoryPerks;
                 case PagePitchRepertoire: return CategoryPitch;
                 case PagePerkRules: return CategoryMatch;
