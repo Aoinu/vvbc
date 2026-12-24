@@ -97,6 +97,8 @@ plate's middle (`plateReached`, `plateTime`, `platePoint`) or a bat contact ends
 with (`body.velocity` in the collision callback), so a ball that bounces just before the middle and
 passes it within the next physics step still reaches the plate. The first bounce opens the opportunity even if the flight never reaches the
 plate. A miss counts as a swinging strike. The existing uncaught-third-strike rules still apply.
+A second listener (`observerListener`, the [broadcast's pitch panel](broadcast-camera.md#pitch-panel)) is told
+the same `_OnPitchCrossingResult` after the umpire's; it never starts the watch and hears nothing of it.
 
 **Local pose stream.** Occupying a box subscribes the reporter to the player's Bat Motion. Each
 valid held pose is published once after the owner solve in PostLateUpdate. The first sample is

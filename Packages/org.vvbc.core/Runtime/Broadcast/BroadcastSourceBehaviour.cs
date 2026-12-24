@@ -41,7 +41,8 @@ public abstract class BroadcastSourceBehaviour : TsukimiBehaviour
     [HideInInspector] public int batterOrder;
     [HideInInspector] public string batterPosition = "";
     [HideInInspector] public string batterName = "";
-    // Pitches of the defense's pitcher (a player in the P slot); -1 = unknown.
+    // The defense's pitcher (a player in the P slot) and their pitches; "" and -1 = unknown.
+    [HideInInspector] public string pitcherName = "";
     [HideInInspector] public int pitchCount = -1;
     // The batter who was put out last (0 = none) and his plate appearance, a new id for a new out.
     [HideInInspector] public int outBatterId;
@@ -56,8 +57,6 @@ public abstract class BroadcastSourceBehaviour : TsukimiBehaviour
     public abstract int BatterInBox();
     // The ball's velocity as the batted flight started (read in that event).
     public abstract Vector3 GetBattedVelocity();
-    // The speed of the pitch just released, whole km/h; 0 when it was not a player's pitch.
-    public abstract int GetPitchKmh();
     // While the broadcast runs the ball's distance enlargement is suspended on this client (the
     // enlarged model would show in the feed); the player's setting is kept.
     public abstract void SuspendBallEnlargement(bool suspended);

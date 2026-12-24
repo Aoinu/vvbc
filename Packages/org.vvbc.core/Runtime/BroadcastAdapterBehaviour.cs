@@ -154,15 +154,6 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         return ball.body != null ? ball.body.velocity : ball.sampledVelocity;
     }
 
-    public override int GetPitchKmh()
-    {
-        // A hand pitch only (PitchSpeedDisplayBehaviour's rule): machines have ids from MachineBase.
-        if (ball == null) return 0;
-        int pitcher = ball.releasedPitchPitcher;
-        if (pitcher <= 0 || pitcher >= PitchLineage.MachineBase) return 0;
-        return Mathf.RoundToInt(ball.releasedPitchVelocity.magnitude * 3.6f);
-    }
-
 #if VVBC_PROFILING
     public void _OnMatchChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnMatchChanged(); VvbcEnd(vvbcStart); }
     private void VvbcBodyU_OnMatchChanged()
@@ -260,12 +251,13 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         return _endedBatter > 0 && outPlateAppearance != _endedPa && (outsNow > _endedOuts || halfNow != _endedHalf);
     }
 
-    // The batter's order, position and name, and the defense's pitch count.
+    // The batter's order, position and name, the defense's pitcher and their pitch count.
     public void ReadPeople(int defense)
     {
         batterOrder = 0;
         batterPosition = "";
         batterName = "";
+        pitcherName = "";
         pitchCount = -1;
         if (batterId > 0)
         {
@@ -281,6 +273,9 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
             if (role >= 0 && role < RosterRules.RoleCount) batterPosition = RosterRules.RoleName(role);
         }
         int pitcher = roster.GetPlayerAtRole(defense, RosterRules.RoleP);
-        if (pitcher > 0) pitchCount = match.GetPitchCount(pitcher);
+        if (pitcher <= 0) return;
+        pitchCount = match.GetPitchCount(pitcher);
+        VRCPlayerApi thrower = VRCPlayerApi.GetPlayerById(pitcher);
+        if (Utilities.IsValid(thrower)) pitcherName = thrower.displayName;
     }
 }

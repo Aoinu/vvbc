@@ -48,6 +48,28 @@ public partial class PitchCrossingBehaviour
         Assert.AreEqual(1, _plateNoticesForTest, "told once");
     }
 
+    // The broadcast hears the same notice, also at a crossing no umpire listens to; the plate watch
+    // stays the umpire's.
+    [TsukimiTest]
+    public void ASecondListenerHearsTheResultOnce()
+    {
+        observerListener = (UdonBehaviour)(Component)this;
+        BouncedPitchForTest();
+        Assert.AreEqual(2, _resultNoticesForTest, "both listeners, once each");
+        hasResult = false;
+        BouncedPitchForTest();
+        Assert.AreEqual(0, _resultNoticesForTest, "this pitch was told already");
+        // The next pitch, without an umpire's listener.
+        resultListener = null;
+        _resultNotified = false;
+        hasResult = false;
+        tracking = true;
+        NotifyGroundContact(1.03f, new Vector3(0.1f, 0.04f, 1.2f), new Vector3(0f, -2f, -30f), Vector3.zero,
+            new Vector3(0f, 3f, -28f));
+        Assert.AreEqual(1, _resultNoticesForTest);
+        Assert.IsFalse(PlateWatching());
+    }
+
     [TsukimiTest]
     public void ABounceJustBeforeThePlatesMiddleIsWatchedFromTheContact()
     {

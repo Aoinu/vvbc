@@ -21,6 +21,9 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     // result (crossing or ground contact) or a contact that ended the tracking. The batter's pitch
     // reporter sets it at runtime; unset, nothing is sent.
     [HideInInspector] public UdonBehaviour resultListener;
+    // A second listener of that notice, told after the first (the broadcast's pitch adapter sets it
+    // at the first broadcast start).
+    [HideInInspector] public UdonBehaviour observerListener;
     // The contact ended this pitch's tracking on this client (NotifyContact).
     [HideInInspector] public bool contactEnded;
     private bool _resultNotified;
@@ -118,9 +121,10 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
 
     private void NotifyResultListener()
     {
-        if (_resultNotified || resultListener == null) return;
+        if (_resultNotified) return;
         _resultNotified = true;
-        resultListener.SendCustomEvent("_OnPitchCrossingResult");
+        if (resultListener != null) resultListener.SendCustomEvent("_OnPitchCrossingResult");
+        if (observerListener != null) observerListener.SendCustomEvent("_OnPitchCrossingResult");
     }
 
     // Called by the Ball right after BeginPitch for a pitch with a wake. sampleTime is the

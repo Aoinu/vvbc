@@ -101,6 +101,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run Match Tests")] static void Match() => Begin("Ballpark", "Match");
         [MenuItem("VVBC/Simulation/Run AI Fielder Tests")] static void AiFielders() => Begin("Ballpark", "AiFielders");
         [MenuItem("VVBC/Simulation/Run AI Match Tests")] static void AiMatch() => Begin("Ballpark", "AiMatch");
+        [MenuItem("VVBC/Simulation/Run Broadcast Tests")] static void Broadcast() => Begin("Ballpark", "Broadcast");
         [MenuItem("VVBC/Simulation/Run Display Tests")] static void Displays() => Begin("Ballpark", "Displays");
         [MenuItem("VVBC/Simulation/Run Dugout Voice Tests")] static void DugoutVoice() => Begin("Ballpark", "DugoutVoice");
         [MenuItem("VVBC/Simulation/Run Diagnostics")] static void Diagnostics() => Begin("Ballpark", "Diagnostics");
