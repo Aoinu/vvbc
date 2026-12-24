@@ -148,9 +148,9 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual("Timing Tolerance III", PerkCatalog.Name(PerkCatalog.TimingIII));
         Assert.AreEqual(PerkCatalog.KindLevel, PerkCatalog.AbilityKind(PerkCatalog.AbilityTimingWindow));
         Assert.AreEqual(0f, PerkCatalog.Standard(PerkCatalog.AbilityTimingWindow), "no window without the perk");
-        Assert.AreEqual(-5, PerkCatalog.Points(PerkCatalog.TimingI));
-        Assert.AreEqual(-9, PerkCatalog.Points(PerkCatalog.TimingII));
-        Assert.AreEqual(-14, PerkCatalog.Points(PerkCatalog.TimingIII));
+        Assert.AreEqual(-3, PerkCatalog.Points(PerkCatalog.TimingI));
+        Assert.AreEqual(-6, PerkCatalog.Points(PerkCatalog.TimingII));
+        Assert.AreEqual(-11, PerkCatalog.Points(PerkCatalog.TimingIII));
         Assert.IsFalse(PerkCatalog.IsDebuff(PerkCatalog.TimingII), "the series has no debuff");
         // Every buff/debuff pair of the new series excludes each other; the series combine.
         Assert.IsTrue(PerkRules.OppositeOnSameAbility(PerkCatalog.BattedBallSpeedDebuff, PerkCatalog.BattedBallSpeedII));
@@ -216,12 +216,12 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(43, earned, "all debuffs together (perk-build.md 2.3)");
         Assert.AreEqual(-24, PerkCatalog.Points(PerkCatalog.PitchSpeedIII));
         Assert.AreEqual(-11, PerkCatalog.Points(PerkCatalog.ControlII));
-        Assert.AreEqual(-18, PerkCatalog.Points(PerkCatalog.HomingIII));
-        Assert.AreEqual(-14, PerkCatalog.Points(PerkCatalog.MaxSpeedIII));
-        Assert.AreEqual(-13, PerkCatalog.Points(PerkCatalog.AccelerationIII));
+        Assert.AreEqual(-14, PerkCatalog.Points(PerkCatalog.HomingIII));
+        Assert.AreEqual(-12, PerkCatalog.Points(PerkCatalog.MaxSpeedIII));
+        Assert.AreEqual(-10, PerkCatalog.Points(PerkCatalog.AccelerationIII));
         Assert.AreEqual(2, PerkCatalog.Points(PerkCatalog.ThrowSpeedDebuff));
-        Assert.AreEqual(-5, PerkCatalog.Points(PerkCatalog.PitchFade));
-        Assert.AreEqual(-3, PerkCatalog.Points(PerkCatalog.LandingIndicator));
+        Assert.AreEqual(-2, PerkCatalog.Points(PerkCatalog.PitchFade));
+        Assert.AreEqual(-1, PerkCatalog.Points(PerkCatalog.LandingIndicator));
         Assert.AreEqual(0, PerkCatalog.Points(9999));
     }
 
@@ -404,10 +404,10 @@ public partial class PlayerPerkBehaviour
         ResetForTest();
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.MaxSpeedDebuff));
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.SweetSpotDebuff));
-        Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.CatchRadiusI), "9 pt earned, 4 spent");
-        Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.JumpI), "5 pt spent");
+        Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.CatchRadiusI), "9 pt earned, 3 spent");
+        Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.JumpI), "1 pt spent");
         Assert.AreEqual(4, GetSelectedCount());
-        Assert.AreEqual(0, GetBalance());
+        Assert.AreEqual(5, GetBalance());
     }
 
     [TsukimiTest]
@@ -463,14 +463,14 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.PitchFade));
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.LandingIndicator));
         Assert.AreEqual(4, GetBuffCount());
-        Assert.AreEqual(13, GetBalance(), "43 - 4 - 18 - 5 - 3");
+        Assert.AreEqual(25, GetBalance(), "43 - 1 - 14 - 2 - 1");
         int revision = GetRevision();
         Assert.AreEqual(PerkRules.SlotsFull, TryAddPerk(PerkCatalog.JumpI), "points left, no slot");
         Assert.AreEqual(revision, GetRevision(), "a rejection commits nothing");
         Assert.AreEqual("Cannot add Jump I: all 4 buff slots are used.", PerkRules.ResultText(PerkRules.SlotsFull, PerkCatalog.JumpI, 0));
         Assert.AreEqual(PerkRules.Ok, TryReplacePerk(PerkCatalog.Bunt, PerkCatalog.JumpI), "a swap keeps the slot count");
         Assert.AreEqual(43, GetEarnedPoints());
-        Assert.AreEqual(31, GetSpentPoints());
+        Assert.AreEqual(18, GetSpentPoints());
         Assert.IsTrue(PerkRules.IsValidSelection(_selected, _count));
     }
 
@@ -484,19 +484,18 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(1, GetRevision());
         Assert.IsFalse(IsBuildValid());
         Assert.AreEqual(PerkRules.InsufficientPoints, GetValidity());
-        Assert.AreEqual("BUILD INVALID: over budget by 18 pt", GetInvalidText());
+        Assert.AreEqual("BUILD INVALID: over budget by 14 pt", GetInvalidText());
         Assert.AreEqual(0, GetEffectivePaidCount(), "nothing paid is in force");
         Assert.AreEqual(0f, GetHomingRate());
-        Assert.AreEqual(18, GetSpentPoints());
+        Assert.AreEqual(14, GetSpentPoints());
         Assert.AreEqual(0, GetEarnedPoints());
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.MaxSpeedDebuff));
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.BattedBallSpeedDebuff));
-        Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.CatchRadiusDebuff));
-        Assert.IsFalse(IsBuildValid(), "14 of 18 pt");
+        Assert.IsFalse(IsBuildValid(), "10 of 14 pt");
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.AccelerationDebuff));
-        Assert.IsTrue(IsBuildValid(), "18 of 18 pt: every selected perk is in force");
+        Assert.IsTrue(IsBuildValid(), "14 of 14 pt: every selected perk is in force");
         Assert.AreEqual("", GetInvalidText());
-        Assert.AreEqual(5, GetEffectivePaidCount());
+        Assert.AreEqual(4, GetEffectivePaidCount());
         Assert.IsTrue(GetHomingRate() > 0.5f);
         Assert.AreEqual(PerkRules.Ok, TryRemovePerk(PerkCatalog.AccelerationDebuff), "removing a debuff that pays is allowed");
         Assert.AreEqual("BUILD INVALID: over budget by 4 pt", GetInvalidText());
@@ -548,7 +547,7 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(PerkRules.Banned, PerkRules.Validate(ids, 4, banned), "banned comes before the budget");
         Assert.AreEqual(PerkCatalog.PitchSpeedII, PerkRules.InvalidPerk(ids, 4, banned, PerkRules.Banned));
         Assert.AreEqual("BUILD INVALID: Pitch Speed II is banned", PerkRules.InvalidText(PerkRules.Banned, PerkCatalog.PitchSpeedII, -12));
-        Assert.AreEqual(PerkRules.InsufficientPoints, PerkRules.Validate(ids, 4, null), "8 - 14 - 6 < 0");
+        Assert.AreEqual(PerkRules.InsufficientPoints, PerkRules.Validate(ids, 4, null), "8 - 14 - 3 < 0");
         Assert.AreEqual(PerkRules.Ok, PerkRules.Validate(ids, 2, banned), "the debuffs alone");
         int[] twice = { PerkCatalog.MaxSpeedDebuff, PerkCatalog.MaxSpeedDebuff };
         Assert.AreEqual(PerkRules.Duplicate, PerkRules.Validate(twice, 2, null));
@@ -670,7 +669,7 @@ public partial class PlayerPerkBehaviour
         Mimic.Join();
         ResetForTest();
         SeedPitchingDebuffs();
-        // 30 pt: Catch Radius I, Max Speed II and Homing III (29 pt) fit together.
+        // 30 pt: Catch Radius I, Max Speed II and Homing III (22 pt) fit together.
         Seed(new int[] { PerkCatalog.BattedBallSpeedDebuff, PerkCatalog.SweetSpotDebuff, PerkCatalog.ContactRangeDebuff });
         TryAddPerk(PerkCatalog.CatchRadiusI);
         TryAddPerk(PerkCatalog.MaxSpeedII);
@@ -693,10 +692,10 @@ public partial class PlayerPerkBehaviour
         SeedPitchingDebuffs();
         Seed(new int[] { PerkCatalog.MaxSpeedDebuff, PerkCatalog.CatchRadiusDebuff });
         TryAddPerk(PerkCatalog.HomingI);
-        Assert.AreEqual(0.25f, GetHomingRate());
+        Assert.AreEqual(0.4f, GetHomingRate());
         TryRemovePerk(PerkCatalog.HomingI);
         TryAddPerk(PerkCatalog.HomingII);
-        Assert.AreEqual(0.5f, GetHomingRate());
+        Assert.AreEqual(0.6f, GetHomingRate());
         TryAddPerk(PerkCatalog.PitchFade);
         Assert.AreEqual(2, GetFadeLevel(), "on: the 4-ring level");
         TryRemovePerk(PerkCatalog.PitchFade);
@@ -753,7 +752,7 @@ public partial class PlayerPerkBehaviour
         Assert.IsTrue(HasPerk(PerkCatalog.MaxSpeedDebuff));
         Assert.AreEqual(4, GetSelectedCount());
         Assert.AreEqual(4, GetRevision());
-        Assert.AreEqual(0.5f, GetHomingRate(), "abilities are derived from the ids on every client");
+        Assert.AreEqual(0.6f, GetHomingRate(), "abilities are derived from the ids on every client");
     }
 
     [TsukimiTest]
@@ -857,7 +856,7 @@ public partial class PlayerPerkBehaviour
         int[] fine = { PerkCatalog.ControlDebuff, PerkCatalog.CatchRadiusDebuff, PerkCatalog.SweetSpotDebuff, PerkCatalog.HomingI };
         Assert.IsTrue(ReceiveSelection(fine, 2));
         Assert.IsTrue(IsBuildValid());
-        Assert.AreEqual(0.25f, GetHomingRate());
+        Assert.AreEqual(0.4f, GetHomingRate());
         Assert.IsTrue(ReceiveSelection(null, 3));
         Assert.AreEqual(0, GetSelectedCount(), "a missing array is an empty selection");
     }
@@ -888,7 +887,7 @@ public partial class PlayerPerkBehaviour
     {
         // The rules' Inspector defaults are read directly, before either Start.
         Assert.IsTrue(instanceRules != null, "the runner wires the rules");
-        Assert.AreEqual(0.25f, GetHomingRate(), "Homing I is granted");
+        Assert.AreEqual(0.4f, GetHomingRate(), "Homing I is granted");
         Assert.IsTrue(Near(21f / 18f, GetFactor(PerkCatalog.AbilityCatchRadius), 0.0001f), "Catch Radius I is granted");
         Assert.AreEqual(0, GetSelectedCount(), "grants are not paid perks");
         Assert.AreEqual(2, GetEffectiveCount());
@@ -1156,18 +1155,18 @@ public partial class PlayerPerkBehaviour
         PerkInstanceRulesBehaviour rules = ResetForTest();
         instanceRules = rules;
         Recalculate();
-        Assert.AreEqual(0.25f, GetHomingRate());
+        Assert.AreEqual(0.4f, GetHomingRate());
         Assert.AreEqual(0, GetBalance());
         Assert.AreEqual(PerkRules.Banned, TryAddPerk(PerkCatalog.PitchSpeedII));
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.HomingII), "a granted series' upgrade costs the full price");
-        Assert.AreEqual("BUILD INVALID: over budget by 11 pt", GetInvalidText());
-        Assert.AreEqual(0.25f, GetHomingRate(), "invalid: the grants alone are in force");
+        Assert.AreEqual("BUILD INVALID: over budget by 6 pt", GetInvalidText());
+        Assert.AreEqual(0.4f, GetHomingRate(), "invalid: the grants alone are in force");
         Seed(new int[] { PerkCatalog.MaxSpeedDebuff, PerkCatalog.AccelerationDebuff, PerkCatalog.SpinDebuff });
-        Assert.IsTrue(IsBuildValid(), "12 pt - 11");
-        Assert.AreEqual(0.5f, GetHomingRate(), "the paid stage replaces the grant");
+        Assert.IsTrue(IsBuildValid(), "12 pt - 6");
+        Assert.AreEqual(0.6f, GetHomingRate(), "the paid stage replaces the grant");
         Assert.IsFalse(IsGranted(PerkCatalog.HomingI));
         Assert.AreEqual(PerkRules.Ok, TryRemovePerk(PerkCatalog.HomingII));
-        Assert.AreEqual(0.25f, GetHomingRate(), "the grant is back");
+        Assert.AreEqual(0.4f, GetHomingRate(), "the grant is back");
         Assert.IsTrue(IsGranted(PerkCatalog.CatchRadiusI));
         Assert.AreEqual(PerkRules.Ok, TrySetOptOut(PerkCatalog.GroupCatchRadius, true));
         Assert.IsFalse(IsGranted(PerkCatalog.CatchRadiusI));
@@ -1201,13 +1200,13 @@ public partial class PlayerPerkBehaviour
         Assert.IsTrue(HasPerk(PerkCatalog.BattedBallSpeedI));
         Assert.AreEqual(PerkRules.Banned, GetValidity());
         Assert.AreEqual("BUILD INVALID: Acceleration Debuff is banned", GetInvalidText());
-        Assert.AreEqual(0.25f, GetHomingRate(), "the grant alone is in force");
+        Assert.AreEqual(0.4f, GetHomingRate(), "the grant alone is in force");
         Assert.AreEqual(2, GetPitchSlotCount(), "the standard slots while invalid");
         Assert.AreEqual(3, GetRepertoireCount(), "the repertoire is kept");
         Assert.IsTrue(rules.ReceiveRules(new int[0], grants, 2));
         Assert.IsTrue(IsBuildValid(), "lifting the ban puts the build back in force as it was");
         Assert.AreEqual(3, GetUsableRepertoireCount());
-        Assert.IsFalse(IsGranted(PerkCatalog.HomingI) && GetHomingRate() != 0.25f);
+        Assert.IsFalse(IsGranted(PerkCatalog.HomingI) && GetHomingRate() != 0.4f);
     }
 
     [TsukimiTest]
@@ -1221,7 +1220,7 @@ public partial class PlayerPerkBehaviour
         Recalculate();
         Seed(new int[] { PerkCatalog.MaxSpeedDebuff, PerkCatalog.AccelerationDebuff, PerkCatalog.SpinDebuff });
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.HomingII));
-        Assert.AreEqual(0.5f, GetHomingRate());
+        Assert.AreEqual(0.6f, GetHomingRate());
         int revision = GetRevision();
         Assert.AreEqual(PerkRules.Ok, TryTakeGrant(PerkCatalog.GroupHoming));
         Assert.AreEqual(revision + 1, GetRevision(), "one commit");
@@ -1240,7 +1239,7 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(0f, GetHomingRate());
         Assert.AreEqual(PerkRules.Ok, TryTakeGrant(PerkCatalog.GroupHoming), "a declined grant is taken back");
         Assert.IsFalse(IsOptedOut(PerkCatalog.GroupHoming));
-        Assert.AreEqual(0.25f, GetHomingRate());
+        Assert.AreEqual(0.4f, GetHomingRate());
         Assert.AreEqual(PerkRules.UnknownSeries, TryTakeGrant(PerkCatalog.GroupCatchRadiusDebuff));
     }
 
@@ -1312,12 +1311,12 @@ public partial class PlayerPerkBehaviour
         Assert.IsTrue(HasPerk(PerkCatalog.PitchSpeedII));
         Assert.AreEqual("BUILD INVALID: Pitch Speed II is banned", GetInvalidText());
         Assert.IsTrue(IsOptedOut(PerkCatalog.GroupHoming));
-        Assert.AreEqual(0.25f, GetHomingRate(), "invalid: the grants alone, the build's opt-out with it");
+        Assert.AreEqual(0.4f, GetHomingRate(), "invalid: the grants alone, the build's opt-out with it");
         Assert.AreEqual(saved, GetBuildText(1), "the stored build is not rewritten by loading");
         Assert.IsFalse(RestoreBuilds(true, 0, "", "", ""));
         Assert.AreEqual(1, GetActiveBuild(), "PlayerData is taken once");
         Assert.AreEqual(PerkRules.Ok, TryRemovePerk(PerkCatalog.PitchSpeedII));
-        Assert.IsTrue(IsBuildValid(), "8 - 4 pt");
+        Assert.IsTrue(IsBuildValid(), "8 - 1 pt");
         Assert.AreEqual(0f, GetHomingRate(), "valid: the opt-out is in force");
         Assert.IsTrue(GetBuildText(1) != saved, "an edit saves the current build");
     }

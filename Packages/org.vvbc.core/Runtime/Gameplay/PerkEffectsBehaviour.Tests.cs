@@ -52,11 +52,11 @@ public partial class PerkEffectsBehaviour
     {
         Select(new int[] { PerkCatalog.HomingI });
         Assert.IsTrue(batMotion.homingEnabled);
-        Assert.AreEqual(0.25f, batMotion.EffectiveHomingRate());
+        Assert.AreEqual(0.4f, batMotion.EffectiveHomingRate());
         Select(new int[] { PerkCatalog.HomingII });
-        Assert.AreEqual(0.5f, batMotion.EffectiveHomingRate());
-        Select(new int[] { PerkCatalog.HomingIII, PerkCatalog.CatchRadiusDebuff });
-        Assert.AreEqual(0.75f, batMotion.EffectiveHomingRate(), "18 pt: one more debuff on the bank");
+        Assert.AreEqual(0.6f, batMotion.EffectiveHomingRate());
+        Select(new int[] { PerkCatalog.HomingIII });
+        Assert.AreEqual(0.75f, batMotion.EffectiveHomingRate(), "14 pt of the 17 pt bank");
         Assert.AreEqual(0.75f, perks.GetStatFinal(PerkCatalog.AbilityHoming));
         Select(new int[0]);
         Assert.IsFalse(batMotion.homingEnabled);

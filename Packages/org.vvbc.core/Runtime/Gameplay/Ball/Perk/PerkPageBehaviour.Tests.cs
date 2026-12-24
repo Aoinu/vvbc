@@ -104,7 +104,7 @@ public partial class PerkPageBehaviour
     [TsukimiTest]
     public void CardTexts()
     {
-        Assert.AreEqual("Homing II: 50%", EffectLine(PerkCatalog.HomingII, false));
+        Assert.AreEqual("Homing II: 60%", EffectLine(PerkCatalog.HomingII, false));
         Assert.AreEqual("Standard (no perk)", EffectLine(0, false));
         Assert.AreEqual("Off", EffectLine(0, true));
         Assert.AreEqual("Bunt: On", EffectLine(PerkCatalog.Bunt, true));
