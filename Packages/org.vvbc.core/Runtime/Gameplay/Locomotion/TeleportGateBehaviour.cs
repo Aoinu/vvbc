@@ -1,6 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 namespace VVBC.Locomotion
 {
@@ -99,6 +100,8 @@ namespace VVBC.Locomotion
         public bool teleportOnEnter;
         [Tooltip("Teleport when the local player interacts with this GameObject's collider. When off, the collider is not interactive.")]
         public bool teleportOnInteract;
+        [Tooltip("Sent _LocalTeleported after a teleport (the scene's Dugout Voice). Optional.")]
+        public UdonBehaviour teleportListener;
 
 #if VVBC_PROFILING
         private void Start()
@@ -163,6 +166,7 @@ namespace VVBC.Locomotion
             VRCPlayerApi local = Networking.LocalPlayer;
             if (!Utilities.IsValid(local)) return;
             local.TeleportTo(destination.position, destination.rotation);
+            if (teleportListener != null) teleportListener.SendCustomEvent("_LocalTeleported");
         }
     }
 }

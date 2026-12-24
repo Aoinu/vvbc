@@ -2219,6 +2219,8 @@ namespace VVBC.Editor
             Link(console, "engine", "UmpireEngineBehaviour");
 
             Link(roster, "manager", "RosterManagerBehaviour");
+            // Optional (docs/development/dugout-voice.md): only a scene with dugout voice zones has it.
+            if (First("DugoutVoiceBehaviour") != null) Link(roster, "teleportListener", "DugoutVoiceBehaviour");
             if (roster != null)
             {
                 if (HasAny(keptPoints)) SetInScene(roster, "teamTeleportPoints", keptPoints);

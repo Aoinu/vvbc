@@ -102,6 +102,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run AI Fielder Tests")] static void AiFielders() => Begin("Ballpark", "AiFielders");
         [MenuItem("VVBC/Simulation/Run AI Match Tests")] static void AiMatch() => Begin("Ballpark", "AiMatch");
         [MenuItem("VVBC/Simulation/Run Display Tests")] static void Displays() => Begin("Ballpark", "Displays");
+        [MenuItem("VVBC/Simulation/Run Dugout Voice Tests")] static void DugoutVoice() => Begin("Ballpark", "DugoutVoice");
         [MenuItem("VVBC/Simulation/Run Diagnostics")] static void Diagnostics() => Begin("Ballpark", "Diagnostics");
         [MenuItem("VVBC/Simulation/Grounder Sync/Run N0 and L300")] static void GrounderSyncFirst() => Begin("Ballpark", "Case:D1_GrounderSync_N0,D1_GrounderSync_L300");
         [MenuItem("VVBC/Simulation/Grounder Sync/Run L100, J300 and L300 Remote Bats")] static void GrounderSyncRest() =>

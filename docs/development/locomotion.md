@@ -236,7 +236,8 @@ when off, `Start` turns the collider's interaction off). It is event driven and 
 every client moves its own player. There is no restriction by team, role or match state, and
 a ball held in a hand moves with the player. Keep every destination outside every gate's
 collider, so an arrival never sends the player straight back. Unlike `LocomotionBehaviour`,
-which never moves the player, a gate teleports once per entry or interaction.
+which never moves the player, a gate teleports once per entry or interaction. After it, the
+gate sends `_LocalTeleported` to its `teleportListener`, the [dugout voice](dugout-voice.md).
 
 **Ballpark.** Each side pairs its dugout with its own bullpen (first base with first base):
 
