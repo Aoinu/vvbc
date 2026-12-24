@@ -15,6 +15,8 @@ MonoBehaviour:
   serializedUdonProgramAsset: {fileID: 11400000, guid: 6685c1a346477a64484b8d702cb4a33b,
     type: 2}
   udonAssembly: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
+    %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray,
     null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n   
     CameraNames: %SystemStringArray, null\n    ResolutionNames: %SystemStringArray,
@@ -7254,7 +7256,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: cc408a1ca88cab247bb03676f04597f0, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 4a07501cc0627f9d30f716c6c2540205f20b5d13d7f21a6d40e49ac8ea956a9e
+  sourceFingerprint: d62e83ebfe7d818c7ca2f554ad4daf9d6ca5abdb2df23bc9425c2098bea1dba8
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -7341,6 +7343,8 @@ MonoBehaviour:
   - 
   - 
   optBeforeUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
+    %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray,
     null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n   
     CameraNames: %SystemStringArray, null\n    ResolutionNames: %SystemStringArray,
@@ -14578,6 +14582,8 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optAfterUasm: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
+    null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
+    %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats: %SystemDoubleArray,
     null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble, 0\n   
     CameraNames: %SystemStringArray, null\n    ResolutionNames: %SystemStringArray,
@@ -21816,6 +21822,9 @@ MonoBehaviour:
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   optBeforeInject:
   - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t25\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15\x01Int32:=1"
+  - "=__sf__X14zBroadcastRules__ShotViews\tArrayConst\t=SystemInt32Array\t25\t\t\t\t\t=Int32:=1\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=1\x01Int32:=0\x01Int32:=0\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=0\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=0"
+  - "=__sf__X14zBroadcastRules__Advances\tArrayConst\t=SystemSingleArray\t95\t\t\t\t\t=Single:=0.2\x01Single:=0.31094\x01Single:=0.35208\x01Single:=0.65104\x01Single:=0.50799\x01Single:=0.79497\x01Single:=0.65399\x01Single:=0.16892\x01Single:=0.32899\x01Single:=0.32899\x01Single:=0.38003\x01Single:=0.46198\x01Single:=0.23802\x01Single:=0.36997\x01Single:=0.24705\x01Single:=0.44392\x01Single:=0.51094\x01Single:=0.31892\x01Single:=0.49896\x01Single:=0.48698\x01Single:=0.54392\x01Single:=0.48802\x01Single:=0.48802\x01Single:=0.45104\x01Single:=0.48993\x01Single:=0.48194\x01Single:=0.31892\x01Single:=0.27396\x01Single:=0.46198\x01Single:=0.46198\x01Single:=0.46198\x01Single:=0.47899\x01Single:=0.78594\x01Single:=0.57708\x01Single:=0.54497\x01Single:=0.53594\x01Single:=0.54705\x01Single:=0.51094\x01Single:=0.48993\x01Single:=0.53993\x01Single:=0.55399\x01Single:=0.24601\x01Single:=0.51806\x01Single:=0.55799\x01Single:=0.49896\x01Single:=0.63108\x01Single:=0.58993\x01Single:=0.54705\x01Single:=0.53108\x01Single:=0.52708\x01Single:=0.54306\x01Single:=0.51997\x01Single:=0.52604\x01Single:=0.55399\x01Single:=0.55503\x01Single:=0.78299\x01Single:=0.55295\x01Single:=0.54601\x01Single:=0.48507\x01Single:=0.38108\x01Single:=0.44392\x01Single:=0.38108\x01Single:=0.44792\x01Single:=0.47205\x01Single:=0.22604\x01Single:=0.48698\x01Single:=0.50503\x01Single:=0.48594\x01Single:=0.50503\x01Single:=0.49201\x01Single:=0.34201\x01Single:=0.49792\x01Single:=0.49705\x01Single:=0.23698\x01Single:=0.23507\x01Single:=0.49097\x01Single:=0.22708\x01Single:=0.75503\x01Single:=0.49705\x01Single:=0.50295\x01Single:=0.50799\x01Single:=0.50799\x01Single:=0.35399\x01Single:=0.45694\x01Single:=0.33507\x01Single:=0.49601\x01Single:=0.47795\x01Single:=0.69792\x01Single:=0.48802\x01Single:=0.46406\x01Single:=0.41597\x01Single:=0.36007\x01Single:=0.19392\x01Single:=0.36007\x01Single:=0.51198"
+  - "=__sf__X14zBroadcastRules__TipSides\tArrayConst\t=SystemSingleArray\t11\t\t\t\t\t=Single:=0\x01Single:=1\x01Single:=0.7071\x01Single:=-1\x01Single:=-1\x01Single:=-1\x01Single:=-0.7071\x01Single:=0\x01Single:=0.7071\x01Single:=0\x01Single:=0"
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BroadcastDeskBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=CameraNames\tArrayConst\t=SystemStringArray\t16\t\t\t\t\t=String:=\x01String:=C1
@@ -21859,6 +21868,9 @@ MonoBehaviour:
   - "=__const_47\tBoolTrue\t\t0\t\t\t\t\t"
   optAfterInject:
   - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t25\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15\x01Int32:=1"
+  - "=__sf__X14zBroadcastRules__ShotViews\tArrayConst\t=SystemInt32Array\t25\t\t\t\t\t=Int32:=1\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=1\x01Int32:=0\x01Int32:=0\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=0\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=0"
+  - "=__sf__X14zBroadcastRules__Advances\tArrayConst\t=SystemSingleArray\t95\t\t\t\t\t=Single:=0.2\x01Single:=0.31094\x01Single:=0.35208\x01Single:=0.65104\x01Single:=0.50799\x01Single:=0.79497\x01Single:=0.65399\x01Single:=0.16892\x01Single:=0.32899\x01Single:=0.32899\x01Single:=0.38003\x01Single:=0.46198\x01Single:=0.23802\x01Single:=0.36997\x01Single:=0.24705\x01Single:=0.44392\x01Single:=0.51094\x01Single:=0.31892\x01Single:=0.49896\x01Single:=0.48698\x01Single:=0.54392\x01Single:=0.48802\x01Single:=0.48802\x01Single:=0.45104\x01Single:=0.48993\x01Single:=0.48194\x01Single:=0.31892\x01Single:=0.27396\x01Single:=0.46198\x01Single:=0.46198\x01Single:=0.46198\x01Single:=0.47899\x01Single:=0.78594\x01Single:=0.57708\x01Single:=0.54497\x01Single:=0.53594\x01Single:=0.54705\x01Single:=0.51094\x01Single:=0.48993\x01Single:=0.53993\x01Single:=0.55399\x01Single:=0.24601\x01Single:=0.51806\x01Single:=0.55799\x01Single:=0.49896\x01Single:=0.63108\x01Single:=0.58993\x01Single:=0.54705\x01Single:=0.53108\x01Single:=0.52708\x01Single:=0.54306\x01Single:=0.51997\x01Single:=0.52604\x01Single:=0.55399\x01Single:=0.55503\x01Single:=0.78299\x01Single:=0.55295\x01Single:=0.54601\x01Single:=0.48507\x01Single:=0.38108\x01Single:=0.44392\x01Single:=0.38108\x01Single:=0.44792\x01Single:=0.47205\x01Single:=0.22604\x01Single:=0.48698\x01Single:=0.50503\x01Single:=0.48594\x01Single:=0.50503\x01Single:=0.49201\x01Single:=0.34201\x01Single:=0.49792\x01Single:=0.49705\x01Single:=0.23698\x01Single:=0.23507\x01Single:=0.49097\x01Single:=0.22708\x01Single:=0.75503\x01Single:=0.49705\x01Single:=0.50295\x01Single:=0.50799\x01Single:=0.50799\x01Single:=0.35399\x01Single:=0.45694\x01Single:=0.33507\x01Single:=0.49601\x01Single:=0.47795\x01Single:=0.69792\x01Single:=0.48802\x01Single:=0.46406\x01Single:=0.41597\x01Single:=0.36007\x01Single:=0.19392\x01Single:=0.36007\x01Single:=0.51198"
+  - "=__sf__X14zBroadcastRules__TipSides\tArrayConst\t=SystemSingleArray\t11\t\t\t\t\t=Single:=0\x01Single:=1\x01Single:=0.7071\x01Single:=-1\x01Single:=-1\x01Single:=-1\x01Single:=-0.7071\x01Single:=0\x01Single:=0.7071\x01Single:=0\x01Single:=0"
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BroadcastDeskBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=CameraNames\tArrayConst\t=SystemStringArray\t16\t\t\t\t\t=String:=\x01String:=C1
