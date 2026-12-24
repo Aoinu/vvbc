@@ -756,7 +756,7 @@ Current Ballpark inventory (renderers by layer, 2026-12-15): almost every aid is
 mixed with stadium geometry, e.g. `Bullpens/*` (pitch settings panels, machines), `HomePlateSet`
 (SharedRig already has 7 renderers on UI; Visual, PermanentObjects), `ManualPitchMound/Feedback`,
 `Cursor`, `CatcherLead`, `RecallSwitch` (Interactive), `ThrowAim/Tracker` + label,
-`BattingFeedback`, `MatchManager/UmpireCallEffect`, `VVBCMainMenu`, `FpsViewer2`, `QvPen` (Pickup /
+`BattingFeedback`, `MatchManager/UmpireCallEffect`, `VVBCMainMenu`, `FpsViewer2` (since removed; now the menu's [FPS page](fps-page.md)), `QvPen` (Pickup /
 Ignore Raycast canvases). Stadium boards (`BackScreenCanvas`, `BacknetScreenCanvas`) stay visible.
 
 Rules for the move:
