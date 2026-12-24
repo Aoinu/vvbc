@@ -47,16 +47,10 @@ public partial class MatchControllerBehaviour
         return Applied;
     }
 
-    // Kept small: every call into the roster saves this method's locals.
     private void ReadRosterSnapshot()
     {
-        for (int team = 0; team < RosterRules.TeamCount; team++)
-        {
-            for (int role = 0; role < RosterRules.RoleCount; role++)
-                _snapRoles[RosterRules.RoleSlot(team, role)] = roster.GetPlayerAtRole(team, role);
-            for (int row = 0; row < RosterRules.OrderCount; row++)
-                _snapBatters[RosterRules.OrderSlot(team, row)] = roster.GetPlayerAtOrder(team, row + RosterRules.FirstOrder);
-        }
+        roster.CopyRolePlayers(_snapRoles);
+        roster.CopyBatters(_snapBatters);
     }
 
     // Begins and publishes play playId with the roster snapshot in _snapRoles / _snapBatters.

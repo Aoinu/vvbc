@@ -503,7 +503,8 @@ spin axis passes through other breaks (estimated with the shared model, aim from
 course at 126 km/h: up to about 40 cm for the Slider, 55 cm for the Sweeper and 58 cm for the Curve
 at q 0.3-0.6, under 10 cm for the 2-Seam, Sinker, Split and Change). The narrow good-bad band keeps
 in-between releases rare. Until the failure solve has finished (a few frames after the ideal one)
-a release uses the ideal aim for every quality; the panel's `AIM` says which aim was used
+a release uses the ideal aim for every quality (a default course solved again for a moved centre
+replaces the previous one only when both solves have ended); the panel's `AIM` says which aim was used
 (`aimed for quality ...`). Difference from the first Phase 2 version (changed on purpose, after a
 real-client test): nothing was aimed for the quality, and a failed breaking ball missed its course
 by 0.4-2.6 m whatever the control score.
@@ -595,7 +596,8 @@ which is solved again for the new type. The one remaining switch of a locked typ
 repertoire's forced return to the 4-Seam, which solves the same target and `P0` again (`Solving`,
 the lock kept). Each course keeps the type it was solved for, and a release uses only a course of
 its own type (see [Type of a release](#type-of-a-release)), so no release mixes one type's solve
-with another type's flight; a release during a re-solve is a throw (`not locked`). Nothing is
+with another type's flight; a release while a course is solved again for another type is a throw
+(`not locked`). Nothing is
 solved per frame or at the release. Before: a stick switch while locked solved the lock again for
 the new type.
 
@@ -616,8 +618,15 @@ batting pitcher's 3 x 3 courses, which follows the batter's zone). A ready lock 
   after the release plate is set, reset or restored, when pitcher mode starts or the throwing hand
   changes, and after a lock interrupted an unfinished default solve (the lock takes the
   solver). Settings changed in the Inspector during play are read at the next such solve.
-- Until the first default solve has ended, an unlocked release is still a throw
-  (`not locked`). A refused default solve leaves none until the centre or the inputs change.
+- While a moved centre is solved again, and after a lock interrupted that solve, the course
+  solved before stays in use until the new one is solved for both flights: a release then goes to
+  the centre as it was before it moved (2026-12-24, issue #81; before, such a release was a throw,
+  `not locked`, for the frames of the solve). Only the centre may differ. A changed type, release
+  plate, throwing hand or perk, and a released Knuckle (its phase is used up), drop that course at
+  once.
+- Until the first default solve for the current type and inputs has ended, an unlocked release is
+  still a throw (`not locked`). A refused default solve leaves none until the centre or the inputs
+  change.
 - The debug label marks such a release `target … (centre: no course locked)` and its solver
   line `centre solve`.
 - Difference from the first specification (changed on purpose, after real-client tests): a

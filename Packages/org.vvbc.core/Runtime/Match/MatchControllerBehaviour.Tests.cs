@@ -582,6 +582,143 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(1, GetStrikes());
     }
 
+    // ---- The context as fields (issue #66, MatchControllerBehaviour.Practice) ----
+
+    // The plain fields the collectors, the receiver, the engine and the event log read say what the queries say.
+    private bool ContextAgreesForTest()
+    {
+        return adjReady == AdjReady() && adjPractice == IsPracticeActive() && adjLive == AdjLive() && adjPlayId == AdjPlayId()
+            && adjPlayStart == AdjPlayStartServerTime() && adjLastPlayId == AdjLastCommittedPlayId() && adjMatchSerial == GetMatchSerial()
+            && LogFieldsAgreeForTest();
+    }
+
+    // How many rulings the live and the last committed play have, and which is the newest, as the history says.
+    private bool LogFieldsAgreeForTest()
+    {
+        int last = AdjLive() ? 1 : 0;
+        return adjLogTotal == (AdjLive() ? AdjHistoryPlayField(0, HistoryLogTotal) : 0) && adjLogNewest == NewestForTest(0, adjLogTotal)
+            && adjLastLogTotal == AdjHistoryPlayField(last, HistoryLogTotal) && adjLastLogNewest == NewestForTest(last, adjLastLogTotal);
+    }
+
+    private int NewestForTest(int index, int total)
+    {
+        return total <= 0 ? 0 : PlayEvents.EventKey(AdjHistoryEntry(index, 0, PlayEvents.LogSource), AdjHistoryEntry(index, 0, PlayEvents.LogSeq));
+    }
+
+    // The play read in one call is the one the single queries describe.
+    private bool PlayContextAgreesForTest()
+    {
+        int[] roles = new int[RosterRules.RoleTableLength];
+        int[] runners = new int[RunnerRules.SlotCount];
+        int[] p = PlayRules.NewPlay();
+        double[] t = PlayRules.NewTimes();
+        int[] m = new int[MatchRules.Length];
+        if (!AdjReady() || !AdjLive()) return !ReadPlayContext(roles, runners) && !CopyPlayContext(p, t, m);
+        if (!ReadPlayContext(roles, runners) || adjDefense != AdjDefenseTeam() || adjBatter != AdjBatterId()) return false;
+        for (int i = 0; i < roles.Length; i++) if (roles[i] != AdjSnapshotRolePlayer(i)) return false;
+        for (int s = 0; s < runners.Length; s++)
+            if (runners[s] != (AdjRunnerStatus(s) == RunnerRules.StatusActive ? AdjRunnerPlayer(s) : 0)) return false;
+        int[] p2 = PlayRules.NewPlay();
+        double[] t2 = PlayRules.NewTimes();
+        int[] m2 = new int[MatchRules.Length];
+        if (!CopyPlayContext(p, t, m) || !AdjCopyPlayState(p2, t2) || !AdjCopyBaseMatchState(m2)) return false;
+        for (int i = 0; i < p.Length; i++) if (p[i] != p2[i]) return false;
+        for (int i = 0; i < t.Length; i++) if (t[i] != t2[i]) return false;
+        return MatchRules.SameState(m, m2);
+    }
+
+    [TsukimiTest]
+    public void TheContextFieldsSayWhatTheQueriesSay()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetControllerForTest();
+        _match[MatchRules.Runners] = 15;
+        _match[MatchRules.MatchSerial] = 7;
+        NotifyChanged();
+        Assert.IsTrue(adjReady);
+        Assert.IsFalse(adjLive);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "between plays");
+        StartLiveForTest();
+        Assert.IsTrue(adjLive);
+        Assert.AreEqual(1, adjPlayId);
+        Assert.IsTrue(adjPlayStart == 100.0);
+        Assert.AreEqual(7, adjMatchSerial);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "a live play with a runner on first");
+        RulingForTest(PlayRules.RulingAwardBase, GetRunnerIdOnBase(1), 2);
+        RulingForTest(PlayRules.JudgeCatch);
+        Assert.AreEqual(2, adjLogTotal);
+        Assert.IsTrue(adjLogNewest > 0);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "after rulings");
+        DecideForceTime(true, GetPlayId(), 150.0);
+        Assert.IsFalse(adjLive);
+        Assert.AreEqual(0, adjLogTotal, "no live play");
+        Assert.AreEqual(2, adjLastLogTotal, "its log went with it");
+        Assert.AreEqual(0, adjPlayId);
+        Assert.AreEqual(1, adjLastPlayId);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "committed");
+        // While the state recovers there is nothing to adjudicate, whatever the tables still hold.
+        StartLiveForTest();
+        _recovering = true;
+        NotifyChanged();
+        Assert.IsFalse(adjReady);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "recovering");
+    }
+
+    // The same on a client that only receives, also where a received state cannot be used (no notice is sent there).
+    [TsukimiTest]
+    public void TheContextFieldsFollowEveryReceivedState()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        VRCPlayerApi other = Mimic.Join();
+        ResetControllerForTest();
+        StartLiveForTest();
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.IsTrue(adjLive);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "received live");
+        _wireAt[_wireAt.Length - 1] = (ushort)PackIntCapacity;
+        OnDeserialization();
+        Assert.IsFalse(adjReady, "lists that do not fit the tables");
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest());
+        Mimic.Become(owner);
+        RulingForTest(PlayRules.JudgeBall);
+        Mimic.Deliver();
+        Mimic.Become(other);
+        Assert.IsTrue(adjLive, "the next valid state");
+        _match[MatchRules.Revision] = 0;
+        ReceiveOwnTablesForTest();
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "a state never published");
+    }
+
+    // In practice they describe the practice play, whose own fields (RefreshPlay, tested there) stand in here.
+    [TsukimiTest]
+    public void TheContextFieldsFollowThePracticePlay()
+    {
+        Mimic.Join();
+        ResetControllerForTest();
+        _match[MatchRules.FieldMode] = MatchRules.FieldPractice;
+        _match[MatchRules.Phase] = MatchRules.PhaseNotStarted;
+        practice.match = this;
+        NotifyChanged();
+        Assert.IsTrue(adjPractice);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "practice before the first pitch");
+        Assert.IsTrue(practice.StartForPitch(5, 1, 100.0, 12));
+        practice.playLive = true;
+        practice.livePlayId = practice.GetPlayId();
+        practice.livePlayStart = 100.0;
+        _PracticeChanged();
+        Assert.IsTrue(adjLive);
+        Assert.AreEqual(PracticeGameStateBehaviour.PlayIdBase + 1, adjPlayId);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest(), "the pitch's own play");
+        Assert.AreEqual(12, adjBatter);
+        // Match mode again: the practice play is nothing the engine may work on.
+        _match[MatchRules.FieldMode] = MatchRules.FieldMatch;
+        NotifyChanged();
+        Assert.IsFalse(adjPractice);
+        Assert.IsFalse(adjLive);
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest());
+    }
+
     [TsukimiTest]
     public void NothingIsShownBeforeAStateArrives()
     {
@@ -665,6 +802,7 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(1, GetInconsistentSnapshotCount());
         Assert.IsTrue(ConcludeRecoveryRound(3));
         Assert.IsTrue(IsMatchReady());
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest());
         Assert.IsTrue(IsLive(), "live play resumes");
         Assert.AreEqual(4, GetPlayRevision(), "begun at 1, three rulings");
         Assert.AreEqual(3, GetBalls());
@@ -718,6 +856,7 @@ public partial class MatchControllerBehaviour
         Mimic.Leave(owner);
         Assert.IsTrue(Networking.IsOwner(gameObject));
         Assert.IsTrue(IsMatchReady(), "alone: recovered from its own copy");
+        Assert.IsTrue(ContextAgreesForTest() && PlayContextAgreesForTest());
         Assert.IsTrue(IsLive());
         Assert.AreEqual(playId, GetPlayId());
         Assert.AreEqual(2, GetBalls());

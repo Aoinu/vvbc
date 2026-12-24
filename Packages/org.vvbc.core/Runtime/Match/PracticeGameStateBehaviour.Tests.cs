@@ -31,7 +31,7 @@ public partial class PracticeGameStateBehaviour
     private int RuleForTest(int code, int runnerId, int arg, double time)
     {
         _seqForTest++;
-        return ApplyRuling(GetPlayId(), 7, _seqForTest, time, code, runnerId, arg, false);
+        return ApplyRulingAt(GetPlayId(), 7, _seqForTest, time, code, runnerId, arg, false, time + 0.5);
     }
 
     private int RuleForTest(int code, double time) { return RuleForTest(code, 0, 0, time); }
@@ -65,6 +65,86 @@ public partial class PracticeGameStateBehaviour
         Assert.IsTrue(PracticePhase(true, MatchRules.FieldPractice), "practice mode: practice umpire");
         Assert.IsFalse(PracticePhase(true, MatchRules.FieldMatch), "match mode (before, during and after the match): official umpire");
         Assert.IsFalse(PracticePhase(false, MatchRules.FieldPractice), "state unknown or recovering: nothing is decided as practice");
+    }
+
+    // ---- The play as fields (issue #66) ----
+
+    // What the controller reads instead of asking says what the queries say.
+    private bool PlayFieldsAgreeForTest()
+    {
+        if (playLive != IsLive() || livePlayId != GetPlayId() || livePlayStart != GetPlayStartServerTime() || lastPlayId != GetLastPlayId()) return false;
+        if (IsLive() && GetBatterId() != PlayRules.PaBatter(_play, Base())) return false;
+        int last = IsLive() ? 1 : 0;
+        if (liveLogTotal != (IsLive() ? GetHistoryPlayField(0, MatchControllerBehaviour.HistoryLogTotal) : 0) || liveLogNewest != NewestForTest(0, liveLogTotal)) return false;
+        if (lastLogTotal != GetHistoryPlayField(last, MatchControllerBehaviour.HistoryLogTotal) || lastLogNewest != NewestForTest(last, lastLogTotal)) return false;
+        if (!CopiedEntriesAgreeForTest(0) || !CopiedEntriesAgreeForTest(1)) return false;
+        int[] p = PlayRules.NewPlay();
+        double[] t = PlayRules.NewTimes();
+        int[] m = new int[MatchRules.Length];
+        if (!IsLive()) return !CopyPlayContext(p, t, m);
+        int[] p2 = PlayRules.NewPlay();
+        double[] t2 = PlayRules.NewTimes();
+        int[] m2 = new int[MatchRules.Length];
+        if (!CopyPlayContext(p, t, m) || !CopyPlayState(p2, t2) || !CopyBaseMatchState(m2)) return false;
+        for (int i = 0; i < p.Length; i++) if (p[i] != p2[i] || p[i] != GetPlayTable()[i]) return false;
+        for (int i = 0; i < t.Length; i++) if (t[i] != t2[i]) return false;
+        return MatchRules.SameState(m, m2);
+    }
+
+    private int NewestForTest(int index, int total)
+    {
+        return total <= 0 ? 0 : PlayEvents.EventKey(GetHistoryEntry(index, 0, PlayEvents.LogSource), GetHistoryEntry(index, 0, PlayEvents.LogSeq));
+    }
+
+    // The entries copied in one call are those of the single queries.
+    private bool CopiedEntriesAgreeForTest(int index)
+    {
+        int[] fields = new int[PlayEvents.MaxLog * PlayEvents.LogStride];
+        double[] times = new double[PlayEvents.MaxLog];
+        int count = CopyHistoryEntries(index, fields, times);
+        if (count != GetHistoryEntryCount(index)) return false;
+        for (int e = 0; e < count; e++)
+        {
+            if (times[e] != GetHistoryEntryTime(index, e)) return false;
+            for (int f = 0; f < PlayEvents.LogStride; f++) if (fields[e * PlayEvents.LogStride + f] != GetHistoryEntry(index, e, f)) return false;
+        }
+        return true;
+    }
+
+    [TsukimiTest]
+    public void ThePlayFieldsSayWhatTheQueriesSay()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Publish();
+        Assert.IsFalse(playLive);
+        Assert.IsTrue(PlayFieldsAgreeForTest(), "before the first pitch");
+        _bases[0] = 11;
+        StartForPitch(5, 1, 100.0, 12);
+        Publish();
+        Assert.IsTrue(playLive);
+        Assert.AreEqual(PlayIdBase + 1, livePlayId);
+        Assert.IsTrue(livePlayStart == 100.0);
+        Assert.AreEqual(12, GetBatterId());
+        Assert.IsTrue(PlayFieldsAgreeForTest(), "a pitch's play with a runner on first");
+        // The plate appearance ended and the next batter is not known in practice.
+        PlayRules.Apply(_play, _playTimes, Base(), PlayRules.JudgeCalledStrike, 0, 0, 7, 1, 100.5, false);
+        PlayRules.Apply(_play, _playTimes, Base(), PlayRules.JudgeCatch, 0, 0, 7, 2, 101.0, false);
+        Publish();
+        Assert.AreEqual(2, liveLogTotal);
+        Assert.IsTrue(PlayFieldsAgreeForTest(), "after the batter is out");
+        StartForPitch(5, 2, 110.0, 0);
+        Publish();
+        Assert.AreEqual(PlayIdBase + 1, lastPlayId);
+        Assert.AreEqual(0, liveLogTotal);
+        Assert.AreEqual(2, lastLogTotal, "the log of the play before");
+        Assert.AreEqual(0, GetBatterId(), "nobody in the box");
+        Assert.IsTrue(PlayFieldsAgreeForTest(), "the next pitch");
+        StartForPitch(5, 3, 120.0, 12);
+        StartForKnock(130.0);
+        Publish();
+        Assert.AreEqual(0, GetBatterId(), "a knock has no batter");
+        Assert.IsTrue(PlayFieldsAgreeForTest(), "a knock");
     }
 
     // ---- Count ----
@@ -300,7 +380,7 @@ public partial class PracticeGameStateBehaviour
         Assert.AreNotEqual(oldPlay, GetPlayId(), "its own play");
         Assert.AreEqual(11, GetBase(1), "the runner stays where the rules last put him; the open batter-runner is dropped");
         _seqForTest++;
-        Assert.AreEqual(PlayRules.RejectedWrongPlay, ApplyRuling(oldPlay, 7, _seqForTest, 103.0, PlayRules.JudgeForceOut, a, 2, false),
+        Assert.AreEqual(PlayRules.RejectedWrongPlay, ApplyRulingAt(oldPlay, 7, _seqForTest, 103.0, PlayRules.JudgeForceOut, a, 2, false, 104.5),
             "a late ruling of the earlier play never reaches the new one");
         Assert.AreEqual(11, GetBase(1));
         Assert.IsFalse(StartForPitch(5, 2, 104.0, 14), "the same pitch again starts nothing");
@@ -322,7 +402,7 @@ public partial class PracticeGameStateBehaviour
         Assert.AreEqual(Applied, ApplyEdit(MatchEditRules.OpSetCount, MatchEditRules.CountOuts, 2));
         Assert.IsFalse(IsLive(), "the open play was closed by the correction");
         _seqForTest++;
-        Assert.AreNotEqual(PlayRules.ResultApplied, ApplyRuling(oldPlay, 7, _seqForTest, 103.0, PlayRules.JudgeForceOut, a, 2, false));
+        Assert.AreNotEqual(PlayRules.ResultApplied, ApplyRulingAt(oldPlay, 7, _seqForTest, 103.0, PlayRules.JudgeForceOut, a, 2, false, 104.5));
         Assert.AreEqual(11, GetBase(3), "the correction stands");
         Assert.AreEqual(0, GetBase(1), "one player on one base");
         Assert.AreEqual(2, GetShownOuts());
@@ -439,7 +519,7 @@ public partial class PracticeGameStateBehaviour
         ResetForTest();
         _counts[CountStrikes] = 1;
         _bases[0] = 1073741911;
-        // The rulings go through the rules directly: ApplyRuling stamps the server time, which a test cannot read.
+        // The rulings go through the rules directly: only the tables are looked at, not the notices.
         StartForPitch(5, 1, start, 12);
         PlayRules.Apply(_play, _playTimes, Base(), PlayRules.JudgeCalledStrike, 0, 0, 7, 1, start + 1.25, false);
         StartForPitch(5, 2, start + 12.5, 12);

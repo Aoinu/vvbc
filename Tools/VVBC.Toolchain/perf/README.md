@@ -91,8 +91,8 @@ over the limit each is, and the command to rerun it. Then:
 | `feedback-scan` (`BattingFeedbackBehaviour.Scan`) | C1 outside the zone; C2 in zone, outside bat region; C3 in zone, inside region; C4 normal swing with closest-point search; C5 fast swing - each at 90/60/30/15 fps for one frame, with a 0.2 s and a 0.5 s backlog, and C1-C5 `_warm` (second consecutive 90 fps frame, cached outline) |
 | `contact-pose` (`BatContactBehaviour.OnBatContactPose` -> `ScanInterval`, `Evaluate`, `AcceptCandidate`) | out of zone (the far phase: the harness zone is 500 m away), zone entry without crossing, plane crossing rejected by bat width / by timing yaw, accepted hit (static and swinging bat, 90/30 fps), 0.2 s backlog variants; with a timing window set (`window` parameter): zone entry outside the window, every point tested and rejected, early and late line contact |
 | `motion-pose` (`BatMotionBehaviour.PostLateUpdate`, `Configure`, `StopMotion`, `RecordContactPose`) | first pickup, second pickup, one hand -> two hands, -> Lock Grip, drop; steady-state frames for one hand (idle, normal, fast swing), two hands, Lock Grip, and 30 fps |
-| `match-notify` (`MatchControllerBehaviour.NotifyChanged`, `_NotifyDeferred`; with `rulings`: `PracticeGameStateBehaviour.ApplyRuling` -> `Publish` -> `_PracticeChanged`) | one change and three changes in one frame (the same-frame listeners), the next frame (the next-frame listener and the first spread listeners), the frames after it until every spread display has drawn the change, and the whole deferred round after three changes; for practice: the notice of a new practice play, then the same frames for a ruling of that play, where the listeners read the practice state through the controller |
-| `engine-batted` (`UmpireEngineBehaviour.Decide`) | the pass that decides a batted ball in play with a runner on first (fair ball, force at second, out at first), and a later pass of the same play with nothing new |
+| `match-notify` (`MatchControllerBehaviour.NotifyChanged`, `_NotifyDeferred`; with `rulings`: `PracticeGameStateBehaviour.ApplyRuling` -> `Publish` -> `_PracticeChanged`) | one change and three changes in one frame (the same-frame listeners), the next frame (the next-frame listener and the first spread listeners), the frames after it until every spread display has drawn the change, and the whole deferred round after three changes; for practice: the notice of a new practice play, then the same frames for a ruling of that play, where the listeners read the practice state through the controller; with `live` and `collectors`: a play going live on the host with the engine and ten players' collectors, the frames in which the receiver reads those collectors, one contact event and an engine pass with nothing new; with `live` alone: another client receiving the start of a play |
+| `engine-batted` (`UmpireEngineBehaviour.Decide`) | the pass that decides a batted ball in play with a runner on first (fair ball, force at second, out at first), and a later pass of the same play with nothing new; both also with two outs before (`outsBefore`), where the force at second is the third out and the play at first comes after it |
 
 Pickup events cannot be raised by the runner. The Motion scenarios call the state-transition functions
 the Bat controller calls on a pickup (`Configure`, `StopMotion`, `ReleaseVelocity`); a real
@@ -109,26 +109,33 @@ frame makes (`match_notify_burst_deferred_round` costs one round, not three).
   production uses. `ListenerGroupTests` (`tests/test_perf.py`) compares those groups with the registration
   each listener's production source makes; a display moved back into the frame of the change fails there.
 - Registered: `UmpireEngineBehaviour`, `MatchEventReceiverBehaviour`, `PlayEventLogSyncBehaviour`,
-  `PracticeGameStateBehaviour`, `FieldModeAdapterBehaviour`, `TagContactDetectorBehaviour` (same frame),
+  `PracticeGameStateBehaviour`, `FieldModeAdapterBehaviour`, `TagContactDetectorBehaviour` and, in the `live`
+  scenarios with collectors, `PlayerEventCollectorBehaviour` (same frame),
   `MatchBatterBoxBehaviour` (next frame), `CountDisplayBehaviour`, `BaseRunnerDisplayBehaviour`,
   `BattingOrderBehaviour`, `InningScoreboardBehaviour`, `BroadcastAdapterBehaviour`,
   `RosterGloveEquipmentBehaviour` (spread).
 - **Not covered**: `AiAdapterBehaviour`, `CrowdBehaviour`, `UmpireCallBehaviour`, `FieldModeMenuBehaviour` and
   `UmpireConsoleBehaviour` (their handlers make a delayed send, which the runner cannot run inside a Behaviour
-  other than the one under test) and `PlayerEventCollectorBehaviour` (reads the server time). Their cost in
-  the frame of a change is not seen by these scenarios.
-- The practice ruling scenarios leave the engine out of the listeners: with a live practice play its handler
-  runs a whole pass, which reads the server clock.
+  other than the one under test). Their cost in the frame of a change is not seen by these scenarios.
+- The `live` scenarios are the whole frame, not one handler: the play begins (`BeginLive`, or `StartForPitch`
+  and its publish), every same-frame listener hears it, and the engine runs its passes (`LoadContext`, the
+  decisions, the scheduling). The server clock of a pass, of a read and of a collector's own check is a fixed
+  value (`PerfUnity.ServerNow`), and the frames of the receiver's scan for a new play are run by the harness.
+  The runner places one collector, so it stands for all ten players: reading it costs the same, and one event
+  reaches the engine.
+- The practice ruling scenarios leave the engine out of the listeners (with a live practice play its handler
+  runs a whole pass): `practice_play_start_host_frame`, `practice_contact_event` and
+  `practice_engine_idle_pass` have it.
 - The notice of a new practice play and a ruling of a play the listeners already know are separate
-  scenarios: at the first notice of a play id `MatchEventReceiverBehaviour` alone costs about 17,800 externs
-  (20,727 for the frame), a ruling after it 5,103 (at `1e4c9e1`).
+  scenarios. Until issue #71 the event receiver read every collector in the frame of that notice; it does so
+  in later frames now (`practice_new_play_scan_round`, all of those frames together).
 - The listeners have not run `Start`, so a handler that needs its own scene references returns early or
   draws less than in the world. The numbers are for comparison across commits, as everywhere in this suite.
 - The engine scenarios set the play, the ball history and the base events as explicit facts (as
   `UmpireEngineBehaviour.Tests.cs`) and call the production `Decide`. `LoadContext` (the controller, the
   receiver's inbox, the ball history copy, the server clock) and `Dispatch` (the rulings sent to the
-  controller) are **not** measured; what a ruling costs at the controller is the `match_notify_*` change
-  frame.
+  controller) are **not** in them; `LoadContext` is measured by the `*_engine_idle_pass` scenarios, and what a
+  ruling costs at the controller is the `match_notify_*` change frame.
 
 ## How the production code is executed (no stale copies)
 
@@ -244,6 +251,39 @@ with 0.10.2 before, so the difference is the compiler and its test runner alone:
   drop those sends in the receiver, the log sync and the tag detector.
 - The runner needs the Udon API database (`Library/Tsukimi`, written by Unity). Without it the reply of the
   0.11.0 server carries an extra warning text and the run ends with `Non-JSON reply from tool test`.
+
+## Match and practice notices (2026-12-24, issues #66 and #71)
+
+The listeners read public fields and one-call copies instead of a query per value, and the event receiver reads
+the players for a new play in later frames
+([match state](../../../docs/development/match-state.md#what-a-listener-reads)). All numbers are from Tsukimi
+0.11.0. Before is `333fcbce`: the recorded baseline of a scenario that existed, and for a new one the old
+sources measured with the harness of this change.
+
+| Scenario | Before (steps / externs) | After (steps / externs) | Externs |
+|---|---|---|---|
+| `match_notify_change_frame` | 12,671 / 2,779 | 6,238 / 1,350 | -51 % |
+| `match_notify_burst_change_frame` | 37,885 / 8,317 | 18,586 / 4,030 | -52 % |
+| `match_notify_next_frame` | 21,395 / 5,077 | 7,844 / 1,795 | -65 % |
+| `match_notify_spread_round` | 73,207 / 14,488 | 63,665 / 12,818 | -12 % |
+| `match_notify_burst_deferred_round` | 94,602 / 19,565 | 71,509 / 14,613 | -25 % |
+| `practice_play_start_change_frame` | 100,879 / 21,889 | 10,924 / 2,254 | -90 % |
+| `practice_ruling_change_frame` | 26,067 / 5,405 | 10,717 / 2,055 | -62 % |
+| `practice_ruling_burst_change_frame` | 76,564 / 15,884 | 31,616 / 6,072 | -62 % |
+| `practice_ruling_next_frame` | 20,301 / 4,824 | 6,755 / 1,547 | -68 % |
+| `practice_ruling_spread_round` | 59,263 / 12,954 | 44,450 / 10,004 | -23 % |
+| `match_live_start_change_frame` | 362,277 / 75,383 | 41,720 / 6,907 | -91 % |
+| `practice_play_start_host_frame` | 320,483 / 70,016 | 27,832 / 5,446 | -92 % |
+| `match_live_contact_event` | 330,528 / 70,996 | 39,743 / 8,360 | -88 % |
+| `practice_contact_event` | 288,895 / 64,142 | 40,557 / 8,563 | -87 % |
+| `match_live_engine_idle_pass` | 112,972 / 23,841 | 10,304 / 2,193 | -91 % |
+| `practice_engine_idle_pass` | 78,874 / 17,515 | 10,582 / 2,247 | -87 % |
+| `match_received_live_start_frame` | 29,536 / 4,396 | 25,011 / 3,591 | -18 % |
+| `practice_received_play_frame` | 16,462 / 3,008 | 13,933 / 2,436 | -19 % |
+| `practice_new_play_scan_round` | (part of `practice_play_start_host_frame`) | 60,568 / 12,925 | new |
+
+Nine scenarios are new (the `live` and `collectors` parameters). The ten that existed got new baselines; every
+limit and ceiling is the lower of its old value and the measurement +30 % / +50 %, so no limit was raised.
 
 ## Adding or changing a scenario
 

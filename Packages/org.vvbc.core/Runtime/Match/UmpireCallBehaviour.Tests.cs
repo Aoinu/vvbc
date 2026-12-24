@@ -160,6 +160,233 @@ public partial class UmpireCallBehaviour
         Assert.AreEqual(CallOut, Dequeue(), "then OUT");
     }
 
+    // ---- Following the controller: a log is read only when it holds something new (issue #66) ----
+
+    private readonly int[] _th = new int[MatchControllerBehaviour.MaxHistoryPlays * MatchControllerBehaviour.HistoryStride];
+    private readonly double[] _thTimes = new double[MatchControllerBehaviour.MaxHistoryPlays * PlayEvents.MaxLog];
+
+    private PracticeGameStateBehaviour testPractice;
+
+    // The controller after a notice: the play _tp live or not, the committed play of _th and the context fields
+    // (MatchControllerBehaviour.RefreshContext), of the match or of practice. The calls stay in the queue, to be
+    // read there.
+    private void NoticeForTest(bool live) { NoticeForTest(false, live); }
+
+    private void NoticeForTest(bool practicePlay, bool live)
+    {
+        crowd = null;
+        callEffect = null;
+        presentation = null;
+        _playing = true;
+        _tm[MatchRules.FieldMode] = practicePlay ? MatchRules.FieldPractice : MatchRules.FieldMatch;
+        match.SetProgramVariable("_match", _tm);
+        match.SetProgramVariable("_stateKnown", true);
+        match.SetProgramVariable("_recovering", false);
+        match.SetProgramVariable("_playConsistent", live && !practicePlay);
+        if (practicePlay)
+        {
+            _tp[PlayRules.Practice] = 1;
+            _tp[PlayRules.Live] = live ? 1 : 0;
+            match.practice = testPractice;
+            testPractice.match = match;
+            testPractice.SetProgramVariable("_play", _tp);
+            testPractice.SetProgramVariable("_playTimes", _tt);
+            testPractice.SetProgramVariable("_previous", _th);
+            testPractice.SetProgramVariable("_previousTimes", _thTimes);
+        }
+        else
+        {
+            match.SetProgramVariable("_play", _tp);
+            match.SetProgramVariable("_playTimes", _tt);
+            match.SetProgramVariable("_history", _th);
+            match.SetProgramVariable("_historyTimes", _thTimes);
+            match.SetProgramVariable("_historyCount", _th[MatchControllerBehaviour.HistoryPlayId] > 0 ? 1 : 0);
+        }
+        match.adjReady = true;
+        match.adjPractice = practicePlay;
+        match.adjLive = live;
+        match.adjPlayId = live ? _tp[PlayRules.PlayId] : 0;
+        match.adjPlayStart = live ? _tt[PlayRules.TimeStart] : 0.0;
+        match.adjLastPlayId = _th[MatchControllerBehaviour.HistoryPlayId];
+        match.adjLogTotal = live ? _tp[PlayRules.LogTotal] : 0;
+        match.adjLogNewest = PlayEvents.NewestKey(_tp, PlayRules.Log, _tp[PlayRules.LogNext], match.adjLogTotal);
+        match.adjLastLogTotal = _th[MatchControllerBehaviour.HistoryLogTotal];
+        match.adjLastLogNewest = PlayEvents.NewestKey(_th, MatchControllerBehaviour.HistoryHeader, _th[MatchControllerBehaviour.HistoryLogNext], match.adjLastLogTotal);
+    }
+
+    // The live play is over: its log moves into the history (MatchControllerBehaviour.ArchivePlay).
+    private void CommitForTest(int reason)
+    {
+        _th[MatchControllerBehaviour.HistoryPlayId] = _tp[PlayRules.PlayId];
+        _th[MatchControllerBehaviour.HistoryEndReason] = reason;
+        _th[MatchControllerBehaviour.HistoryLogTotal] = _tp[PlayRules.LogTotal];
+        _th[MatchControllerBehaviour.HistoryLogNext] = _tp[PlayRules.LogNext];
+        for (int i = 0; i < PlayEvents.MaxLog * PlayEvents.LogStride; i++) _th[MatchControllerBehaviour.HistoryHeader + i] = _tp[PlayRules.Log + i];
+        for (int i = 0; i < PlayEvents.MaxLog; i++) _thTimes[i] = _tt[PlayRules.TimeLog + i];
+        _tm[MatchRules.LastCommittedPlayId] = _tp[PlayRules.PlayId];
+    }
+
+    // The play after the committed one.
+    private void NextPlayForTest(int playId, double start)
+    {
+        int[] roles = new int[RosterRules.RoleTableLength];
+        int[] batters = new int[RosterRules.OrderTableLength];
+        for (int i = 0; i < roles.Length; i++) roles[i] = _tp[PlayRules.SnapRoles + i];
+        for (int i = 0; i < batters.Length; i++) batters[i] = _tp[PlayRules.SnapBatters + i];
+        PlayRules.TakeRoster(_tp, roles, batters);
+        PlayRules.Begin(_tp, _tt, _tm, playId, start, 1, 1, 9);
+    }
+
+    [TsukimiTest(maxSteps: 4000000)]
+    public void EachRulingOfALivePlayIsCalledOnceAsItComes()
+    {
+        NewPlayForTest();
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        NoticeForTest(true);
+        Follow(101.5);
+        Assert.AreEqual(CallNone, Dequeue(), "the first look only remembers what is there");
+        RuleForTest(PlayRules.JudgeCalledStrike, 102.0);
+        NoticeForTest(true);
+        Follow(102.5);
+        Assert.AreEqual(CallStrike, Dequeue());
+        Assert.AreEqual(CallNone, Dequeue(), "the ball before it is not called again");
+        RuleForTest(PlayRules.JudgeBall, 103.0);
+        RuleForTest(PlayRules.JudgeFoul, 103.1);
+        NoticeForTest(true);
+        Follow(103.5);
+        Assert.AreEqual(CallBall, Dequeue(), "two at once, in their order");
+        Assert.AreEqual(CallFoul, Dequeue());
+        Assert.AreEqual(CallNone, Dequeue());
+        Assert.AreEqual(4, _seenNext, "every ruling was read once");
+    }
+
+    [TsukimiTest(maxSteps: 4000000)]
+    public void ANoticeWithoutARulingReadsNoLog()
+    {
+        NewPlayForTest();
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        NoticeForTest(true);
+        Follow(101.5);
+        Assert.AreEqual(1, _seenNext);
+        // A ruling the context does not know of yet (its own notice has not come): the log is not opened for it.
+        RuleForTest(PlayRules.JudgeCalledStrike, 102.0);
+        Follow(102.1);
+        Assert.AreEqual(1, _seenNext, "not read");
+        Assert.AreEqual(CallNone, Dequeue());
+        NoticeForTest(true);
+        Follow(102.2);
+        Assert.AreEqual(2, _seenNext);
+        Assert.AreEqual(CallStrike, Dequeue(), "its notice calls it");
+    }
+
+    [TsukimiTest(maxSteps: 4000000)]
+    public void TheLastRulingsOfAPlayAreCalledAfterItsCommitThenTime()
+    {
+        NewPlayForTest();
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        NoticeForTest(true);
+        Follow(101.5);
+        // The last ruling and the commit reach this client together.
+        RuleForTest(PlayRules.JudgeCatch, 102.0);
+        CommitForTest(PlayRules.DeadTime);
+        NoticeForTest(false);
+        Follow(102.2);
+        Assert.AreEqual(CallOut, Dequeue());
+        Assert.AreEqual(CallTime, Dequeue());
+        Assert.AreEqual(CallNone, Dequeue(), "the ball was called while the play was live");
+        NextPlayForTest(2, 110.0);
+        NoticeForTest(true);
+        Follow(110.1);
+        Assert.AreEqual(CallPlay, Dequeue(), "the next play");
+        Assert.AreEqual(CallNone, Dequeue(), "nothing of the play before");
+    }
+
+    // Practice: the same through the practice state; its plays begin without a PLAY call.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void APracticePlayIsFollowedThroughThePracticeState()
+    {
+        NewPlayForTest();
+        RuleForTest(PlayRules.JudgeCalledStrike, 101.0);
+        NoticeForTest(true, true);
+        Follow(101.5);
+        Assert.AreEqual(1, _seenNext, "the first look remembers the strike");
+        RuleForTest(PlayRules.JudgeSwingingStrike, 102.0);
+        NoticeForTest(true, true);
+        Follow(102.1);
+        Assert.AreEqual(CallStrike, Dequeue());
+        Assert.AreEqual(CallNone, Dequeue());
+        // The next pitch: the ball ruled at the end of the play before comes with it.
+        RuleForTest(PlayRules.JudgeBall, 103.0);
+        CommitForTest(PlayRules.DeadNone);
+        NextPlayForTest(2, 110.0);
+        NoticeForTest(true, true);
+        Follow(103.5);
+        Assert.AreEqual(CallBall, Dequeue(), "from the play before");
+        Assert.AreEqual(CallNone, Dequeue(), "no PLAY call in practice");
+        Follow(103.6);
+        Assert.AreEqual(CallNone, Dequeue());
+        Assert.AreEqual(3, _seenNext, "every ruling was read once");
+    }
+
+    // The mode changes between two plays: the other mode's plays are looked at like new ones.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void AModeChangeStartsTheLookOver()
+    {
+        NewPlayForTest();
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        NoticeForTest(true, true);
+        Follow(101.5);
+        Assert.AreEqual(1, _seenNext);
+        // A match play that happens to look the same from outside: its ruling was never seen.
+        _tp[PlayRules.Practice] = 0;
+        _tp[PlayRules.Log + PlayEvents.LogSeq] = 1 + 512;
+        NoticeForTest(true);
+        Follow(101.6);
+        Assert.AreEqual(CallBall, Dequeue(), "called for the match play");
+        Assert.AreEqual(2, _seenNext);
+    }
+
+    // The Owner left and another one goes on from an older state: as many rulings, but not the same ones.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void AnotherOwnersLogOfTheSameLengthIsReadAgain()
+    {
+        NewPlayForTest();
+        RuleForTest(PlayRules.JudgeBall, 101.0);
+        NoticeForTest(true);
+        Follow(101.5);
+        RuleForTest(PlayRules.JudgeBall, 102.0);
+        NoticeForTest(true);
+        Follow(102.1);
+        Assert.AreEqual(CallBall, Dequeue());
+        int newest = PlayRules.Log + PlayEvents.LogStride;
+        _tp[newest + PlayEvents.LogSource] = PlayEvents.SourceEngineBase + 2;
+        _tp[newest + PlayEvents.LogCode] = PlayRules.JudgeCalledStrike;
+        _tt[PlayRules.TimeLog + 1] = 103.0;
+        NoticeForTest(true);
+        Follow(103.1);
+        Assert.AreEqual(CallStrike, Dequeue(), "the other Owner's ruling");
+        Assert.AreEqual(CallNone, Dequeue(), "the first ball both have is not called again");
+    }
+
+    [TsukimiTest]
+    public void OnlyTheEntriesSinceTheLastLookAreFresh()
+    {
+        int[] entries = new int[PlayEvents.MaxLog * PlayEvents.LogStride];
+        for (int e = 0; e < PlayEvents.MaxLog; e++)
+        {
+            entries[e * PlayEvents.LogStride + PlayEvents.LogSource] = PlayEvents.SourceEngineBase + 1;
+            entries[e * PlayEvents.LogStride + PlayEvents.LogSeq] = 40 - e;
+        }
+        int seen = PlayEvents.EventKey(PlayEvents.SourceEngineBase + 1, 38);
+        Assert.AreEqual(2, FreshEntries(entries, 12, 40, 38, seen), "two since the last look");
+        Assert.AreEqual(12, FreshEntries(entries, 12, 40, 0, 0), "never looked at: all that are kept");
+        Assert.AreEqual(12, FreshEntries(entries, 12, 40, 38, seen + 1), "not the log that was read: all of it again");
+        Assert.AreEqual(12, FreshEntries(entries, 12, 40, 41, seen), "shorter than before: another log");
+        Assert.AreEqual(12, FreshEntries(entries, 12, 40, 20, seen), "more came than are kept");
+        Assert.AreEqual(3, FreshEntries(entries, 3, 3, 0, 0));
+        Assert.IsTrue(PlayEvents.EventKey(PlayEvents.SourceMax - 1, 511) > 0, "the largest source still fits");
+    }
+
     // ---- Call effects: which calls, and over whom ----
 
     [TsukimiTest]

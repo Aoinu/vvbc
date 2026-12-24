@@ -234,7 +234,8 @@ identity table, ACK / resend, duplicates, Owner change re-scan. Added:
   defense's P of the snapshot (`RejectedNotBatter`), with a pitch number and valid flags.
 - `RecArg` / `InboxArg`: the pitch number of a pitch result; the runner's display delay (ms) of a tag.
 - `GetPlayerTouchMask(player)`: a player's current contact bits, -1 without a collector (not known).
-  The engine reads them every pass for the runners and both teams' players of the roster snapshot;
+  The engine reads them every pass for the runners and both teams' players of the roster snapshot
+  (all of them in one call, `CopyTouchMasks`; in practice also every other player with a collector);
   those of its first pass of the play are the play's contact snapshot.
 
 The engine is the inbox consumer (`SetConsumer`). It keeps a local log of the play's accepted events
@@ -264,9 +265,11 @@ outlive a failed pass. `GetRerunCount` counts the notifications that ran as a pa
 
 Each pass:
 
-1. copy the live PlayState, its times and base MatchState (`CopyPlayState`, `CopyBaseMatchState`),
-   the inbox, the ball history (copied in one call only when the Ball's history revision changed
-   since the engine's copy, `HoldHistoryRevision` / `CopyHoldHistory`) and the field frame;
+1. copy the live PlayState, its times and base MatchState (`CopyPlayContext`, one call), the inbox
+   (`CopyInbox`, one call), the contact bits (`CopyTouchMasks`, one call) and the ball history (copied in one
+   call only when the Ball's history revision changed since the engine's copy, `HoldHistoryRevision` /
+   `CopyHoldHistory`). What does not change during a play is read at its first pass only: the players of the
+   roster snapshot, the field's zones and poles, and the field frame (until it is valid);
 2. decide; each ruling is applied to the copy with `PlayRules.Apply` and the engine's event id
    (`EngineSourceId()`, sequence per play from 1, above the PlayState's watermark of that source), so
    later decisions of the pass see its effect (a force removed by an out);
@@ -277,6 +280,13 @@ Each pass:
    controller's state, and their sequences continue from the PlayState's watermark of the engine
    source, so the controller never sees a hole or a duplicate (`GetIncompleteDispatchCount`). A ruling
    that ends the live period, or a dead ball, ends the pass as complete.
+
+**How often.** A pass runs on every notice and every contact, and every `trackIntervalSeconds` (0.05 s) while
+fair or foul is open and, after a fair ball, until it leaves the field or comes to rest. Most of them have
+nothing to decide, so what counts is the cost of such a pass (issue #66): it reads the match, the inbox and the
+contacts with one call each, and what a play does not change only once. Skipping the tracking passes whose
+sample changed nothing would save more, but a decision could then fall up to about 0.1 s later than now; it is
+not done, and doing it needs a decision of its own.
 
 Arrival order never orders anything: every decision uses server times, waits
 `decisionDelaySeconds` (0.5 s) past the event's time for earlier events still on the way, and never
@@ -646,7 +656,7 @@ first. A tag judged before the runner's last ruling came too late: the ruling st
 
 Each decided tag writes `umpire.tag` (the time judged at, the raw time, `delay_ms`, the runner's
 nearest touch / leave with its signed gap to the judged time, the ruling; for a safe one also the bases
-whose contact was not known, with the reason), also kept as
+whose contact was not known, with the reason, and `afterThirdOut` for one after the third out), also kept as
 `GetLastTagDelayMs`, `GetLastTagGap`, `GetLastTagRuling`, `GetTagDecisionCount` beside
 `GetLastTagRawTime`, `GetLastTagCorrectedTime`, `GetLastTagCorrection`. A touch or leave closer
 than `tagContestedMarginSeconds` (0.02; a force keeps 0.05) to the judged time is the runner's (safe).
@@ -739,6 +749,16 @@ otherwise runs at or before the third out's time, also when their ruling arrives
 half is over and nothing is open for `thirdOutDeadBallSeconds` (2) the engine reports
 `DeadThreeOuts`: the existing commit changes sides and the roster-driven glove equipment follows.
 
+Nothing a runner does after the third out is ruled (2026-12-24, issue #70): `PlayRules.AfterThirdOut`
+tells the engine what the rules would refuse as `RejectedNotAccepting` (a time later than the third
+out, or another out at that very time), and `DecideRunners` leaves it out before anything is sent. An
+event (a tag, a touch) is decided without a ruling; a hold on a force base belongs to no event, so the
+runner is only passed over in that pass. Before, such a force was ruled and refused twelve times in
+every pass until the commit (72 `NotAccepting` rulings in one play of the match of 2026-12-20), and each
+one took a ruling number, a revision of the play and two log lines. What is earlier than the third out
+is still ruled when it arrives later: a run or an advance is taken, and an out contradicts the third one
+(dropped, `NoteRulingRefused`).
+
 <a id="review-items-manual-rulings-and-corrections"></a>
 
 ### Manual rulings and corrections
@@ -784,8 +804,10 @@ synced). Each call comes from that ruling's own log entry: its code, result and 
 after it, the plate appearance result it ended). Before, every entry was read with the current
 strikeout flag, plate appearance result and balls, so rulings received together (a late joiner's
 first deltas, a burst after a hitch) took the state of the last one: four balls arriving at once were
-called "ball four" four times, and a third strike followed by its caught strikeout was "strike". The
-entries are read oldest first, so they are called in the order they happened: Play (new live play), Ball / Ball four, Strike / Strike three, Foul, Fair, Out (catch,
+called "ball four" four times, and a third strike followed by its caught strikeout was "strike". Only the
+entries that came since the last look are gone through
+([what a listener reads](match-state.md#what-a-listener-reads)), oldest first, so they are called in the
+order they happened: Play (new live play), Ball / Ball four, Strike / Strike three, Foul, Fair, Out (catch,
 force, tag, strikeout, umpire's out), Safe (force / tag safe), Hit by pitch, Walk, Time (a commit by
 Time). OUT and SAFE are called for plays only: a tag (on or off a base), or a fielder holding the
 ball on a base the runner is or was forced to. A runner nobody tried to put out (defensive
@@ -997,7 +1019,7 @@ sizes must be read on VRChat clients.
 CPU: a pass whose sends notify (any ruling, mark or ACK) is followed by one more pass, coalesced (at
 most three in a row); a pass that sends nothing is not repeated. The flight records are a few field
 writes per release, batted flight and bounce on every client. The touch timeline scans the 48-event
-log per query as before; masks are read for up to 24 players per pass (both teams' roster snapshot
+log per query as before; masks are read for up to 32 players per pass (both teams' roster snapshot
 and the runners, was the runners and the defense). A bounced pitch keeps one plane test per physics
 step on the batter's client until it passes the plate, is hit or the pitch ends (at most
 `bouncePlateTimeoutSeconds`). No new synced data apart from the log outcome.

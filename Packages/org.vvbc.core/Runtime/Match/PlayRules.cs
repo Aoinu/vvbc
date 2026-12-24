@@ -633,6 +633,15 @@ public static class PlayRules
         return Advance(p, t, m, slot, target, code, source, seq, time);
     }
 
+    // The half-inning is over for this runner ruling (it would be RejectedNotAccepting): it is later
+    // than the third out, or another out at that very time. An advance or a run up to then is
+    // taken, and an earlier out contradicts the third one (RunnerOut).
+    public static bool AfterThirdOut(int[] p, double[] t, int code, double time)
+    {
+        if (p[DHalfEnd] == 0 || ServerTimeRules.Before(time, t[TimeThirdOut])) return false;
+        return IsOutCode(code) || ServerTimeRules.Before(t[TimeThirdOut], time);
+    }
+
     // A ruling for a runner who is no longer active, or earlier than the runner's last ruling.
     // When what is already ruled implies it (an earlier advance to a base the runner has since
     // passed, or an earlier out of a runner who is out) it is superseded and changes nothing; an

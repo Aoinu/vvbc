@@ -2294,19 +2294,19 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 12671,
-        "externs": 2779
+        "steps": 6238,
+        "externs": 1350
       },
       "limits": {
-        "steps": 15464,
-        "externs": 3396
+        "steps": 8109,
+        "externs": 1755
       },
       "absoluteLimits": {
-        "steps": 17843,
-        "externs": 3918
+        "steps": 9357,
+        "externs": 2025
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 12,671 steps / 2,779 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "match_notify_burst_change_frame",
@@ -2325,19 +2325,19 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 37885,
-        "externs": 8317
+        "steps": 18586,
+        "externs": 4030
       },
       "limits": {
-        "steps": 46225,
-        "externs": 10161
+        "steps": 24162,
+        "externs": 5239
       },
       "absoluteLimits": {
-        "steps": 53336,
-        "externs": 11724
+        "steps": 27879,
+        "externs": 6045
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 37,885 steps / 8,317 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "match_notify_next_frame",
@@ -2354,19 +2354,19 @@
         "run": "m2"
       },
       "baseline": {
-        "steps": 21395,
-        "externs": 5077
+        "steps": 7844,
+        "externs": 1795
       },
       "limits": {
-        "steps": 27464,
-        "externs": 6526
+        "steps": 10197,
+        "externs": 2334
       },
       "absoluteLimits": {
-        "steps": 31689,
-        "externs": 7530
+        "steps": 11766,
+        "externs": 2692
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 21,395 steps / 5,077 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "match_notify_spread_round",
@@ -2386,8 +2386,8 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 73207,
-        "externs": 14488
+        "steps": 63665,
+        "externs": 12818
       },
       "limits": {
         "steps": 79199,
@@ -2397,8 +2397,8 @@
         "steps": 91383,
         "externs": 17196
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 73,207 steps / 14,488 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "match_notify_burst_deferred_round",
@@ -2418,19 +2418,19 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 94602,
-        "externs": 19565
+        "steps": 71509,
+        "externs": 14613
       },
       "limits": {
-        "steps": 106663,
-        "externs": 21430
+        "steps": 92962,
+        "externs": 18997
       },
       "absoluteLimits": {
-        "steps": 123072,
-        "externs": 24726
+        "steps": 107264,
+        "externs": 21920
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 94,602 steps / 19,565 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "practice_play_start_change_frame",
@@ -2450,19 +2450,19 @@
         "run": "m1"
       },
       "baseline": {
-        "steps": 100879,
-        "externs": 21889
+        "steps": 10924,
+        "externs": 2254
       },
       "limits": {
-        "steps": 123861,
-        "externs": 26946
+        "steps": 14201,
+        "externs": 2930
       },
       "absoluteLimits": {
-        "steps": 142916,
-        "externs": 31091
+        "steps": 16386,
+        "externs": 3381
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 100,879 steps / 21,889 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "practice_ruling_change_frame",
@@ -2482,19 +2482,19 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 26067,
-        "externs": 5405
+        "steps": 10717,
+        "externs": 2055
       },
       "limits": {
-        "steps": 32021,
-        "externs": 6634
+        "steps": 13932,
+        "externs": 2672
       },
       "absoluteLimits": {
-        "steps": 36947,
-        "externs": 7655
+        "steps": 16076,
+        "externs": 3082
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 26,067 steps / 5,405 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "practice_ruling_burst_change_frame",
@@ -2514,19 +2514,19 @@
         "run": "m3"
       },
       "baseline": {
-        "steps": 76564,
-        "externs": 15884
+        "steps": 31616,
+        "externs": 6072
       },
       "limits": {
-        "steps": 94123,
-        "externs": 19511
+        "steps": 41101,
+        "externs": 7894
       },
       "absoluteLimits": {
-        "steps": 108603,
-        "externs": 22512
+        "steps": 47424,
+        "externs": 9108
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 76,564 steps / 15,884 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "practice_ruling_next_frame",
@@ -2542,19 +2542,19 @@
         "run": "m4"
       },
       "baseline": {
-        "steps": 20301,
-        "externs": 4824
+        "steps": 6755,
+        "externs": 1547
       },
       "limits": {
-        "steps": 26078,
-        "externs": 6205
+        "steps": 8782,
+        "externs": 2011
       },
       "absoluteLimits": {
-        "steps": 30090,
-        "externs": 7160
+        "steps": 10132,
+        "externs": 2320
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 20,301 steps / 4,824 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "practice_ruling_spread_round",
@@ -2574,19 +2574,310 @@
         "run": "m5"
       },
       "baseline": {
-        "steps": 59263,
-        "externs": 12954
+        "steps": 44450,
+        "externs": 10004
       },
       "limits": {
-        "steps": 64761,
-        "externs": 13851
+        "steps": 57785,
+        "externs": 13005
       },
       "absoluteLimits": {
-        "steps": 74724,
-        "externs": 15981
+        "steps": 66675,
+        "externs": 15006
       },
-      "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
-      "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above (issues #66 and #71; before: 59,263 steps / 12,954 externs). Regression limit = the lower of the old limit and baseline +30%; absolute ceiling = the lower of the old ceiling and baseline +50% (never raised). The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "match_live_start_change_frame",
+      "component": "MatchControllerBehaviour",
+      "function": "BeginLive",
+      "description": "An official play goes live on the host, with the umpire engine and the event collectors of ten players: beginning the play and the listeners of that frame (the first engine pass of the play, the event receiver, the log sync, ...)",
+      "driver": "match-notify",
+      "params": {
+        "live": "official",
+        "collectors": 10
+      },
+      "expect": {
+        "deferredQueued": true,
+        "engineOnPlay": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 41720,
+        "externs": 6907
+      },
+      "limits": {
+        "steps": 54236,
+        "externs": 8979
+      },
+      "absoluteLimits": {
+        "steps": 62580,
+        "externs": 10360
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 362,277 steps / 75,383 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "match_live_contact_event",
+      "component": "MatchEventReceiverBehaviour",
+      "function": "CollectorChanged",
+      "description": "A player's base touch reaches the host in an official live play with ten players: the receiver checks and records it, its listeners hear it and the umpire engine runs the pass it asks for",
+      "driver": "match-notify",
+      "params": {
+        "live": "official",
+        "collectors": 10
+      },
+      "expect": {
+        "touchAccepted": true
+      },
+      "measure": {
+        "base": "m3",
+        "run": "m4"
+      },
+      "baseline": {
+        "steps": 39743,
+        "externs": 8360
+      },
+      "limits": {
+        "steps": 51666,
+        "externs": 10868
+      },
+      "absoluteLimits": {
+        "steps": 59614,
+        "externs": 12540
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 330,528 steps / 70,996 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "match_live_engine_idle_pass",
+      "component": "UmpireEngineBehaviour",
+      "function": "Run",
+      "description": "An engine pass of an official live play with nothing new: reading the play, the roster and the contact state of ten players, and deciding nothing",
+      "driver": "match-notify",
+      "params": {
+        "live": "official",
+        "collectors": 10
+      },
+      "expect": {
+        "touchAccepted": true
+      },
+      "measure": {
+        "base": "m4",
+        "run": "m5"
+      },
+      "baseline": {
+        "steps": 10304,
+        "externs": 2193
+      },
+      "limits": {
+        "steps": 13395,
+        "externs": 2851
+      },
+      "absoluteLimits": {
+        "steps": 15456,
+        "externs": 3290
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 112,972 steps / 23,841 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "match_received_live_start_frame",
+      "component": "MatchControllerBehaviour",
+      "function": "OnDeserialization",
+      "description": "Another client than the host receives the start of an official play: unpacking and checking the state, and the listeners of that frame",
+      "driver": "match-notify",
+      "params": {
+        "live": "official"
+      },
+      "expect": {
+        "deferredQueued": true,
+        "live": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 25011,
+        "externs": 3591
+      },
+      "limits": {
+        "steps": 32514,
+        "externs": 4668
+      },
+      "absoluteLimits": {
+        "steps": 37516,
+        "externs": 5386
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 29,536 steps / 4,396 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "practice_play_start_host_frame",
+      "component": "PracticeGameStateBehaviour",
+      "function": "StartForPitch",
+      "description": "A pitch of the main ball begins a practice play on the host, with the umpire engine and the event collectors of ten players: the play before is committed, the new one begins, and the listeners of that frame hear it",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice",
+        "collectors": 10
+      },
+      "expect": {
+        "deferredQueued": true,
+        "practiceLive": true,
+        "engineOnPlay": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 27832,
+        "externs": 5446
+      },
+      "limits": {
+        "steps": 36182,
+        "externs": 7080
+      },
+      "absoluteLimits": {
+        "steps": 41748,
+        "externs": 8169
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 320,483 steps / 70,016 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "practice_new_play_scan_round",
+      "component": "MatchEventReceiverBehaviour",
+      "function": "_ScanNewPlay",
+      "description": "The later frames in which the event receiver reads every collector (ten players) once for a new play, all of them together",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice",
+        "collectors": 10
+      },
+      "expect": {
+        "collectorsRead": 10
+      },
+      "measure": {
+        "base": "m2",
+        "run": "m3"
+      },
+      "baseline": {
+        "steps": 60568,
+        "externs": 12925
+      },
+      "limits": {
+        "steps": 78738,
+        "externs": 16802
+      },
+      "absoluteLimits": {
+        "steps": 90852,
+        "externs": 19388
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Until issue #71 this reading was part of practice_play_start_host_frame. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "practice_contact_event",
+      "component": "MatchEventReceiverBehaviour",
+      "function": "CollectorChanged",
+      "description": "A player's base touch reaches the host in a live practice play with ten players: the receiver checks and records it, its listeners hear it and the umpire engine runs the pass it asks for",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice",
+        "collectors": 10
+      },
+      "expect": {
+        "touchAccepted": true
+      },
+      "measure": {
+        "base": "m3",
+        "run": "m4"
+      },
+      "baseline": {
+        "steps": 40557,
+        "externs": 8563
+      },
+      "limits": {
+        "steps": 52724,
+        "externs": 11132
+      },
+      "absoluteLimits": {
+        "steps": 60836,
+        "externs": 12844
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 288,895 steps / 64,142 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "practice_engine_idle_pass",
+      "component": "UmpireEngineBehaviour",
+      "function": "Run",
+      "description": "An engine pass of a live practice play with nothing new: reading the play and the contact state of ten players, and deciding nothing",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice",
+        "collectors": 10
+      },
+      "expect": {
+        "touchAccepted": true
+      },
+      "measure": {
+        "base": "m4",
+        "run": "m5"
+      },
+      "baseline": {
+        "steps": 10582,
+        "externs": 2247
+      },
+      "limits": {
+        "steps": 13757,
+        "externs": 2921
+      },
+      "absoluteLimits": {
+        "steps": 15873,
+        "externs": 3370
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 78,874 steps / 17,515 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
+    },
+    {
+      "id": "practice_received_play_frame",
+      "component": "PracticeGameStateBehaviour",
+      "function": "OnDeserialization",
+      "description": "Another client than the host receives a new practice play: unpacking and checking the state, and the listeners of that frame",
+      "driver": "match-notify",
+      "params": {
+        "live": "practice"
+      },
+      "expect": {
+        "deferredQueued": true,
+        "practiceLive": true
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 13933,
+        "externs": 2436
+      },
+      "limits": {
+        "steps": 18113,
+        "externs": 3167
+      },
+      "absoluteLimits": {
+        "steps": 20900,
+        "externs": 3654
+      },
+      "baselineCommit": "19756aba8ae903c24177e885b62b9b450a4d3732",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issues #66 and #71 the same scenario took 16,462 steps / 3,008 externs. The listeners are registered by the harness in the groups production uses; listeners the runner cannot run are left out (perf/README.md)."
     },
     {
       "id": "engine_batted_double_play_pass",
@@ -2645,6 +2936,68 @@
       },
       "baselineCommit": "05f6aa0d00c3ff0f55f135389753a09f115ba3bd",
       "rationale": "Baseline measured at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md). Re-recorded 2026-12-23 with Tsukimi 0.11.0 at the production commit above: baseline = the measurement, limit and ceiling = the lower of the old value and the measurement +30% / +50% (never raised)."
+    },
+    {
+      "id": "engine_third_out_pass",
+      "component": "UmpireEngineBehaviour",
+      "function": "Decide",
+      "description": "The same play with two outs before: the pass that rules the force at second as the third out, with the hold on first and both runners' touches after it (issue #70)",
+      "driver": "engine-batted",
+      "params": {
+        "outsBefore": 2
+      },
+      "expect": {
+        "outs": 3
+      },
+      "measure": {
+        "base": "m0",
+        "run": "m1"
+      },
+      "baseline": {
+        "steps": 50254,
+        "externs": 5345
+      },
+      "limits": {
+        "steps": 65330,
+        "externs": 6948
+      },
+      "absoluteLimits": {
+        "steps": 75381,
+        "externs": 8017
+      },
+      "baselineCommit": "014abb2134faa29160c8ed453b9da4d257cf66af",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issue #70 the same scenario took 198,473 steps / 20,659 externs: the force at first was ruled and refused twelve times in every pass. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md)."
+    },
+    {
+      "id": "engine_third_out_wait_pass",
+      "component": "UmpireEngineBehaviour",
+      "function": "Decide",
+      "description": "A later engine pass of that play while the half waits for its dead ball (the force at first is still the batter-runner's next thing: before issue #70 it was ruled again 12 times in every pass)",
+      "driver": "engine-batted",
+      "params": {
+        "outsBefore": 2
+      },
+      "expect": {
+        "outs": 3
+      },
+      "measure": {
+        "base": "m1",
+        "run": "m2"
+      },
+      "baseline": {
+        "steps": 17612,
+        "externs": 2001
+      },
+      "limits": {
+        "steps": 22895,
+        "externs": 2601
+      },
+      "absoluteLimits": {
+        "steps": 26418,
+        "externs": 3001
+      },
+      "baselineCommit": "014abb2134faa29160c8ed453b9da4d257cf66af",
+      "rationale": "Baseline measured 2026-12-24 at the production commit above. Regression limit = baseline +30%; absolute ceiling = baseline +50%. Before issue #70 the same scenario took 179,131 steps / 18,609 externs: the force at first was ruled and refused twelve times in every pass. The play, the ball history and the base events are set as explicit facts; the controller, the receiver and the server clock are not read (perf/README.md)."
     }
   ]
 }

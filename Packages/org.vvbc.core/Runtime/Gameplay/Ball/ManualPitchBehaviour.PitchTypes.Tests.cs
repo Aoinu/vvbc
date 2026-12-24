@@ -660,8 +660,9 @@ public partial class ManualPitchBehaviour
             PitchType.Name(seed) + " failed arrives " + Vector3.Distance(failed, LockedTarget()));
     }
 
-    // The default course is solved for the ideal and then the failure flight; a lock taking the
-    // solver drops an unfinished failure solve, and the course is solved again later.
+    // The default course is solved for the ideal and then the failure flight; solved again, it
+    // replaces the previous one only with both. A lock taking the solver drops an unfinished
+    // failure solve, and the course is solved again later.
     [TsukimiTest(maxSteps: 90000000)]
     public void TheDefaultCourseIsSolvedForTheFailureFlightToo()
     {
@@ -676,8 +677,14 @@ public partial class ManualPitchBehaviour
         {
             aimSolver.Advance();
             if (aimSolver.solving) continue;
-            if (_defaultFailurePhase) CompleteDefaultFailure(aimSolver.converged, aimSolver.errorMeters, aimSolver.launchDirection);
-            else CompleteDefaultCourse(aimSolver.converged, aimSolver.errorMeters, aimSolver.launchDirection, aimSolver.predictedCrossing);
+            if (_defaultFailurePhase)
+            {
+                CompleteDefaultFailure(aimSolver.converged, aimSolver.errorMeters, aimSolver.launchDirection);
+                continue;
+            }
+            CompleteDefaultCourse(aimSolver.converged, aimSolver.errorMeters, aimSolver.launchDirection, aimSolver.predictedCrossing);
+            Assert.IsTrue(CourseFor(PitchType.Slider).ready, "the first course is ready with its ideal aim");
+            Assert.IsFalse(CourseFor(PitchType.Slider).failureReady, "meanwhile the ideal aim for every quality");
         }
         Assert.IsTrue(_defaultReady && _defaultFailureReady, "both aims");
         ManualPitchCourse course = CourseFor(PitchType.Slider);
@@ -691,7 +698,7 @@ public partial class ManualPitchBehaviour
             if (!aimSolver.solving) CompleteDefaultCourse(aimSolver.converged, aimSolver.errorMeters, aimSolver.launchDirection, aimSolver.predictedCrossing);
         }
         Assert.IsTrue(_defaultFailurePhase && _defaultReady && !_defaultFailureReady, "failure solve in progress");
-        Assert.IsFalse(CourseFor(PitchType.Slider).failureReady, "meanwhile the ideal aim for every quality");
+        Assert.IsTrue(CourseFor(PitchType.Slider).failureReady, "meanwhile the previous course, with both aims");
         Assert.IsTrue(SolveLock(new Vector3(0.2f, 0.8f, 0f)));
         Assert.IsFalse(_defaultSolving, "the lock took the solver");
         Assert.IsTrue(_defaultDirty, "the centre is solved again later");

@@ -1437,6 +1437,92 @@ public partial class UmpireEngineBehaviour
         Assert.IsTrue(_deadForTest && _deadCauseForTest == PlayRules.DeadThreeOuts);
     }
 
+    // Issue #70: the force at first after a force third out was ruled (and refused) again in every
+    // pass until the commit.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void NothingLaterThanTheThirdOutIsRuled()
+    {
+        // Two out, runners on first and second; a ground ball to third: the force there is the
+        // third out.
+        NewGameWithRunnersForTest(11, 12, 0);
+        _m[MatchRules.Outs] = 2;
+        thirdOutDeadBallSeconds = 0f;
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(2f, 20f), hit + 0.3);
+        ExitForTest(11, 1, hit + 0.4);
+        ExitForTest(12, 2, hit + 0.4);
+        EnterForTest(T3B, 3, hit + 1.0);
+        EnterForTest(T1B, 1, hit + 1.0);
+        PickUpForTest(1, T3B, hit + 1.5, FieldPoint(0.5f, 27f));
+        PassForTest(hit + 2.5);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeForceOut), "the force at third");
+        Assert.AreEqual(3, OutsForTest());
+        int seq = _seq;
+        int revision = _p[PlayRules.Revision];
+
+        // The defense plays on: a throw to first (a force with no event of its own), a tag and a
+        // runner's touch. None of it is ruled, in any pass.
+        ThrowForTest(1, T3B, hit + 2.6);
+        CatchForTest(1, T1B, hit + 3.2, FieldPoint(27f, 0.5f));
+        PassForTest(hit + 4.0);
+        Assert.AreEqual(0, _lastOutRulings, "the force at first is no ruling any more");
+        PassForTest(hit + 4.1);
+        Assert.AreEqual(0, _lastOutRulings, "nor in the next pass");
+        TagForTest(T1B, 11, hit + 4.2, -1);
+        EnterForTest(14, 1, hit + 4.4);
+        EnterForTest(12, 3, hit + 4.4);
+        PassForTest(hit + 6.0);
+        Assert.AreEqual(0, _lastOutRulings, "a tag and touches after the third out");
+        Assert.AreEqual(1, _tagDecisions, "the tag is decided (logged) once, without a ruling");
+        Assert.AreEqual(0, _lastTagRuling);
+        PassForTest(hit + 11.0);
+        Assert.AreEqual(0, _lastOutRulings);
+        Assert.AreEqual(1, _tagDecisions);
+        Assert.AreEqual(seq, _seq, "no ruling number is used up");
+        Assert.AreEqual(revision, _p[PlayRules.Revision], "the play does not change");
+        Assert.AreEqual(0, _p[PlayRules.DRuns]);
+
+        // The live period still ends by itself.
+        thirdOutDeadBallSeconds = 2f;
+        PassForTest(hit + 11.1);
+        Assert.AreEqual(0, _lastOutRulings);
+        Assert.IsTrue(_deadForTest && _deadCauseForTest == PlayRules.DeadThreeOuts);
+    }
+
+    [TsukimiTest(maxSteps: 4000000)]
+    public void ARunBeforeTheThirdOutIsStillRuledAfterIt()
+    {
+        // Two out, runners on second and third (nobody is forced); a ground ball to short: the
+        // runner from second is tagged for the third out, a time play.
+        NewGameWithRunnersForTest(0, 12, 13);
+        _m[MatchRules.Outs] = 2;
+        thirdOutDeadBallSeconds = 0f;
+        double hit = HitPitchForTest(1, 101.0);
+        GroundForTest(true, TP, 1, FieldPoint(12f, 18f), hit + 0.3);
+        ExitForTest(12, 2, hit + 0.4);
+        ExitForTest(13, 3, hit + 0.4);
+        EnterForTest(T1B, 1, hit + 1.0);
+        PickUpForTest(1, TSS, hit + 1.2, FieldPoint(14f, 22f));
+        TagForTest(TSS, 12, hit + 2.0, -1);
+        ThrowForTest(1, TSS, hit + 2.4);
+        CatchForTest(1, T1B, hit + 3.0, FieldPoint(27f, 0.5f));
+        PassForTest(hit + 3.8);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeTagOut));
+        Assert.IsFalse(RuledForTest(PlayRules.JudgeForceOut), "the force at first came after the third out");
+        Assert.AreEqual(3, OutsForTest());
+        Assert.AreEqual(0, _p[PlayRules.DRuns]);
+
+        // The touch of home from before the tag arrives only now: the run is ruled and counts,
+        // with the later force at first still there.
+        EnterForTest(13, 0, hit + 1.6);
+        PassForTest(hit + 4.0);
+        Assert.AreEqual(1, _lastOutRulings);
+        Assert.IsTrue(RuledForTest(PlayRules.JudgeRunScored));
+        Assert.AreEqual(1, _p[PlayRules.DRuns], "scored before the tag third out");
+        PassForTest(hit + 4.1);
+        Assert.AreEqual(0, _lastOutRulings);
+    }
+
     [TsukimiTest]
     public void ARunnerRuledByADefaultStaysTheEngines()
     {

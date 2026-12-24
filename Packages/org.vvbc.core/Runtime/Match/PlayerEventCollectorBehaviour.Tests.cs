@@ -16,7 +16,7 @@ public partial class PlayerEventCollectorBehaviour
         match = null;
         receiver = null;
         highlight = null;
-        _sourceId = source;
+        sourceId = source;
         for (int i = 0; i < Capacity; i++)
         {
             _status[i] = ContactEvents.SlotFree;
@@ -30,7 +30,7 @@ public partial class PlayerEventCollectorBehaviour
         _overflowCount = 0;
         _evictedUnassigned = 0;
         _refusedNoPlay = 0;
-        _touchMask = 0;
+        touchMask = 0;
         unassignedTimeoutSeconds = 3f;
     }
 

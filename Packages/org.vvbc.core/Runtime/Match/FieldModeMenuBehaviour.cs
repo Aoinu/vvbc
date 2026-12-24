@@ -189,11 +189,14 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public void _OnPageShown() { Refresh(); }
     public void _OnPageHidden() { }
 
+    // Drawn behind the other displays of the same change, which take the frames before
+    // (docs/development/match-state.md#change-listeners); a press draws at once.
+    private const int RefreshDelayFrames = 5;
     private void ScheduleRefresh()
     {
         if (_refreshScheduled) return;
         _refreshScheduled = true;
-        SendCustomEventDelayedFrames(nameof(_Refresh), 1);
+        SendCustomEventDelayedFrames(nameof(_Refresh), RefreshDelayFrames);
     }
 
 #if VVBC_PROFILING
