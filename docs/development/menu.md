@@ -464,7 +464,8 @@ Implemented 2026-12-14 (device check pending; [perk build](perk-build.md#6-ãƒ¡ãƒ
   (`sectionPositions`).
 - **Players** (page id 16, `PerkPlayersPageBehaviour`): one card per player in PlayerID order (name,
   `used / available pt` in green or red with a red `INVALID` for an invalid build, the perks in
-  force as icons), 40 cards made up front (the list's height follows the
+  force as icons with the stage under each: `I` / `II` / `III`, the debuff mark, `ON` for a perk
+  without stages), 40 cards made up front (the list's height follows the
   players). It reads each player's PlayerPerkBehaviour and draws only while shown.
 
 The icons come from the same `MenuIcons` sprites (`EmptySlot.svg` is the dashed empty frame); the

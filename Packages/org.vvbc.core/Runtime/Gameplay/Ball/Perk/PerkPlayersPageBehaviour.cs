@@ -8,7 +8,7 @@ using VRC.Udon;
 // The Players tab of the VVBC Main Menu's Perks category (docs/development/perk-build.md 12;
 // docs/development/menu.md): every player's build in force, one card per player in PlayerID
 // order (the local player too): the name, the points (earned / spent), and one row of icons, paid
-// buffs, then grants, then debuffs (green buffs, red debuffs, stage badges; one dashed frame for a
+// buffs, then grants, then debuffs (green buffs, red debuffs, the stage under each icon; one dashed frame for a
 // player without any). Abilities are not shown. Pressing a card does nothing.
 //
 // Nothing new is synced: each player's PlayerPerkBehaviour already carries their selection and
@@ -106,6 +106,7 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
     public TextMeshProUGUI[] cardPoints = new TextMeshProUGUI[0];
     [Tooltip("Icons, card x CardIcons + index.")]
     public Image[] cardIcons = new Image[0];
+    [Tooltip("The stage under each icon, card x CardIcons + index.")]
     public TextMeshProUGUI[] cardBadges = new TextMeshProUGUI[0];
     [Tooltip("The icon of each perk card (PerkCards.AllCards order).")]
     public Sprite[] cardSprites = new Sprite[0];
@@ -375,8 +376,9 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
             }
             if (slot < cardBadges.Length && cardBadges[slot] != null)
             {
-                cardBadges[slot].text = PerkCards.BadgeText(id, debuffMark);
-                cardBadges[slot].color = PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
+                // White, not the icon's green: the stage has to be read at a distance.
+                cardBadges[slot].text = StageText(id, debuffMark);
+                cardBadges[slot].color = PerkCatalog.IsDebuff(id) ? debuffColor : Color.white;
             }
         }
     }
@@ -409,6 +411,15 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
         }
         for (int i = written; i < row.Length; i++) row[i] = 0;
         return written;
+    }
+
+    // The text under an icon: I / II / III, the debuff mark, ON for a perk without stages (so an
+    // empty text never leaves the stage in doubt).
+    public static string StageText(int id, string debuffMark)
+    {
+        if (id == 0) return "";
+        string badge = PerkCards.BadgeText(id, debuffMark);
+        return badge == "" ? "ON" : badge;
     }
 
     // "27 / 30 pt" (used / available, issue #51), with INVALID in red for a build not in force

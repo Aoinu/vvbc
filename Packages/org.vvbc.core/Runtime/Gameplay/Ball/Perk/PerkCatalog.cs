@@ -320,9 +320,9 @@ public static class PerkCatalog
             case PitchSpeedII: return -14;
             case PitchSpeedIII: return -24;
             case ThrowSpeedDebuff: return 2;
-            case ThrowSpeedI: return -3;
-            case ThrowSpeedII: return -6;
-            case ThrowSpeedIII: return -10;
+            case ThrowSpeedI: return -2;
+            case ThrowSpeedII: return -4;
+            case ThrowSpeedIII: return -7;
             case ControlDebuff: return 5;
             case ControlI: return -5;
             case ControlII: return -11;
@@ -336,37 +336,37 @@ public static class PerkCatalog
             case SpinII: return -7;
             case SpinIII: return -11;
             case BattedBallSpeedDebuff: return 5;
-            case BattedBallSpeedI: return -4;
-            case BattedBallSpeedII: return -8;
-            case BattedBallSpeedIII: return -13;
+            case BattedBallSpeedI: return -3;
+            case BattedBallSpeedII: return -6;
+            case BattedBallSpeedIII: return -10;
             case ContactRangeDebuff: return 4;
-            case ContactRangeI: return -6;
+            case ContactRangeI: return -2;
             case SweetSpotDebuff: return 4;
-            case SweetSpotI: return -3;
-            case SweetSpotII: return -6;
-            case SweetSpotIII: return -10;
-            case TimingI: return -5;
-            case TimingII: return -9;
-            case TimingIII: return -14;
-            case Bunt: return -4;
-            case HomingI: return -6;
-            case HomingII: return -11;
-            case HomingIII: return -18;
+            case SweetSpotI: return -1;
+            case SweetSpotII: return -2;
+            case SweetSpotIII: return -4;
+            case TimingI: return -3;
+            case TimingII: return -6;
+            case TimingIII: return -11;
+            case Bunt: return -1;
+            case HomingI: return -3;
+            case HomingII: return -6;
+            case HomingIII: return -14;
             case MaxSpeedDebuff: return 5;
-            case MaxSpeedI: return -4;
-            case MaxSpeedII: return -7;
-            case MaxSpeedIII: return -14;
+            case MaxSpeedI: return -3;
+            case MaxSpeedII: return -5;
+            case MaxSpeedIII: return -12;
             case AccelerationDebuff: return 4;
-            case AccelerationI: return -4;
-            case AccelerationII: return -7;
-            case AccelerationIII: return -13;
-            case JumpI: return -5;
+            case AccelerationI: return -1;
+            case AccelerationII: return -3;
+            case AccelerationIII: return -10;
+            case JumpI: return -1;
             case CatchRadiusDebuff: return 4;
-            case CatchRadiusI: return -4;
-            case CatchRadiusII: return -7;
-            case CatchRadiusIII: return -11;
-            case PitchFade: return -5;
-            case LandingIndicator: return -3;
+            case CatchRadiusI: return -3;
+            case CatchRadiusII: return -5;
+            case CatchRadiusIII: return -8;
+            case PitchFade: return -2;
+            case LandingIndicator: return -1;
         }
         return 0;
     }
@@ -497,8 +497,8 @@ public static class PerkCatalog
         switch (id)
         {
             case Bunt: return "On";
-            case HomingI: return "25%";
-            case HomingII: return "50%";
+            case HomingI: return "40%";
+            case HomingII: return "60%";
             case HomingIII: return "75%";
             case BattedBallSpeedDebuff: return "Cap 144 km/h (std 162)";
             case BattedBallSpeedI: return "Up to 172 km/h";
@@ -615,8 +615,8 @@ public static class PerkCatalog
         switch (id)
         {
             case Bunt: return 1f;
-            case HomingI: return 0.25f;
-            case HomingII: return 0.50f;
+            case HomingI: return 0.40f;
+            case HomingII: return 0.60f;
             case HomingIII: return 0.75f;
             case PitchFade: return 2f;
             case LandingIndicator: return 1f;

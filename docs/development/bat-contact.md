@@ -333,7 +333,7 @@ range, width, quality, `normalizedY`, spin and the contact position given to
 `BallResultMath` use the corrected coordinates. The Ball and Bat are not moved,
 and the hand-off, sound and `contactPosition` keep the physical Ball position.
 With Homing disabled or at rate 0, the calculation is the previous one exactly.
-Intended steps are 0, 0.25, 0.50 and 0.75 (Homing I–III); the default is off
+Intended steps are 0, 0.40, 0.60 and 0.75 (Homing I–III; 0.25 / 0.50 / 0.75 until 2026-12-24); the default is off
 at 0 (no perk), as is Bunt.
 
 | Bat Motion field | Default |

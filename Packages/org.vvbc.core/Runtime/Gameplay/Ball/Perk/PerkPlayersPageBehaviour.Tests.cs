@@ -23,6 +23,17 @@ public partial class PerkPlayersPageBehaviour
     }
 
     [TsukimiTest]
+    public void EveryIconSaysItsStage()
+    {
+        Assert.AreEqual("I", StageText(PerkCatalog.HomingI, "DOWN"));
+        Assert.AreEqual("II", StageText(PerkCatalog.TimingII, "DOWN"));
+        Assert.AreEqual("III", StageText(PerkCatalog.CatchRadiusIII, "DOWN"));
+        Assert.AreEqual("DOWN", StageText(PerkCatalog.MaxSpeedDebuff, "DOWN"));
+        Assert.AreEqual("ON", StageText(PerkCatalog.Bunt, "DOWN"), "one stage only");
+        Assert.AreEqual("", StageText(0, "DOWN"), "an unused icon");
+    }
+
+    [TsukimiTest]
     public void Texts()
     {
         Assert.AreEqual("27 / 30 pt", PointsText(27, 30, true));

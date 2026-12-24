@@ -706,7 +706,8 @@ namespace VVBC.Editor
         // The Players tab (perk-build.md 12.2): one card per player in a scroll list, made up
         // front for PlayerCardCount players and hidden until used.
         internal const int PlayerCardCount = 40;
-        private const float PlayerCardH = 132f, PlayerCardGap = 10f, PlayerIconSide = 60f, PlayerIconGap = 8f;
+        private const float PlayerCardH = 168f, PlayerCardGap = 10f, PlayerIconSide = 60f, PlayerIconGap = 8f;
+        private const float PlayerStageH = 40f;
 
         private static GameObject BuildPerkPlayersPage(RectTransform host, UdonBehaviour view, Sprite[] cardSprites)
         {
@@ -746,7 +747,11 @@ namespace VVBC.Editor
                     images[slot].preserveAspect = true;
                     images[slot].raycastTarget = false;
                     images[slot].color = Color.clear;
-                    badges[slot] = IconBadge(go.transform, PlayerIconSide);
+                    // The stage in a line of its own under the icon, not on it: over the icon it could not be read.
+                    badges[slot] = Label(go.transform, "Stage", -PlayerIconGap * 0.5f, PlayerIconSide + 2f, PlayerIconSide + PlayerIconGap, PlayerStageH, "", FontNormal, TextColor);
+                    badges[slot].alignment = TextAlignmentOptions.Center;
+                    badges[slot].fontStyle = FontStyles.Bold;
+                    badges[slot].raycastTarget = false;
                 }
                 cards[c] = card.gameObject;
                 card.gameObject.SetActive(false);
