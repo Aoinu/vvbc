@@ -646,7 +646,7 @@ first. A tag judged before the runner's last ruling came too late: the ruling st
 
 Each decided tag writes `umpire.tag` (the time judged at, the raw time, `delay_ms`, the runner's
 nearest touch / leave with its signed gap to the judged time, the ruling; for a safe one also the bases
-whose contact was not known, with the reason), also kept as
+whose contact was not known, with the reason, and `afterThirdOut` for one after the third out), also kept as
 `GetLastTagDelayMs`, `GetLastTagGap`, `GetLastTagRuling`, `GetTagDecisionCount` beside
 `GetLastTagRawTime`, `GetLastTagCorrectedTime`, `GetLastTagCorrection`. A touch or leave closer
 than `tagContestedMarginSeconds` (0.02; a force keeps 0.05) to the judged time is the runner's (safe).
@@ -738,6 +738,16 @@ appeals put a runner out.
 otherwise runs at or before the third out's time, also when their ruling arrives later). When the
 half is over and nothing is open for `thirdOutDeadBallSeconds` (2) the engine reports
 `DeadThreeOuts`: the existing commit changes sides and the roster-driven glove equipment follows.
+
+Nothing a runner does after the third out is ruled (2026-12-24, issue #70): `PlayRules.AfterThirdOut`
+tells the engine what the rules would refuse as `RejectedNotAccepting` (a time later than the third
+out, or another out at that very time), and `DecideRunners` leaves it out before anything is sent. An
+event (a tag, a touch) is decided without a ruling; a hold on a force base belongs to no event, so the
+runner is only passed over in that pass. Before, such a force was ruled and refused twelve times in
+every pass until the commit (72 `NotAccepting` rulings in one play of the match of 2026-12-20), and each
+one took a ruling number, a revision of the play and two log lines. What is earlier than the third out
+is still ruled when it arrives later: a run or an advance is taken, and an out contradicts the third one
+(dropped, `NoteRulingRefused`).
 
 <a id="review-items-manual-rulings-and-corrections"></a>
 

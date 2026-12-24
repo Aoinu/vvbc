@@ -533,6 +533,7 @@ public partial class UmpireEngineBehaviour
             _open = true;
             return;
         }
+        int over = 0; // bit per slot: nothing more of the runner is ruled in this pass
         for (int guard = 0; guard < 12 && !_endsLive; guard++)
         {
             int bestSlot = -1;
@@ -540,7 +541,7 @@ public partial class UmpireEngineBehaviour
             double bestTime = 0.0;
             for (int s = 0; s < RunnerRules.SlotCount; s++)
             {
-                if (!RunnerRules.IsActive(_p, s)) continue;
+                if ((over & (1 << s)) != 0 || !RunnerRules.IsActive(_p, s)) continue;
                 NextRunnerDecision(s);
                 if (_candKind == CandNone) continue;
                 if (bestSlot >= 0 && !ServerTimeRules.Before(_candTime, bestTime)) continue;
@@ -550,12 +551,17 @@ public partial class UmpireEngineBehaviour
             if (bestSlot < 0) return;
             int runnerId = _p[RunnerRules.At(bestSlot, RunnerRules.Id)];
             int player = _p[RunnerRules.At(bestSlot, RunnerRules.Player)];
+            // Nothing later than the third out is ruled (issue #70): the play only waits for its dead
+            // ball. An event is decided without a ruling; a hold on a base has none and would stay
+            // the runner's next thing in every pass, so the runner is left out of the rest of this one.
+            bool ruled = bestKind == CandRuling && !PlayRules.AfterThirdOut(_p, _t, bestCode, bestTime);
             if (bestEvent >= 0)
             {
                 _evDecided[bestEvent] = true;
-                if (_evType[bestEvent] == ContactRules.TypeTagContactEnter) LogTag(bestEvent, player, bestKind == CandRuling ? bestCode : 0);
+                if (_evType[bestEvent] == ContactRules.TypeTagContactEnter) LogTag(bestEvent, player, ruled ? bestCode : 0);
             }
-            if (bestKind == CandRuling)
+            else if (!ruled) over |= 1 << bestSlot;
+            if (ruled)
             {
                 // A ruling the rules refuse (it contradicts one already applied, e.g. a force
                 // whose events came after a later out) is dropped and logged by Rule; the engine
@@ -940,6 +946,7 @@ public partial class UmpireEngineBehaviour
         {
             int slot = RunnerRules.FindActiveByPlayer(_p, player);
             if (slot >= 0 && ServerTimeRules.Before(time, _t[PlayRules.TimeRunner + slot])) extra = ",\"late\":true";
+            if (PlayRules.AfterThirdOut(_p, _t, PlayRules.JudgeTagOut, time)) extra += ",\"afterThirdOut\":true";
             string unknown = "";
             for (int b = 0; b < ContactRules.BaseCount; b++)
                 if (TouchAt(player, b, time) == TouchUnknown) unknown += (unknown.Length > 0 ? " " : "") + BaseName(b) + ":" + _touchWhy;

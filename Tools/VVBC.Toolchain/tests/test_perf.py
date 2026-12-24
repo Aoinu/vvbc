@@ -440,7 +440,8 @@ class GeneratedTestTests(unittest.TestCase):
                          'match_notify_spread_round', 'match_notify_burst_deferred_round',
                          'practice_play_start_change_frame', 'practice_ruling_change_frame', 'practice_ruling_burst_change_frame',
                          'practice_ruling_next_frame', 'practice_ruling_spread_round',
-                         'engine_batted_double_play_pass', 'engine_batted_idle_pass'):
+                         'engine_batted_double_play_pass', 'engine_batted_idle_pass',
+                         'engine_third_out_pass', 'engine_third_out_wait_pass'):
             self.assertIn(required, ids)
 
 
