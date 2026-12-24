@@ -216,6 +216,95 @@ public partial class UmpireEngineBehaviour
         Assert.AreEqual(TouchUnknown, TouchAt(12, 1, AtForTest(103.0)));
     }
 
+    // ---- Loading a pass (issue #66) ----
+
+    // Whatever order the inbox has: each event is in the log once, and exactly those still in the inbox are marked.
+    [TsukimiTest]
+    public void TheLogTakesEachInboxEventOnceInAnyOrder()
+    {
+        NewGameForTest();
+        for (int i = 1; i <= 5; i++) Ingest(11, i, ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartCapsule, 0, 101.0 + i);
+        Assert.AreEqual(5, _evCount);
+        System.Array.Clear(_evInInbox, 0, _evCount);
+        _ingestNext = 0;
+        // Event 2 was handed back; the others come in another order, with a new one of another player among them.
+        Ingest(11, 4, ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartCapsule, 0, 105.0);
+        Ingest(11, 5, ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartCapsule, 0, 106.0);
+        Ingest(12, 1, ContactRules.TypeBaseTouchEnter, 0, 2, ContactRules.PartCapsule, 0, 107.0);
+        Ingest(11, 1, ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartCapsule, 0, 102.0);
+        Ingest(11, 3, ContactRules.TypeBaseTouchEnter, 0, 1, ContactRules.PartCapsule, 0, 104.0);
+        Assert.AreEqual(6, _evCount);
+        for (int i = 0; i < 6; i++) Assert.IsTrue(_evInInbox[i] == (i != 1), "entry " + i);
+        Assert.AreEqual(12, _evSource[5]);
+    }
+
+    private PlayerEventCollectorBehaviour collectorForTest;     // the test world's collector
+
+    // The contact bits cover the roster snapshot, the runners and, in practice, everyone with a collector.
+    [TsukimiTest]
+    public void TheContactBitsCoverTheRosterTheRunnersAndInPracticeEveryone()
+    {
+        Mimic.Join();
+        MatchEventReceiverBehaviour inbox = receiver;
+        NewGameWithRunnersForTest(11, 0, 0);
+        receiver = inbox;
+        receiver.RegisterCollector(collectorForTest);
+        collectorForTest.SetProgramVariable("sourceId", 12);
+        collectorForTest.SetTouchMaskLocal(4);
+        LoadMasks();
+        Assert.AreEqual(18, _maskCount, "nine of each team, the runner among them");
+        for (int r = 0; r < 9; r++) Assert.IsTrue(MaskIndex(11 + r) >= 0 && MaskIndex(21 + r) >= 0);
+        Assert.AreEqual(4, _maskValue[MaskIndex(12)]);
+        Assert.AreEqual(-1, _maskValue[MaskIndex(11)], "no collector: not known");
+        Assert.IsTrue(_maskComplete[0] && _maskComplete[17]);
+        // A runner who is not in the snapshot (a correction): listed as well, once.
+        int slot = RunnerRules.FindActiveByPlayer(_p, 11);
+        _p[RunnerRules.At(slot, RunnerRules.Player)] = 45;
+        LoadMasks();
+        Assert.AreEqual(19, _maskCount);
+        Assert.IsTrue(MaskIndex(45) >= 0);
+        // Somebody outside the match counts only in practice.
+        collectorForTest.SetProgramVariable("sourceId", 50);
+        LoadMasks();
+        Assert.AreEqual(-1, MaskIndex(50));
+        _p[PlayRules.Practice] = 1;
+        LoadMasks();
+        Assert.AreEqual(20, _maskCount);
+        Assert.AreEqual(4, _maskValue[MaskIndex(50)]);
+        _logIncomplete = true;
+        LoadMasks();
+        Assert.IsFalse(_maskComplete[0], "the log lost events: nobody's timeline is complete by itself");
+        // The next play has its own snapshot.
+        BeginPlay(2);
+        _p[PlayRules.Practice] = 0;
+        for (int i = 0; i < RosterRules.RoleTableLength; i++) _p[PlayRules.SnapRoles + i] = 0;
+        for (int i = 0; i < RosterRules.OrderTableLength; i++) _p[PlayRules.SnapBatters + i] = 0;
+        LoadMasks();
+        Assert.AreEqual(1, _maskCount, "only the runner");
+    }
+
+    // The most a play can have: ten fielding roles with an AI on eight of them, the eight players it stands in for
+    // (they bat), the batting side's ten, and four runners who left the roster since.
+    [TsukimiTest]
+    public void TheContactListHasRoomForEverybodyOfAPlay()
+    {
+        Mimic.Join();
+        MatchEventReceiverBehaviour inbox = receiver;
+        NewGameForTest();
+        receiver = inbox;
+        for (int i = 0; i < RosterRules.RoleTableLength; i++) _p[PlayRules.SnapRoles + i] = 100 + i;
+        for (int i = 0; i < RosterRules.OrderTableLength; i++) _p[PlayRules.SnapBatters + i] = i < 8 ? 200 + i : 100 + i;
+        for (int s = 0; s < RunnerRules.SlotCount; s++)
+        {
+            _p[RunnerRules.At(s, RunnerRules.Status)] = RunnerRules.StatusActive;
+            _p[RunnerRules.At(s, RunnerRules.Player)] = 300 + s;
+        }
+        LoadMasks();
+        Assert.AreEqual(32, _maskCount);
+        for (int s = 0; s < RunnerRules.SlotCount; s++) Assert.IsTrue(MaskIndex(300 + s) >= 0, "runner " + s);
+        Assert.IsTrue(MaskIndex(207) >= 0 && MaskIndex(119) >= 0);
+    }
+
     [TsukimiTest]
     public void ANewOwnersIncompleteLogIsNotGuessed()
     {

@@ -10,6 +10,25 @@ public partial class MatchControllerBehaviour
     private double[] _tt;
     private int _tseq;
 
+    // A reset clears everything but what outlives a match: the revision, the committed play id, the correction
+    // count, the match serial, the field mode and the AI duty modes.
+    [TsukimiTest]
+    public void AResetKeepsOnlyWhatOutlivesAMatch()
+    {
+        int[] m = new int[MatchRules.Length];
+        for (int i = 0; i < m.Length; i++) m[i] = 100 + i;
+        MatchRules.Reset(m);
+        for (int i = 0; i < m.Length; i++)
+        {
+            int expected = i == MatchRules.Revision || i == MatchRules.LastCommittedPlayId || i == MatchRules.CorrectionRevision
+                || i == MatchRules.MatchSerial || i == MatchRules.FieldMode || i >= MatchRules.AiDuty ? 100 + i : 0;
+            if (i == MatchRules.Phase) expected = MatchRules.PhaseNotStarted;
+            if (i == MatchRules.Inning) expected = 1;
+            if (i == MatchRules.Half) expected = MatchRules.HalfTop;
+            Assert.IsTrue(m[i] == expected, "field " + i);
+        }
+    }
+
     // A MatchState in progress with awayBatters / homeBatters players in rows 0.. of each team.
     private void NewGameForTest(int awayBatters, int homeBatters)
     {

@@ -159,8 +159,8 @@ RULES = [
          'return;\n            _activationPending = true;', 1, files=['LocomotionBehaviour.cs']),
     # Practice ruling: the time the ruling was made is stamped from the server clock, which the runner
     # cannot read; the event's own time stands in (one double store either way).
-    rule('Practice ruling stamp time', 'PlayEvents.StampRuled(_play, _playTimes, logged, Networking.GetServerTimeInSeconds());',
-         'PlayEvents.StampRuled(_play, _playTimes, logged, serverTime);', 1, files=['PracticeGameStateBehaviour.cs']),
+    rule('Practice ruling stamp time', 'arg, umpire, Networking.GetServerTimeInSeconds());',
+         'arg, umpire, serverTime);', 1, files=['PracticeGameStateBehaviour.cs']),
     # Practice publish: the runner cannot run a synchronisation request inside a Behaviour other than the
     # one under test (the practice scenarios are driven from the controller).
     rule('Practice publish send', '        RequestSerialization();\n        NotifyChanged();', '        NotifyChanged();', 1,
@@ -169,6 +169,16 @@ RULES = [
     # other than the one under test. Each only queues work for a later frame, which no scenario measures.
     rule('Receiver delayed send', '            SendCustomEventDelayedSeconds(nameof(_SendPending), 0.05f);\n', '', 1,
          files=['MatchEventReceiverBehaviour.cs']),
+    # The frames of a new play's collector scan: the harness runs them itself (PerfFinishScan).
+    rule('Receiver new play scan (first frame)',
+         '        SendCustomEventDelayedFrames(nameof(_ScanNewPlay), NewPlayScanDelayFrames);\n', '', 1,
+         files=['MatchEventReceiverBehaviour.cs']),
+    rule('Receiver new play scan (next frame)', '        SendCustomEventDelayedFrames(nameof(_ScanNewPlay), 1);\n', '', 1,
+         files=['MatchEventReceiverBehaviour.cs']),
+    # Engine passes: the next pass is a delayed send too.
+    rule('Engine delayed pass',
+         '        SendCustomEventDelayedSeconds(nameof(_Pass), Mathf.Max(0.1f, decisionDelaySeconds * 0.5f));\n', '', 1,
+         files=['UmpireEngineBehaviour.cs']),
     rule('Log sync delayed send (play end)', '        SendCustomEventDelayedSeconds(nameof(_Flush), 0.05f);\n', '', 1,
          files=['PlayEventLogSyncBehaviour.cs']),
     rule('Log sync delayed send (dirty)',
@@ -176,6 +186,14 @@ RULES = [
          files=['PlayEventLogSyncBehaviour.cs']),
     rule('Tag detector delayed poll', '        SendCustomEventDelayedSeconds(nameof(_Poll), 0.05f);\n', '', 1,
          files=['TagContactDetectorBehaviour.cs']),
+    # The server clock of a pass of the engine, of the collectors read by the receiver and of the collector's
+    # own check at a match change: the runner has none, PerfUnity.ServerNow stands in (one double either way).
+    rule('Engine pass time', '        _now = Networking.GetServerTimeInSeconds();', '        _now = PerfUnity.ServerNow();', 1,
+         files=['UmpireEngineBehaviour.cs']),
+    rule('Receiver read time', r'(ReadCollector\(collector, |ScanAll\(|ScanNewPlayAt\()Networking\.GetServerTimeInSeconds\(\)',
+         r'\1PerfUnity.ServerNow()', 3, files=['MatchEventReceiverBehaviour.cs'], regex=True),
+    rule('Collector reconcile time', ', Networking.GetServerTimeInSeconds()))\n            AfterLocalChange();',
+         ', PerfUnity.ServerNow()))\n            AfterLocalChange();', 1, files=['PlayerEventCollectorBehaviour.cs']),
     # Ball collider / contact zone Transform (feedback).
     rule('Feedback ball collider presence', 'flight.ballCollider != null', 'flight.perfBallRadius > 0f', 1,
          files=['BattingFeedbackBehaviour.Scan.cs']),

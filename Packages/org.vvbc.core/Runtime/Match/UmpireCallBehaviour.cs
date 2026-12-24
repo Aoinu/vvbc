@@ -331,9 +331,65 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
 #endif
     {
         _followScheduled = false;
-        if (match == null || !match.IsMatchReady()) return;
+        if (match == null || !match.adjReady) return;
         Follow(Networking.GetServerTimeInSeconds());
     }
+
+    // What the last look saw: the mode, the live play (0 = none) and the last committed one, each with the rulings
+    // its log had and the newest of them (MatchControllerBehaviour, "The context as fields").
+    private bool _lookPractice;
+    private int _lookPlay;
+    private int _lookTotal;
+    private int _lookNewest;
+    private int _lookLastPlay;
+    private int _lookLastTotal;
+    private int _lookLastNewest;
+    // The look before it, while Follow reads what came since.
+    private bool _beforePractice;
+    private int _beforePlay;
+    private int _beforeTotal;
+    private int _beforeNewest;
+    private int _beforeLastPlay;
+    private int _beforeLastTotal;
+    private int _beforeLastNewest;
+
+    // Takes a new look; false = nothing was started, logged or committed since the last one.
+    private bool Look()
+    {
+        if (_primed && match.adjLogTotal == _lookTotal && match.adjLogNewest == _lookNewest && match.adjPlayId == _lookPlay
+            && match.adjLastPlayId == _lookLastPlay && match.adjLastLogTotal == _lookLastTotal && match.adjLastLogNewest == _lookLastNewest
+            && match.adjPractice == _lookPractice) return false;
+        _beforePractice = _lookPractice;
+        _beforePlay = _lookPlay;
+        _beforeTotal = _lookTotal;
+        _beforeNewest = _lookNewest;
+        _beforeLastPlay = _lookLastPlay;
+        _beforeLastTotal = _lookLastTotal;
+        _beforeLastNewest = _lookLastNewest;
+        _lookPractice = match.adjPractice;
+        _lookPlay = match.adjPlayId;
+        _lookTotal = match.adjLogTotal;
+        _lookNewest = match.adjLogNewest;
+        _lookLastPlay = match.adjLastPlayId;
+        _lookLastTotal = match.adjLastLogTotal;
+        _lookLastNewest = match.adjLastLogNewest;
+        return true;
+    }
+
+    // How many of the count entries read (newest first) of a log with total rulings the last look had not seen. A log
+    // only grows, so the entry that was the newest then comes right after them; when it does not (another Owner's
+    // log), every entry is looked at again (Seen still keeps each event to one call).
+    public static int FreshEntries(int[] entries, int count, int total, int seenTotal, int seenNewest)
+    {
+        int fresh = total - seenTotal;
+        if (seenTotal <= 0 || fresh < 0 || fresh >= count) return count;
+        int at = fresh * PlayEvents.LogStride;
+        return PlayEvents.EventKey(entries[at + PlayEvents.LogSource], entries[at + PlayEvents.LogSeq]) == seenNewest ? fresh : count;
+    }
+
+    // The entries of one play, newest first (PlayEvents.LogStride fields each), read in one call.
+    private readonly int[] _entries = new int[PlayEvents.MaxLog * PlayEvents.LogStride];
+    private readonly double[] _entryTimes = new double[PlayEvents.MaxLog];
 
     // Reads what is new since the last look: a new live play (Play), its applied rulings, and the
     // commit of the play (Time). The first look only remembers what is there (a late joiner).
@@ -349,32 +405,35 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
 
     public void Follow(double serverNow)
     {
-        bool live = match.AdjLive();
-        int livePlay = live ? match.AdjPlayId() : 0;
-        int committed = match.AdjLastCommittedPlayId();
+        if (!Look())
+        {
+            PlayNext();
+            return;
+        }
+        bool live = _lookPlay > 0;
+        int committed = _lookLastPlay;
         if (!_primed)
         {
             _primed = true;
-            _lastLivePlayId = livePlay;
+            _lastLivePlayId = _lookPlay;
             _lastCommittedSeen = committed;
             RememberAll();
             return;
         }
-        bool practice = match.IsPracticeActive();
-        if (live && livePlay != _lastLivePlayId)
+        if (live && _lookPlay != _lastLivePlayId)
         {
-            _lastLivePlayId = livePlay;
+            _lastLivePlayId = _lookPlay;
             // Practice plays begin by themselves at every pitch: no PLAY call for them.
-            if (!practice)
+            if (!_lookPractice)
             {
                 // Ages fold by hand into a field (docs/development/server-time.md): a local would be
                 // saved around every call into the controller here.
-                _age = serverNow - match.AdjPlayStartServerTime();
+                _age = serverNow - match.adjPlayStart;
                 FoldAge();
                 if (_age <= maxCallAgeSeconds) Enqueue(CallPlay);
             }
         }
-        _practice = practice;
+        _practice = _lookPractice;
         int plays = match.AdjHistoryPlayCount();
         // The newest plays only: the live one, and the one just committed.
         for (int index = Mathf.Min(plays, 2) - 1; index >= 0; index--) FollowPlay(index, serverNow);
@@ -397,24 +456,39 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
 
     private void FollowPlay(int index, double serverNow)
     {
-        int playId = match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId);
-        int entries = match.AdjHistoryEntryCount(index);
-        // Oldest first, so rulings received together are called in the order they happened.
-        for (int e = entries - 1; e >= 0; e--)
+        // The live play, or the committed one: which may be the one that was live at the last look.
+        bool livePlay = index == 0 && _lookPlay > 0;
+        int total = livePlay ? _lookTotal : _lookLastTotal;
+        int newest = livePlay ? _lookNewest : _lookLastNewest;
+        int lookedPlay = livePlay ? _lookPlay : _lookLastPlay;
+        int seenTotal = 0;
+        int seenNewest = 0;
+        if (_beforePractice == _lookPractice && lookedPlay > 0)
         {
-            int source = match.AdjHistoryEntry(index, e, PlayEvents.LogSource);
-            int seq = match.AdjHistoryEntry(index, e, PlayEvents.LogSeq);
+            if (lookedPlay == _beforePlay) { seenTotal = _beforeTotal; seenNewest = _beforeNewest; }
+            else if (lookedPlay == _beforeLastPlay) { seenTotal = _beforeLastTotal; seenNewest = _beforeLastNewest; }
+        }
+        if (total == seenTotal && newest == seenNewest) return;
+        int playId = match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId);
+        int fresh = FreshEntries(_entries, match.AdjCopyHistoryEntries(index, _entries, _entryTimes), total, seenTotal, seenNewest);
+        // Oldest first, so rulings received together are called in the order they happened.
+        for (int e = fresh - 1; e >= 0; e--)
+        {
+            int at = e * PlayEvents.LogStride;
+            int source = _entries[at + PlayEvents.LogSource];
+            int seq = _entries[at + PlayEvents.LogSeq];
             if (Seen(playId, source, seq)) { continue; }
             Remember(playId, source, seq);
-            _age = serverNow - match.AdjHistoryEntryTime(index, e);
+            _age = serverNow - _entryTimes[e];
             FoldAge();
             if (_age > maxCallAgeSeconds) { _skippedOld++; continue; }
-            int code = match.AdjHistoryEntry(index, e, PlayEvents.LogCode);
-            int result = match.AdjHistoryEntry(index, e, PlayEvents.LogResult);
-            int outcome = match.AdjHistoryEntry(index, e, PlayEvents.LogOutcome);
-            if (crowd != null) ForwardRuling(playId, code, result, outcome, match.AdjHistoryEntry(index, e, PlayEvents.LogArg), match.AdjHistoryEntry(index, e, PlayEvents.LogPlayer));
+            int code = _entries[at + PlayEvents.LogCode];
+            int result = _entries[at + PlayEvents.LogResult];
+            int outcome = _entries[at + PlayEvents.LogOutcome];
+            int arg = _entries[at + PlayEvents.LogArg];
+            if (crowd != null) ForwardRuling(playId, code, result, outcome, arg, _entries[at + PlayEvents.LogPlayer]);
             // A home run has no call: every client plays the home run presentation instead.
-            if (PlayRules.IsHomeRunAward(code, result, match.AdjHistoryEntry(index, e, PlayEvents.LogArg)))
+            if (PlayRules.IsHomeRunAward(code, result, arg))
             {
                 if (presentation != null) presentation._PlayHomeRun();
                 continue;
@@ -423,22 +497,22 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             if (call == CallNone) continue;
             // The FAIR an out-of-play home run rules first (at the hit time) comes with its award: a
             // home run has no call, not even FAIR.
-            if (call == CallFair && HomeRunAfter(index, e)) continue;
+            if (call == CallFair && HomeRunAfter(e)) continue;
             int effect = EffectFor(call, outcome);
-            if (effect != UmpireCallEffectBehaviour.KindNone && callEffect != null) ShowEffect(effect, match.AdjHistoryEntry(index, e, PlayEvents.LogPlayer));
+            if (effect != UmpireCallEffectBehaviour.KindNone && callEffect != null) ShowEffect(effect, _entries[at + PlayEvents.LogPlayer]);
             Enqueue(call);
             // Practice: a third strike is the out itself: STRIKE THREE, then OUT.
             if (_practice && call == CallStrikeThree && PlayEvents.OutcomePaResult(outcome) == PlayRules.PaStrikeout) EnqueueOutAfterStrikeThree();
         }
     }
 
-    // A home-run award among the entries of the play after entry e (newer entries have lower indices).
-    private bool HomeRunAfter(int index, int e)
+    // A home-run award among the entries read after entry e (newer entries have lower indices).
+    private bool HomeRunAfter(int e)
     {
         for (int later = e - 1; later >= 0; later--)
         {
-            if (PlayRules.IsHomeRunAward(match.AdjHistoryEntry(index, later, PlayEvents.LogCode), match.AdjHistoryEntry(index, later, PlayEvents.LogResult),
-                    match.AdjHistoryEntry(index, later, PlayEvents.LogArg))) return true;
+            int at = later * PlayEvents.LogStride;
+            if (PlayRules.IsHomeRunAward(_entries[at + PlayEvents.LogCode], _entries[at + PlayEvents.LogResult], _entries[at + PlayEvents.LogArg])) return true;
         }
         return false;
     }
@@ -468,9 +542,9 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         for (int index = 0; index < plays && index < 2; index++)
         {
             int playId = match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId);
-            int entries = match.AdjHistoryEntryCount(index);
+            int entries = match.AdjCopyHistoryEntries(index, _entries, _entryTimes);
             for (int e = 0; e < entries; e++)
-                Remember(playId, match.AdjHistoryEntry(index, e, PlayEvents.LogSource), match.AdjHistoryEntry(index, e, PlayEvents.LogSeq));
+                Remember(playId, _entries[e * PlayEvents.LogStride + PlayEvents.LogSource], _entries[e * PlayEvents.LogStride + PlayEvents.LogSeq]);
         }
     }
 

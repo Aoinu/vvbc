@@ -217,6 +217,8 @@ int GetPlayerAtRole(int team, int role);   // playerId, NoPlayer (0), InvalidQue
 int GetPlayerAtOrder(int team, int order); // playerId of the actual batter, NoPlayer, InvalidQuery
 int GetRoleAtOrder(int team, int order);   // role of that batter, NotRegistered, InvalidQuery
 bool IsSharedOrder(int team, int order);
+void CopyRolePlayers(int[] into);       // GetPlayerAtRole of both teams' ten roles in one call (RosterRules.RoleSlot)
+void CopyBatters(int[] into);           // GetPlayerAtOrder of both teams' nine rows in one call (RosterRules.OrderSlot)
 bool IsRosterReady();                   // a roster is held (and, on the Owner, recovery is done)
 int GetRevision();
 bool IsOperator(int playerId);

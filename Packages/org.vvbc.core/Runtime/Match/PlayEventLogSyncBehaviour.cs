@@ -605,9 +605,9 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public void _OnMatchChanged()
 #endif
     {
-        if (!IsAuthority() || match == null || !match.IsMatchReady()) return;
-        bool live = match.AdjLive();
-        FollowPlay(match.GetMatchSerial(), live ? match.AdjPlayId() : 0, Time.time);
+        if (match == null || !match.adjReady || !IsAuthority()) return;
+        bool live = match.adjLive;
+        FollowPlay(match.adjMatchSerial, match.adjPlayId, Time.time);
         FollowHomeRun();
         FollowPlayEnd(live, Time.time);
     }
@@ -634,23 +634,24 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     private void FollowHomeRun()
     {
         // Once per play, when it has been committed (a home run award commits its play at once).
-        if (_playId <= 0 || _homeRunChecked == _playId || match.AdjLastCommittedPlayId() != _playId) return;
+        if (_playId <= 0 || _homeRunChecked == _playId || match.adjLastPlayId != _playId) return;
         _homeRunChecked = _playId;
         int plays = Mathf.Min(match.AdjHistoryPlayCount(), 2);
         for (int index = 0; index < plays; index++)
         {
             if (match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId) != _playId) continue;
-            int entries = match.AdjHistoryEntryCount(index);
+            int entries = match.AdjCopyHistoryEntries(index, _rulings, _rulingTimes);
             for (int e = 0; e < entries; e++)
             {
-                if (match.AdjHistoryEntry(index, e, PlayEvents.LogCode) != PlayRules.JudgeOutOfPlayAward) continue;
-                if (!PlayRules.IsHomeRunAward(PlayRules.JudgeOutOfPlayAward, match.AdjHistoryEntry(index, e, PlayEvents.LogResult),
-                    match.AdjHistoryEntry(index, e, PlayEvents.LogArg))) continue;
-                if (Add(_playId, _playId, KindHomeRun, 0, 0, -1, match.AdjHistoryEntryTime(index, e))) MarkDirty(Time.time);
+                int at = e * PlayEvents.LogStride;
+                if (!PlayRules.IsHomeRunAward(_rulings[at + PlayEvents.LogCode], _rulings[at + PlayEvents.LogResult], _rulings[at + PlayEvents.LogArg])) continue;
+                if (Add(_playId, _playId, KindHomeRun, 0, 0, -1, _rulingTimes[e])) MarkDirty(Time.time);
             }
             return;
         }
     }
+    private readonly int[] _rulings = new int[PlayEvents.MaxLog * PlayEvents.LogStride];
+    private readonly double[] _rulingTimes = new double[PlayEvents.MaxLog];
 
 #if VVBC_PROFILING
     public void _OnContactsChanged()
@@ -664,30 +665,32 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public void _OnContactsChanged()
 #endif
     {
-        if (!IsAuthority() || receiver == null || match == null || !match.AdjLive()) return;
+        if (receiver == null || match == null || !match.adjLive || !IsAuthority()) return;
         int total = receiver.GetLogTotal();
-        int fresh = Mathf.Min(total - _receiverSeen, receiver.GetLogCount());
-        if (total < _receiverSeen) fresh = receiver.GetLogCount();
+        int fresh = receiver.GetLogCount();
+        if (total >= _receiverSeen) fresh = Mathf.Min(total - _receiverSeen, fresh);
         _receiverSeen = total;
-        int playId = match.AdjPlayId();
+        int playId = match.adjPlayId;
         bool changed = false;
         // Newest first in the receiver; added in any order, the log sorts by time.
         for (int e = fresh - 1; e >= 0; e--)
         {
-            int result = receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogResult);
-            int type = receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogType);
+            if (!receiver.CopyLogEntry(e, _receiverEntry)) continue;
+            int result = _receiverEntry[MatchEventReceiverBehaviour.LogResult];
+            int type = _receiverEntry[MatchEventReceiverBehaviour.LogType];
             int kind = 0;
             if (result == MatchEventReceiverBehaviour.ResultAccepted)
                 kind = type == ContactRules.TypeBaseTouchEnter ? KindTouch : type == ContactRules.TypeBaseTouchExit ? KindRelease
                     : type == ContactRules.TypeTagContactEnter ? KindTag : 0;
             else if (result == MatchEventReceiverBehaviour.RejectedNotBatter && type == ContactRules.TypePitchResult) kind = KindNotBatter;
             if (kind == 0) continue;
-            if (Add(receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogPlay), playId, kind,
-                receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogSource), receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogTarget),
-                receiver.GetLogEntry(e, MatchEventReceiverBehaviour.LogBase), receiver.GetLogTime(e))) changed = true;
+            if (Add(_receiverEntry[MatchEventReceiverBehaviour.LogPlay], playId, kind,
+                _receiverEntry[MatchEventReceiverBehaviour.LogSource], _receiverEntry[MatchEventReceiverBehaviour.LogTarget],
+                _receiverEntry[MatchEventReceiverBehaviour.LogBase], receiver.GetLogTime(e))) changed = true;
         }
         if (changed) MarkDirty(Time.time);
     }
+    private readonly int[] _receiverEntry = new int[MatchEventReceiverBehaviour.LogStride];
 
     // Catches: the ball's accepted glove possessions of the live play.
 #if VVBC_PROFILING
@@ -702,15 +705,15 @@ public partial class PlayEventLogSyncBehaviour : TsukimiBehaviour
     public void _OnBallPresentationChanged()
 #endif
     {
-        if (!IsAuthority() || ballQuery == null || match == null || !match.AdjLive()) return;
+        if (ballQuery == null || match == null || !match.adjLive || !IsAuthority()) return;
         int revision = ballQuery.HoldHistoryRevision();
         if (revision != _ballHistoryRevision)
         {
             _ballHistoryRevision = revision;
             _ballHistoryCount = ballQuery.CopyHoldHistory(_ballHistory, _ballHistoryTimes, null);
         }
-        int playId = match.AdjPlayId();
-        double start = match.AdjPlayStartServerTime();
+        int playId = match.adjPlayId;
+        double start = match.adjPlayStart;
         bool changed = false;
         int f = MatchBallQueryBehaviour.HistoryFields;
         // Entries already in the log are found again and skipped (Add), so the whole history is read.

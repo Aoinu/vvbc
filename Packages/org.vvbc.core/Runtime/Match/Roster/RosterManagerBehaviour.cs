@@ -326,6 +326,20 @@ public partial class RosterManagerBehaviour : TsukimiBehaviour
         return RosterRules.ResolveKey(_rolePlayerIds, team, _battingKeys[RosterRules.OrderSlot(team, row)]);
     }
 
+    // GetPlayerAtRole of every role of both teams in one call (RosterRules.RoleSlot).
+    public void CopyRolePlayers(int[] into)
+    {
+        System.Array.Copy(_rolePlayerIds, into, RosterRules.RoleTableLength);
+    }
+
+    // GetPlayerAtOrder of every batting row of both teams in one call (RosterRules.OrderSlot).
+    public void CopyBatters(int[] into)
+    {
+        for (int team = 0; team < RosterRules.TeamCount; team++)
+            for (int row = 0; row < RosterRules.OrderCount; row++)
+                into[RosterRules.OrderSlot(team, row)] = RosterRules.ResolveKey(_rolePlayerIds, team, _battingKeys[RosterRules.OrderSlot(team, row)]);
+    }
+
     // The role of the batter at order (1..9), NotRegistered for an empty row.
     public int GetRoleAtOrder(int team, int order)
     {

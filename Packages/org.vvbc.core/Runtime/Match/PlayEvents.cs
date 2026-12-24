@@ -144,6 +144,18 @@ public static class PlayEvents
         }
     }
 
+    // An event id (source, seq) as one number above 0; two events only share it when their sequences are 512 apart.
+    public static int EventKey(int source, int seq) { return source * 512 + (seq & 511); }
+
+    // The EventKey of a log's newest entry (0 = an empty log). table holds the entries from logAt on. With the log's
+    // total it tells a reader whether the log changed since they last read it.
+    public static int NewestKey(int[] table, int logAt, int logNext, int total)
+    {
+        if (total <= 0) return 0;
+        int at = logAt + ((logNext + MaxLog - 1) % MaxLog) * LogStride;
+        return EventKey(table[at + LogSource], table[at + LogSeq]);
+    }
+
     public static void Log(int[] p, double[] t, int code, int source, int seq, int runnerId, int arg, int result, double time, int outcome, int player)
     {
         int index = p[PlayRules.LogNext];

@@ -7,6 +7,8 @@ public static class PerfUnity
     public static Vector3 PlateForward(Transform plate) { return new Vector3(0f, 0f, 1f); }
     public static bool HandOff(int batterId, float strength) { return true; }
     public static float Now() { return 1.0125f; }
+    // After every time the match scenarios use (plays from 100 s, touches at 102 s).
+    public static double ServerNow() { return 102.5; }
     public static float FixedStep() { return 0.02f; }
     public static Vector3 Gravity() { return new Vector3(0f, -9.81f, 0f); }
 

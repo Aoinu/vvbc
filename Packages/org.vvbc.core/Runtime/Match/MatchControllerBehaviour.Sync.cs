@@ -158,9 +158,14 @@ public partial class MatchControllerBehaviour
             System.Array.Clear(_pitchCounts, 0, _pitchCounts.Length);
             _stateKnown = false;
             _playConsistent = false;
+            RefreshContext();
             return;
         }
-        if (_match[MatchRules.Revision] <= 0) return;
+        if (_match[MatchRules.Revision] <= 0)
+        {
+            RefreshContext();
+            return;
+        }
         _stateKnown = true;
         bool live = _play[PlayRules.Live] == 1;
         bool valid = PlayRules.FindViolation(_play, _playTimes, _match) == 0;
@@ -516,6 +521,7 @@ public partial class MatchControllerBehaviour
         if (!Networking.IsOwner(gameObject))
         {
             _recovering = false;
+            RefreshContext();
             return true;
         }
         if (_hasBest)
@@ -785,6 +791,7 @@ public partial class MatchControllerBehaviour
             _recovering = false;
             _recoveryFailed = false;
             _lockPlayId = 0;
+            RefreshContext();
             return;
         }
         BeginRecovery();

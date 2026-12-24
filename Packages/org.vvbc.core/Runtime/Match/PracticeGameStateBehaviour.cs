@@ -257,6 +257,7 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
 
     private void NotifyChanged()
     {
+        RefreshPlay();
         for (int i = 0; i < _listeners.Length; i++)
             if (_listeners[i] != null) _listeners[i].SendCustomEvent(ChangedEventName);
         if (match != null) match._PracticeChanged();
@@ -269,11 +270,51 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     // nothing is decided as practice.
     public static bool PracticePhase(bool matchReady, int fieldMode) { return matchReady && fieldMode == MatchRules.FieldPractice; }
 
-    public bool IsActive() { return _activeForTest || (match != null && PracticePhase(match.IsMatchReady(), match.GetFieldMode())); }
+    public bool IsActive() { return _activeForTest || (match != null && match.adjPractice); }
 
     // Tests: the practice context without a started controller (the test runner places one that
     // never started). Never set by the world.
     private bool _activeForTest;
+
+    // ---- The play as fields ----
+    // What the controller's context (MatchControllerBehaviour.RefreshContext) takes from the practice play, without
+    // asking the mode (the controller knows it). Only RefreshPlay writes them, at the start of every notice; the
+    // controller only reads them.
+    [HideInInspector] public bool playLive;
+    [HideInInspector] public int livePlayId;            // 0 = not live
+    [HideInInspector] public double livePlayStart;      // server time, 0 = not live
+    [HideInInspector] public int lastPlayId;            // GetLastPlayId()
+    // The rulings logged in the live play and in the one before it: how many, and the newest (PlayEvents.NewestKey).
+    [HideInInspector] public int liveLogTotal;
+    [HideInInspector] public int liveLogNewest;
+    [HideInInspector] public int lastLogTotal;
+    [HideInInspector] public int lastLogNewest;
+
+    private void RefreshPlay()
+    {
+        bool live = _play[PlayRules.Live] == 1 && _play[PlayRules.Practice] == 1;
+        playLive = live;
+        livePlayId = live ? _play[PlayRules.PlayId] : 0;
+        livePlayStart = live ? _playTimes[PlayRules.TimeStart] : 0.0;
+        liveLogTotal = live ? _play[PlayRules.LogTotal] : 0;
+        liveLogNewest = PlayEvents.NewestKey(_play, PlayRules.Log, _play[PlayRules.LogNext], liveLogTotal);
+        lastPlayId = _previous[MatchControllerBehaviour.HistoryPlayId];
+        lastLogTotal = lastPlayId > 0 ? _previous[MatchControllerBehaviour.HistoryLogTotal] : 0;
+        lastLogNewest = PlayEvents.NewestKey(_previous, MatchControllerBehaviour.HistoryHeader, _previous[MatchControllerBehaviour.HistoryLogNext], lastLogTotal);
+    }
+
+    // The practice play's table itself (PlayRules layout), to be read at once and never written or kept.
+    public int[] GetPlayTable() { return _play; }
+
+    // CopyPlayState and CopyBaseMatchState in one call.
+    public bool CopyPlayContext(int[] play, double[] times, int[] start)
+    {
+        if (!IsLive()) return false;
+        System.Array.Copy(_play, play, PlayRules.Length);
+        System.Array.Copy(_playTimes, times, PlayRules.TimesLength);
+        MatchRules.Copy(Base(), start);
+        return true;
+    }
 
     // ---- Queries (every client) ----
 
@@ -300,8 +341,8 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
     public bool CopyPlayState(int[] into, double[] times)
     {
         if (!IsLive() || into == null || into.Length != PlayRules.Length || times == null || times.Length != PlayRules.TimesLength) return false;
-        for (int i = 0; i < PlayRules.Length; i++) into[i] = _play[i];
-        for (int i = 0; i < PlayRules.TimesLength; i++) times[i] = _playTimes[i];
+        System.Array.Copy(_play, into, PlayRules.Length);
+        System.Array.Copy(_playTimes, times, PlayRules.TimesLength);
         return true;
     }
 
@@ -318,7 +359,14 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         return _play[PlayRules.SnapRoles + roleSlot];
     }
 
-    public int GetBatterId() { return IsLive() ? PlayRules.PaBatter(_play, Base()) : 0; }
+    // The batter up: PlayRules.PaBatter(_play, Base()) without building the base (it only holds _batter as its
+    // batter, and none for a knock play).
+    public int GetBatterId()
+    {
+        if (!IsLive()) return 0;
+        if (_play[PlayRules.DPaSet] != 0) return _play[PlayRules.DPaBatter];
+        return _play[PlayRules.Knock] == 1 || _batter <= 0 ? 0 : _batter;
+    }
     public int GetRunnerField(int slot, int field)
     {
         if (!IsLive() || slot < 0 || slot >= RunnerRules.SlotCount) return 0;
@@ -371,6 +419,26 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         int at = (GetHistoryPlayField(index, MatchControllerBehaviour.HistoryLogNext) - 1 - entry + PlayEvents.MaxLog * 2) % PlayEvents.MaxLog;
         if (IsLive() && index == 0) return _playTimes[PlayRules.TimeLog + at];
         return _previousTimes[at];
+    }
+
+    // Every entry of play index with its time in one call (as MatchControllerBehaviour.CopyHistoryEntries).
+    public int CopyHistoryEntries(int index, int[] fields, double[] times)
+    {
+        int count = GetHistoryEntryCount(index);
+        if (count * PlayEvents.LogStride > fields.Length) count = fields.Length / PlayEvents.LogStride;
+        if (count > times.Length) count = times.Length;
+        if (count <= 0) return 0;
+        int next = GetHistoryPlayField(index, MatchControllerBehaviour.HistoryLogNext);
+        bool livePlay = IsLive() && index == 0;
+        int[] table = livePlay ? _play : _previous;
+        int logAt = livePlay ? PlayRules.Log : MatchControllerBehaviour.HistoryHeader;
+        for (int e = 0; e < count; e++)
+        {
+            int at = (next - 1 - e + PlayEvents.MaxLog * 2) % PlayEvents.MaxLog;
+            System.Array.Copy(table, logAt + at * PlayEvents.LogStride, fields, e * PlayEvents.LogStride, PlayEvents.LogStride);
+            times[e] = livePlay ? _playTimes[PlayRules.TimeLog + at] : _previousTimes[at];
+        }
+        return count;
     }
 
     // ---- Pure rules (tested) ----
@@ -664,19 +732,26 @@ public partial class PracticeGameStateBehaviour : TsukimiBehaviour
         _previous[MatchControllerBehaviour.HistoryLogTotal] = _play[PlayRules.LogTotal];
         _previous[MatchControllerBehaviour.HistoryLogNext] = _play[PlayRules.LogNext];
         _previous[MatchControllerBehaviour.HistoryPitches] = _play[PlayRules.PitchSeq];
-        for (int i = 0; i < PlayEvents.MaxLog * PlayEvents.LogStride; i++) _previous[MatchControllerBehaviour.HistoryHeader + i] = _play[PlayRules.Log + i];
-        for (int i = 0; i < PlayEvents.MaxLog; i++) _previousTimes[i] = _playTimes[PlayRules.TimeLog + i];
+        System.Array.Copy(_play, PlayRules.Log, _previous, MatchControllerBehaviour.HistoryHeader, PlayEvents.MaxLog * PlayEvents.LogStride);
+        System.Array.Copy(_playTimes, PlayRules.TimeLog, _previousTimes, 0, PlayEvents.MaxLog);
     }
 
     // The engine's rulings (MatchControllerBehaviour routes them here while practice is active).
     public int ApplyRuling(int playId, int source, int sequence, double serverTime, int code, int runnerId, int arg, bool umpire)
+    {
+        return ApplyRulingAt(playId, source, sequence, serverTime, code, runnerId, arg, umpire, Networking.GetServerTimeInSeconds());
+    }
+
+    // The time the physical event happened (serverTime) stays separate from the time the Owner ruled.
+    private int ApplyRulingAt(int playId, int source, int sequence, double serverTime, int code, int runnerId, int arg,
+        bool umpire, double ruledAt)
     {
         if (!CanDecide()) return PlayRules.RejectedNotReady;
         if (!IsLive() || playId != _play[PlayRules.PlayId]) return IsLive() ? PlayRules.RejectedWrongPlay : PlayRules.RejectedNotLive;
         int revision = _play[PlayRules.Revision];
         int logged = _play[PlayRules.LogTotal];
         int result = PlayRules.Apply(_play, _playTimes, Base(), code, runnerId, arg, source, sequence, serverTime, umpire);
-        PlayEvents.StampRuled(_play, _playTimes, logged, Networking.GetServerTimeInSeconds());
+        PlayEvents.StampRuled(_play, _playTimes, logged, ruledAt);
         if (result == PlayRules.ResultEndsLive)
         {
             EndPlay(PlayRules.EndCause(code, arg), serverTime);

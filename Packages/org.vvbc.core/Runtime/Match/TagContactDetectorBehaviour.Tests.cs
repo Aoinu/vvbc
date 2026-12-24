@@ -40,6 +40,20 @@ public partial class TagContactDetectorBehaviour
     private void Frame(Vector3 center) { Step(center, 0.1f); }
 
     [TsukimiTest]
+    public void PollingStartsWithALivePlay()
+    {
+        MatchControllerBehaviour controller = match;
+        ResetTagForTest();
+        match = controller;
+        controller.adjLive = false;
+        _OnMatchChanged();
+        Assert.IsFalse(_polling);
+        controller.adjLive = true;
+        _OnMatchChanged();
+        Assert.IsTrue(_polling);
+    }
+
+    [TsukimiTest]
     public void OnlyADefenseFielderHoldingTheBallIsArmed()
     {
         ResetTagForTest();

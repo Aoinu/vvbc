@@ -39,7 +39,7 @@ MonoBehaviour:
     null\n    .export normalColor\n    selectedColor: %UnityEngineColor, null\n   
     .export selectedColor\n    menuRouteKind: %SystemInt32, 0\n    .export menuRouteKind\n   
     _registered: %SystemBoolean, null\n    _refreshScheduled: %SystemBoolean, null\n   
-    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    RefreshDelayFrames: %SystemInt32, 5\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -348,25 +348,25 @@ MonoBehaviour:
     0x00002118\n    __retaddr_10: %SystemUInt32, 0x0000293C\n    __retaddr_11: %SystemUInt32,
     0x00002B58\n    __retaddr_12: %SystemUInt32, 0x00002FC8\n    __retaddr_13: %SystemUInt32,
     0x00003000\n    ___OnMatchChanged_intnl_0: %SystemDouble, 0\n    __const_52:
-    %SystemString, \"_Refresh\"\n    __retaddr_14: %SystemUInt32, 0x000030AC\n   
-    __retaddr_15: %SystemUInt32, 0x000030E4\n    ___OnAuthorityChanged_intnl_0: %SystemDouble,
-    0\n    __retaddr_16: %SystemUInt32, 0x00003178\n    __retaddr_17: %SystemUInt32,
-    0x000032E4\n    ___OnAuthorityChanged_intnl_1: %SystemBoolean, null\n    ___OnAuthorityChanged_intnl_2:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_18: %SystemUInt32, 0x0000343C\n   
-    __const_53: %SystemString, \"UmpireNoticeSeconds\"\n    __const_54: %SystemString,
-    \"__UmpireNoticeSeconds_ret\"\n    ___OnAuthorityChanged_intnl_3: %SystemObject,
-    null\n    ___OnAuthorityChanged_intnl_4: %SystemSingle, 0\n    __const_55: %SystemSingle,
-    0.1\n    ___OnAuthorityChanged_intnl_5: %SystemSingle, 0\n    __retaddr_19: %SystemUInt32,
-    0x00003934\n    __retaddr_20: %SystemUInt32, 0x000039A8\n    __retaddr_21: %SystemUInt32,
-    0x000039C4\n    __retaddr_22: %SystemUInt32, 0x00003A24\n    ___Refresh_intnl_0:
-    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00003AB8\n    __retaddr_24:
-    %SystemUInt32, 0x00003BB8\n    __retaddr_25: %SystemUInt32, 0x00003C14\n    __retaddr_26:
-    %SystemUInt32, 0x00003D44\n    __retaddr_27: %SystemUInt32, 0x00003D7C\n    ___SetPractice_intnl_0:
-    %SystemDouble, 0\n    __retaddr_28: %SystemUInt32, 0x00003E10\n    __retaddr_29:
-    %SystemUInt32, 0x00003FBC\n    ___SetPractice_intnl_1: %SystemBoolean, null\n   
-    ___SetPractice_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_30: %SystemUInt32,
-    0x000040D4\n    __const_56: %SystemString, \"__RequestFieldMode__SystemInt32_p_0\"\n   
-    __const_57: %SystemString, \"RequestFieldMode__SystemInt32\"\n    __const_58:
+    %SystemString, \"_Refresh\"\n    __const_53: %SystemInt32, 5\n    __retaddr_14:
+    %SystemUInt32, 0x000030AC\n    __retaddr_15: %SystemUInt32, 0x000030E4\n    ___OnAuthorityChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_16: %SystemUInt32, 0x00003178\n    __retaddr_17:
+    %SystemUInt32, 0x000032E4\n    ___OnAuthorityChanged_intnl_1: %SystemBoolean,
+    null\n    ___OnAuthorityChanged_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_18:
+    %SystemUInt32, 0x0000343C\n    __const_54: %SystemString, \"UmpireNoticeSeconds\"\n   
+    __const_55: %SystemString, \"__UmpireNoticeSeconds_ret\"\n    ___OnAuthorityChanged_intnl_3:
+    %SystemObject, null\n    ___OnAuthorityChanged_intnl_4: %SystemSingle, 0\n   
+    __const_56: %SystemSingle, 0.1\n    ___OnAuthorityChanged_intnl_5: %SystemSingle,
+    0\n    __retaddr_19: %SystemUInt32, 0x00003934\n    __retaddr_20: %SystemUInt32,
+    0x000039A8\n    __retaddr_21: %SystemUInt32, 0x000039C4\n    __retaddr_22: %SystemUInt32,
+    0x00003A24\n    ___Refresh_intnl_0: %SystemDouble, 0\n    __retaddr_23: %SystemUInt32,
+    0x00003AB8\n    __retaddr_24: %SystemUInt32, 0x00003BB8\n    __retaddr_25: %SystemUInt32,
+    0x00003C14\n    __retaddr_26: %SystemUInt32, 0x00003D44\n    __retaddr_27: %SystemUInt32,
+    0x00003D7C\n    ___SetPractice_intnl_0: %SystemDouble, 0\n    __retaddr_28: %SystemUInt32,
+    0x00003E10\n    __retaddr_29: %SystemUInt32, 0x00003FBC\n    ___SetPractice_intnl_1:
+    %SystemBoolean, null\n    ___SetPractice_intnl_2: %VRCUdonUdonBehaviour, null\n   
+    __retaddr_30: %SystemUInt32, 0x000040D4\n    __const_57: %SystemString, \"__RequestFieldMode__SystemInt32_p_0\"\n   
+    __const_58: %SystemString, \"RequestFieldMode__SystemInt32\"\n    __const_59:
     %SystemString, \"__RequestFieldMode__SystemInt32_ret\"\n    ___SetPractice_intnl_3:
     %SystemObject, null\n    ___SetPractice_intnl_4: %SystemBoolean, null\n    __retaddr_31:
     %SystemUInt32, 0x000044E0\n    __retaddr_32: %SystemUInt32, 0x000046FC\n    __retaddr_33:
@@ -380,12 +380,12 @@ MonoBehaviour:
     %SystemUInt32, 0x0000590C\n    ___SwitchMode_intnl_0: %SystemDouble, 0\n    __retaddr_42:
     %SystemUInt32, 0x000059A0\n    ___SwitchMode_intnl_1: %SystemBoolean, null\n   
     ___SwitchMode_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_43: %SystemUInt32,
-    0x00005D40\n    __const_59: %SystemString, \"IsMatchReady\"\n    __const_60:
+    0x00005D40\n    __const_60: %SystemString, \"IsMatchReady\"\n    __const_61:
     %SystemString, \"__IsMatchReady_ret\"\n    ___SwitchMode_intnl_3: %SystemObject,
     null\n    ___SwitchMode_intnl_4: %SystemBoolean, null\n    ___SwitchMode_intnl_5:
     %SystemBoolean, null\n    ___SwitchMode_intnl_6: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_44: %SystemUInt32, 0x00006318\n    __const_61: %SystemString, \"GetFieldMode\"\n   
-    __const_62: %SystemString, \"__GetFieldMode_ret\"\n    ___SwitchMode_intnl_7:
+    __retaddr_44: %SystemUInt32, 0x00006318\n    __const_62: %SystemString, \"GetFieldMode\"\n   
+    __const_63: %SystemString, \"__GetFieldMode_ret\"\n    ___SwitchMode_intnl_7:
     %SystemObject, null\n    ___SwitchMode_intnl_8: %SystemInt32, 0\n    ___SwitchMode_intnl_9:
     %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x00006AF8\n    ___SwitchMode_intnl_10:
     %SystemBoolean, null\n    ___SwitchMode_intnl_11: %VRCUdonUdonBehaviour, null\n   
@@ -395,15 +395,15 @@ MonoBehaviour:
     0x00008834\n    __retaddr_50: %SystemUInt32, 0x0000886C\n    ___Claim_intnl_0:
     %SystemDouble, 0\n    __retaddr_51: %SystemUInt32, 0x00008900\n    ___Claim_intnl_1:
     %SystemBoolean, null\n    ___Claim_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_63: %SystemInt32, 16\n    __retaddr_52: %SystemUInt32, 0x00008B8C\n   
-    __const_64: %SystemString, \"__Press__SystemInt32_SystemInt32_p_0\"\n    __const_65:
-    %SystemString, \"__Press__SystemInt32_SystemInt32_p_1\"\n    __const_66: %SystemString,
+    __const_64: %SystemInt32, 16\n    __retaddr_52: %SystemUInt32, 0x00008B8C\n   
+    __const_65: %SystemString, \"__Press__SystemInt32_SystemInt32_p_0\"\n    __const_66:
+    %SystemString, \"__Press__SystemInt32_SystemInt32_p_1\"\n    __const_67: %SystemString,
     \"Press__SystemInt32_SystemInt32\"\n    ___Claim_intnl_3: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_53: %SystemUInt32, 0x00009098\n    __const_67: %SystemString,
-    \"IsClaimPending\"\n    __const_68: %SystemString, \"__IsClaimPending_ret\"\n   
+    null\n    __retaddr_53: %SystemUInt32, 0x00009098\n    __const_68: %SystemString,
+    \"IsClaimPending\"\n    __const_69: %SystemString, \"__IsClaimPending_ret\"\n   
     ___Claim_intnl_4: %SystemObject, null\n    ___Claim_intnl_5: %SystemBoolean,
     null\n    ___Claim_intnl_6: %VRCUdonUdonBehaviour, null\n    __retaddr_54: %SystemUInt32,
-    0x0000963C\n    __const_69: %SystemString, \"ClaimTimeoutSeconds\"\n    __const_70:
+    0x0000963C\n    __const_70: %SystemString, \"ClaimTimeoutSeconds\"\n    __const_71:
     %SystemString, \"__ClaimTimeoutSeconds_ret\"\n    ___Claim_intnl_7: %SystemObject,
     null\n    ___Claim_intnl_8: %SystemSingle, 0\n    ___Claim_intnl_9: %SystemSingle,
     0\n    __retaddr_55: %SystemUInt32, 0x00009D70\n    __retaddr_56: %SystemUInt32,
@@ -417,14 +417,14 @@ MonoBehaviour:
     0x0000B268\n    ___UpdateMenuRoute_intnl_7: %SystemObject, null\n    ___UpdateMenuRoute_intnl_8:
     %SystemInt32, 0\n    ___UpdateMenuRoute_intnl_9: %SystemBoolean, null\n    ___UpdateMenuRoute_intnl_10:
     %VRCUdonUdonBehaviour, null\n    __retaddr_62: %SystemUInt32, 0x0000BB48\n   
-    __const_71: %SystemString, \"IsLocalUmpire\"\n    __const_72: %SystemString,
+    __const_72: %SystemString, \"IsLocalUmpire\"\n    __const_73: %SystemString,
     \"__IsLocalUmpire_ret\"\n    ___UpdateMenuRoute_intnl_11: %SystemObject, null\n   
-    ___UpdateMenuRoute_intnl_12: %SystemBoolean, null\n    __const_73: %SystemInt32,
-    4\n    __const_74: %SystemInt32, 5\n    __retaddr_63: %SystemUInt32, 0x0000C858\n   
-    __Refresh_intnl_0: %SystemBoolean, null\n    __Refresh_intnl_1: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_64: %SystemUInt32, 0x0000C938\n    __Refresh_intnl_2: %SystemObject,
-    null\n    __Refresh_intnl_3: %SystemBoolean, null\n    __Refresh_intnl_4: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_65: %SystemUInt32, 0x00010984\n    __Refresh_intnl_5: %SystemObject,
+    ___UpdateMenuRoute_intnl_12: %SystemBoolean, null\n    __const_74: %SystemInt32,
+    4\n    __retaddr_63: %SystemUInt32, 0x0000C858\n    __Refresh_intnl_0: %SystemBoolean,
+    null\n    __Refresh_intnl_1: %VRCUdonUdonBehaviour, null\n    __retaddr_64: %SystemUInt32,
+    0x0000C938\n    __Refresh_intnl_2: %SystemObject, null\n    __Refresh_intnl_3:
+    %SystemBoolean, null\n    __Refresh_intnl_4: %VRCUdonUdonBehaviour, null\n   
+    __retaddr_65: %SystemUInt32, 0x00010984\n    __Refresh_intnl_5: %SystemObject,
     null\n    __Refresh_intnl_6: %SystemInt32, 0\n    __const_75: %SystemInt32, -1\n   
     __Refresh_intnl_7: %SystemBoolean, null\n    __Refresh_intnl_8: %VRCUdonUdonBehaviour,
     null\n    __retaddr_66: %SystemUInt32, 0x00014B8C\n    __const_76: %SystemString,
@@ -1254,7 +1254,7 @@ MonoBehaviour:
     COPY\n        PUSH, _refreshScheduled\n        JUMP_IF_FALSE, ___OnMatchChanged_L0\n       
     JUMP, ___OnMatchChanged_L1\n    ___OnMatchChanged_L0:\n        PUSH, __const_46\n       
     PUSH, _refreshScheduled\n        COPY\n        PUSH, __const_15\n        PUSH,
-    __const_52\n        PUSH, __const_0\n        PUSH, __const_17\n        EXTERN,
+    __const_52\n        PUSH, __const_53\n        PUSH, __const_17\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
     ___OnMatchChanged_L1:\n        PUSH, ___OnMatchChanged_vvbcStart\n        PUSH,
     __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_14\n       
@@ -1299,7 +1299,7 @@ MonoBehaviour:
     PUSH, _refreshScheduled\n        JUMP_IF_FALSE, ___OnAuthorityChanged_L2\n       
     JUMP, ___OnAuthorityChanged_L3\n    ___OnAuthorityChanged_L2:\n        PUSH,
     __const_46\n        PUSH, _refreshScheduled\n        COPY\n        PUSH, __const_15\n       
-    PUSH, __const_52\n        PUSH, __const_0\n        PUSH, __const_17\n       
+    PUSH, __const_52\n        PUSH, __const_53\n        PUSH, __const_17\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
     ___OnAuthorityChanged_L3:\n        PUSH, console\n        PUSH, __const_49\n       
     PUSH, ___OnAuthorityChanged_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
@@ -1332,7 +1332,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnAuthorityChanged_intnl_2\n        PUSH, __const_53\n        EXTERN,
+    PUSH, ___OnAuthorityChanged_intnl_2\n        PUSH, __const_54\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1352,11 +1352,11 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnAuthorityChanged___inl33____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnAuthorityChanged___inl33____t0\n        PUSH, __const_54\n        PUSH,
+    ___OnAuthorityChanged___inl33____t0\n        PUSH, __const_55\n        PUSH,
     ___OnAuthorityChanged_intnl_3\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnAuthorityChanged_intnl_3\n        PUSH, ___OnAuthorityChanged_intnl_4\n       
     COPY\n        PUSH, ___OnAuthorityChanged_intnl_4\n        PUSH, ___OnAuthorityChanged___inl33____t1\n       
-    COPY\n        PUSH, ___OnAuthorityChanged___inl33____t1\n        PUSH, __const_55\n       
+    COPY\n        PUSH, ___OnAuthorityChanged___inl33____t1\n        PUSH, __const_56\n       
     PUSH, ___OnAuthorityChanged_intnl_5\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __const_15\n        PUSH, __const_52\n        PUSH, ___OnAuthorityChanged_intnl_5\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
@@ -1519,9 +1519,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_56\n        PUSH, ___SetPractice___inl35__mode\n       
+    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_57\n        PUSH, ___SetPractice___inl35__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -1543,7 +1543,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SetPractice___inl35__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SetPractice___inl35____t0\n        PUSH, __const_58\n        PUSH, ___SetPractice_intnl_3\n       
+    ___SetPractice___inl35____t0\n        PUSH, __const_59\n        PUSH, ___SetPractice_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SetPractice_intnl_3\n        PUSH, ___SetPractice_intnl_4\n        COPY\n       
     PUSH, ___SetPractice_intnl_4\n        PUSH, ___SetPractice___inl35____t1\n       
@@ -1716,9 +1716,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_56\n        PUSH, ___SetMatch___inl36__mode\n       
+    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_57\n        PUSH, ___SetMatch___inl36__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -1740,7 +1740,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SetMatch___inl36__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SetMatch___inl36____t0\n        PUSH, __const_58\n        PUSH, ___SetMatch_intnl_3\n       
+    ___SetMatch___inl36____t0\n        PUSH, __const_59\n        PUSH, ___SetMatch_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SetMatch_intnl_3\n        PUSH, ___SetMatch_intnl_4\n        COPY\n       
     PUSH, ___SetMatch_intnl_4\n        PUSH, ___SetMatch___inl36____t1\n        COPY\n   
@@ -1940,7 +1940,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_2\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_2\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -1971,7 +1971,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl12____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___SwitchMode___inl12____t1\n        PUSH, __const_60\n        PUSH, ___SwitchMode_intnl_3\n       
+    ___SwitchMode___inl12____t1\n        PUSH, __const_61\n        PUSH, ___SwitchMode_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_3\n        PUSH, ___SwitchMode_intnl_4\n        COPY\n       
     PUSH, ___SwitchMode_intnl_4\n        PUSH, ___SwitchMode___inl12____t2\n       
@@ -2040,7 +2040,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_6\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_6\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -2083,7 +2083,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl12____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___SwitchMode___inl12____t4\n        PUSH, __const_62\n        PUSH, ___SwitchMode_intnl_7\n       
+    ___SwitchMode___inl12____t4\n        PUSH, __const_63\n        PUSH, ___SwitchMode_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_7\n        PUSH, ___SwitchMode_intnl_8\n        COPY\n       
     PUSH, ___SwitchMode_intnl_8\n        PUSH, ___SwitchMode___inl12____t5\n       
@@ -2235,9 +2235,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_56\n        PUSH, ___SwitchMode___inl37__mode\n       
+    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_57\n        PUSH, ___SwitchMode___inl37__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -2286,7 +2286,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl37__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SwitchMode___inl37____t0\n        PUSH, __const_58\n        PUSH, ___SwitchMode_intnl_12\n       
+    ___SwitchMode___inl37____t0\n        PUSH, __const_59\n        PUSH, ___SwitchMode_intnl_12\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_12\n        PUSH, ___SwitchMode_intnl_13\n        COPY\n       
     PUSH, ___SwitchMode_intnl_13\n        PUSH, ___SwitchMode___inl37____t1\n       
@@ -2590,11 +2590,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_64\n        PUSH, __const_63\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_65\n        PUSH, __const_64\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_65\n        PUSH, __const_12\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_66\n        PUSH, __const_12\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_66\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_67\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -2665,7 +2665,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_3\n        PUSH, __const_67\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_3\n        PUSH, __const_68\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -2696,7 +2696,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim___inl14____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___Claim___inl14____t1\n        PUSH, __const_68\n        PUSH, ___Claim_intnl_4\n       
+    ___Claim___inl14____t1\n        PUSH, __const_69\n        PUSH, ___Claim_intnl_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___Claim_intnl_4\n        PUSH, ___Claim_intnl_5\n        COPY\n       
     PUSH, ___Claim_intnl_5\n        PUSH, ___Claim___inl14____t2\n        COPY\n       
@@ -2756,7 +2756,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_6\n        PUSH, __const_69\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_6\n        PUSH, __const_70\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -2796,11 +2796,11 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim___inl14____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___Claim___inl14____t3\n        PUSH, __const_70\n        PUSH, ___Claim_intnl_7\n       
+    ___Claim___inl14____t3\n        PUSH, __const_71\n        PUSH, ___Claim_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___Claim_intnl_7\n        PUSH, ___Claim_intnl_8\n        COPY\n       
     PUSH, ___Claim_intnl_8\n        PUSH, ___Claim___inl14____t4\n        COPY\n       
-    PUSH, ___Claim___inl14____t4\n        PUSH, __const_55\n        PUSH, ___Claim_intnl_9\n       
+    PUSH, ___Claim___inl14____t4\n        PUSH, __const_56\n        PUSH, ___Claim_intnl_9\n       
     EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __const_15\n        PUSH, __const_52\n        PUSH, ___Claim_intnl_9\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
@@ -3054,7 +3054,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_2\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___UpdateMenuRoute_intnl_2\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3091,7 +3091,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t2\n        PUSH, __const_60\n        PUSH, ___UpdateMenuRoute_intnl_3\n       
+    ___UpdateMenuRoute___inl15____t2\n        PUSH, __const_61\n        PUSH, ___UpdateMenuRoute_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_3\n        PUSH, ___UpdateMenuRoute_intnl_4\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_4\n        PUSH, ___UpdateMenuRoute___inl15____t3\n       
@@ -3169,7 +3169,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_6\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___UpdateMenuRoute_intnl_6\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3218,7 +3218,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t4\n        PUSH, __const_62\n        PUSH, ___UpdateMenuRoute_intnl_7\n       
+    ___UpdateMenuRoute___inl15____t4\n        PUSH, __const_63\n        PUSH, ___UpdateMenuRoute_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_7\n        PUSH, ___UpdateMenuRoute_intnl_8\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_8\n        PUSH, ___UpdateMenuRoute___inl15____t5\n       
@@ -3311,7 +3311,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_10\n        PUSH, __const_71\n        EXTERN,
+    PUSH, ___UpdateMenuRoute_intnl_10\n        PUSH, __const_72\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3373,14 +3373,14 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t6\n        PUSH, __const_72\n        PUSH, ___UpdateMenuRoute_intnl_11\n       
+    ___UpdateMenuRoute___inl15____t6\n        PUSH, __const_73\n        PUSH, ___UpdateMenuRoute_intnl_11\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_11\n        PUSH, ___UpdateMenuRoute_intnl_12\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_12\n        PUSH, ___UpdateMenuRoute___inl15____t7\n       
     COPY\n        PUSH, ___UpdateMenuRoute___inl15____t7\n        JUMP_IF_FALSE,
-    ___UpdateMenuRoute_L10\n        PUSH, __const_73\n        PUSH, menuRouteKind\n       
+    ___UpdateMenuRoute_L10\n        PUSH, __const_74\n        PUSH, menuRouteKind\n       
     COPY\n        JUMP, ___UpdateMenuRoute_L11\n    ___UpdateMenuRoute_L10:\n       
-    PUSH, __const_74\n        PUSH, menuRouteKind\n        COPY\n    ___UpdateMenuRoute_L11:\n       
+    PUSH, __const_53\n        PUSH, menuRouteKind\n        COPY\n    ___UpdateMenuRoute_L11:\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3932,7 +3932,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_1\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_1\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -4314,7 +4314,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t1\n        PUSH, __const_60\n        PUSH, __Refresh_intnl_2\n       
+    __Refresh___t1\n        PUSH, __const_61\n        PUSH, __Refresh_intnl_2\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_2\n        PUSH, __Refresh_intnl_3\n        COPY\n       
     PUSH, __Refresh_intnl_3\n        PUSH, __Refresh___t2\n        COPY\n       
@@ -4844,7 +4844,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_4\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_4\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -5235,7 +5235,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t4\n        PUSH, __const_62\n        PUSH, __Refresh_intnl_5\n       
+    __Refresh___t4\n        PUSH, __const_63\n        PUSH, __Refresh_intnl_5\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_5\n        PUSH, __Refresh_intnl_6\n        COPY\n       
     PUSH, __Refresh_intnl_6\n        PUSH, __Refresh___t5\n        COPY\n       
@@ -13120,7 +13120,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_34\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_34\n        PUSH, __const_72\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -13601,7 +13601,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t28\n        PUSH, __const_72\n        PUSH, __Refresh_intnl_35\n       
+    __Refresh___t28\n        PUSH, __const_73\n        PUSH, __Refresh_intnl_35\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_35\n        PUSH, __Refresh_intnl_36\n        COPY\n       
     PUSH, __Refresh_intnl_36\n        PUSH, __Refresh___t29\n        COPY\n       
@@ -19807,7 +19807,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 5037f5677305edb41b19292d032d8fa0, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 8af729d5866ad0eb850462ec70a513522ee096c81a41bf35aa9413ffea4f109d
+  sourceFingerprint: c62900e9b374a20ac87d7fa9f898ef2538f8210a60337488b76046fcb65e2b5c
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -19938,7 +19938,7 @@ MonoBehaviour:
     null\n    .export normalColor\n    selectedColor: %UnityEngineColor, null\n   
     .export selectedColor\n    menuRouteKind: %SystemInt32, 0\n    .export menuRouteKind\n   
     _registered: %SystemBoolean, null\n    _refreshScheduled: %SystemBoolean, null\n   
-    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    RefreshDelayFrames: %SystemInt32, 5\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -20247,25 +20247,25 @@ MonoBehaviour:
     0x00002118\n    __retaddr_10: %SystemUInt32, 0x0000293C\n    __retaddr_11: %SystemUInt32,
     0x00002B58\n    __retaddr_12: %SystemUInt32, 0x00002FC8\n    __retaddr_13: %SystemUInt32,
     0x00003000\n    ___OnMatchChanged_intnl_0: %SystemDouble, 0\n    __const_52:
-    %SystemString, \"_Refresh\"\n    __retaddr_14: %SystemUInt32, 0x000030AC\n   
-    __retaddr_15: %SystemUInt32, 0x000030E4\n    ___OnAuthorityChanged_intnl_0: %SystemDouble,
-    0\n    __retaddr_16: %SystemUInt32, 0x00003178\n    __retaddr_17: %SystemUInt32,
-    0x000032E4\n    ___OnAuthorityChanged_intnl_1: %SystemBoolean, null\n    ___OnAuthorityChanged_intnl_2:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_18: %SystemUInt32, 0x0000343C\n   
-    __const_53: %SystemString, \"UmpireNoticeSeconds\"\n    __const_54: %SystemString,
-    \"__UmpireNoticeSeconds_ret\"\n    ___OnAuthorityChanged_intnl_3: %SystemObject,
-    null\n    ___OnAuthorityChanged_intnl_4: %SystemSingle, 0\n    __const_55: %SystemSingle,
-    0.1\n    ___OnAuthorityChanged_intnl_5: %SystemSingle, 0\n    __retaddr_19: %SystemUInt32,
-    0x00003934\n    __retaddr_20: %SystemUInt32, 0x000039A8\n    __retaddr_21: %SystemUInt32,
-    0x000039C4\n    __retaddr_22: %SystemUInt32, 0x00003A24\n    ___Refresh_intnl_0:
-    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00003AB8\n    __retaddr_24:
-    %SystemUInt32, 0x00003BB8\n    __retaddr_25: %SystemUInt32, 0x00003C14\n    __retaddr_26:
-    %SystemUInt32, 0x00003D44\n    __retaddr_27: %SystemUInt32, 0x00003D7C\n    ___SetPractice_intnl_0:
-    %SystemDouble, 0\n    __retaddr_28: %SystemUInt32, 0x00003E10\n    __retaddr_29:
-    %SystemUInt32, 0x00003FBC\n    ___SetPractice_intnl_1: %SystemBoolean, null\n   
-    ___SetPractice_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_30: %SystemUInt32,
-    0x000040D4\n    __const_56: %SystemString, \"__RequestFieldMode__SystemInt32_p_0\"\n   
-    __const_57: %SystemString, \"RequestFieldMode__SystemInt32\"\n    __const_58:
+    %SystemString, \"_Refresh\"\n    __const_53: %SystemInt32, 5\n    __retaddr_14:
+    %SystemUInt32, 0x000030AC\n    __retaddr_15: %SystemUInt32, 0x000030E4\n    ___OnAuthorityChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_16: %SystemUInt32, 0x00003178\n    __retaddr_17:
+    %SystemUInt32, 0x000032E4\n    ___OnAuthorityChanged_intnl_1: %SystemBoolean,
+    null\n    ___OnAuthorityChanged_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_18:
+    %SystemUInt32, 0x0000343C\n    __const_54: %SystemString, \"UmpireNoticeSeconds\"\n   
+    __const_55: %SystemString, \"__UmpireNoticeSeconds_ret\"\n    ___OnAuthorityChanged_intnl_3:
+    %SystemObject, null\n    ___OnAuthorityChanged_intnl_4: %SystemSingle, 0\n   
+    __const_56: %SystemSingle, 0.1\n    ___OnAuthorityChanged_intnl_5: %SystemSingle,
+    0\n    __retaddr_19: %SystemUInt32, 0x00003934\n    __retaddr_20: %SystemUInt32,
+    0x000039A8\n    __retaddr_21: %SystemUInt32, 0x000039C4\n    __retaddr_22: %SystemUInt32,
+    0x00003A24\n    ___Refresh_intnl_0: %SystemDouble, 0\n    __retaddr_23: %SystemUInt32,
+    0x00003AB8\n    __retaddr_24: %SystemUInt32, 0x00003BB8\n    __retaddr_25: %SystemUInt32,
+    0x00003C14\n    __retaddr_26: %SystemUInt32, 0x00003D44\n    __retaddr_27: %SystemUInt32,
+    0x00003D7C\n    ___SetPractice_intnl_0: %SystemDouble, 0\n    __retaddr_28: %SystemUInt32,
+    0x00003E10\n    __retaddr_29: %SystemUInt32, 0x00003FBC\n    ___SetPractice_intnl_1:
+    %SystemBoolean, null\n    ___SetPractice_intnl_2: %VRCUdonUdonBehaviour, null\n   
+    __retaddr_30: %SystemUInt32, 0x000040D4\n    __const_57: %SystemString, \"__RequestFieldMode__SystemInt32_p_0\"\n   
+    __const_58: %SystemString, \"RequestFieldMode__SystemInt32\"\n    __const_59:
     %SystemString, \"__RequestFieldMode__SystemInt32_ret\"\n    ___SetPractice_intnl_3:
     %SystemObject, null\n    ___SetPractice_intnl_4: %SystemBoolean, null\n    __retaddr_31:
     %SystemUInt32, 0x000044E0\n    __retaddr_32: %SystemUInt32, 0x000046FC\n    __retaddr_33:
@@ -20279,12 +20279,12 @@ MonoBehaviour:
     %SystemUInt32, 0x0000590C\n    ___SwitchMode_intnl_0: %SystemDouble, 0\n    __retaddr_42:
     %SystemUInt32, 0x000059A0\n    ___SwitchMode_intnl_1: %SystemBoolean, null\n   
     ___SwitchMode_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_43: %SystemUInt32,
-    0x00005D40\n    __const_59: %SystemString, \"IsMatchReady\"\n    __const_60:
+    0x00005D40\n    __const_60: %SystemString, \"IsMatchReady\"\n    __const_61:
     %SystemString, \"__IsMatchReady_ret\"\n    ___SwitchMode_intnl_3: %SystemObject,
     null\n    ___SwitchMode_intnl_4: %SystemBoolean, null\n    ___SwitchMode_intnl_5:
     %SystemBoolean, null\n    ___SwitchMode_intnl_6: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_44: %SystemUInt32, 0x00006318\n    __const_61: %SystemString, \"GetFieldMode\"\n   
-    __const_62: %SystemString, \"__GetFieldMode_ret\"\n    ___SwitchMode_intnl_7:
+    __retaddr_44: %SystemUInt32, 0x00006318\n    __const_62: %SystemString, \"GetFieldMode\"\n   
+    __const_63: %SystemString, \"__GetFieldMode_ret\"\n    ___SwitchMode_intnl_7:
     %SystemObject, null\n    ___SwitchMode_intnl_8: %SystemInt32, 0\n    ___SwitchMode_intnl_9:
     %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x00006AF8\n    ___SwitchMode_intnl_10:
     %SystemBoolean, null\n    ___SwitchMode_intnl_11: %VRCUdonUdonBehaviour, null\n   
@@ -20294,15 +20294,15 @@ MonoBehaviour:
     0x00008834\n    __retaddr_50: %SystemUInt32, 0x0000886C\n    ___Claim_intnl_0:
     %SystemDouble, 0\n    __retaddr_51: %SystemUInt32, 0x00008900\n    ___Claim_intnl_1:
     %SystemBoolean, null\n    ___Claim_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_63: %SystemInt32, 16\n    __retaddr_52: %SystemUInt32, 0x00008B8C\n   
-    __const_64: %SystemString, \"__Press__SystemInt32_SystemInt32_p_0\"\n    __const_65:
-    %SystemString, \"__Press__SystemInt32_SystemInt32_p_1\"\n    __const_66: %SystemString,
+    __const_64: %SystemInt32, 16\n    __retaddr_52: %SystemUInt32, 0x00008B8C\n   
+    __const_65: %SystemString, \"__Press__SystemInt32_SystemInt32_p_0\"\n    __const_66:
+    %SystemString, \"__Press__SystemInt32_SystemInt32_p_1\"\n    __const_67: %SystemString,
     \"Press__SystemInt32_SystemInt32\"\n    ___Claim_intnl_3: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_53: %SystemUInt32, 0x00009098\n    __const_67: %SystemString,
-    \"IsClaimPending\"\n    __const_68: %SystemString, \"__IsClaimPending_ret\"\n   
+    null\n    __retaddr_53: %SystemUInt32, 0x00009098\n    __const_68: %SystemString,
+    \"IsClaimPending\"\n    __const_69: %SystemString, \"__IsClaimPending_ret\"\n   
     ___Claim_intnl_4: %SystemObject, null\n    ___Claim_intnl_5: %SystemBoolean,
     null\n    ___Claim_intnl_6: %VRCUdonUdonBehaviour, null\n    __retaddr_54: %SystemUInt32,
-    0x0000963C\n    __const_69: %SystemString, \"ClaimTimeoutSeconds\"\n    __const_70:
+    0x0000963C\n    __const_70: %SystemString, \"ClaimTimeoutSeconds\"\n    __const_71:
     %SystemString, \"__ClaimTimeoutSeconds_ret\"\n    ___Claim_intnl_7: %SystemObject,
     null\n    ___Claim_intnl_8: %SystemSingle, 0\n    ___Claim_intnl_9: %SystemSingle,
     0\n    __retaddr_55: %SystemUInt32, 0x00009D70\n    __retaddr_56: %SystemUInt32,
@@ -20316,14 +20316,14 @@ MonoBehaviour:
     0x0000B268\n    ___UpdateMenuRoute_intnl_7: %SystemObject, null\n    ___UpdateMenuRoute_intnl_8:
     %SystemInt32, 0\n    ___UpdateMenuRoute_intnl_9: %SystemBoolean, null\n    ___UpdateMenuRoute_intnl_10:
     %VRCUdonUdonBehaviour, null\n    __retaddr_62: %SystemUInt32, 0x0000BB48\n   
-    __const_71: %SystemString, \"IsLocalUmpire\"\n    __const_72: %SystemString,
+    __const_72: %SystemString, \"IsLocalUmpire\"\n    __const_73: %SystemString,
     \"__IsLocalUmpire_ret\"\n    ___UpdateMenuRoute_intnl_11: %SystemObject, null\n   
-    ___UpdateMenuRoute_intnl_12: %SystemBoolean, null\n    __const_73: %SystemInt32,
-    4\n    __const_74: %SystemInt32, 5\n    __retaddr_63: %SystemUInt32, 0x0000C858\n   
-    __Refresh_intnl_0: %SystemBoolean, null\n    __Refresh_intnl_1: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_64: %SystemUInt32, 0x0000C938\n    __Refresh_intnl_2: %SystemObject,
-    null\n    __Refresh_intnl_3: %SystemBoolean, null\n    __Refresh_intnl_4: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_65: %SystemUInt32, 0x00010984\n    __Refresh_intnl_5: %SystemObject,
+    ___UpdateMenuRoute_intnl_12: %SystemBoolean, null\n    __const_74: %SystemInt32,
+    4\n    __retaddr_63: %SystemUInt32, 0x0000C858\n    __Refresh_intnl_0: %SystemBoolean,
+    null\n    __Refresh_intnl_1: %VRCUdonUdonBehaviour, null\n    __retaddr_64: %SystemUInt32,
+    0x0000C938\n    __Refresh_intnl_2: %SystemObject, null\n    __Refresh_intnl_3:
+    %SystemBoolean, null\n    __Refresh_intnl_4: %VRCUdonUdonBehaviour, null\n   
+    __retaddr_65: %SystemUInt32, 0x00010984\n    __Refresh_intnl_5: %SystemObject,
     null\n    __Refresh_intnl_6: %SystemInt32, 0\n    __const_75: %SystemInt32, -1\n   
     __Refresh_intnl_7: %SystemBoolean, null\n    __Refresh_intnl_8: %VRCUdonUdonBehaviour,
     null\n    __retaddr_66: %SystemUInt32, 0x00014B8C\n    __const_76: %SystemString,
@@ -21153,7 +21153,7 @@ MonoBehaviour:
     COPY\n        PUSH, _refreshScheduled\n        JUMP_IF_FALSE, ___OnMatchChanged_L0\n       
     JUMP, ___OnMatchChanged_L1\n    ___OnMatchChanged_L0:\n        PUSH, __const_46\n       
     PUSH, _refreshScheduled\n        COPY\n        PUSH, __const_15\n        PUSH,
-    __const_52\n        PUSH, __const_0\n        PUSH, __const_17\n        EXTERN,
+    __const_52\n        PUSH, __const_53\n        PUSH, __const_17\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
     ___OnMatchChanged_L1:\n        PUSH, ___OnMatchChanged_vvbcStart\n        PUSH,
     __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_14\n       
@@ -21198,7 +21198,7 @@ MonoBehaviour:
     PUSH, _refreshScheduled\n        JUMP_IF_FALSE, ___OnAuthorityChanged_L2\n       
     JUMP, ___OnAuthorityChanged_L3\n    ___OnAuthorityChanged_L2:\n        PUSH,
     __const_46\n        PUSH, _refreshScheduled\n        COPY\n        PUSH, __const_15\n       
-    PUSH, __const_52\n        PUSH, __const_0\n        PUSH, __const_17\n       
+    PUSH, __const_52\n        PUSH, __const_53\n        PUSH, __const_17\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
     ___OnAuthorityChanged_L3:\n        PUSH, console\n        PUSH, __const_49\n       
     PUSH, ___OnAuthorityChanged_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
@@ -21231,7 +21231,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnAuthorityChanged_intnl_2\n        PUSH, __const_53\n        EXTERN,
+    PUSH, ___OnAuthorityChanged_intnl_2\n        PUSH, __const_54\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -21251,11 +21251,11 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnAuthorityChanged___inl33____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnAuthorityChanged___inl33____t0\n        PUSH, __const_54\n        PUSH,
+    ___OnAuthorityChanged___inl33____t0\n        PUSH, __const_55\n        PUSH,
     ___OnAuthorityChanged_intnl_3\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnAuthorityChanged_intnl_3\n        PUSH, ___OnAuthorityChanged_intnl_4\n       
     COPY\n        PUSH, ___OnAuthorityChanged_intnl_4\n        PUSH, ___OnAuthorityChanged___inl33____t1\n       
-    COPY\n        PUSH, ___OnAuthorityChanged___inl33____t1\n        PUSH, __const_55\n       
+    COPY\n        PUSH, ___OnAuthorityChanged___inl33____t1\n        PUSH, __const_56\n       
     PUSH, ___OnAuthorityChanged_intnl_5\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __const_15\n        PUSH, __const_52\n        PUSH, ___OnAuthorityChanged_intnl_5\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
@@ -21418,9 +21418,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_56\n        PUSH, ___SetPractice___inl35__mode\n       
+    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_57\n        PUSH, ___SetPractice___inl35__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -21442,7 +21442,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SetPractice___inl35__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SetPractice___inl35____t0\n        PUSH, __const_58\n        PUSH, ___SetPractice_intnl_3\n       
+    ___SetPractice___inl35____t0\n        PUSH, __const_59\n        PUSH, ___SetPractice_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SetPractice_intnl_3\n        PUSH, ___SetPractice_intnl_4\n        COPY\n       
     PUSH, ___SetPractice_intnl_4\n        PUSH, ___SetPractice___inl35____t1\n       
@@ -21615,9 +21615,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_56\n        PUSH, ___SetMatch___inl36__mode\n       
+    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_57\n        PUSH, ___SetMatch___inl36__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -21639,7 +21639,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SetMatch___inl36__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SetMatch___inl36____t0\n        PUSH, __const_58\n        PUSH, ___SetMatch_intnl_3\n       
+    ___SetMatch___inl36____t0\n        PUSH, __const_59\n        PUSH, ___SetMatch_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SetMatch_intnl_3\n        PUSH, ___SetMatch_intnl_4\n        COPY\n       
     PUSH, ___SetMatch_intnl_4\n        PUSH, ___SetMatch___inl36____t1\n        COPY\n   
@@ -21839,7 +21839,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_2\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_2\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -21870,7 +21870,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl12____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___SwitchMode___inl12____t1\n        PUSH, __const_60\n        PUSH, ___SwitchMode_intnl_3\n       
+    ___SwitchMode___inl12____t1\n        PUSH, __const_61\n        PUSH, ___SwitchMode_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_3\n        PUSH, ___SwitchMode_intnl_4\n        COPY\n       
     PUSH, ___SwitchMode_intnl_4\n        PUSH, ___SwitchMode___inl12____t2\n       
@@ -21939,7 +21939,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_6\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_6\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -21982,7 +21982,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl12____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___SwitchMode___inl12____t4\n        PUSH, __const_62\n        PUSH, ___SwitchMode_intnl_7\n       
+    ___SwitchMode___inl12____t4\n        PUSH, __const_63\n        PUSH, ___SwitchMode_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_7\n        PUSH, ___SwitchMode_intnl_8\n        COPY\n       
     PUSH, ___SwitchMode_intnl_8\n        PUSH, ___SwitchMode___inl12____t5\n       
@@ -22134,9 +22134,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_56\n        PUSH, ___SwitchMode___inl37__mode\n       
+    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_57\n        PUSH, ___SwitchMode___inl37__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -22185,7 +22185,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl37__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SwitchMode___inl37____t0\n        PUSH, __const_58\n        PUSH, ___SwitchMode_intnl_12\n       
+    ___SwitchMode___inl37____t0\n        PUSH, __const_59\n        PUSH, ___SwitchMode_intnl_12\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_12\n        PUSH, ___SwitchMode_intnl_13\n        COPY\n       
     PUSH, ___SwitchMode_intnl_13\n        PUSH, ___SwitchMode___inl37____t1\n       
@@ -22489,11 +22489,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_64\n        PUSH, __const_63\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_65\n        PUSH, __const_64\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_65\n        PUSH, __const_12\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_66\n        PUSH, __const_12\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_66\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_67\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -22564,7 +22564,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_3\n        PUSH, __const_67\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_3\n        PUSH, __const_68\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -22595,7 +22595,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim___inl14____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___Claim___inl14____t1\n        PUSH, __const_68\n        PUSH, ___Claim_intnl_4\n       
+    ___Claim___inl14____t1\n        PUSH, __const_69\n        PUSH, ___Claim_intnl_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___Claim_intnl_4\n        PUSH, ___Claim_intnl_5\n        COPY\n       
     PUSH, ___Claim_intnl_5\n        PUSH, ___Claim___inl14____t2\n        COPY\n       
@@ -22655,7 +22655,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_6\n        PUSH, __const_69\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_6\n        PUSH, __const_70\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -22695,11 +22695,11 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim___inl14____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___Claim___inl14____t3\n        PUSH, __const_70\n        PUSH, ___Claim_intnl_7\n       
+    ___Claim___inl14____t3\n        PUSH, __const_71\n        PUSH, ___Claim_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___Claim_intnl_7\n        PUSH, ___Claim_intnl_8\n        COPY\n       
     PUSH, ___Claim_intnl_8\n        PUSH, ___Claim___inl14____t4\n        COPY\n       
-    PUSH, ___Claim___inl14____t4\n        PUSH, __const_55\n        PUSH, ___Claim_intnl_9\n       
+    PUSH, ___Claim___inl14____t4\n        PUSH, __const_56\n        PUSH, ___Claim_intnl_9\n       
     EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __const_15\n        PUSH, __const_52\n        PUSH, ___Claim_intnl_9\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
@@ -22953,7 +22953,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_2\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___UpdateMenuRoute_intnl_2\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -22990,7 +22990,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t2\n        PUSH, __const_60\n        PUSH, ___UpdateMenuRoute_intnl_3\n       
+    ___UpdateMenuRoute___inl15____t2\n        PUSH, __const_61\n        PUSH, ___UpdateMenuRoute_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_3\n        PUSH, ___UpdateMenuRoute_intnl_4\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_4\n        PUSH, ___UpdateMenuRoute___inl15____t3\n       
@@ -23068,7 +23068,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_6\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___UpdateMenuRoute_intnl_6\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -23117,7 +23117,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t4\n        PUSH, __const_62\n        PUSH, ___UpdateMenuRoute_intnl_7\n       
+    ___UpdateMenuRoute___inl15____t4\n        PUSH, __const_63\n        PUSH, ___UpdateMenuRoute_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_7\n        PUSH, ___UpdateMenuRoute_intnl_8\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_8\n        PUSH, ___UpdateMenuRoute___inl15____t5\n       
@@ -23210,7 +23210,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_10\n        PUSH, __const_71\n        EXTERN,
+    PUSH, ___UpdateMenuRoute_intnl_10\n        PUSH, __const_72\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -23272,14 +23272,14 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t6\n        PUSH, __const_72\n        PUSH, ___UpdateMenuRoute_intnl_11\n       
+    ___UpdateMenuRoute___inl15____t6\n        PUSH, __const_73\n        PUSH, ___UpdateMenuRoute_intnl_11\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_11\n        PUSH, ___UpdateMenuRoute_intnl_12\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_12\n        PUSH, ___UpdateMenuRoute___inl15____t7\n       
     COPY\n        PUSH, ___UpdateMenuRoute___inl15____t7\n        JUMP_IF_FALSE,
-    ___UpdateMenuRoute_L10\n        PUSH, __const_73\n        PUSH, menuRouteKind\n       
+    ___UpdateMenuRoute_L10\n        PUSH, __const_74\n        PUSH, menuRouteKind\n       
     COPY\n        JUMP, ___UpdateMenuRoute_L11\n    ___UpdateMenuRoute_L10:\n       
-    PUSH, __const_74\n        PUSH, menuRouteKind\n        COPY\n    ___UpdateMenuRoute_L11:\n       
+    PUSH, __const_53\n        PUSH, menuRouteKind\n        COPY\n    ___UpdateMenuRoute_L11:\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -23831,7 +23831,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_1\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_1\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -24213,7 +24213,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t1\n        PUSH, __const_60\n        PUSH, __Refresh_intnl_2\n       
+    __Refresh___t1\n        PUSH, __const_61\n        PUSH, __Refresh_intnl_2\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_2\n        PUSH, __Refresh_intnl_3\n        COPY\n       
     PUSH, __Refresh_intnl_3\n        PUSH, __Refresh___t2\n        COPY\n       
@@ -24743,7 +24743,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_4\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_4\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -25134,7 +25134,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t4\n        PUSH, __const_62\n        PUSH, __Refresh_intnl_5\n       
+    __Refresh___t4\n        PUSH, __const_63\n        PUSH, __Refresh_intnl_5\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_5\n        PUSH, __Refresh_intnl_6\n        COPY\n       
     PUSH, __Refresh_intnl_6\n        PUSH, __Refresh___t5\n        COPY\n       
@@ -33019,7 +33019,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_34\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_34\n        PUSH, __const_72\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -33500,7 +33500,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t28\n        PUSH, __const_72\n        PUSH, __Refresh_intnl_35\n       
+    __Refresh___t28\n        PUSH, __const_73\n        PUSH, __Refresh_intnl_35\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_35\n        PUSH, __Refresh_intnl_36\n        COPY\n       
     PUSH, __Refresh_intnl_36\n        PUSH, __Refresh___t29\n        COPY\n       
@@ -39728,7 +39728,7 @@ MonoBehaviour:
     null\n    .export normalColor\n    selectedColor: %UnityEngineColor, null\n   
     .export selectedColor\n    menuRouteKind: %SystemInt32, 0\n    .export menuRouteKind\n   
     _registered: %SystemBoolean, null\n    _refreshScheduled: %SystemBoolean, null\n   
-    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    RefreshDelayFrames: %SystemInt32, 5\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -40037,25 +40037,25 @@ MonoBehaviour:
     0x00002118\n    __retaddr_10: %SystemUInt32, 0x0000293C\n    __retaddr_11: %SystemUInt32,
     0x00002B58\n    __retaddr_12: %SystemUInt32, 0x00002FC8\n    __retaddr_13: %SystemUInt32,
     0x00003000\n    ___OnMatchChanged_intnl_0: %SystemDouble, 0\n    __const_52:
-    %SystemString, \"_Refresh\"\n    __retaddr_14: %SystemUInt32, 0x000030AC\n   
-    __retaddr_15: %SystemUInt32, 0x000030E4\n    ___OnAuthorityChanged_intnl_0: %SystemDouble,
-    0\n    __retaddr_16: %SystemUInt32, 0x00003178\n    __retaddr_17: %SystemUInt32,
-    0x000032E4\n    ___OnAuthorityChanged_intnl_1: %SystemBoolean, null\n    ___OnAuthorityChanged_intnl_2:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_18: %SystemUInt32, 0x0000343C\n   
-    __const_53: %SystemString, \"UmpireNoticeSeconds\"\n    __const_54: %SystemString,
-    \"__UmpireNoticeSeconds_ret\"\n    ___OnAuthorityChanged_intnl_3: %SystemObject,
-    null\n    ___OnAuthorityChanged_intnl_4: %SystemSingle, 0\n    __const_55: %SystemSingle,
-    0.1\n    ___OnAuthorityChanged_intnl_5: %SystemSingle, 0\n    __retaddr_19: %SystemUInt32,
-    0x00003934\n    __retaddr_20: %SystemUInt32, 0x000039A8\n    __retaddr_21: %SystemUInt32,
-    0x000039C4\n    __retaddr_22: %SystemUInt32, 0x00003A24\n    ___Refresh_intnl_0:
-    %SystemDouble, 0\n    __retaddr_23: %SystemUInt32, 0x00003AB8\n    __retaddr_24:
-    %SystemUInt32, 0x00003BB8\n    __retaddr_25: %SystemUInt32, 0x00003C14\n    __retaddr_26:
-    %SystemUInt32, 0x00003D44\n    __retaddr_27: %SystemUInt32, 0x00003D7C\n    ___SetPractice_intnl_0:
-    %SystemDouble, 0\n    __retaddr_28: %SystemUInt32, 0x00003E10\n    __retaddr_29:
-    %SystemUInt32, 0x00003FBC\n    ___SetPractice_intnl_1: %SystemBoolean, null\n   
-    ___SetPractice_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_30: %SystemUInt32,
-    0x000040D4\n    __const_56: %SystemString, \"__RequestFieldMode__SystemInt32_p_0\"\n   
-    __const_57: %SystemString, \"RequestFieldMode__SystemInt32\"\n    __const_58:
+    %SystemString, \"_Refresh\"\n    __const_53: %SystemInt32, 5\n    __retaddr_14:
+    %SystemUInt32, 0x000030AC\n    __retaddr_15: %SystemUInt32, 0x000030E4\n    ___OnAuthorityChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_16: %SystemUInt32, 0x00003178\n    __retaddr_17:
+    %SystemUInt32, 0x000032E4\n    ___OnAuthorityChanged_intnl_1: %SystemBoolean,
+    null\n    ___OnAuthorityChanged_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_18:
+    %SystemUInt32, 0x0000343C\n    __const_54: %SystemString, \"UmpireNoticeSeconds\"\n   
+    __const_55: %SystemString, \"__UmpireNoticeSeconds_ret\"\n    ___OnAuthorityChanged_intnl_3:
+    %SystemObject, null\n    ___OnAuthorityChanged_intnl_4: %SystemSingle, 0\n   
+    __const_56: %SystemSingle, 0.1\n    ___OnAuthorityChanged_intnl_5: %SystemSingle,
+    0\n    __retaddr_19: %SystemUInt32, 0x00003934\n    __retaddr_20: %SystemUInt32,
+    0x000039A8\n    __retaddr_21: %SystemUInt32, 0x000039C4\n    __retaddr_22: %SystemUInt32,
+    0x00003A24\n    ___Refresh_intnl_0: %SystemDouble, 0\n    __retaddr_23: %SystemUInt32,
+    0x00003AB8\n    __retaddr_24: %SystemUInt32, 0x00003BB8\n    __retaddr_25: %SystemUInt32,
+    0x00003C14\n    __retaddr_26: %SystemUInt32, 0x00003D44\n    __retaddr_27: %SystemUInt32,
+    0x00003D7C\n    ___SetPractice_intnl_0: %SystemDouble, 0\n    __retaddr_28: %SystemUInt32,
+    0x00003E10\n    __retaddr_29: %SystemUInt32, 0x00003FBC\n    ___SetPractice_intnl_1:
+    %SystemBoolean, null\n    ___SetPractice_intnl_2: %VRCUdonUdonBehaviour, null\n   
+    __retaddr_30: %SystemUInt32, 0x000040D4\n    __const_57: %SystemString, \"__RequestFieldMode__SystemInt32_p_0\"\n   
+    __const_58: %SystemString, \"RequestFieldMode__SystemInt32\"\n    __const_59:
     %SystemString, \"__RequestFieldMode__SystemInt32_ret\"\n    ___SetPractice_intnl_3:
     %SystemObject, null\n    ___SetPractice_intnl_4: %SystemBoolean, null\n    __retaddr_31:
     %SystemUInt32, 0x000044E0\n    __retaddr_32: %SystemUInt32, 0x000046FC\n    __retaddr_33:
@@ -40069,12 +40069,12 @@ MonoBehaviour:
     %SystemUInt32, 0x0000590C\n    ___SwitchMode_intnl_0: %SystemDouble, 0\n    __retaddr_42:
     %SystemUInt32, 0x000059A0\n    ___SwitchMode_intnl_1: %SystemBoolean, null\n   
     ___SwitchMode_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_43: %SystemUInt32,
-    0x00005D40\n    __const_59: %SystemString, \"IsMatchReady\"\n    __const_60:
+    0x00005D40\n    __const_60: %SystemString, \"IsMatchReady\"\n    __const_61:
     %SystemString, \"__IsMatchReady_ret\"\n    ___SwitchMode_intnl_3: %SystemObject,
     null\n    ___SwitchMode_intnl_4: %SystemBoolean, null\n    ___SwitchMode_intnl_5:
     %SystemBoolean, null\n    ___SwitchMode_intnl_6: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_44: %SystemUInt32, 0x00006318\n    __const_61: %SystemString, \"GetFieldMode\"\n   
-    __const_62: %SystemString, \"__GetFieldMode_ret\"\n    ___SwitchMode_intnl_7:
+    __retaddr_44: %SystemUInt32, 0x00006318\n    __const_62: %SystemString, \"GetFieldMode\"\n   
+    __const_63: %SystemString, \"__GetFieldMode_ret\"\n    ___SwitchMode_intnl_7:
     %SystemObject, null\n    ___SwitchMode_intnl_8: %SystemInt32, 0\n    ___SwitchMode_intnl_9:
     %SystemBoolean, null\n    __retaddr_45: %SystemUInt32, 0x00006AF8\n    ___SwitchMode_intnl_10:
     %SystemBoolean, null\n    ___SwitchMode_intnl_11: %VRCUdonUdonBehaviour, null\n   
@@ -40084,15 +40084,15 @@ MonoBehaviour:
     0x00008834\n    __retaddr_50: %SystemUInt32, 0x0000886C\n    ___Claim_intnl_0:
     %SystemDouble, 0\n    __retaddr_51: %SystemUInt32, 0x00008900\n    ___Claim_intnl_1:
     %SystemBoolean, null\n    ___Claim_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __const_63: %SystemInt32, 16\n    __retaddr_52: %SystemUInt32, 0x00008B8C\n   
-    __const_64: %SystemString, \"__Press__SystemInt32_SystemInt32_p_0\"\n    __const_65:
-    %SystemString, \"__Press__SystemInt32_SystemInt32_p_1\"\n    __const_66: %SystemString,
+    __const_64: %SystemInt32, 16\n    __retaddr_52: %SystemUInt32, 0x00008B8C\n   
+    __const_65: %SystemString, \"__Press__SystemInt32_SystemInt32_p_0\"\n    __const_66:
+    %SystemString, \"__Press__SystemInt32_SystemInt32_p_1\"\n    __const_67: %SystemString,
     \"Press__SystemInt32_SystemInt32\"\n    ___Claim_intnl_3: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_53: %SystemUInt32, 0x00009098\n    __const_67: %SystemString,
-    \"IsClaimPending\"\n    __const_68: %SystemString, \"__IsClaimPending_ret\"\n   
+    null\n    __retaddr_53: %SystemUInt32, 0x00009098\n    __const_68: %SystemString,
+    \"IsClaimPending\"\n    __const_69: %SystemString, \"__IsClaimPending_ret\"\n   
     ___Claim_intnl_4: %SystemObject, null\n    ___Claim_intnl_5: %SystemBoolean,
     null\n    ___Claim_intnl_6: %VRCUdonUdonBehaviour, null\n    __retaddr_54: %SystemUInt32,
-    0x0000963C\n    __const_69: %SystemString, \"ClaimTimeoutSeconds\"\n    __const_70:
+    0x0000963C\n    __const_70: %SystemString, \"ClaimTimeoutSeconds\"\n    __const_71:
     %SystemString, \"__ClaimTimeoutSeconds_ret\"\n    ___Claim_intnl_7: %SystemObject,
     null\n    ___Claim_intnl_8: %SystemSingle, 0\n    ___Claim_intnl_9: %SystemSingle,
     0\n    __retaddr_55: %SystemUInt32, 0x00009D70\n    __retaddr_56: %SystemUInt32,
@@ -40106,14 +40106,14 @@ MonoBehaviour:
     0x0000B268\n    ___UpdateMenuRoute_intnl_7: %SystemObject, null\n    ___UpdateMenuRoute_intnl_8:
     %SystemInt32, 0\n    ___UpdateMenuRoute_intnl_9: %SystemBoolean, null\n    ___UpdateMenuRoute_intnl_10:
     %VRCUdonUdonBehaviour, null\n    __retaddr_62: %SystemUInt32, 0x0000BB48\n   
-    __const_71: %SystemString, \"IsLocalUmpire\"\n    __const_72: %SystemString,
+    __const_72: %SystemString, \"IsLocalUmpire\"\n    __const_73: %SystemString,
     \"__IsLocalUmpire_ret\"\n    ___UpdateMenuRoute_intnl_11: %SystemObject, null\n   
-    ___UpdateMenuRoute_intnl_12: %SystemBoolean, null\n    __const_73: %SystemInt32,
-    4\n    __const_74: %SystemInt32, 5\n    __retaddr_63: %SystemUInt32, 0x0000C858\n   
-    __Refresh_intnl_0: %SystemBoolean, null\n    __Refresh_intnl_1: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_64: %SystemUInt32, 0x0000C938\n    __Refresh_intnl_2: %SystemObject,
-    null\n    __Refresh_intnl_3: %SystemBoolean, null\n    __Refresh_intnl_4: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_65: %SystemUInt32, 0x00010984\n    __Refresh_intnl_5: %SystemObject,
+    ___UpdateMenuRoute_intnl_12: %SystemBoolean, null\n    __const_74: %SystemInt32,
+    4\n    __retaddr_63: %SystemUInt32, 0x0000C858\n    __Refresh_intnl_0: %SystemBoolean,
+    null\n    __Refresh_intnl_1: %VRCUdonUdonBehaviour, null\n    __retaddr_64: %SystemUInt32,
+    0x0000C938\n    __Refresh_intnl_2: %SystemObject, null\n    __Refresh_intnl_3:
+    %SystemBoolean, null\n    __Refresh_intnl_4: %VRCUdonUdonBehaviour, null\n   
+    __retaddr_65: %SystemUInt32, 0x00010984\n    __Refresh_intnl_5: %SystemObject,
     null\n    __Refresh_intnl_6: %SystemInt32, 0\n    __const_75: %SystemInt32, -1\n   
     __Refresh_intnl_7: %SystemBoolean, null\n    __Refresh_intnl_8: %VRCUdonUdonBehaviour,
     null\n    __retaddr_66: %SystemUInt32, 0x00014B8C\n    __const_76: %SystemString,
@@ -40943,7 +40943,7 @@ MonoBehaviour:
     COPY\n        PUSH, _refreshScheduled\n        JUMP_IF_FALSE, ___OnMatchChanged_L0\n       
     JUMP, ___OnMatchChanged_L1\n    ___OnMatchChanged_L0:\n        PUSH, __const_46\n       
     PUSH, _refreshScheduled\n        COPY\n        PUSH, __const_15\n        PUSH,
-    __const_52\n        PUSH, __const_0\n        PUSH, __const_17\n        EXTERN,
+    __const_52\n        PUSH, __const_53\n        PUSH, __const_17\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
     ___OnMatchChanged_L1:\n        PUSH, ___OnMatchChanged_vvbcStart\n        PUSH,
     __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_14\n       
@@ -40988,7 +40988,7 @@ MonoBehaviour:
     PUSH, _refreshScheduled\n        JUMP_IF_FALSE, ___OnAuthorityChanged_L2\n       
     JUMP, ___OnAuthorityChanged_L3\n    ___OnAuthorityChanged_L2:\n        PUSH,
     __const_46\n        PUSH, _refreshScheduled\n        COPY\n        PUSH, __const_15\n       
-    PUSH, __const_52\n        PUSH, __const_0\n        PUSH, __const_17\n       
+    PUSH, __const_52\n        PUSH, __const_53\n        PUSH, __const_17\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedFrames__SystemString_SystemInt32_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
     ___OnAuthorityChanged_L3:\n        PUSH, console\n        PUSH, __const_49\n       
     PUSH, ___OnAuthorityChanged_intnl_1\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
@@ -41021,7 +41021,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___OnAuthorityChanged_intnl_2\n        PUSH, __const_53\n        EXTERN,
+    PUSH, ___OnAuthorityChanged_intnl_2\n        PUSH, __const_54\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -41041,11 +41041,11 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___OnAuthorityChanged___inl33____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___OnAuthorityChanged___inl33____t0\n        PUSH, __const_54\n        PUSH,
+    ___OnAuthorityChanged___inl33____t0\n        PUSH, __const_55\n        PUSH,
     ___OnAuthorityChanged_intnl_3\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___OnAuthorityChanged_intnl_3\n        PUSH, ___OnAuthorityChanged_intnl_4\n       
     COPY\n        PUSH, ___OnAuthorityChanged_intnl_4\n        PUSH, ___OnAuthorityChanged___inl33____t1\n       
-    COPY\n        PUSH, ___OnAuthorityChanged___inl33____t1\n        PUSH, __const_55\n       
+    COPY\n        PUSH, ___OnAuthorityChanged___inl33____t1\n        PUSH, __const_56\n       
     PUSH, ___OnAuthorityChanged_intnl_5\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __const_15\n        PUSH, __const_52\n        PUSH, ___OnAuthorityChanged_intnl_5\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
@@ -41208,9 +41208,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_56\n        PUSH, ___SetPractice___inl35__mode\n       
+    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_57\n        PUSH, ___SetPractice___inl35__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SetPractice_intnl_2\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -41232,7 +41232,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SetPractice___inl35__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SetPractice___inl35____t0\n        PUSH, __const_58\n        PUSH, ___SetPractice_intnl_3\n       
+    ___SetPractice___inl35____t0\n        PUSH, __const_59\n        PUSH, ___SetPractice_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SetPractice_intnl_3\n        PUSH, ___SetPractice_intnl_4\n        COPY\n       
     PUSH, ___SetPractice_intnl_4\n        PUSH, ___SetPractice___inl35____t1\n       
@@ -41405,9 +41405,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_56\n        PUSH, ___SetMatch___inl36__mode\n       
+    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_57\n        PUSH, ___SetMatch___inl36__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SetMatch_intnl_2\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -41429,7 +41429,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SetMatch___inl36__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SetMatch___inl36____t0\n        PUSH, __const_58\n        PUSH, ___SetMatch_intnl_3\n       
+    ___SetMatch___inl36____t0\n        PUSH, __const_59\n        PUSH, ___SetMatch_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SetMatch_intnl_3\n        PUSH, ___SetMatch_intnl_4\n        COPY\n       
     PUSH, ___SetMatch_intnl_4\n        PUSH, ___SetMatch___inl36____t1\n        COPY\n   
@@ -41629,7 +41629,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_2\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_2\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -41660,7 +41660,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl12____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___SwitchMode___inl12____t1\n        PUSH, __const_60\n        PUSH, ___SwitchMode_intnl_3\n       
+    ___SwitchMode___inl12____t1\n        PUSH, __const_61\n        PUSH, ___SwitchMode_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_3\n        PUSH, ___SwitchMode_intnl_4\n        COPY\n       
     PUSH, ___SwitchMode_intnl_4\n        PUSH, ___SwitchMode___inl12____t2\n       
@@ -41729,7 +41729,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_6\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_6\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -41772,7 +41772,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl12____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___SwitchMode___inl12____t4\n        PUSH, __const_62\n        PUSH, ___SwitchMode_intnl_7\n       
+    ___SwitchMode___inl12____t4\n        PUSH, __const_63\n        PUSH, ___SwitchMode_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_7\n        PUSH, ___SwitchMode_intnl_8\n        COPY\n       
     PUSH, ___SwitchMode_intnl_8\n        PUSH, ___SwitchMode___inl12____t5\n       
@@ -41924,9 +41924,9 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_56\n        PUSH, ___SwitchMode___inl37__mode\n       
+    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_57\n        PUSH, ___SwitchMode___inl37__mode\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_57\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___SwitchMode_intnl_11\n        PUSH, __const_58\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -41975,7 +41975,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___SwitchMode___inl37__mode\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___SwitchMode___inl37____t0\n        PUSH, __const_58\n        PUSH, ___SwitchMode_intnl_12\n       
+    ___SwitchMode___inl37____t0\n        PUSH, __const_59\n        PUSH, ___SwitchMode_intnl_12\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___SwitchMode_intnl_12\n        PUSH, ___SwitchMode_intnl_13\n        COPY\n       
     PUSH, ___SwitchMode_intnl_13\n        PUSH, ___SwitchMode___inl37____t1\n       
@@ -42279,11 +42279,11 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_64\n        PUSH, __const_63\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_65\n        PUSH, __const_64\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_65\n        PUSH, __const_12\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_66\n        PUSH, __const_12\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, ___Claim_intnl_2\n        PUSH, __const_66\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_2\n        PUSH, __const_67\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -42354,7 +42354,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_3\n        PUSH, __const_67\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_3\n        PUSH, __const_68\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -42385,7 +42385,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim___inl14____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___Claim___inl14____t1\n        PUSH, __const_68\n        PUSH, ___Claim_intnl_4\n       
+    ___Claim___inl14____t1\n        PUSH, __const_69\n        PUSH, ___Claim_intnl_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___Claim_intnl_4\n        PUSH, ___Claim_intnl_5\n        COPY\n       
     PUSH, ___Claim_intnl_5\n        PUSH, ___Claim___inl14____t2\n        COPY\n       
@@ -42445,7 +42445,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___Claim_intnl_6\n        PUSH, __const_69\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___Claim_intnl_6\n        PUSH, __const_70\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -42485,11 +42485,11 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, ___Claim___inl14____t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    ___Claim___inl14____t3\n        PUSH, __const_70\n        PUSH, ___Claim_intnl_7\n       
+    ___Claim___inl14____t3\n        PUSH, __const_71\n        PUSH, ___Claim_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___Claim_intnl_7\n        PUSH, ___Claim_intnl_8\n        COPY\n       
     PUSH, ___Claim_intnl_8\n        PUSH, ___Claim___inl14____t4\n        COPY\n       
-    PUSH, ___Claim___inl14____t4\n        PUSH, __const_55\n        PUSH, ___Claim_intnl_9\n       
+    PUSH, ___Claim___inl14____t4\n        PUSH, __const_56\n        PUSH, ___Claim_intnl_9\n       
     EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __const_15\n        PUSH, __const_52\n        PUSH, ___Claim_intnl_9\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
@@ -42743,7 +42743,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_2\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___UpdateMenuRoute_intnl_2\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -42780,7 +42780,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t2\n        PUSH, __const_60\n        PUSH, ___UpdateMenuRoute_intnl_3\n       
+    ___UpdateMenuRoute___inl15____t2\n        PUSH, __const_61\n        PUSH, ___UpdateMenuRoute_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_3\n        PUSH, ___UpdateMenuRoute_intnl_4\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_4\n        PUSH, ___UpdateMenuRoute___inl15____t3\n       
@@ -42858,7 +42858,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_6\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, ___UpdateMenuRoute_intnl_6\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -42907,7 +42907,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t4\n        PUSH, __const_62\n        PUSH, ___UpdateMenuRoute_intnl_7\n       
+    ___UpdateMenuRoute___inl15____t4\n        PUSH, __const_63\n        PUSH, ___UpdateMenuRoute_intnl_7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_7\n        PUSH, ___UpdateMenuRoute_intnl_8\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_8\n        PUSH, ___UpdateMenuRoute___inl15____t5\n       
@@ -43000,7 +43000,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, ___UpdateMenuRoute_intnl_10\n        PUSH, __const_71\n        EXTERN,
+    PUSH, ___UpdateMenuRoute_intnl_10\n        PUSH, __const_72\n        EXTERN,
     \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -43062,14 +43062,14 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, ___UpdateMenuRoute___inl15____t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
-    ___UpdateMenuRoute___inl15____t6\n        PUSH, __const_72\n        PUSH, ___UpdateMenuRoute_intnl_11\n       
+    ___UpdateMenuRoute___inl15____t6\n        PUSH, __const_73\n        PUSH, ___UpdateMenuRoute_intnl_11\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ___UpdateMenuRoute_intnl_11\n        PUSH, ___UpdateMenuRoute_intnl_12\n       
     COPY\n        PUSH, ___UpdateMenuRoute_intnl_12\n        PUSH, ___UpdateMenuRoute___inl15____t7\n       
     COPY\n        PUSH, ___UpdateMenuRoute___inl15____t7\n        JUMP_IF_FALSE,
-    ___UpdateMenuRoute_L10\n        PUSH, __const_73\n        PUSH, menuRouteKind\n       
+    ___UpdateMenuRoute_L10\n        PUSH, __const_74\n        PUSH, menuRouteKind\n       
     COPY\n        JUMP, ___UpdateMenuRoute_L11\n    ___UpdateMenuRoute_L10:\n       
-    PUSH, __const_74\n        PUSH, menuRouteKind\n        COPY\n    ___UpdateMenuRoute_L11:\n       
+    PUSH, __const_53\n        PUSH, menuRouteKind\n        COPY\n    ___UpdateMenuRoute_L11:\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -43621,7 +43621,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_1\n        PUSH, __const_59\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_1\n        PUSH, __const_60\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -44003,7 +44003,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t1\n        PUSH, __const_60\n        PUSH, __Refresh_intnl_2\n       
+    __Refresh___t1\n        PUSH, __const_61\n        PUSH, __Refresh_intnl_2\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_2\n        PUSH, __Refresh_intnl_3\n        COPY\n       
     PUSH, __Refresh_intnl_3\n        PUSH, __Refresh___t2\n        COPY\n       
@@ -44533,7 +44533,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_4\n        PUSH, __const_61\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_4\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -44924,7 +44924,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t4\n        PUSH, __const_62\n        PUSH, __Refresh_intnl_5\n       
+    __Refresh___t4\n        PUSH, __const_63\n        PUSH, __Refresh_intnl_5\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_5\n        PUSH, __Refresh_intnl_6\n        COPY\n       
     PUSH, __Refresh_intnl_6\n        PUSH, __Refresh___t5\n        COPY\n       
@@ -52809,7 +52809,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Refresh_intnl_34\n        PUSH, __const_71\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Refresh_intnl_34\n        PUSH, __const_72\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -53290,7 +53290,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __Refresh_known\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
-    __Refresh___t28\n        PUSH, __const_72\n        PUSH, __Refresh_intnl_35\n       
+    __Refresh___t28\n        PUSH, __const_73\n        PUSH, __Refresh_intnl_35\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __Refresh_intnl_35\n        PUSH, __Refresh_intnl_36\n        COPY\n       
     PUSH, __Refresh_intnl_36\n        PUSH, __Refresh___t29\n        COPY\n       

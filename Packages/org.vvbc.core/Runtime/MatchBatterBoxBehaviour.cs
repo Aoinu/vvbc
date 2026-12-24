@@ -143,6 +143,9 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
     private bool _registered;
     private bool _evtOn;
 
+    // The displayed MatchState (MatchControllerBehaviour.CopyEffectiveState).
+    private readonly int[] _state = new int[MatchRules.Length];
+
 #if VVBC_PROFILING
     void Start()
     {
@@ -191,11 +194,12 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
     public int GetZoneStatus() { return _zone; }
     public bool IsBatBlocked() { return _blocked; }
 
-    // Reads the state into fields; no side effects here.
+    // Reads the state into fields; no side effects here. The match state is read whole: each call into another
+    // Behaviour here saves this method's locals.
     private void Evaluate()
     {
         _occupant = strikeZone != null ? strikeZone.occupantPlayerId : -1;
-        if (match == null || !match.IsMatchReady())
+        if (match == null || !match.adjReady)
         {
             // Not known yet: show nothing and leave the bats as they are.
             _matchOn = false;
@@ -203,22 +207,22 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
             _zone = BatterBoxRules.ZoneNone;
             return;
         }
-        _matchOn = BatterBoxRules.MatchOn(true, match.IsMatchMode(), match.GetPhase() == MatchRules.PhaseInProgress, match.IsPracticeActive());
-        bool live = match.IsLive();
-        int playId = match.GetPlayId();
-        int offense = match.GetOffenseTeam();
+        match.CopyEffectiveState(_state);
+        _matchOn = BatterBoxRules.MatchOn(true, _state[MatchRules.FieldMode] == MatchRules.FieldMatch,
+            _state[MatchRules.Phase] == MatchRules.PhaseInProgress, match.adjPractice);
         // The batter the box expects stays the one who hit while the next batter is still a
         // runner of that batted ball (a short order).
         int paBatter = match.GetShownBatterId();
-        int cursor = RosterRules.ValidTeam(offense) ? match.GetCursor(offense) : 0;
+        int offense = MatchRules.OffenseTeam(_state);
         bool rosterReady = roster != null && roster.IsRosterReady();
-        int next = rosterReady && RosterRules.ValidTeam(offense) ? roster.GetPlayerAtOrder(offense, cursor + RosterRules.FirstOrder) : 0;
+        int next = rosterReady && RosterRules.ValidTeam(offense) ? roster.GetPlayerAtOrder(offense, _state[MatchRules.Cursor + offense] + RosterRules.FirstOrder) : 0;
         _expected = BatterBoxRules.ExpectedBatter(paBatter, next);
         // While the roster is not known the occupant counts as registered: no warning on a guess.
         _occupantTeam = rosterReady && _occupant > 0 ? roster.GetTeamOfPlayer(_occupant) : 0;
         _wrong = BatterBoxRules.WrongBatter(_matchOn, _occupant, _occupantTeam, _expected);
-        bool lockHeld = roster != null && playId > 0 && roster.GetLockPlayId() == playId;
-        _zone = BatterBoxRules.ZoneStatus(_matchOn, live, lockHeld);
+        // During a match the context is the official play.
+        bool lockHeld = _matchOn && roster != null && match.adjPlayId > 0 && roster.GetLockPlayId() == match.adjPlayId;
+        _zone = BatterBoxRules.ZoneStatus(_matchOn, match.adjLive, lockHeld);
         if (_matchOn && !rosterReady) return;
         VRCPlayerApi local = Networking.LocalPlayer;
         int localId = Utilities.IsValid(local) ? local.playerId : 0;

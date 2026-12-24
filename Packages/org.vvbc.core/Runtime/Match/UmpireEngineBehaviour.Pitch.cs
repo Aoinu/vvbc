@@ -153,8 +153,10 @@ public partial class UmpireEngineBehaviour
         _snapWanted = true;
         // A new Owner's engine that starts in the middle of this play missed what was handed back.
         _logIncomplete = playId == _logResetPlayId;
-        // The field's zones and poles are read again for every play.
+        // The field's zones, poles and frame and the roster snapshot are read again for every play.
         _zonesLoaded = false;
+        _frameLoaded = false;
+        _rosterLoaded = false;
         ResetPitchTracking();
     }
 
@@ -175,11 +177,8 @@ public partial class UmpireEngineBehaviour
         _seqNext = _seq + 1;
         int settled = PlayEvents.Watermark(_p, _source);
         if (_seqNext <= settled) _seqNext = settled + 1;
-        for (int i = 0; i < _evCount; i++)
-        {
-            _evNeeded[i] = false;
-            _evDecidedBefore[i] = _evDecided[i];
-        }
+        System.Array.Clear(_evNeeded, 0, _evCount);
+        System.Array.Copy(_evDecided, _evDecidedBefore, _evCount);
         DecidePitch();
         DecideRunners();
         DecideThirdOut();

@@ -669,6 +669,13 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     }
     public double GetLogTime(int entry) { return entry >= 0 && entry < GetLogCount() ? _logTimes[LogIndex(entry)] : 0.0; }
     public Vector3 GetLogPosition(int entry) { return entry >= 0 && entry < GetLogCount() ? _logPositions[LogIndex(entry)] : Vector3.zero; }
+    // Every field of an entry in one call (LogStride ints). False when there is no such entry.
+    public bool CopyLogEntry(int entry, int[] fields)
+    {
+        if (entry < 0 || entry >= GetLogCount()) return false;
+        System.Array.Copy(_log, LogIndex(entry) * LogStride, fields, 0, LogStride);
+        return true;
+    }
     private int LogIndex(int entry) { return (_logNext - 1 - entry + MaxLog * 2) % MaxLog; }
 
     public int GetResultCount(int result)
@@ -688,7 +695,7 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public int GetInvalidReceivedCount() { return _invalidReceived; }
     public int GetCollectorCount() { return _collectorCount; }
     // The source player of a registered collector (0 for an empty slot).
-    public int GetCollectorSourceId(int i) { return i >= 0 && i < _collectorCount && _collectors[i] != null ? _collectors[i].GetSourceId() : 0; }
+    public int GetCollectorSourceId(int i) { return i >= 0 && i < _collectorCount && _collectors[i] != null ? _collectors[i].sourceId : 0; }
 
     // The current base contact bits a player's collector publishes (the highlight state), -1 when
     // no collector of that player is registered here. The umpire engine starts a player's contact
@@ -697,8 +704,34 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     {
         if (playerId <= 0) return -1;
         for (int i = 0; i < _collectorCount; i++)
-            if (_collectors[i] != null && _collectors[i].GetSourceId() == playerId) return _collectors[i].GetTouchMask();
+            if (_collectors[i] != null && _collectors[i].sourceId == playerId) return _collectors[i].touchMask;
         return -1;
+    }
+
+    // GetPlayerTouchMask of the first count players in one call, each collector read once (the umpire engine, every
+    // pass). everyone: every other player with a collector is added after them while the tables have room (practice
+    // has no roster: anyone may field). Returns the number of players in the tables.
+    public int CopyTouchMasks(int[] players, int[] masks, int count, bool everyone)
+    {
+        for (int i = 0; i < count; i++) masks[i] = -1;
+        for (int c = 0; c < _collectorCount; c++)
+        {
+            PlayerEventCollectorBehaviour collector = _collectors[c];
+            if (collector == null) continue;
+            int id = collector.sourceId;
+            if (id <= 0) continue;
+            int at = System.Array.IndexOf(players, id);
+            if (at < 0 || at >= count)      // behind the count: left from an earlier call
+            {
+                if (!everyone || count >= players.Length) continue;
+                at = count++;
+                players[at] = id;
+                masks[at] = -1;
+            }
+            // The first collector of a player counts, as for GetPlayerTouchMask.
+            if (masks[at] < 0) masks[at] = collector.touchMask;
+        }
+        return count;
     }
     public int GetInboxDroppedWithoutConsumerCount() { return _inboxDropped; }
     public int GetInboxExpiredCount() { return _inboxExpired; }
@@ -715,6 +748,16 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     }
     public double GetInboxTime(int index) { return index >= 0 && index < _inboxCount ? _inboxTimes[index] : 0.0; }
     public Vector3 GetInboxPosition(int index) { return index >= 0 && index < _inboxCount ? _inboxPositions[index] : Vector3.zero; }
+    // The whole inbox in one call (InboxStride fields and the time of each entry, oldest first), into tables of
+    // MaxInbox entries. Returns the count (the umpire engine, every pass).
+    public int CopyInbox(int[] fields, double[] times)
+    {
+        int count = _inboxCount;
+        if (count <= 0) return 0;
+        System.Array.Copy(_inbox, fields, count * InboxStride);
+        System.Array.Copy(_inboxTimes, times, count);
+        return count;
+    }
     public bool HasConsumer() { return _consumer != null; }
 
     // The consumer (on every client; it acts on the Owner) attaches itself; null detaches. While
@@ -832,13 +875,13 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
     public PlayerEventCollectorBehaviour FindCollector(int playerId)
     {
         for (int i = 0; i < _collectorCount; i++)
-            if (_collectors[i] != null && _collectors[i].GetSourceId() == playerId) return _collectors[i];
+            if (_collectors[i] != null && _collectors[i].sourceId == playerId) return _collectors[i];
         return null;
     }
 
     public void _TellPitchWatcher()
     {
-        if (arrivedCollector.GetSourceId() == pitchResultSource) pitchResultListener.SendCustomEvent("_OnBatterEventsArrived");
+        if (arrivedCollector.sourceId == pitchResultSource) pitchResultListener.SendCustomEvent("_OnBatterEventsArrived");
     }
 
     // A collector's events changed here (its owner recorded or resent, or they arrived).
@@ -853,17 +896,19 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         if (!IsAuthority()) return;
         if (!PrepareContext())
         {
-            _scanPending = true;
+            // Not ready: everything is read again when the controller is. Ready but not live: the next play has a
+            // new id, so its scan reads every collector anyway.
+            if (match == null || !match.adjReady) _scanPending = true;
             Count(PendingNotReady);
             return;
         }
-        ReadCollector(collector);
+        ReadCollector(collector, Networking.GetServerTimeInSeconds());
         Flush();
     }
 
-    // Recovery: everything every collector holds is read again (Owner change, end of the
-    // controller's recovery, a new play). A copy already settled is a duplicate.
-    private void ScanAll()
+    // Recovery: everything every collector holds is read again at once (Owner change, end of the
+    // controller's recovery). A copy already settled is a duplicate.
+    private void ScanAll(double serverNow)
     {
         if (!IsAuthority()) return;
         if (!PrepareContext())
@@ -873,7 +918,80 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         }
         _scanPending = false;
         _scanCount++;
-        for (int i = 0; i < _collectorCount; i++) if (_collectors[i] != null) ReadCollector(_collectors[i]);
+        // The live play's own scan, if one is on its way, has nothing left to read.
+        _newPlayScanId = _ctxPlayId;
+        _newPlayScanWanted = false;
+        for (int i = 0; i < _collectorCount; i++) if (_collectors[i] != null) ReadCollector(_collectors[i], serverNow);
+        Flush();
+    }
+
+    // ---- A new play ----
+    //
+    // Every collector is read once for a new play too, but not in the frame it goes live: that frame already carries
+    // the start itself and the rules' listeners, and the next ones the displays (issue #71). The table is the new
+    // play's from the start on (BeginPlay); only the reading comes later, and nothing waits for it: an event of the
+    // play is read as soon as its collector changes here (CollectorChanged), and the play id an event carries is
+    // handed out here, on the Owner. The scan only takes up what a collector already held for the play. It starts
+    // NewPlayScanDelayFrames after the start and reads NewPlayScanPerFrame collectors a frame; a newer play or a
+    // recovery scan takes its place.
+    public const int NewPlayScanDelayFrames = 6;
+    public const int NewPlayScanPerFrame = 2;
+    private int _newPlayScanId;         // the play the scan is, or was, for
+    private bool _newPlayScanWanted;    // it still has collectors to read
+    private bool _newPlayScanQueued;    // a frame of it is on its way
+    private int _newPlayScanNext;
+
+    private void QueueNewPlayScan(int playId)
+    {
+        if (playId == _newPlayScanId) return;
+        _newPlayScanId = playId;
+        _newPlayScanWanted = true;
+        _newPlayScanNext = 0;
+        if (_newPlayScanQueued) return;
+        _newPlayScanQueued = true;
+        SendCustomEventDelayedFrames(nameof(_ScanNewPlay), NewPlayScanDelayFrames);
+    }
+
+#if VVBC_PROFILING
+    public void _ScanNewPlay()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_ScanNewPlay();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_ScanNewPlay()
+#else
+    public void _ScanNewPlay()
+#endif
+    {
+        _newPlayScanQueued = false;
+        if (!_newPlayScanWanted) return;
+        ScanNewPlayAt(Networking.GetServerTimeInSeconds());
+        if (!_newPlayScanWanted || _newPlayScanQueued) return;
+        _newPlayScanQueued = true;
+        SendCustomEventDelayedFrames(nameof(_ScanNewPlay), 1);
+    }
+
+    // One frame of the scan: the next collectors, NewPlayScanPerFrame of them.
+    private void ScanNewPlayAt(double serverNow)
+    {
+        // Ownership moved on, or the play is over: a new Owner reads everything, the next play has its own scan.
+        if (!IsAuthority() || !PrepareContext() || _ctxPlayId != _newPlayScanId)
+        {
+            _newPlayScanWanted = false;
+            return;
+        }
+        if (_newPlayScanNext == 0) _scanCount++;
+        int next = _newPlayScanNext;
+        for (int read = 0; read < NewPlayScanPerFrame && next < _collectorCount; next++)
+        {
+            if (_collectors[next] == null) continue;
+            ReadCollector(_collectors[next], serverNow);
+            read++;
+        }
+        _newPlayScanNext = next;
+        _newPlayScanWanted = next < _collectorCount;
+        // The listeners told here may start another play, whose scan then takes over.
         Flush();
     }
 
@@ -890,12 +1008,21 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
 #endif
     {
         if (match == null || !IsAuthority()) return;
-        if (!match.IsMatchReady() || !match.AdjLive())
+        if (!match.adjReady)
         {
-            if (!match.IsMatchReady()) _scanPending = true;
+            _scanPending = true;
             return;
         }
-        if (match.AdjPlayId() != _ackPlayId || _scanPending) ScanAll();
+        if (!match.adjLive) return;
+        if (_scanPending)
+        {
+            ScanAll(Networking.GetServerTimeInSeconds());
+            return;
+        }
+        // The table changes with the play, not with the scan: a send still due from the play before must not go out
+        // with the live start.
+        BeginPlay(match.adjPlayId);
+        QueueNewPlayScan(match.adjPlayId);
     }
 
 #if VVBC_PROFILING
@@ -928,26 +1055,23 @@ public partial class MatchEventReceiverBehaviour : TsukimiBehaviour
         return Networking.IsOwner(gameObject) && (match == null || Networking.IsOwner(match.gameObject));
     }
 
-    private void ReadCollector(PlayerEventCollectorBehaviour collector)
+    private void ReadCollector(PlayerEventCollectorBehaviour collector, double serverNow)
     {
         _readCount++;
         VRCPlayerApi owner = Networking.GetOwner(collector.gameObject);
         int ownerId = Utilities.IsValid(owner) ? owner.playerId : 0;
-        ProcessRecords(collector.GetSourceId(), ownerId, collector.GetRecords(), collector.GetRecordTimes(), collector.GetRecordPositions(), Networking.GetServerTimeInSeconds());
+        ProcessRecords(collector.sourceId, ownerId, collector.GetRecords(), collector.GetRecordTimes(), collector.GetRecordPositions(), serverNow);
     }
 
     // The controller's live play, roster snapshot, runners and the ball's confirmed hold.
     private bool PrepareContext()
     {
-        if (match == null || !match.IsMatchReady() || !match.AdjLive()) return false;
-        _ctxPlayId = match.AdjPlayId();
-        _ctxPlayStart = match.AdjPlayStartServerTime();
-        _ctxDefense = match.AdjDefenseTeam();
-        _ctxBatter = match.AdjBatterId();
-        _ctxPractice = match.IsPracticeActive();
-        for (int i = 0; i < RosterRules.RoleTableLength; i++) _ctxRoles[i] = match.AdjSnapshotRolePlayer(i);
-        for (int s = 0; s < RunnerRules.SlotCount; s++)
-            _ctxRunners[s] = match.AdjRunnerStatus(s) == RunnerRules.StatusActive ? match.AdjRunnerPlayer(s) : 0;
+        if (match == null || !match.ReadPlayContext(_ctxRoles, _ctxRunners)) return false;
+        _ctxPlayId = match.adjPlayId;
+        _ctxPlayStart = match.adjPlayStart;
+        _ctxDefense = match.adjDefense;
+        _ctxBatter = match.adjBatter;
+        _ctxPractice = match.adjPractice;
         LoadHoldHistory();
         BeginPlay(_ctxPlayId);
         return true;
