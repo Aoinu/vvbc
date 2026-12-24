@@ -14,9 +14,9 @@ using Object = UnityEngine.Object;
 namespace VVBC.Editor
 {
     // Builds the content of the VVBC Main Menu (docs/development/menu.md, "Unified menu"): the
-    // category column (Match, Practice, Player, Perks, Pitch, Config), the sub tabs and the pages
+    // category column (Match, Practice, Player, Perks, Pitch, Config, Debug), the sub tabs and the pages
     // (Umpire, Roster; Practice Settings, Batting Pitcher, Knock; Fielding (Pitcher, Throwing, Glove,
-    // Feedback), Batting; the five perk categories; Pitch Repertoire; Ball), all made of
+    // Feedback), Batting; the five perk categories; Pitch Repertoire; Ball; FPS), all made of
     // black.kit.vrcui parts (nested prefab instances, never copied), plus the Behaviours that draw
     // them, on an always-active Logic object, and the field-mode overlays.
     //
@@ -83,6 +83,7 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("PerkRulesPageBehaviour", PerkFolder);
             foreach (var name in BallPrograms) UmpireConsoleBuilder.EnsureProgram(name, BallFolder);
             BattingResultPanelBuilder.CreatePrograms();
+            PlayerFpsBuilder.CreatePrograms();
         }
 
         private static readonly string[] BallPrograms =
@@ -155,6 +156,9 @@ namespace VVBC.Editor
             var perkRules = Logic("PerkRules", "PerkRulesPageBehaviour", PerkFolder);
             var repertoire = Logic("PitchRepertoire", "PitchRepertoirePageBehaviour", PerkFolder);
 
+            // Debug / FPS (docs/development/fps-page.md).
+            var fps = Logic("Fps", "FpsPageBehaviour", PlayerFpsBuilder.ProfilingFolder);
+
             // Category column (left) and content host (right).
             var categories = Area(screen, "CategoryNavigation", 0f, HeaderH, CategoryW, H - HeaderH);
             Part("Atoms/Panels/Panel", categories, "Background", 0f, 0f, CategoryW, H - HeaderH).GetComponent<Image>().raycastTarget = false;
@@ -166,20 +170,21 @@ namespace VVBC.Editor
             Part("Atoms/Panels/PanelWithBorder", pageHost, "Background", 0f, 0f, ContentW, PageH).GetComponent<Image>().raycastTarget = false;
 
             const int pageCount = VVBC.Menu.UnifiedMenuNavigationBehaviour.PageCount;
-            var categoryToggles = new Toggle[6];
-            var tabBars = new GameObject[6];
+            var categoryToggles = new Toggle[VVBC.Menu.UnifiedMenuNavigationBehaviour.CategoryCount];
+            var tabBars = new GameObject[VVBC.Menu.UnifiedMenuNavigationBehaviour.CategoryCount];
             var pageToggles = new Toggle[pageCount];
             var pages = new GameObject[pageCount];
             var views = new UdonBehaviour[pageCount];
-            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3, Perks 4, Pitch 5).
-            int[] categoryIds = { 0, 2, 1, 4, 5, 3 };
-            string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Pitch", "Config" };
+            // Shown in this order; the ids are UnifiedMenuNavigationBehaviour's (Match 0, Player 1, Practice 2, Config 3, Perks 4, Pitch 5, Debug 6).
+            int[] categoryIds = { 0, 2, 1, 4, 5, 3, VVBC.Menu.UnifiedMenuNavigationBehaviour.CategoryDebug };
+            string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Pitch", "Config", "Debug" };
             string[][] pageNames = { new[] { "Umpire", "Roster", "Perk Rules" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting", "Glove" },
-                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove", "Sound" } };
+                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove", "Sound" }, new[] { "FPS" } };
             int[][] pageIds = { new[] { 0, 1, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules }, new[] { 4, 5, 6 }, new[] { 2, 3, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveStyle },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkBuild, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerks, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkPlayers },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire },
-                new[] { 7, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound } };
+                new[] { 7, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound },
+                new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
                 int c = categoryIds[slot];
@@ -223,7 +228,8 @@ namespace VVBC.Editor
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay] = gloveDisplay;
             pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound] = BuildSoundPage(pageHost, sound);
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound] = sound;
-            // Ids 11-12 are unused (perk-build.md 6.0): no page.
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps] = BuildFpsPage(pageHost, fps);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps] = fps;
             for (int p = 1; p < pageCount; p++) if (pages[p] != null) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = batting;
             views[4] = fieldMode; views[5] = equipment; views[6] = knockPanel; views[7] = visibility;
@@ -2047,6 +2053,84 @@ namespace VVBC.Editor
             Set(sound, "ambientText", ambientText);
             Set(sound, "reactionsText", reactionsText);
             Set(sound, "organText", organText);
+            return page.gameObject;
+        }
+
+        // Debug / FPS (docs/development/fps-page.md): this client's graph (a shader over a Custom Render
+        // Texture) above every player's row, in the same number of rows as the Players tab's cards.
+        private static GameObject BuildFpsPage(RectTransform host, UdonBehaviour view)
+        {
+            var page = Page(host, "FpsPage");
+            const float graphPanelH = 316f, graphX = 92f, graphY = 60f, graphH = 210f;
+            Part("Atoms/Panels/PanelWithBorder", page, "GraphPanel", 0f, 0f, InnerW, graphPanelH).GetComponent<Image>().raycastTarget = false;
+            Label(page, "GraphTitle", 24f, 8f, 700f, 44f, "YOUR FPS", FontNormal, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var history = PlayerFpsBuilder.History();
+            float seconds = history.material.GetFloat("_Seconds"), top = history.material.GetFloat("_MaxFps");
+            float graphW = InnerW - graphX - 24f;
+            var graphRect = Area(page, "Graph", graphX, graphY, graphW, graphH);
+            var graph = graphRect.gameObject.AddComponent<RawImage>();
+            graph.texture = history;
+            graph.material = PlayerFpsBuilder.GraphMaterial();
+            graph.color = new Color(0.45f, 0.9f, 0.6f, 1f);
+            graph.raycastTarget = false;
+            int gridRows = Mathf.RoundToInt(graph.material.GetFloat("_GridLines"));
+            for (int i = 0; i <= gridRows; i++)
+                Label(page, "Rate" + i, 16f, graphY + graphH * (1f - i / (float)gridRows) - 13f, graphX - 28f, 26f,
+                    Mathf.RoundToInt(top * i / gridRows).ToString(), FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineRight;
+            Label(page, "Oldest", graphX, graphY + graphH + 10f, 300f, 28f, seconds + " s ago", FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
+            Label(page, "Newest", graphX + graphW - 300f, graphY + graphH + 10f, 300f, 28f, "Now", FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineRight;
+
+            // Columns: name, platform, average, lowest, bar.
+            const float headY = graphPanelH + 12f, headH = 40f, rowH = 56f, rowGap = 4f, pitch = rowH + rowGap;
+            const float nameX = 24f, nameW = 680f, platformX = 720f, platformW = 210f, averageX = 940f, lowestX = 1060f, rateW = 100f, barX = 1200f;
+            var header = Label(page, "Header", nameX, headY, nameW, headH, "", FontNormal, MutedText);
+            header.alignment = TextAlignmentOptions.MidlineLeft;
+            Label(page, "PlatformHeading", platformX, headY, platformW, headH, "PLATFORM", FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineLeft;
+            Label(page, "AverageHeading", averageX, headY, rateW, headH, "AVERAGE", FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineRight;
+            Label(page, "LowestHeading", lowestX, headY, rateW, headH, "LOWEST", FontSmall, MutedText).alignment = TextAlignmentOptions.MidlineRight;
+            const float listY = headY + headH + 4f;
+            var content = ScrollArea(page, "Players", 0f, listY, InnerW, InnerH - listY, PlayerCardCount * pitch, out _);
+            float rowW = InnerW - ScrollbarGap - ScrollbarW, barW = rowW - barX - 24f;
+            var rows = new GameObject[PlayerCardCount];
+            var names = new TextMeshProUGUI[PlayerCardCount];
+            var platforms = new TextMeshProUGUI[PlayerCardCount];
+            var averages = new TextMeshProUGUI[PlayerCardCount];
+            var lowests = new TextMeshProUGUI[PlayerCardCount];
+            var bars = new Image[PlayerCardCount];
+            for (int r = 0; r < PlayerCardCount; r++)
+            {
+                var row = Area(content, "Player" + (r + 1), 0f, r * pitch, rowW, rowH);
+                var back = row.gameObject.AddComponent<Image>();
+                back.color = new Color(1f, 1f, 1f, 0.05f);
+                back.raycastTarget = false;
+                // The full row height: the fallback fonts that draw Japanese names have taller lines.
+                names[r] = Label(row, "Name", nameX, 0f, nameW, rowH, "", FontNormal, TextColor);
+                names[r].alignment = TextAlignmentOptions.MidlineLeft;
+                platforms[r] = Label(row, "Platform", platformX, 0f, platformW, rowH, "", FontNormal, MutedText);
+                platforms[r].alignment = TextAlignmentOptions.MidlineLeft;
+                averages[r] = Label(row, "Average", averageX, 0f, rateW, rowH, "", FontNormal, TextColor);
+                averages[r].alignment = TextAlignmentOptions.MidlineRight;
+                lowests[r] = Label(row, "Lowest", lowestX, 0f, rateW, rowH, "", FontNormal, TextColor);
+                lowests[r].alignment = TextAlignmentOptions.MidlineRight;
+                var bar = Area(row, "Bar", barX, 18f, 0f, rowH - 36f);
+                // Grows to the right from its left edge.
+                bar.pivot = new Vector2(0f, 0.5f);
+                bars[r] = bar.gameObject.AddComponent<Image>();
+                bars[r].raycastTarget = false;
+                rows[r] = row.gameObject;
+                row.gameObject.SetActive(false);
+            }
+
+            Set(view, "rows", rows);
+            Set(view, "rowNames", names);
+            Set(view, "rowPlatforms", platforms);
+            Set(view, "rowAverages", averages);
+            Set(view, "rowLowests", lowests);
+            Set(view, "rowBars", bars);
+            Set(view, "barWidth", barW);
+            Set(view, "headerText", header);
+            Set(view, "listContent", content);
+            Set(view, "rowPitch", pitch);
             return page.gameObject;
         }
 
