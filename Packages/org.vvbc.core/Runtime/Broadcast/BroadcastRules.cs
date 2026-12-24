@@ -36,6 +36,23 @@ public static class BroadcastRules
 
     public static int CameraOfShot(int shot) { return shot >= 0 && shot < ShotCameras.Length ? ShotCameras[shot] : 0; }
 
+    // What the graphics show with a shot (docs/development/broadcast-camera.md#graphics): nothing in
+    // a close-up, the pitches of the plate appearance on the center camera, the score bug alone on
+    // the others, folded while a play runs.
+    public const int ViewCloseUp = 0;
+    public const int ViewPitch = 1;
+    public const int ViewPlay = 2;
+    public const int ViewOther = 3;
+
+    // The view of each shot between plays, in the order of ShotCameras.
+    private static readonly int[] ShotViews = { 1, 3, 3, 3, 0, 1, 0, 0, 3, 3, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0 };
+
+    public static int GraphicsView(int shot, bool play)
+    {
+        int view = shot >= 0 && shot < ShotViews.Length ? ShotViews[shot] : ViewOther;
+        return play && view != ViewCloseUp ? ViewPlay : view;
+    }
+
     // A stored value outside the three settings falls back to the default.
     public static int ClampResolution(int resolution)
     {
@@ -198,7 +215,130 @@ public static class BroadcastRules
         return head.Length > 0 ? head + "   " + name : name;
     }
 
-    public static string PitchCountText(int count) { return count >= 0 ? "P " + count : ""; }
+    // Advances of ' '..'~' in BarlowSemiCondensed-Bold per unit of font size (InningScoreboardBehaviour's table).
+    private static readonly float[] Advances =
+    {
+        0.2f, 0.31094f, 0.35208f, 0.65104f, 0.50799f, 0.79497f, 0.65399f, 0.16892f, 0.32899f, 0.32899f, 0.38003f, 0.46198f, 0.23802f, 0.36997f, 0.24705f, 0.44392f,
+        0.51094f, 0.31892f, 0.49896f, 0.48698f, 0.54392f, 0.48802f, 0.48802f, 0.45104f, 0.48993f, 0.48194f, 0.31892f, 0.27396f, 0.46198f, 0.46198f, 0.46198f, 0.47899f,
+        0.78594f, 0.57708f, 0.54497f, 0.53594f, 0.54705f, 0.51094f, 0.48993f, 0.53993f, 0.55399f, 0.24601f, 0.51806f, 0.55799f, 0.49896f, 0.63108f, 0.58993f, 0.54705f,
+        0.53108f, 0.52708f, 0.54306f, 0.51997f, 0.52604f, 0.55399f, 0.55503f, 0.78299f, 0.55295f, 0.54601f, 0.48507f, 0.38108f, 0.44392f, 0.38108f, 0.44792f, 0.47205f,
+        0.22604f, 0.48698f, 0.50503f, 0.48594f, 0.50503f, 0.49201f, 0.34201f, 0.49792f, 0.49705f, 0.23698f, 0.23507f, 0.49097f, 0.22708f, 0.75503f, 0.49705f, 0.50295f,
+        0.50799f, 0.50799f, 0.35399f, 0.45694f, 0.33507f, 0.49601f, 0.47795f, 0.69792f, 0.48802f, 0.46406f, 0.41597f, 0.36007f, 0.19392f, 0.36007f, 0.51198f
+    };
 
-    public static string SpeedText(int kmh) { return kmh > 0 ? kmh + " km/h" : ""; }
+    // The width of a line per unit of font size: other characters come from the fallback font, a
+    // full em wide (half-width katakana: half). Udon cannot measure TextMeshPro.
+    public static float TextWidth(string text)
+    {
+        if (text == null) return 0f;
+        float width = 0f;
+        for (int i = 0; i < text.Length; i++)
+        {
+            int c = text[i];
+            width += c >= 32 && c < 127 ? Advances[c - 32] : c >= 0xFF61 && c <= 0xFF9F ? 0.5f : 1f;
+        }
+        return width;
+    }
+
+    // A line that needs more than its box is condensed, down to NarrowestText of its width ...
+    public const float NarrowestText = 0.62f;
+
+    public static float FitScale(float needed, float box)
+    {
+        return needed <= box ? 1f : Mathf.Max(NarrowestText, box / needed);
+    }
+
+    // ... and made smaller by this factor when that is not enough.
+    public static float FitSize(float needed, float box)
+    {
+        return needed * NarrowestText <= box ? 1f : box / (needed * NarrowestText);
+    }
+
+    // Digits of one width, so that numbers in a column stand under each other.
+    public static string Digits(int number) { return "<mspace=0.521em>" + number + "</mspace>"; }
+
+    // ---- Pitch panel (docs/development/broadcast-camera.md#pitch-panel) ----
+    // Pitch types are numbered as in PitchType (Gameplay/), UnknownPitch = not recognised. Positions
+    // are design pixels in the zone's plate, from its top left, y down.
+
+    public const int UnknownPitch = -1;
+    public const int PitchTypes = 10;
+    private const int Sweeper = 5;
+    private const float ZonePlateWidth = 240f;
+    private const float ZoneLeft = 57f, ZoneTop = 34f, ZoneWidth = 126f, ZoneHeight = 162f;
+    private const float MarkMargin = 6f;
+    public const int TrailDots = 9;
+
+    // How far to the right a type's tip points (the way a right-hander's pitch breaks, seen from the
+    // center camera), 0 = round or straight down; the last entry is the unknown type.
+    private static readonly float[] TipSides = { 0f, 1f, 0.7071f, -1f, -1f, -1f, -0.7071f, 0f, 0.7071f, 0f, 0f };
+
+    public static int PitchIndex(int type) { return type >= 0 && type < PitchTypes ? type : PitchTypes; }
+
+    public static string PitchName(int type)
+    {
+        switch (type)
+        {
+            case 0: return "4-SEAM";
+            case 1: return "2-SEAM";
+            case 2: return "SINKER";
+            case 3: return "CUTTER";
+            case 4: return "SLIDER";
+            case 5: return "SWEEPER";
+            case 6: return "CURVE";
+            case 7: return "SPLIT";
+            case 8: return "CHANGE";
+            case 9: return "KNUCKLE";
+        }
+        return "";
+    }
+
+    // The number on a yellow or light grey mark is dark.
+    public static bool DarkNumber(int type) { return type == 1 || type == 2 || type == 3 || type == 9; }
+
+    public static float TipSide(int type, bool leftHanded)
+    {
+        float side = TipSides[PitchIndex(type)];
+        return leftHanded ? -side : side;
+    }
+
+    // A type with a round mark: its path keeps to the line from the hand.
+    private static bool Straight(int type) { return type < 0 || type == 0 || type >= 9; }
+
+    // Where a pitch passed the zone as the center camera sees it: 0..1 from the zone's left to its
+    // right edge and from its top down. `right` is the zone's right for the catcher, so the camera's left.
+    public static Vector2 ZoneSpot(Vector3 point, Vector3 origin, Vector3 right, float width, float bottom, float top)
+    {
+        if (width <= 0f || top <= bottom) return new Vector2(0.5f, 0.5f);
+        return new Vector2(0.5f - Vector3.Dot(point - origin, right) / width, (top - (point.y - origin.y)) / (top - bottom));
+    }
+
+    // A pitch far off the zone is drawn nearer to it, the whole mark (its circle `size` wide) on the plate.
+    public static Vector2 MarkPosition(Vector2 spot, int type, bool leftHanded, float size)
+    {
+        float radius = size * 0.5f;
+        float tip = TipSide(type, leftHanded) * radius * (type == Sweeper ? 1.95f : 1.6f);
+        float x = Mathf.Max(MarkMargin + Mathf.Max(radius, -tip), ZoneLeft + ZoneWidth * Nearer(spot.x, 0.8f));
+        float y = Mathf.Max(MarkMargin + radius, ZoneTop + ZoneHeight * Nearer(spot.y, 0.55f));
+        return new Vector2(Mathf.Min(ZonePlateWidth - MarkMargin - Mathf.Max(radius, tip), x), Mathf.Min(ZoneTop + ZoneHeight + 32f, y));
+    }
+
+    private static float Nearer(float value, float factor)
+    {
+        return value < 0f ? value * factor : value > 1f ? 1f + (value - 1f) * factor : value;
+    }
+
+    // Dot `i` of the newest pitch's path: from the pitcher's hand to the mark, bent as the type breaks.
+    public static Vector2 TrailPoint(int i, Vector2 mark, int type, bool leftHanded)
+    {
+        float hand = leftHanded ? -1f : 1f;
+        bool straight = Straight(type);
+        float alongX = straight ? -0.25f * hand : TipSide(type, leftHanded) * 0.62f;
+        float alongY = straight ? 0.97f : 0.78f;
+        float q = i / (TrailDots + 1f);
+        float a = (1f - q) * (1f - q), b = 2f * q * (1f - q), c = q * q;
+        float controlX = Mathf.Clamp(mark.x - alongX * 92f, 14f, ZonePlateWidth - 14f);
+        return new Vector2(a * (120f + 74f * hand) + b * controlX + c * mark.x,
+            a * Mathf.Min(12f, mark.y - 74f) + b * (mark.y - alongY * 92f) + c * mark.y);
+    }
 }

@@ -27,6 +27,7 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 | F6 | ローカル設定が他のクライアントに漏れないこと |
 | F7 | AI 野手（[AI fielders](ai-fielders.md)） |
 | F8 | プレイヤーと AI 野手が混在する試合（[AI fielders, Phase 2](ai-fielders.md#phase-2-tags-relays-back-ups-2026-12-11)） |
+| F9 | 中継の投球データ（[Pitch panel](broadcast-camera.md#pitch-panel)） |
 
 同期の観点は優先度順に S1 クライアント間の一致、S2 遅延 100〜500 ms（300 ± 200 ms、欠落なし）、同時操作、途中参加と所有者の退出、欠落とする。当面は S1 と S2 で正常系を網羅し、基本仕様の確認から少しずつ追加する。
 
@@ -65,6 +66,10 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 Recall する。どちらも、保持していた側のクライアントが Recall を受けた後に自分の操作を出さないこと（捕り直し、AI の送球）と、
 全クライアントが Recall した人の保持で揃い、2 秒間そのままであることを確認する。ClientSim Net は所有権の要求を
 失わないため、分裂そのものは再現しない（[ball owner split](ball-owner-split.md)）。
+
+#### F9 中継の投球データ（Broadcast）
+
+`F9_S1/S2_BroadcastPitches_AgreeOnEveryClient`（カテゴリ `Broadcast`、メニュー `VVBC/Simulation/Run Broadcast Tests`）：中継を動かす人は投手でも打者でもないことが多く、配球パネルの球種・球速・投げ腕・ストライクゾーン上の位置は各クライアントが自分の画面のボールから測る。打者（マスター）、投手、見ているだけの 3 人で、球種の違う手投げの投球 5 球（右投げ 3 種、左投げ、ワンバウンド）を投げ、`BroadcastPitchAdapter` の値が全クライアントで一致すること（位置の差はゾーンの幅・高さの 6 % 以内。バウンドした後に届いた投球だけは、そのクライアントで接地点から始まるため 30 % 以内かつゾーンより下）、投げた球種と投げ腕のとおりに判定され、位置が取れることを検査する。
 
 #### F7 AI 野手（AiFielders）
 
@@ -336,7 +341,7 @@ VRChat の Udon 送信の帯域上限（送信側 1 クライアントあたり�
 
 Library/VVBC/Simulation/Ballpark/run-*.json（Legacy は Legacy/）は Editor ランナーの最終判定を記録する。各ケースが実行中に最終検証を通過した場合に pass になる。各テスト名の JSON には確認時刻、期待値・観測値、通信量（`bandwidth`、[通信量](#通信量全-ballpark-ケース共通)）、クライアントごとの状態（Ballpark は BallparkTests.ClientView、Legacy は Ball 履歴、捕球者・所有者、塁・タッグの受信ログ、練習 Play の裁定、BSO・最終コール）とネットワークログを保存する。失敗時は run ファイルの error、ケースの timeline、diagnostics の順に確認する。履歴配列の列定義は BallBehaviour.PossessionHistory、MatchEventReceiverBehaviour.Log*、PlayEvents.Log* に対応する。
 
-カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。指定する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Umpire、LateContact、Fielding、Catcher、Match、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
+カウント列は Counts の引数（B、S、F）、守備プレーは Play 列挙と FieldPlay に追加する。指定する。IEnumerator を返すケースメソッドに Category 属性（Ballpark は Startup、Umpire、LateContact、Fielding、Catcher、Match、Broadcast、Diagnostics、Legacy は Catch、PitchCount、Fielding、Network）を指定する。シナリオが成功するには、入力の後に本番 Udon の状態を照合する必要がある。
 
 ## 次期計画
 

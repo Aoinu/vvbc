@@ -94,9 +94,83 @@ public partial class BroadcastDirectorBehaviour
         Assert.AreEqual("FINAL", BroadcastRules.FullTitle(BroadcastRules.MatchEnded, 9, 1));
         Assert.AreEqual("3  SS   名前", BroadcastRules.CaptionText(3, "SS", "名前"));
         Assert.AreEqual("Name", BroadcastRules.CaptionText(0, "", "Name"));
-        Assert.AreEqual("P 23", BroadcastRules.PitchCountText(23));
-        Assert.AreEqual("", BroadcastRules.PitchCountText(-1));
-        Assert.AreEqual("142 km/h", BroadcastRules.SpeedText(142));
+    }
+
+    [TsukimiTest]
+    public void ACloseUpHidesTheGraphicsAndAPlayFoldsThem()
+    {
+        Assert.AreEqual(BroadcastRules.ViewPitch, BroadcastRules.GraphicsView(ShotC1, false));
+        Assert.AreEqual(BroadcastRules.ViewPitch, BroadcastRules.GraphicsView(ShotC1W, false));
+        Assert.AreEqual(BroadcastRules.ViewPlay, BroadcastRules.GraphicsView(ShotC1, true));
+        Assert.AreEqual(BroadcastRules.ViewPlay, BroadcastRules.GraphicsView(ShotC2Follow, true));
+        Assert.AreEqual(BroadcastRules.ViewPlay, BroadcastRules.GraphicsView(ShotC3Plate, true));
+        Assert.AreEqual(BroadcastRules.ViewOther, BroadcastRules.GraphicsView(ShotC11, false));
+        Assert.AreEqual(BroadcastRules.ViewOther, BroadcastRules.GraphicsView(ShotC9, false));
+        Assert.AreEqual(BroadcastRules.ViewCloseUp, BroadcastRules.GraphicsView(ShotC3Batter, false));
+        Assert.AreEqual(BroadcastRules.ViewCloseUp, BroadcastRules.GraphicsView(ShotC3Pitcher, false));
+        Assert.AreEqual(BroadcastRules.ViewCloseUp, BroadcastRules.GraphicsView(ShotC4Pitcher, false));
+        Assert.AreEqual(BroadcastRules.ViewCloseUp, BroadcastRules.GraphicsView(ShotC4Batter, true));
+        Assert.AreEqual(BroadcastRules.ViewCloseUp, BroadcastRules.GraphicsView(ShotC1Tight, false));
+        Assert.AreEqual(BroadcastRules.ViewCloseUp, BroadcastRules.GraphicsView(ShotC1Runner, true));
+        Assert.AreEqual(BroadcastRules.ViewCloseUp, BroadcastRules.GraphicsView(ShotC14, true));
+        Assert.AreEqual(BroadcastRules.ViewOther, BroadcastRules.GraphicsView(-1, false));
+    }
+
+    [TsukimiTest]
+    public void ALongNameIsCondensedThenMadeSmaller()
+    {
+        Assert.IsTrue(Near(0.57708f + 0.50503f, BroadcastRules.TextWidth("Ab"), 0.0001f));
+        Assert.IsTrue(Near(2f, BroadcastRules.TextWidth("ねこ"), 0.0001f), "the fallback font's characters are a full em");
+        Assert.IsTrue(Near(1f, BroadcastRules.TextWidth("ﾈｺ"), 0.0001f), "half-width katakana");
+        float empty = BroadcastRules.TextWidth("");
+        Assert.AreEqual(0f, empty);
+        Assert.AreEqual(1f, BroadcastRules.FitScale(100f, 176f));
+        Assert.AreEqual(1f, BroadcastRules.FitSize(100f, 176f));
+        Assert.IsTrue(Near(0.8f, BroadcastRules.FitScale(220f, 176f), 0.0001f));
+        Assert.AreEqual(1f, BroadcastRules.FitSize(220f, 176f));
+        // 20 characters at 29 px in the 176 px of a team's plate: both, and the line fills the box.
+        float scale = BroadcastRules.FitScale(580f, 176f);
+        float size = BroadcastRules.FitSize(580f, 176f);
+        Assert.AreEqual(BroadcastRules.NarrowestText, scale);
+        Assert.IsTrue(Near(176f, 580f * scale * size, 0.01f));
+        Assert.AreEqual("<mspace=0.521em>142</mspace>", BroadcastRules.Digits(142));
+    }
+
+    // Home plate at the origin, the zone's right toward first base (-X): the center camera looks
+    // toward +Z and sees first base on its left.
+    [TsukimiTest]
+    public void APitchIsPlacedAsTheCenterCameraSeesIt()
+    {
+        Vector3 right = new Vector3(-1f, 0f, 0f);
+        Vector2 spot = BroadcastRules.ZoneSpot(new Vector3(0f, 0.75f, 0.2f), Vector3.zero, right, 0.4f, 0.5f, 1f);
+        Assert.IsTrue(Near(0.5f, spot.x, 0.001f) && Near(0.5f, spot.y, 0.001f));
+        spot = BroadcastRules.ZoneSpot(new Vector3(-0.2f, 1f, 0f), Vector3.zero, right, 0.4f, 0.5f, 1f);
+        Assert.IsTrue(Near(0f, spot.x, 0.001f) && Near(0f, spot.y, 0.001f), "the first-base edge at the letters: top left");
+        spot = BroadcastRules.ZoneSpot(new Vector3(0.4f, 0f, 0f), Vector3.zero, right, 0.4f, 0.5f, 1f);
+        Assert.IsTrue(Near(1.5f, spot.x, 0.001f) && Near(2f, spot.y, 0.001f));
+        // The middle of the zone, and a wild pitch: the whole mark with its tip stays on the plate.
+        Vector2 at = BroadcastRules.MarkPosition(new Vector2(0.5f, 0.5f), 0, false, 30f);
+        Assert.IsTrue(Near(120f, at.x, 0.001f) && Near(115f, at.y, 0.001f));
+        at = BroadcastRules.MarkPosition(new Vector2(-4f, -4f), 4, false, 30f);
+        Assert.IsTrue(Near(6f + 24f, at.x, 0.001f) && Near(21f, at.y, 0.001f), "a slider's tip points left");
+        at = BroadcastRules.MarkPosition(new Vector2(-4f, 9f), 4, true, 30f);
+        Assert.IsTrue(Near(6f + 15f, at.x, 0.001f) && Near(228f, at.y, 0.001f), "a left-hander's points right");
+        at = BroadcastRules.MarkPosition(new Vector2(9f, 0.5f), 5, true, 30f);
+        Assert.IsTrue(Near(240f - 6f - 29.25f, at.x, 0.001f), "the sweeper's tip is longer");
+    }
+
+    [TsukimiTest]
+    public void ThePathComesFromThePitchersHandToTheMark()
+    {
+        Vector2 mark = new Vector2(120f, 115f);
+        Vector2 start = BroadcastRules.TrailPoint(0, mark, 4, false);
+        Assert.IsTrue(Near(194f, start.x, 0.001f) && Near(12f, start.y, 0.001f), "a right-hander's arm is on the right");
+        start = BroadcastRules.TrailPoint(0, mark, 4, true);
+        Assert.IsTrue(Near(46f, start.x, 0.001f));
+        Vector2 end = BroadcastRules.TrailPoint(BroadcastRules.TrailDots - 1, mark, 4, false);
+        Assert.IsTrue(end.x > mark.x && end.y < mark.y && (end - mark).magnitude < 40f, "still short of the mark");
+        Assert.AreEqual("", BroadcastRules.PitchName(BroadcastRules.UnknownPitch));
+        Assert.AreEqual(BroadcastRules.PitchTypes, BroadcastRules.PitchIndex(BroadcastRules.UnknownPitch));
     }
 
     [TsukimiTest]

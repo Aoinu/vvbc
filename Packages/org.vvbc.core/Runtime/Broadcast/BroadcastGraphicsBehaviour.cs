@@ -3,14 +3,17 @@ using Tsukimi;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Broadcast graphics (docs/development/broadcast-camera.md#graphics): the score bug (teams, runs,
-// inning, B-S-O, runners, the pitcher's pitch count, the speed of the last pitch for a few seconds),
-// the batter caption (order, position, name) and the full form at game start, half-inning breaks
-// and the game end. A world-space canvas in an isolated spot under the field, drawn into the
-// program feed by the graphics camera only. Shown in a match only (never in practice).
+// Broadcast graphics (docs/development/broadcast-camera.md#graphics): the score bug at the bottom right
+// (teams, runs, inning, B-S-O, runners; above them the pitcher with the pitch count and the batter),
+// the batter caption (order, position, name) and the full form at game start, half-inning breaks and
+// the game end. The pitches of the plate appearance are BroadcastPitchPanelBehaviour's. A
+// world-space canvas in an isolated spot under the field, drawn into the program feed by the
+// graphics camera only. Shown in a match only (never in practice).
 //
-// Drawn on match changes and on the director's mode changes, never every frame. Registers with the
-// source at the first broadcast start; its handlers return at once while the broadcast is off.
+// The director tells the mode and the view of the shot on air (BroadcastRules.View*): a close-up
+// hides the score bug, a play folds its two upper lines. Drawn on match changes and on these calls,
+// never every frame; the Animator runs only during a motion. Registers with the source at the first
+// broadcast start; its handlers return at once while the broadcast is off.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
 {
@@ -94,29 +97,37 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    public const float SpeedSeconds = 4f;
+    // Longer than the longest motion (BroadcastGraphicsBuilder).
+    public const float MotionSeconds = 0.6f;
     private const float Early = 0.05f;
-    private static readonly Color LitColor = new Color(1f, 0.82f, 0.25f, 1f);
-    private static readonly Color BallColor = new Color(0.35f, 0.85f, 0.45f, 1f);
-    private static readonly Color OutColor = new Color(0.94f, 0.30f, 0.26f, 1f);
-    private static readonly Color UnlitColor = new Color(1f, 1f, 1f, 0.18f);
+    private const int BugHidden = 0, BugOpen = 1, BugFolded = 2;
+    private static readonly Color Clear = new Color(1f, 1f, 1f, 0f);
 
     public BroadcastSourceBehaviour source;
+    public BroadcastPitchPanelBehaviour pitchPanel;
 
     [Header("Score bug")]
     public GameObject bug;
+    [Tooltip("States In, InFolded, Fold and Unfold.")] public Animator bugMotion;
+    public Image core;
+    [Tooltip("Top, bottom of the inning.")] public Sprite[] coreSprites = new Sprite[0];
+    public Image strips;
+    public Sprite[] stripsSprites = new Sprite[0];
     public TextMeshProUGUI awayLabel;
     public TextMeshProUGUI awayRuns;
     public TextMeshProUGUI homeLabel;
     public TextMeshProUGUI homeRuns;
     public TextMeshProUGUI inningText;
-    public Image[] ballDots = new Image[0];
-    public Image[] strikeDots = new Image[0];
-    public Image[] outDots = new Image[0];
-    [Tooltip("1B, 2B, 3B.")]
-    public Image[] bases = new Image[0];
+    [Tooltip("Lit lamps over the dark ones of the plate.")] public Image[] ballLamps = new Image[0];
+    public Image[] strikeLamps = new Image[0];
+    public Image[] outLamps = new Image[0];
+    [Tooltip("1B, 2B, 3B, lit.")] public Image[] bases = new Image[0];
+    public TextMeshProUGUI pitcherText;
     public TextMeshProUGUI pitchCountText;
-    public TextMeshProUGUI speedText;
+    public TextMeshProUGUI pitchesLabel;
+    public TextMeshProUGUI orderText;
+    public TextMeshProUGUI batterText;
+    public TextMeshProUGUI positionText;
 
     [Header("Caption")]
     public GameObject caption;
@@ -129,9 +140,11 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
 
     [HideInInspector] public bool running;
     [HideInInspector] public int mode;
+    [HideInInspector] public int view = BroadcastRules.ViewOther;
 
     private bool _listening;
-    private float _speedUntil;
+    private int _bug;
+    private float _motionUntil;
 
 #if VVBC_PROFILING
     private void Start() { double vvbcStart = VvbcBegin(false); VvbcBody_Start(); VvbcEnd(vvbcStart); }
@@ -140,7 +153,8 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
     private void Start()
 #endif
     {
-        Show(false, false, false);
+        ShowBug(BugHidden);
+        ShowForms(false, false);
     }
 
     public void Begin()
@@ -149,25 +163,32 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
         {
             _listening = true;
             VRC.Udon.UdonBehaviour self = (VRC.Udon.UdonBehaviour)(Component)this;
-            source.RegisterBallListener(self);
             source.RegisterMatchListener(self);
         }
         running = true;
-        _speedUntil = 0f;
-        if (speedText != null) speedText.text = "";
+        if (pitchPanel != null) pitchPanel.Begin();
         Draw();
     }
 
     public void End()
     {
         running = false;
-        Show(false, false, false);
+        if (pitchPanel != null) pitchPanel.End();
+        ShowBug(BugHidden);
+        ShowForms(false, false);
     }
 
     // From the director: BroadcastDirectorBehaviour.GraphicsBug / GraphicsCaption / GraphicsFull.
     public void SetMode(int value)
     {
         mode = value;
+        if (running) Draw();
+    }
+
+    // From the director: what the shot on air allows (BroadcastRules.View*).
+    public void SetView(int value)
+    {
+        view = value;
         if (running) Draw();
     }
 
@@ -181,76 +202,111 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
         if (running) Draw();
     }
 
-#if VVBC_PROFILING
-    public void _OnBallPitchReleased() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPitchReleased(); VvbcEnd(vvbcStart); }
-    private void VvbcBodyU_OnBallPitchReleased()
-#else
-    public void _OnBallPitchReleased()
-#endif
-    {
-        if (!running || source == null || !source.matchReady) return;
-        int kmh = source.GetPitchKmh();
-        if (kmh <= 0) return;
-        _speedUntil = Time.time + SpeedSeconds;
-        if (speedText != null) speedText.text = BroadcastRules.SpeedText(kmh);
-        SendCustomEventDelayedSeconds(nameof(_HideSpeed), SpeedSeconds);
-    }
-
-#if VVBC_PROFILING
-    public void _HideSpeed() { double vvbcStart = VvbcBegin(false); VvbcBodyU_HideSpeed(); VvbcEnd(vvbcStart); }
-    private void VvbcBodyU_HideSpeed()
-#else
-    public void _HideSpeed()
-#endif
-    {
-        if (Time.time < _speedUntil - Early) return;
-        if (speedText != null) speedText.text = "";
-    }
-
     public void Draw()
     {
         if (source == null || !source.matchReady || source.phase == BroadcastRules.MatchNotStarted)
         {
-            Show(false, false, false);
+            Present(false, false, false);
             return;
         }
-        string away = BroadcastRules.Abbreviation(source.awayName, "AWY");
-        string home = BroadcastRules.Abbreviation(source.homeName, "HOM");
-        int phase = source.phase;
-        int inning = source.inning;
-        int half = source.half;
-        if (awayLabel != null) awayLabel.text = away;
-        if (homeLabel != null) homeLabel.text = home;
-        if (awayRuns != null) awayRuns.text = source.awayRuns.ToString();
-        if (homeRuns != null) homeRuns.text = source.homeRuns.ToString();
-        if (inningText != null) inningText.text = phase == BroadcastRules.MatchEnded ? "FINAL" : BroadcastRules.InningText(inning, half);
-        Light(ballDots, source.balls, BallColor);
-        Light(strikeDots, source.strikes, LitColor);
-        Light(outDots, source.outs, OutColor);
-        int runners = source.runnerMask;
-        for (int i = 0; i < bases.Length; i++) if (bases[i] != null) bases[i].color = (runners & (1 << i)) != 0 ? LitColor : UnlitColor;
-        if (pitchCountText != null) pitchCountText.text = BroadcastRules.PitchCountText(source.pitchCount);
+        DrawBug();
         string name = source.batterName;
-        bool showCaption = mode == BroadcastDirectorBehaviour.GraphicsCaption && name != null && name.Length > 0;
+        // The caption belongs to the batter's close-up, the full form replaces the score bug.
+        bool showCaption = mode == BroadcastDirectorBehaviour.GraphicsCaption && view == BroadcastRules.ViewCloseUp
+            && name != null && name.Length > 0;
         if (showCaption && captionText != null) captionText.text = BroadcastRules.CaptionText(source.batterOrder, source.batterPosition, name);
         bool showFull = mode == BroadcastDirectorBehaviour.GraphicsFull;
-        if (showFull)
-        {
-            if (fullTitle != null) fullTitle.text = BroadcastRules.FullTitle(phase, inning, half);
-            if (fullScore != null) fullScore.text = away + "   " + source.awayRuns + "  -  " + source.homeRuns + "   " + home;
-        }
-        Show(true, showCaption, showFull);
+        if (showFull) DrawFull();
+        Present(!showFull && view != BroadcastRules.ViewCloseUp, showCaption, showFull);
     }
 
-    private static void Light(Image[] dots, int count, Color color)
+    private void DrawBug()
     {
-        for (int i = 0; i < dots.Length; i++) if (dots[i] != null) dots[i].color = i < count ? color : UnlitColor;
+        int half = source.half == BroadcastRules.HalfTop ? 0 : 1;
+        if (core != null) core.sprite = coreSprites[half];
+        if (strips != null) strips.sprite = stripsSprites[half];
+        Fit(awayLabel, source.awayName, 176f, 29f);
+        Fit(homeLabel, source.homeName, 176f, 29f);
+        Fit(awayRuns, source.awayRuns.ToString(), 66f, 50f);
+        Fit(homeRuns, source.homeRuns.ToString(), 66f, 50f);
+        Fit(inningText, source.inning.ToString(), 34f, 36f);
+        Light(ballLamps, source.balls);
+        Light(strikeLamps, source.strikes);
+        Light(outLamps, source.outs);
+        int runners = source.runnerMask;
+        for (int i = 0; i < bases.Length; i++) if (bases[i] != null) bases[i].color = (runners & (1 << i)) != 0 ? Color.white : Clear;
+        int count = source.pitchCount;
+        Fit(pitcherText, source.pitcherName, 284f, 25f);
+        if (pitchCountText != null) pitchCountText.text = count >= 0 ? BroadcastRules.Digits(count) : "";
+        if (pitchesLabel != null) pitchesLabel.text = count >= 0 ? "PITCHES" : "";
+        int order = source.batterOrder;
+        if (orderText != null) orderText.text = order > 0 ? order.ToString() : "";
+        Fit(batterText, source.batterName, 284f, 25f);
+        if (positionText != null) positionText.text = source.batterPosition;
+    }
+
+    private void DrawFull()
+    {
+        int phase = source.phase;
+        if (fullTitle != null) fullTitle.text = BroadcastRules.FullTitle(phase, source.inning, source.half);
+        if (fullScore != null)
+            fullScore.text = BroadcastRules.Abbreviation(source.awayName, "AWY") + "   " + source.awayRuns + "  -  " + source.homeRuns
+                + "   " + BroadcastRules.Abbreviation(source.homeName, "HOM");
+    }
+
+    private static void Light(Image[] lamps, int count)
+    {
+        for (int i = 0; i < lamps.Length; i++) if (lamps[i] != null) lamps[i].color = i < count ? Color.white : Clear;
+    }
+
+    // One line in a box of `box` design pixels: condensed, then made smaller (BroadcastRules).
+    private static void Fit(TextMeshProUGUI label, string line, float box, float size)
+    {
+        if (label == null || label.text == line) return;
+        float needed = BroadcastRules.TextWidth(line) * size;
+        label.fontSize = size * BroadcastRules.FitSize(needed, box);
+        // Through Component: TextMeshPro's own rectTransform is another one to T# than to Unity (TUKI0309).
+        ((Component)label).transform.localScale = new Vector3(BroadcastRules.FitScale(needed, box), 1f, 1f);
+        label.text = line;
+    }
+
+    private void Present(bool showBug, bool showCaption, bool showFull)
+    {
+        ShowBug(!showBug ? BugHidden : view == BroadcastRules.ViewPlay ? BugFolded : BugOpen);
+        ShowForms(showCaption, showFull);
+        if (pitchPanel != null) pitchPanel.SetShown(showBug && view == BroadcastRules.ViewPitch);
+    }
+
+    // A hidden bug slides in; on air its two upper lines slide behind the score and back.
+    public void ShowBug(int state)
+    {
+        if (state == _bug && state != BugHidden) return;
+        int before = _bug;
+        _bug = state;
+        if (bug != null && bug.activeSelf != (state != BugHidden)) bug.SetActive(state != BugHidden);
+        if (state == BugHidden || bugMotion == null) return;
+        string motion = before == BugHidden ? (state == BugFolded ? "InFolded" : "In") : (state == BugFolded ? "Fold" : "Unfold");
+        _motionUntil = Time.time + MotionSeconds;
+        bugMotion.enabled = true;
+        bugMotion.Play(motion, 0, 0f);
+        // Its first frame now: this may run after the Animators of this frame.
+        bugMotion.Update(0f);
+        SendCustomEventDelayedSeconds(nameof(_Rest), MotionSeconds);
+    }
+
+#if VVBC_PROFILING
+    public void _Rest() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Rest(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_Rest()
+#else
+    public void _Rest()
+#endif
+    {
+        if (bugMotion != null && Time.time >= _motionUntil - Early) bugMotion.enabled = false;
     }
 
     // Kept out of Draw: SetActive can run other code.
-    public void Show(bool showBug, bool showCaption, bool showFull)
+    public void ShowForms(bool showCaption, bool showFull)
     {
-        if (bug != null && bug.activeSelf != showBug) bug.SetActive(showBug);
         if (caption != null && caption.activeSelf != showCaption) caption.SetActive(showCaption);
         if (full != null && full.activeSelf != showFull) full.SetActive(showFull);
     }

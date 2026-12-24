@@ -56,6 +56,27 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
+    public void TheGraphicsFollowTheShotAndThePlay()
+    {
+        BeginAt(0f);
+        Assert.AreEqual(BroadcastRules.ViewPitch, _graphicsView);
+        FollowGroundBall(10f);
+        Assert.AreEqual(BroadcastRules.ViewPlay, _graphicsView);
+        Recalled(14f);
+        Assert.AreEqual(BroadcastRules.ViewPitch, _graphicsView, "back on C1");
+        // A camera held by hand: the play folds the score bug although nothing is cut.
+        SelectCameraAt(CameraC6, 20f);
+        Assert.AreEqual(BroadcastRules.ViewOther, _graphicsView);
+        FollowGroundBall(21f);
+        Assert.AreEqual(ShotC6, onAir);
+        Assert.AreEqual(BroadcastRules.ViewPlay, _graphicsView);
+        Recalled(26f);
+        Assert.AreEqual(BroadcastRules.ViewOther, _graphicsView);
+        SelectCameraAt(CameraC3, 27f);
+        Assert.AreEqual(BroadcastRules.ViewCloseUp, _graphicsView);
+    }
+
+    [TsukimiTest]
     public void TheFirstBounceLeavesC1Early()
     {
         BeginAt(0f);

@@ -102,13 +102,16 @@ Built into the open scene by **VVBC > Broadcast > Build In Open Scene** (`Editor
 an existing `VVBCBroadcast` root is replaced):
 A rebuild replaces the whole object, which clears its entries in the scene descriptor's network ID
 list: give the new objects the same IDs again (or use the SDK's Network ID utility) before saving.
+**VVBC > Broadcast > Rebuild Graphics** (`Editor/BroadcastGraphicsBuilder.cs`) replaces only `Graphics`
+(two UdonBehaviours) and keeps everything else.
 
 ```
 VVBCBroadcast (active)
 ├── Logic
 │   ├── Controller   BroadcastControllerBehaviour: START / STOP, RenderTexture, settings, outputs
 │   ├── Director     BroadcastDirectorBehaviour: shot choice, manual hold, 10 Hz follow tick
-│   └── Adapter      BroadcastAdapterBehaviour (Runtime/ root): ball, match, roster, team names
+│   ├── Adapter      BroadcastAdapterBehaviour (Runtime/ root): ball, match, roster, team names
+│   └── PitchAdapter BroadcastPitchAdapterBehaviour (Runtime/ root): type, speed and place of each pitch
 ├── Rig (inactive until START)
 │   ├── ProgramCamera   Camera + CinemachineBrain (Late Update; default Cut; EaseInOut 1.2 s for
 │   │                   C2Wide→C2Follow, C5Wide→C5Follow, C3PlateWide→C3Plate)
@@ -130,6 +133,10 @@ VVBCBroadcast (active)
 │   └── Exit         TeleportGateBehaviour (interact) back to the 1B dugout passage
 ├── Gates            Entry (interact plate in the 1B dugout back passage) + arrival points
 └── Graphics         BroadcastGraphicsBehaviour: world-space 1920 × 1080 canvas at (0, −200, 0), UI layer
+    ├── ScoreBug     bottom right (Animator: In, InFolded, Fold, Unfold)
+    ├── PitchPanel   BroadcastPitchPanelBehaviour, bottom left (Animator: In, First, Pitch, Settle)
+    ├── Caption      the batter, bottom centre
+    └── FullForm     game start, half-inning breaks, game end
 ```
 
 Cinemachine from Udon: `Priority`, `LookAt`, `Follow`, `enabled`, path and dolly-cart members are
@@ -140,10 +147,9 @@ the zoom-in is a brain blend from the wide shot.
 Desk: 15 camera buttons (5 × 3, labelled with the desktop key; K = keypad), AUTO, resolution,
 GRAPHICS (on by default, saved as `vvbc.broadcast.graphics`) and the desktop full-screen hint.
 
-Graphics: score bug (teams' first three letters, runs, inning TOP/BOT n or FINAL, B-S-O dots,
-bases, current pitcher's pitch count, the last hand pitch's speed for 4 s), batter caption
-(order, position, name) and the full form (PLAY BALL / END OF … / FINAL with the score). Shown in
-a match only; drawn on match changes and director mode changes, never per frame.
+Graphics: the score bug and the pitch panel ([Graphics](#graphics), new since 2026-12-24), the batter
+caption (order, position, name) and the full form (PLAY BALL / END OF … / FINAL with the score). Shown
+in a match only; drawn on match changes, pitches and the director's calls, never per frame.
 
 Streaming room (R7, D4): reached only by the Entry plate in the 1B dugout's back passage (Exit in
 the room returns there). Its position is a builder constant (`EntryPoint`), so it can move.
@@ -166,7 +172,6 @@ teleport; the aids are gone from the feed while the player camera still draws th
 Deviations from the draft (2026-12-16):
 
 - The caption has no "today's results": play history keeps only the last play.
-- Inning label is ASCII TOP/BOT instead of ▲/▼ (font coverage).
 - Play over = the pitcher holds the ball at the pitching plate for 1 s, then the shot is held 2 s.
 - C6 stays at its catalogue position (behind the 3B-side net); moving it needs a measured spot.
 - The ball's distance enlargement scales the ball model itself (for every camera), so it is
@@ -585,13 +590,64 @@ Created **dynamically** by the controller; **no RenderTexture exists while the b
 ## Graphics
 
 On a world-space canvas on the UI layer in an isolated spot (see layers), rendered by the graphics camera into
-the feed only.
+the feed only. The design was agreed on 2026-12-24 after a study of NPB and MLB telecasts; the score bug and the
+pitch panel are built, the other forms (batter introduction with today's results, results of a play, score and
+home-run bands, the boards between half innings) are a second stage and still have their first look.
 
-- Score bug (top-left): team abbreviations + runs, inning with ▲/▼, B (3) S (2) O (2) dots,
-  runner diamond, pitch count (current pitcher), pitch speed shown briefly after each pitch.
-- Batter caption (lower third): batting order, position, name, today's results from play history.
-  English labels; the name uses the project fonts plus the VRChat CJK fallback, with a line height
-  that fits CJK (see the earlier small-label issue: labels must not clip CJK line height).
+| Form | Where | Shown |
+|---|---|---|
+| Score bug | bottom right, 460 × 172 | whenever a match runs, except in a close-up and under the full form |
+| Pitch panel | bottom left, 444 × 288 | with the center camera (C1, C1W), outside a play |
+| Batter caption | bottom centre | in the batter's close-up |
+| Full form | centre | game start, half-inning breaks, game end (director) |
+
+What is shown follows **the shot on air**, also one held by hand: the director tells the graphics the view of the
+shot (`BroadcastRules.GraphicsView`: close-up, pitch, play, other) at every cut and every phase of a play.
+
+### Score bug
+
+Two lines over the score: the pitcher with the pitch count, the batter with order and position. Under them the
+teams' **full names** with runs (the side at bat is lit), the bases, the inning (▲ top / ▼ bottom, part of the
+plate) and B-S-O. During a play the two lines slide behind the score (`Fold`), so that the picture is free, and
+come back after it. The pitch's speed is in the pitch panel.
+
+A name wider than its box is condensed down to 62 % and then made smaller. Udon cannot measure TextMeshPro, so
+the width comes from the font's table in `BroadcastRules.TextWidth` (other scripts: one em per character).
+
+### Pitch panel
+
+The pitches of the plate appearance seen from the center camera: a mark for each on the strike zone and a list with
+type and speed (the last one on the tile, five more above it). Colour and tip of a mark are the pitch type (a tip
+points the way the ball breaks, mirrored for a left-hander), its number is the order. The lit batter's box is the
+batter's side in the colour of the team at bat.
+
+A new pitch (`Pitch`, `First` for the first one): its path runs in as nine dots, the mark lands, the list moves up,
+a gold tile opens over the dark one. After 4 s (`Settle`) the tile turns dark and the path goes. A pitch that ends
+the plate appearance stays until then or until the camera leaves.
+
+- **Data**: `BroadcastPitchAdapterBehaviour` hears the ball's release and the crossing observer of the pitch
+  (`PitchCrossingBehaviour.observerListener`, told after the umpire's `resultListener`), so every client has its own
+  measurement and nothing is synced. The type is estimated three frames after the release
+  (`PitchTypeEstimator`). A bounced pitch is drawn where it would have crossed the front of the plate; one that never
+  came near the plate is listed after 2.5 s without a mark.
+- Only pitches between "ball in play is possible" and the plate appearance's end count (`source.live`); machine
+  pitches never do. The panel holds the pitches the client saw since the broadcast started: a streamer who starts
+  in the middle of a plate appearance sees the rest of it.
+- 12 marks are kept; from the 13th pitch on the oldest mark is replaced.
+
+### Drawing
+
+- Plates, gradients, shadows and marks are sprites of `Runtime/Textures/BroadcastGraphics.png` (2048², twice the
+  design's size), written with `BroadcastGraphics.json` from the design by
+  `node Tools/VVBC.BroadcastGraphics/export.js` (needs Chrome). Change `parts.js`, export, then **Rebuild Graphics**.
+  The plates' outermost pixels go on into the gaps of the image; without that the field shows along their joints.
+- Texts are TextMeshPro (Barlow Semi Condensed Bold; VRChat's fallback for other scripts), set on their base line and
+  never cut off: a line of a fallback font is higher than its box and would disappear. The four names are set in bold
+  with a material of their own (`BarlowSemiCondensed-Bold SDF Names`), which only thickens the fallback font.
+- Motions are baked by the builder into the Animator Controllers in `Runtime/Animations/Broadcast`. Each clip writes
+  every animated value, and the Behaviours switch the Animator on only for the time of a motion.
+- Nothing runs between events. Measured in ClientSim on the development PC (2026-12-24, sample data, three pitches):
+  the score bug 0.66 ms on average per event, 4.0 ms at most; the pitch panel 0.30 ms on average, 2.5 ms at most.
 
 ## Output
 

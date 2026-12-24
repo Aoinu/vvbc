@@ -16,9 +16,10 @@ namespace VVBC.Editor
     // VVBC > Broadcast > Build In Open Scene; an existing VVBCBroadcast root is replaced.
     //
     // VVBCBroadcast
-    // ├── Logic            Controller, Director, Adapter (local only)
+    // ├── Logic            Controller, Director, Adapter, PitchAdapter (local only)
     // ├── Rig              inactive until START: the brain camera, the virtual cameras, the follow
     // │                    target group and its focus, the desktop key reader
+    // ├── Graphics         the overlay's canvas (BroadcastGraphicsBuilder)
     // └── Room             the streaming room (during development the 1B dugout's back passage):
     //                      the fit volume, its marker, the desktop full-screen quad and the desk
     //
@@ -26,8 +27,8 @@ namespace VVBC.Editor
     // a 2060 x 1143 canvas like the Main Menu (UnifiedMenuBuilder's helpers).
     internal static class BroadcastBuilder
     {
-        private const string BroadcastFolder = "Packages/org.vvbc.core/Runtime/Broadcast/";
-        private const string RootFolder = "Packages/org.vvbc.core/Runtime/";
+        internal const string BroadcastFolder = "Packages/org.vvbc.core/Runtime/Broadcast/";
+        internal const string RootFolder = "Packages/org.vvbc.core/Runtime/";
         private const string VrcUi = "Packages/black.kit.vrcui/Runtime/Prefabs/";
         private const string FitMaterialPath = "Packages/org.vvbc.core/Runtime/Materials/MT_BroadcastFit.mat";
         private const string ScreenMaterialPath = "Packages/org.vvbc.core/Runtime/Materials/MT_BroadcastScreen.mat";
@@ -85,9 +86,9 @@ namespace VVBC.Editor
         };
         private const float SkySpeed = 2.5f, DollyLead = 4f;
         // The graphics canvas: alone, far under the field, drawn only by the graphics camera.
-        private static readonly Vector3 GraphicsSpot = new Vector3(0f, -200f, 0f);
-        private const float GraphicsW = 1920f, GraphicsH = 1080f, GraphicsScale = 0.01f;
-        private const int UiLayer = 5;
+        internal static readonly Vector3 GraphicsSpot = new Vector3(0f, -200f, 0f);
+        internal const float GraphicsW = 1920f, GraphicsH = 1080f, GraphicsScale = 0.01f;
+        internal const int UiLayer = 5;
         // Drawn by the player's own camera, not by the broadcast cameras.
         private const int PlayerLocalLayer = 10;
         private const float NearClip = 0.5f, FarClip = 2000f;
@@ -131,6 +132,7 @@ namespace VVBC.Editor
             var controller = AddUdon(Child(logic, "Controller").gameObject, "BroadcastControllerBehaviour", BroadcastFolder);
             var director = AddUdon(Child(logic, "Director").gameObject, "BroadcastDirectorBehaviour", BroadcastFolder);
             var adapter = AddUdon(Child(logic, "Adapter").gameObject, "BroadcastAdapterBehaviour", RootFolder);
+            var pitchAdapter = AddUdon(Child(logic, BroadcastGraphicsBuilder.PitchAdapterName).gameObject, "BroadcastPitchAdapterBehaviour", RootFolder);
 
             // ---- Rig ----
             var rig = Child(root.transform, "Rig");
@@ -257,11 +259,12 @@ namespace VVBC.Editor
             var screen = QuadRenderer(screenObject.gameObject, Material(ScreenMaterialPath, 1f));
 
             var deskObject = BuildDesk(room, controller, director, out var desk);
-            var graphics = BuildGraphics(root.transform, adapter);
+            var graphics = BroadcastGraphicsBuilder.Build(root.transform, adapter, pitchAdapter);
             BuildGates(root.transform, room);
 
             // ---- Wiring ----
             Set(adapter, "ball", ball);
+            Set(pitchAdapter, "ball", ball);
             Set(adapter, "match", FindProgram("MatchControllerBehaviour"));
             Set(adapter, "roster", FindProgram("RosterManagerBehaviour"));
             Set(adapter, "teamNames", FindProgram("MatchTeamMetadataBehaviour"));
@@ -867,127 +870,6 @@ namespace VVBC.Editor
             return material;
         }
 
-        // ---- Graphics ----
-
-        private static readonly Color PanelColor = new Color(0.04f, 0.07f, 0.10f, 0.82f);
-        private static readonly Color UnlitDot = new Color(0.30f, 0.33f, 0.36f, 1f);
-
-        // A world-space canvas of 1920 x 1080 design units alone at GraphicsSpot on the UI layer,
-        // which only the graphics camera draws (into the program feed, over the picture).
-        private static UdonBehaviour BuildGraphics(Transform root, UdonBehaviour source)
-        {
-            var go = new GameObject("Graphics", typeof(RectTransform));
-            go.layer = UiLayer;
-            go.transform.SetParent(root, false);
-            go.transform.SetPositionAndRotation(GraphicsSpot, Quaternion.identity);
-            var canvas = go.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            go.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 4f;
-            var rect = (RectTransform)go.transform;
-            rect.sizeDelta = new Vector2(GraphicsW, GraphicsH);
-            rect.localScale = Vector3.one * GraphicsScale;
-            var graphics = AddUdon(go, "BroadcastGraphicsBehaviour", BroadcastFolder);
-
-            // Score bug: two team rows, the inning, B-S-O and the bases; the pitch count and speed below.
-            var bug = Panel(rect, "ScoreBug", 60f, 50f, 600f, 236f, new Color(0f, 0f, 0f, 0f));
-            Panel(bug, "Board", 0f, 0f, 600f, 170f, PanelColor);
-            var awayLabel = GText(bug, "AwayLabel", 20f, 12f, 120f, 70f, "AWY", 44f, TextAlignmentOptions.MidlineLeft);
-            var awayRuns = GText(bug, "AwayRuns", 130f, 12f, 80f, 70f, "0", 48f, TextAlignmentOptions.MidlineRight);
-            var homeLabel = GText(bug, "HomeLabel", 20f, 88f, 120f, 70f, "HOM", 44f, TextAlignmentOptions.MidlineLeft);
-            var homeRuns = GText(bug, "HomeRuns", 130f, 88f, 80f, 70f, "0", 48f, TextAlignmentOptions.MidlineRight);
-            Panel(bug, "Divider", 232f, 14f, 3f, 142f, new Color(1f, 1f, 1f, 0.25f));
-            var inning = GText(bug, "Inning", 250f, 10f, 170f, 56f, "TOP 1", 36f, TextAlignmentOptions.MidlineLeft);
-            var ballDots = Dots(bug, "B", 250f, 74f, 3);
-            var strikeDots = Dots(bug, "S", 250f, 104f, 2);
-            var outDots = Dots(bug, "O", 250f, 134f, 2);
-            // Bases as diamonds around (510, 85): 1B right, 2B top, 3B left.
-            var bases = new[] { Base(bug, "First", 548f, 92f), Base(bug, "Second", 510f, 54f), Base(bug, "Third", 472f, 92f) };
-            Panel(bug, "InfoBoard", 0f, 178f, 600f, 58f, PanelColor);
-            var pitchCount = GText(bug, "PitchCount", 20f, 178f, 260f, 58f, "", 34f, TextAlignmentOptions.MidlineLeft);
-            var speed = GText(bug, "Speed", 300f, 178f, 280f, 58f, "", 34f, TextAlignmentOptions.MidlineRight);
-
-            // Caption: the batter at the bottom centre.
-            var caption = Panel(rect, "Caption", 240f, 860f, 1440f, 110f, PanelColor);
-            var captionText = GText(caption, "Text", 40f, 0f, 1360f, 110f, "", 56f, TextAlignmentOptions.MidlineLeft);
-
-            // Full form: game start, half-inning breaks and the game end.
-            var full = Panel(rect, "FullForm", 460f, 340f, 1000f, 400f, PanelColor);
-            var fullTitle = GText(full, "Title", 0f, 40f, 1000f, 120f, "", 72f, TextAlignmentOptions.Center);
-            var fullScore = GText(full, "Score", 0f, 200f, 1000f, 140f, "", 80f, TextAlignmentOptions.Center);
-
-            bug.gameObject.SetActive(false);
-            caption.gameObject.SetActive(false);
-            full.gameObject.SetActive(false);
-
-            Set(graphics, "source", source);
-            Set(graphics, "bug", bug.gameObject);
-            Set(graphics, "awayLabel", awayLabel);
-            Set(graphics, "awayRuns", awayRuns);
-            Set(graphics, "homeLabel", homeLabel);
-            Set(graphics, "homeRuns", homeRuns);
-            Set(graphics, "inningText", inning);
-            Set(graphics, "ballDots", ballDots);
-            Set(graphics, "strikeDots", strikeDots);
-            Set(graphics, "outDots", outDots);
-            Set(graphics, "bases", bases);
-            Set(graphics, "pitchCountText", pitchCount);
-            Set(graphics, "speedText", speed);
-            Set(graphics, "caption", caption.gameObject);
-            Set(graphics, "captionText", captionText);
-            Set(graphics, "full", full.gameObject);
-            Set(graphics, "fullTitle", fullTitle);
-            Set(graphics, "fullScore", fullScore);
-            return graphics;
-        }
-
-        private static RectTransform Panel(RectTransform parent, string name, float x, float y, float w, float h, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            go.layer = UiLayer;
-            go.transform.SetParent(parent, false);
-            var image = go.GetComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
-            var rect = (RectTransform)go.transform;
-            Place(rect, x, y, w, h);
-            return rect;
-        }
-
-        private static TextMeshProUGUI GText(RectTransform parent, string name, float x, float y, float w, float h, string text, float size,
-            TextAlignmentOptions alignment)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            go.layer = UiLayer;
-            go.transform.SetParent(parent, false);
-            var label = go.GetComponent<TextMeshProUGUI>();
-            if (_font != null) label.font = _font;
-            label.text = text;
-            label.fontSize = size;
-            label.color = Color.white;
-            label.alignment = alignment;
-            label.enableWordWrapping = false;
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            label.raycastTarget = false;
-            Place((RectTransform)go.transform, x, y, w, h);
-            return label;
-        }
-
-        private static Image[] Dots(RectTransform parent, string letter, float x, float y, int count)
-        {
-            GText(parent, letter + "Label", x, y, 30f, 26f, letter, 22f, TextAlignmentOptions.MidlineLeft);
-            var dots = new Image[count];
-            for (int i = 0; i < count; i++) dots[i] = Panel(parent, letter + "Dot" + (i + 1), x + 36f + i * 30f, y + 3f, 20f, 20f, UnlitDot).GetComponent<Image>();
-            return dots;
-        }
-
-        private static Image Base(RectTransform parent, string name, float centreX, float centreY)
-        {
-            const float side = 28f;
-            var rect = Panel(parent, name, centreX - side / 2f, centreY - side / 2f, side, side, UnlitDot);
-            rect.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            return rect.GetComponent<Image>();
-        }
-
         // ---- Helpers ----
 
         private static UdonBehaviour FindProgram(string program)
@@ -1015,7 +897,7 @@ namespace VVBC.Editor
             if (PrefabUtility.IsPartOfPrefabInstance(presentation)) PrefabUtility.RecordPrefabInstancePropertyModifications(presentation);
         }
 
-        private static UdonBehaviour FindBall()
+        internal static UdonBehaviour FindBall()
         {
             UdonBehaviour first = null;
             foreach (var u in Object.FindObjectsOfType<UdonBehaviour>(true))
@@ -1036,7 +918,7 @@ namespace VVBC.Editor
             return list.ToArray();
         }
 
-        private static Transform Child(Transform parent, string name)
+        internal static Transform Child(Transform parent, string name)
         {
             var go = parent is RectTransform ? new GameObject(name, typeof(RectTransform)) : new GameObject(name);
             go.layer = parent.gameObject.layer;
@@ -1053,7 +935,7 @@ namespace VVBC.Editor
             rect.anchoredPosition = new Vector2(x + w / 2f, -(y + h / 2f));
         }
 
-        private static UdonBehaviour AddUdon(GameObject go, string className, string folder)
+        internal static UdonBehaviour AddUdon(GameObject go, string className, string folder)
         {
             var program = UmpireConsoleBuilder.EnsureProgram(className, folder);
             var udon = go.AddComponent<UdonBehaviour>();
@@ -1066,7 +948,7 @@ namespace VVBC.Editor
             return udon;
         }
 
-        private static void Set(UdonBehaviour udon, string symbol, object value) => UmpireConsoleBuilder.Set(udon, symbol, value);
+        internal static void Set(UdonBehaviour udon, string symbol, object value) => UmpireConsoleBuilder.Set(udon, symbol, value);
 
         private static string PathOf(Transform t)
         {

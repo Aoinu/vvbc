@@ -280,6 +280,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     private bool _ticking;
     private bool _listening;
     private int _graphicsMode;
+    private int _graphicsView;
     // Match memory: what a change is compared with, and what waits for the play to end.
     private bool _matchKnown;
     private int _lastPhase;
@@ -358,6 +359,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         onAir = -1;
         _cutAt = -100f;
         _graphicsMode = -1;
+        _graphicsView = -1;
         for (int i = 0; i < shots.Length; i++) if (shots[i] != null) shots[i].Priority = 0;
         if (source != null) MatchStep(now, source.matchReady, source.phase, source.inning, source.half, source.plateAppearance, source.live);
         Cut(ShotC1, now);
@@ -951,6 +953,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         _autoShot = shot;
         if (manual) Apply(ManualShot(), now, true);
         else Apply(shot, now, forced);
+        ShowView();
     }
 
     private void Apply(int shot, float now, bool forced)
@@ -997,6 +1000,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             _cutAt = now;
             if (shot == ShotC13 && skyCart != null) skyCart.m_Position = 0f;
         }
+        ShowView();
         EnsureTick();
         if (desk != null) desk.Refresh();
     }
@@ -1006,6 +1010,17 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (mode == _graphicsMode) return;
         _graphicsMode = mode;
         if (graphics != null) graphics.SetMode(mode);
+    }
+
+    // The graphics follow the shot on air, also one held by hand, and the play (every phase that
+    // changes them chooses its shot).
+    private void ShowView()
+    {
+        bool play = (_phase >= PhaseWide && _phase <= PhaseHome) || _phase == PhaseTrot;
+        int view = BroadcastRules.GraphicsView(onAir, play);
+        if (view == _graphicsView) return;
+        _graphicsView = view;
+        if (graphics != null) graphics.SetView(view);
     }
 
     private void EnsureTick()
