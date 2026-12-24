@@ -386,7 +386,7 @@ in Events below. Codes:
 | HitByPitch | Accepted, then the live period ends with the dead-ball cause: batter to 1B, forced runners up, then commit |
 | Walk | Intentional walk (same award, live continues) |
 | StrikeoutCaught / ThirdStrikeUncaught | Batter out, or (1B empty or two out) batter-runner |
-| FairBall | Batter-runner, forces start, plate appearance ends |
+| FairBall | Batter-runner, forces start, plate appearance ends; the batter's award of first base is a hit unless a forced runner was put out ([H / E / BB](umpire-console.md#h--e--bb)) |
 | Catch | Runner 0: the batter's fly (fair or foul) caught; or the batter-runner |
 | ForceOut / ForceSafe (arg base) | Only for a forced runner to their force base |
 | TagOut / TagSafe / RunnerAdvance / RunScored | Out, or award a base the rules allow |
@@ -705,11 +705,11 @@ progress (same, substitute, moved, left, P/DH), open rulings across the third ou
 invalid candidates, umpire reset, contradiction sync and the umpire's Time, batter change at the
 start, open rulings blocking the next start, history of the last committed play plus the live one, a full log
 with pending and duplicates, history to late joiners and a new Owner),
-`MatchControllerBehaviour.Rules.Tests.cs` (34: MatchState, Delta and
+`MatchControllerBehaviour.Rules.Tests.cs` (58: MatchState, Delta and
 composition, many pitches and plate appearances in one play, duplicates and early rulings, empty
 rows, P/DH, 9 → 1, cursor only on plate appearance end, batter-runner conflict, leading off and
 nearness, walk and hit-by-pitch forces, force/occupancy/passing, runner ids, strikeouts, third out vs
-runs, half-innings and game end, walk-off, inning capacity, Time conditions),
+runs, half-innings and game end, walk-off, inning capacity, Time conditions, hits),
 `MatchControllerBehaviour.Tests.cs` (23 with `Mimic`: live start and snapshot, refused starts, play
 ids, accumulation, Time once, commit without waiting, late rulings, hit by pitch, change of sides,
 player Time, corrections, match commands, delivery, committed play not shown again, late join,

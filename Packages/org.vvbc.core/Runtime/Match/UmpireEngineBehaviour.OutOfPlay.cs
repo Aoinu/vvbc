@@ -243,7 +243,7 @@ public partial class UmpireEngineBehaviour
     private bool FairRuledFor(int pitcher, int number, int stage)
     {
         if ((stage & PlayRules.PhysStageDropped) != 0 || (stage & PlayRules.PhysStageBattedBall) == 0) return false;
-        return _p[PlayRules.BattedBall] == 1 && _p[PlayRules.DLastPaResult] == PlayRules.PaInPlay && _bbPitcher == pitcher && _bbNumber == number;
+        return _p[PlayRules.BattedBall] == 1 && PlayRules.IsInPlay(_p[PlayRules.DLastPaResult]) && _bbPitcher == pitcher && _bbNumber == number;
     }
 
     private void DecideExitAfterFair(int pitcher, int number, double release)

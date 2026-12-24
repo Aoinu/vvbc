@@ -562,8 +562,8 @@ cause 8) or `DeadOutOfPlay`. Touching the bases is not waited for. A runner rule
 the exit, or already past the award, is left as they are (never moved back, a run never taken away;
 the engine logs the default `RunnerConflict`); the others get their bases. A walk-off decides the game after all of the award's runs (`CountRun` per run); at the
 commit a `DeadHomeRun` play is not flagged `AttentionGameEndReview` for a lead of more than one run
-(every run of a ball out of the park counts). The hit of a home run or two-base award is counted
-automatically; every other H is still the umpire's.
+(every run of a ball out of the park counts). The hit of a home run or two-base award is counted by
+the same rule as every other hit ([H / E / BB](umpire-console.md#h--e--bb)).
 
 The ball is never stopped, frozen or moved by any of this: the dead ball is the game's, and its
 flight, bounces, trail and sounds go on. A new pitch starts a new tracker; the previous ball's
@@ -905,8 +905,8 @@ state; corrections redraw. No Render Texture or camera is needed (world-space Ca
   batting pitcher and knock flights never show. The Ballpark places one on each screen: under the
   CountDisplay on BackScreenCanvas, and in the inning scoreboard's empty header cell above the team
   names on BacknetScreenCanvas (its CountDisplay column has no free space).
-- H / E are never inferred: the umpire enters them (`RulingHit` / `RulingError` on the panel, or a
-  correction); the displays show the MatchState.
+- H is counted by `PlayRules` ([H / E / BB](umpire-console.md#h--e--bb)); E is never inferred, the
+  umpire enters it (console ±, or a correction). The displays show the MatchState.
 
 ### Inning scoreboard
 

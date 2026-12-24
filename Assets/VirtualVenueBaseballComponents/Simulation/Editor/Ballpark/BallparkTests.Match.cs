@@ -20,8 +20,8 @@ namespace VVBC.Simulation
     // the game to the bottom of the ninth and it is played to its end.
     //
     // Operation as players do it: the roster through the Main Menu's RosterPanel, the field mode
-    // through FieldModeMenu, the umpire's PLAY, TIME, Ball to P, H+1 and inning through the
-    // UmpireConsole's buttons, the pitcher's own recall through the mound's Recall Ball switch (pitcher mode:
+    // through FieldModeMenu, the umpire's PLAY, TIME, Ball to P, H/E corrections and inning through
+    // the UmpireConsole's buttons, the pitcher's own recall through the mound's Recall Ball switch (pitcher mode:
     // the mound trigger and the VR flag are supplied for the puppet). A pitch is the Ball's hand
     // pitch API from P's own client, 140 km/h from about 17 m and 1.8 m; the API refuses a held
     // ball, so P lets the ball go from a still hand just before it (a test bridge, not checked).
@@ -53,7 +53,7 @@ namespace VVBC.Simulation
         }
 
         // UmpireConsoleBehaviour.Act*, MatchEditRules.Op* / Stat* / Count*, UmpireCallBehaviour.Call*, RosterRules.Role*.
-        const int ActSelectCell = 3, ActStatPlus = 4, ActPlayTime = 13, ActBallToPitcher = 14, ActAuthority = 16, ConsoleInnings = 12;
+        const int ActSelectCell = 3, ActStatPlus = 4, ActStatMinus = 5, ActPlayTime = 13, ActBallToPitcher = 14, ActAuthority = 16, ConsoleInnings = 12;
         const int OpAddRuns = 1, OpSelectHalf = 2, OpAddStat = 3, OpSetCount = 4, OpSetRunner = 6, OpClearAttention = 9;
         const int StatHits = 0, StatErrors = 1, StatWalks = 2;
         const int CountBalls = 0, CountStrikes = 1, CountOuts = 2;
@@ -959,12 +959,17 @@ namespace VVBC.Simulation
             yield return CloseStep(name, w, o);
         }
 
-        IEnumerator AddHit(int team, string name)
+        // The engine counts a hit when the batter is given first base or more on a fair ball.
+        void WantHit(int team) => want[St.Hits + team]++;
+
+        // The console's ± beside H and E, for what the umpire sees otherwise.
+        IEnumerator CorrectStat(int team, int stat, int by, string name)
         {
             var w = OpenStep();
-            want[St.Hits + team]++;
-            int hits = want[St.Hits + team];
-            yield return Press($"{name}: the umpire adds a hit", ActStatPlus, team * 3 + StatHits, () => Clients.All(c => StateOf(c)[St.Hits + team] == hits));
+            int at = (stat == StatHits ? St.Hits : St.Errors) + team;
+            want[at] += by;
+            int value = want[at];
+            yield return Press($"{name}: the umpire corrects the total", by > 0 ? ActStatPlus : ActStatMinus, team * 3 + stat, () => Clients.All(c => StateOf(c)[at] == value));
             yield return CloseStep(name, w, new StepOutcome());
         }
 
@@ -1769,6 +1774,7 @@ namespace VVBC.Simulation
             yield return LeaveBox(h1);
             yield return AwaitFair("#5");
             yield return RunBases("#5 H1", h1, 0, 2, RunSpeed);
+            WantHit(TeamHome);
             WantBases(0, h1, 0);
             WantCount(0, 0);
             yield return CloseStep("#5 H1 liner to left, on second", w, new StepOutcome
@@ -1779,7 +1785,9 @@ namespace VVBC.Simulation
             });
             yield return UmpireTime("#5 umpire TIME");
             yield return ReturnByUmpire("#5 Ball to P (A2)");
-            yield return AddHit(TeamHome, "#5 umpire H+1");
+            // The umpire sees a misplay in it: the hit off, an error on.
+            yield return CorrectStat(TeamHome, StatHits, -1, "#5 umpire H-1");
+            yield return CorrectStat(TeamAway, StatErrors, 1, "#5 umpire E+1");
             yield return PlayBall("#5 PLAY");
 
             // #6 H2: grounder to SS, thrown to 1B (the master); H1 to third; the fielder's TIME.
@@ -1901,6 +1909,7 @@ namespace VVBC.Simulation
             Go(a4, BagAt(1), RunSpeed, bagCenter[1]);
             yield return Await("#10: the grounder passes the bases' distance", () => pastBaseTime > 0, () => $"at {trackedBall.transform.position}", 20);
             yield return Reach("#10 A4 reaches first", a4);
+            WantHit(TeamAway);
             WantBases(a4, 0, 0);
             WantCount(0, 0);
             yield return CloseStep("#10 A4 single to right", w, new StepOutcome
@@ -1971,13 +1980,12 @@ namespace VVBC.Simulation
             yield return SoftAwait(FindExit, 15);
             if (exitTime == 0) { playFindings.Add("#14: no umpire engine recorded the ball leaving the field"); exitTime = Networking.GetServerTimeInSeconds(); }
             WantRun(TeamAway, 2);
-            want[St.Hits + TeamAway]++;
+            WantHit(TeamAway);
             WantBases(0, 0, 0);
             WantCount(0, 0);
             wantLive = false;
             yield return CloseStep("#14 A2 home run to center", w, new StepOutcome { homeRun = true, homeRunTime = exitTime });
             ToBench(TeamAway, LocalId, a2);
-            yield return AddHit(TeamAway, "#14 umpire H+1 for #10's single");
             yield return ReturnByUmpire("#14 Ball to P (H1)");
             yield return PlayBall("#15 PLAY");
 
@@ -2170,6 +2178,7 @@ namespace VVBC.Simulation
             yield return LeaveBox(h4);
             yield return AwaitFair("#23");
             yield return RunBases("#23 H4", h4, 0, 2, RunSpeed);
+            WantHit(TeamHome);
             WantBases(0, h4, 0);
             WantCount(0, 0);
             yield return CloseStep("#23 H4 double to right-center", w, new StepOutcome
@@ -2180,7 +2189,6 @@ namespace VVBC.Simulation
             });
             yield return UmpireTime("#23 umpire TIME");
             yield return ReturnByUmpire("#23 Ball to P (A2)");
-            yield return AddHit(TeamHome, "#23 umpire H+1");
             yield return PlayBall("#23 PLAY");
 
             // #24 H1: single into the empty left field; H4 scores: the walk-off.
@@ -2193,6 +2201,7 @@ namespace VVBC.Simulation
             yield return AwaitFair("#24");
             yield return RunBases("#24 H4", h4, 2, 4, 7f);
             yield return Reach("#24 H1 reaches first", h1);
+            WantHit(TeamHome);
             WantRun(TeamHome);
             WantBases(h1, 0, 0);
             WantCount(0, 0);
@@ -2216,7 +2225,7 @@ namespace VVBC.Simulation
             result.steps.Add(line);
             if (released.Length > 0) failures.Add(line);
 
-            // Open question (info only): can the umpire still enter the walk-off hit after the game?
+            // Open question (info only): can the umpire still correct the hits after the game?
             int hits = StateOf(LocalId)[St.Hits + TeamHome];
             Call(UmpireConsole(LocalId), "Press", ActStatPlus, TeamHome * 3 + StatHits);
             yield return AwaitSeconds(3.0);
