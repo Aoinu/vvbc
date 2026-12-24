@@ -585,7 +585,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         return ActionReplace;
     }
 
-    // "Homing II: 50%", or the standard while nothing of the card is selected.
+    // "Homing II: 60%", or the standard while nothing of the card is selected.
     public static string EffectLine(int current, bool flag)
     {
         if (current != 0) return PerkCatalog.Name(current) + ": " + PerkCatalog.EffectText(current);

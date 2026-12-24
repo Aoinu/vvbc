@@ -42,8 +42,8 @@ Values are the design values; "std" is the design standard without a perk.
 | Id | Perk | Category | Series | Ability | Kind | Value | State |
 |---:|---|---|---|---|---|---|---|
 | 1001 | Bunt | Batting | Bunt | Bunt | flag | on (1.5x width, 30 % Power cap: existing Bat Motion values) | implemented |
-| 1011 | Homing I | Batting | Homing | Homing | level | rate 0.25 | implemented |
-| 1012 | Homing II | Batting | Homing | Homing | level | rate 0.50 | implemented |
+| 1011 | Homing I | Batting | Homing | Homing | level | rate 0.40 | implemented |
+| 1012 | Homing II | Batting | Homing | Homing | level | rate 0.60 | implemented |
 | 1013 | Homing III | Batting | Homing | Homing | level | rate 0.75 | implemented |
 | 5002 | Pitch Fade | Visual Aids | Pitch Fade | Pitch Fade | level | 2 (4 rings), one stage (5001 removed 2026-12-14) | implemented |
 | 5011 | Landing Indicator | Visual Aids | Landing Indicator | Landing Indicator | flag | on | implemented |
@@ -534,7 +534,7 @@ together; Batting 6, Pitching 4, Running 3, Fielding 2, Visual Aids 2).
 - **Perks tab** (`PerkPageBehaviour`, `Logic/Perks`): one scrolling page with a section per
   category and jump buttons; above it the build in edit (`EDITING BUILD 2   SLOTS 3 / 4   3 PT
   LEFT`) and the last result. A card shows the ability's icon, its name, the selected stage's
-  effect (`Homing II: 50%`, else `Standard (no perk)` or `Off`) and the description.
+  effect (`Homing II: 60%`, else `Standard (no perk)` or `Off`) and the description.
   - **Stage selector.** A vrcui SelectButton per stage the series has, in fixed columns DEBUFF /
     STD / I / II / III, one ToggleGroup per card, each labelled with its points (`II -14`,
     `DEBUFF +4`), `BAN` (not pressable) or `FREE` (the instance's grant). An on/off perk (Bunt,

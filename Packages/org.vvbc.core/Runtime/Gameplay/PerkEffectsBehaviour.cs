@@ -12,7 +12,7 @@ using VVBC.Locomotion;
 // Runs only on _OnPerksChanged (and once at Start, which switches the perk-managed assists off
 // for the empty selection); nothing runs per frame. Every value is computed from the selection
 // and a base taken once before the first change, never from the previous value:
-//   Bat Motion   Homing rate (0 / 25 / 50 / 75 %) and Bunt on/off; nothing else of the batting
+//   Bat Motion   Homing rate (0 / 40 / 60 / 75 %) and Bunt on/off; nothing else of the batting
 //                settings is touched.
 //   Glove        catch radius multiplier (on the authored trigger radius, before glove scale).
 //   Locomotion   speed multiplier = base multiplier x Max Speed factor (Locomotion scales the
