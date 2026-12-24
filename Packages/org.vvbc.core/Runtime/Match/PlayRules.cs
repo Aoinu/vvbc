@@ -155,7 +155,7 @@ public static class PlayRules
     // Umpire rulings (require the umpire).
     public const int RulingAwardBase = 30;     // arg = base 0..4
     public const int RulingOut = 31;           // runner 0 = the batter
-    public const int RulingHit = 32;           // arg = team
+    public const int RulingHit = 32;           // arg = team; on top of the hits counted by CountHit
     public const int RulingError = 33;         // arg = team
     public const int RulingClearPending = 34;
     // Log only: the sender declared the sequence will never come (PlayEvents hole closed).
@@ -193,6 +193,7 @@ public static class PlayRules
     public const int PaStrikeoutReached = 4;
     public const int PaInPlay = 5;
     public const int PaFlyOut = 6;
+    public const int PaFieldersChoice = 7;     // PaInPlay on which a forced runner was put out: no hit
 
     // ---- Dead-ball causes (end reasons) ----
     public const int DeadNone = 0;
@@ -847,15 +848,16 @@ public static class PlayRules
     // 5.05(a)(6)): it follows JudgeFairBall of that ball, which made the batter-runner and ended
     // the plate appearance, so neither happens again here. Every runner of the batted ball (the
     // batter-runner included) is awarded `bases` from the base they started it from, lead runner
-    // first, so every run counts in order and a walk-off is decided with all of them; the hit is
-    // the offense's; rulings still waiting for a base are superseded. A runner already past the
-    // award, or ruled at a later time than the ball left the field, is left as they are (never
-    // moved back, a run never taken away): the others get their bases. Everything is one ruling:
-    // the award, the runs, the hit and the end of the live period.
+    // first, so every run counts in order and a walk-off is decided with all of them; the batter's
+    // award is the hit (CountHit: none more when they were ruled at a base before); rulings still
+    // waiting for a base are superseded. A runner already past the award, or ruled at a later time
+    // than the ball left the field, is left as they are (never moved back, a run never taken away):
+    // the others get their bases. Everything is one ruling: the award, the runs, the hit and the end
+    // of the live period.
     private static int OutOfPlayAward(int[] p, double[] t, int[] m, int bases, double time)
     {
         if (bases != 2 && bases != RunnerRules.Scored) return RejectedInvalid;
-        if (p[BattedBall] != 1 || p[DLastPaResult] != PaInPlay || p[DHalfEnd] != 0 || p[DGameEnd] != 0) return RejectedNotAccepting;
+        if (p[BattedBall] != 1 || !IsInPlay(p[DLastPaResult]) || p[DHalfEnd] != 0 || p[DGameEnd] != 0) return RejectedNotAccepting;
         if (ServerTimeRules.Before(time, t[TimeLastPitch])) return Contradiction(p);
         for (int i = 0; i < MaxPending * PendingStride; i++) p[Pending + i] = 0;
         for (int i = 0; i < MaxPending; i++) t[TimePending + i] = 0.0;
@@ -869,7 +871,6 @@ public static class PlayRules
                 AwardAt(p, t, m, s, AwardTarget(p, s, bases), time);
             }
         }
-        p[DHits + MatchRules.OffenseTeam(m)]++;
         // The batted ball is over: nothing more of it is ruled (a repeat is not accepted).
         p[BattedBall] = 0;
         return ResultEndsLive;
@@ -929,6 +930,10 @@ public static class PlayRules
     private static int RunnerOut(int[] p, double[] t, int[] m, int slot, int kind, double time)
     {
         if (p[DHalfEnd] != 0) return ServerTimeRules.Before(time, t[TimeThirdOut]) ? Contradiction(p) : RejectedNotAccepting;
+        // A runner the batter-runner forced: a fielder's choice, no hit (CountHit). It is always known
+        // before the batter-runner is awarded first: that waits until the forced runner's base is free.
+        if (p[DLastPaResult] == PaInPlay && p[RunnerRules.At(slot, RunnerRules.StartBase)] != RunnerRules.HomePlate
+            && RunnerRules.IsForced(p, slot)) p[DLastPaResult] = PaFieldersChoice;
         RunnerRules.PutOut(p, slot);
         t[TimeRunner + slot] = time;
         RecordOut(p, t, m, kind, time);
@@ -1026,10 +1031,27 @@ public static class PlayRules
     private static void AwardAt(int[] p, double[] t, int[] m, int slot, int target, double time)
     {
         t[TimeRunner + slot] = time;
+        CountHit(p, m, slot, target);
         if (!RunnerRules.Award(p, slot, target)) return;
         if (p[DHalfEnd] == 0) CountRun(p, t, m, time);
         else if (ScoringRules.RunCounts(p[ThirdOutKind], t[TimeThirdOut], time)) p[DRuns]++;
     }
+
+    // The offense's hits, counted by themselves (errors are not told apart): the batter-runner of a
+    // fair ball awarded first base or beyond is a hit, unless a forced runner was put out on it
+    // (OBR 9.05(b)(1)). Called before the award: a hit is counted once, when they leave home plate,
+    // and taken back when the umpire puts them back there while the batted ball goes on.
+    private static void CountHit(int[] p, int[] m, int slot, int target)
+    {
+        if (p[BattedBall] != 1 || p[DLastPaResult] != PaInPlay
+            || p[RunnerRules.At(slot, RunnerRules.StartBase)] != RunnerRules.HomePlate) return;
+        bool reached = p[RunnerRules.At(slot, RunnerRules.Base)] != RunnerRules.HomePlate;
+        if (reached == (target != RunnerRules.HomePlate)) return;
+        p[DHits + MatchRules.OffenseTeam(m)] += reached ? -1 : 1;
+    }
+
+    // The plate appearance ended with a fair ball (a hit, a fielder's choice, or not known yet).
+    public static bool IsInPlay(int paResult) { return paResult == PaInPlay || paResult == PaFieldersChoice; }
 
     // The umpire places a runner on any base (back included) that nobody else holds.
     private static int UmpireAward(int[] p, double[] t, int[] m, int slot, int target, double time)
@@ -1237,7 +1259,7 @@ public static class PlayRules
 
         if (p[DRuns] < 0 || p[DHits] < 0 || p[DHits + 1] < 0 || p[DErrors] < 0 || p[DErrors + 1] < 0 || p[DWalks] < 0 || p[DWalks + 1] < 0) return 6;
 
-        if (!Flag(p[DPaSet]) || !Flag(p[DCursorSet]) || p[DPaEnded] < 0 || p[DLastPaResult] < PaNone || p[DLastPaResult] > PaFlyOut) return 7;
+        if (!Flag(p[DPaSet]) || !Flag(p[DCursorSet]) || p[DPaEnded] < 0 || p[DLastPaResult] < PaNone || p[DLastPaResult] > PaFieldersChoice) return 7;
         if (p[DPaSet] == 1 && (p[DPaId] < m[MatchRules.PaId] || p[DPaBatter] < 0)) return 7;
         if (p[DCursorSet] == 1 && !RosterRules.ValidRow(p[DCursor])) return 7;
         int batter = PaBatter(p, m);

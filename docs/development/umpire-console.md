@@ -123,10 +123,29 @@ reached, only negative runs) and every scoreboard shows them (`InningScoreboardB
 | `PlayRules.DWalks` (262, + team) | BB of the play (additive); `Length` 264 |
 | Snapshot | + the pitch-count table (`PitchCountRules.Length` ints, validated as part 5) |
 
+### H / E / BB
+
 BB is counted by `PlayRules` when a plate appearance ends `PaWalk` (four balls or an intentional
-walk; a hit by pitch is not a BB). **H and E are not inferred** (the engine cannot tell a hit from an
-error or a fielder's choice): the umpire enters them (console ±, or the existing `RulingHit` /
-`RulingError`).
+walk; a hit by pitch is not a BB).
+
+**H is counted by `PlayRules`** (decided 2026-12-24, `CountHit`); errors are not considered:
+
+| After a fair ball | H |
+|---|---|
+| The batter-runner is awarded first base or beyond (also on a misplay) | +1 when awarded |
+| Out later, past first base | the hit stays |
+| Out of the park, or out of play for two bases | +1, none more when they were ruled at a base before |
+| A runner the batter-runner forced is put out on the same ball (force, or a tag before the force base) | 0: `PaFieldersChoice` |
+| The batter-runner is out before first base, or the fly is caught | 0 |
+
+A walk, a hit by pitch and an uncaught third strike are no hits. The force out is always known first:
+the batter-runner's award of first base waits (`ResultStashed`) until the runner ahead has left it.
+A runner put out without a force while the batter-runner takes first counts as a hit, although an
+official scorer may call it a fielder's choice. `PlayRules.DLastPaResult` 7 (`PaFieldersChoice`) is the
+only new value; the layout and the synced size are unchanged.
+
+**E is not inferred**: the umpire enters it. The umpire corrects any of the three with the console's ±
+(`RulingHit` / `RulingError` add to the live play and have no button).
 
 ## Virtual runners
 

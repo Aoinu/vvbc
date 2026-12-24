@@ -448,6 +448,206 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(16, e[MatchRules.Runners + 2]);
     }
 
+    // ---- Hits ----
+
+    private int HitsForTest() { return _tp[PlayRules.DHits + MatchRules.OffenseTeam(_tm)]; }
+
+    [TsukimiTest]
+    public void TheBatterAwardedFirstBaseIsAHit()
+    {
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        Assert.AreEqual(0, HitsForTest(), "still running to first");
+        int batter = RunnerOn(0);
+        Rule(PlayRules.JudgeForceAdvance, batter, 1);
+        Assert.AreEqual(1, HitsForTest());
+        Rule(PlayRules.JudgeRunnerAdvance, batter, 2);
+        Assert.AreEqual(1, HitsForTest(), "one hit, however far they go");
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeTagOut, batter, 0));
+        Assert.AreEqual(1, HitsForTest(), "out past first: still a hit");
+        Assert.AreEqual(PlayRules.PaInPlay, _tp[PlayRules.DLastPaResult]);
+        // The next batter, straight to second (a contact with first never seen).
+        Rule(PlayRules.JudgeFairBall);
+        Rule(PlayRules.JudgeRunnerAdvance, RunnerOn(0), 2);
+        Assert.AreEqual(2, HitsForTest(), "each batted ball counts its own");
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+        int[] next = CommitForTest();
+        Assert.AreEqual(2, next[MatchRules.Hits], "committed to the batting team");
+        Assert.AreEqual(0, next[MatchRules.Hits + 1]);
+        Assert.AreEqual(0, next[MatchRules.Errors + 1], "errors stay the umpire's");
+    }
+
+    [TsukimiTest]
+    public void OutsAndFreeBasesAreNoHits()
+    {
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        Walk();
+        Rule(PlayRules.JudgeCatch);
+        Assert.AreEqual(0, HitsForTest(), "a walk and a caught fly");
+        Rule(PlayRules.JudgeFairBall);
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceOut, RunnerOn(0), 1));
+        Assert.AreEqual(0, HitsForTest(), "out at first");
+        Assert.AreEqual(PlayRules.PaInPlay, _tp[PlayRules.DLastPaResult], "the batter's own out is no fielder's choice");
+        // An uncaught third strike: safe at first, no hit (first base must be empty).
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        for (int i = 0; i < 3; i++) Rule(PlayRules.JudgeSwingingStrike);
+        Rule(PlayRules.JudgeThirdStrikeUncaught);
+        Rule(PlayRules.JudgeForceAdvance, RunnerOn(0), 1);
+        Assert.AreEqual(12, PlayRules.PaBatter(_tp, _tm));
+        Assert.AreEqual(1, RunnerRules.ActiveCount(_tp));
+        Assert.AreEqual(0, HitsForTest(), "a strikeout that reached is no hit");
+    }
+
+    [TsukimiTest]
+    public void AForceOutOnTheBattedBallIsNoHit()
+    {
+        // The out first, then the batter at first.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners] = 19;
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        int batter = RunnerOn(0);
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceOut, RunnerOn(1), 2));
+        Assert.AreEqual(PlayRules.PaFieldersChoice, _tp[PlayRules.DLastPaResult]);
+        Rule(PlayRules.JudgeForceAdvance, batter, 1);
+        Assert.AreEqual(0, HitsForTest());
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+        // The next batter's hit counts again, the runner from first tagged out while forced does not.
+        Rule(PlayRules.JudgeFairBall);
+        Assert.AreEqual(PlayRules.PaInPlay, _tp[PlayRules.DLastPaResult]);
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeTagOut, RunnerOn(1), 0));
+        Rule(PlayRules.JudgeForceAdvance, RunnerOn(0), 1);
+        Assert.AreEqual(0, HitsForTest(), "tagged before the force base is a force out as well");
+    }
+
+    [TsukimiTest]
+    public void AForceOutArrivingAfterTheBattersRulingIsStillNoHit()
+    {
+        // Bases loaded: everybody else is ruled first, the force at home last.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners] = 17;
+        _tm[MatchRules.Runners + 1] = 18;
+        _tm[MatchRules.Runners + 2] = 19;
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        int batter = RunnerOn(0);
+        int first = RunnerOn(1);
+        int second = RunnerOn(2);
+        int third = RunnerOn(3);
+        Assert.AreEqual(PlayRules.ResultStashed, Rule(PlayRules.JudgeForceAdvance, batter, 1), "first is still held");
+        Assert.AreEqual(PlayRules.ResultStashed, Rule(PlayRules.JudgeForceAdvance, second, 3));
+        Assert.AreEqual(PlayRules.ResultStashed, Rule(PlayRules.JudgeForceAdvance, first, 2));
+        Assert.AreEqual(0, HitsForTest(), "a waiting ruling counts nothing");
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceOut, third, 4));
+        Assert.AreEqual(batter, RunnerOn(1), "the waiting rulings followed");
+        Assert.AreEqual(second, RunnerOn(3));
+        Assert.AreEqual(0, HitsForTest(), "the out was known before the batter was awarded first");
+        // The same arrivals without an out: one hit, once the waiting ruling is applied.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners] = 19;
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        Assert.AreEqual(PlayRules.ResultStashed, Rule(PlayRules.JudgeForceAdvance, RunnerOn(0), 1));
+        Assert.AreEqual(0, HitsForTest());
+        Rule(PlayRules.JudgeForceAdvance, RunnerOn(1), 2);
+        Assert.AreEqual(1, HitsForTest());
+        Assert.AreEqual(0, PlayRules.FindViolation(_tp, _tt, _tm));
+    }
+
+    [TsukimiTest]
+    public void AnUnforcedRunnersOutLeavesTheHit()
+    {
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners + 1] = 19;
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeTagOut, RunnerOn(2), 0), "from second with first empty: no force");
+        Rule(PlayRules.JudgeForceAdvance, RunnerOn(0), 1);
+        Assert.AreEqual(1, HitsForTest());
+        // A runner already past the force base, tagged out later in the play.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Runners] = 19;
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        int runner = RunnerOn(1);
+        Rule(PlayRules.JudgeForceAdvance, runner, 2);
+        Rule(PlayRules.JudgeForceAdvance, RunnerOn(0), 1);
+        Rule(PlayRules.JudgeTagOut, runner, 0);
+        Assert.AreEqual(1, HitsForTest(), "out on the way to third: the hit stands");
+        Assert.AreEqual(PlayRules.PaInPlay, _tp[PlayRules.DLastPaResult]);
+    }
+
+    [TsukimiTest]
+    public void AnAwardAfterFirstBaseCountsOneHit()
+    {
+        // The ball bounces into the stands after the batter was ruled at first.
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        int batter = RunnerOn(0);
+        Rule(PlayRules.JudgeForceAdvance, batter, 1);
+        Assert.AreEqual(PlayRules.ResultEndsLive, Rule(PlayRules.JudgeOutOfPlayAward, 0, 2));
+        Assert.AreEqual(batter, RunnerOn(2));
+        Assert.AreEqual(1, HitsForTest(), "a two-base hit, not two hits");
+    }
+
+    [TsukimiTest]
+    public void TheUmpiresPlacementMovesTheHitWithTheBatter()
+    {
+        NewGameForTest(9, 9);
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        int batter = RunnerOn(0);
+        Rule(PlayRules.RulingAwardBase, batter, 1);
+        Assert.AreEqual(1, HitsForTest());
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.RulingAwardBase, batter, 0));
+        Assert.AreEqual(0, HitsForTest(), "put back at home plate");
+        Rule(PlayRules.RulingAwardBase, batter, 3);
+        Assert.AreEqual(1, HitsForTest());
+        // Once the next pitch is thrown the batted ball is over: the count stays.
+        Rule(PlayRules.JudgeBall);
+        Rule(PlayRules.RulingAwardBase, batter, 2);
+        Assert.AreEqual(1, HitsForTest());
+    }
+
+    [TsukimiTest]
+    public void TheHalfAndTheGameEndingKeepTheHitRules()
+    {
+        // The batter ruled at first, then the third out is a force: no hit.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Outs] = 2;
+        _tm[MatchRules.Runners] = 19;
+        _tm[MatchRules.Runners + 1] = 18;
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        int batter = RunnerOn(0);
+        int second = RunnerOn(2);
+        Rule(PlayRules.JudgeForceAdvance, RunnerOn(1), 2);
+        Rule(PlayRules.JudgeForceOut, second, 3);
+        Assert.AreEqual(1, _tp[PlayRules.DHalfEnd]);
+        Rule(PlayRules.JudgeForceAdvance, batter, 1);
+        int[] next = CommitForTest();
+        Assert.AreEqual(0, next[MatchRules.Hits]);
+        Assert.AreEqual(MatchRules.HalfBottom, next[MatchRules.Half]);
+        // Bottom of the ninth, tied: the run scores first, the batter reaches first after it.
+        NewGameForTest(9, 9);
+        _tm[MatchRules.Inning] = 9;
+        _tm[MatchRules.Half] = MatchRules.HalfBottom;
+        _tm[MatchRules.Runners + 2] = 29;
+        BeginForTest(1);
+        Rule(PlayRules.JudgeFairBall);
+        batter = RunnerOn(0);
+        Rule(PlayRules.JudgeRunScored, RunnerOn(3), 0);
+        Assert.AreEqual(1, _tp[PlayRules.DGameEnd]);
+        Assert.AreEqual(PlayRules.ResultApplied, Rule(PlayRules.JudgeForceAdvance, batter, 1));
+        next = CommitForTest();
+        Assert.AreEqual(1, next[MatchRules.Hits + 1], "the walk-off hit is the home team's");
+        Assert.AreEqual(0, next[MatchRules.Hits]);
+    }
+
     [TsukimiTest]
     public void HitByPitchAwardsThenCommits()
     {
