@@ -35,7 +35,7 @@ receivers (`_OnFireworks`, `_OnHomeRun`) are kept as they are.
 | Layer | Plays | Driven by | Sync |
 |---|---|---|---|
 | Ambient | two looping layers (base murmur, excitement) on one emitter over the middle of the ballpark | a **tension** value from the synced match state | none: every client computes it |
-| Reactions | one-shots (swell, cheer, sigh, applause, surprise, boo) | applied rulings, ball flight, pickoffs, the umpire's buttons | none (the buttons: the existing network event) |
+| Reactions | one-shots (contact cheer, cheer, sigh, applause, surprise, boo) | applied rulings, ball flight, pickoffs, the umpire's buttons | none (the buttons: the existing network event) |
 | Interludes | short prepared organ clips at breaks | half-inning change, Time, game start / end | none |
 
 Nothing new is synced. A late joiner hears the ambient level of the current state at once and no
@@ -126,9 +126,8 @@ when there are two or more).
 
 | Category | Sound | Length (guide) |
 |---|---|---|
-| `Swell` | rising "おおっ" as a ball carries | 3–5 s, fades out when resolved |
-| `CheerSmall` | short cheer | 1.5–3 s |
-| `CheerLarge` | big cheer | 3–5 s |
+| `CheerSmall` | cheer | 10 s or more (2026-12-25; before 1.5–3 s) |
+| `CheerLarge` | big cheer | 10 s or more (2026-12-25; before 3–5 s) |
 | `HomeRun` | the biggest cheer, with applause tail | 6–10 s |
 | `Sigh` | "ああ…" disappointment | 1.5–3 s |
 | `Applause` | applause | 2–4 s |
@@ -137,20 +136,22 @@ when there are two or more).
 | `GameEnd` | long cheer and applause | 8–15 s |
 
 Default clips (`org.vvbc.assets` `Runtime/Sounds/`, package default config; sources in
-`CrowdSources.md`, all CC0): `Swell` CrowdSwell, `CheerSmall` CrowdCheerSmall, `CheerLarge`
+`CrowdSources.md`, all CC0): `CheerSmall` CrowdCheerSmall, `CheerLarge`
 CrowdCheerLarge1–3, `HomeRun` CrowdHomeRun, `Sigh` CrowdSigh, `Applause` CrowdApplause1–2,
 `Surprise` CrowdSurprise, `Boo` CrowdBoo, `GameEnd` CrowdGameEnd (2026-12-20). `CheerSmall` and
 `HomeRun` are clear recordings and play at full volume. CrowdCheer, CrowdApplause and CrowdGroan
 are synthetic test sounds: kept in the package for tests, not used by the default config and not
 recommended in a real world.
 
-### Batted-ball play (2026-12-20)
+### Batted-ball play (2026-12-20, two cheers since 2026-12-25)
 
-- Every batted ball heading into fair territory (within 45° of the plate–mound line) plays `Swell`
-  at once, at 0.4–1 of its volume by the carry (no drag, full at 110 m) or the exit speed (full at
-  150 km/h), whichever is more. A foul fades it out. The old speed/angle window (`crowdSwellMinSpeedKmh`,
-  angles) now only marks a carried fly, whose catch plays `Sigh` instead of `Applause`.
-- A swell does not duck the ambient. A result reaction plays over it; the swell steps back over 1.5 s.
+- Every batted ball heading into fair territory (within 45° of the plate–mound line) is **cheered at
+  the contact**: `CheerLarge` for a strong hit (exit speed ≥ `crowdStrongHitMinSpeedKmh` 120 km/h at
+  5–50°: a hard liner or a big fly), else `CheerSmall`. It always starts, whatever else plays, and
+  replaces the earlier `Swell`.
+- **The result reacts again** (*Triggers*), over the contact cheer, which steps back over 1.5 s. A foul
+  fades the contact cheer out over 1 s.
+- The contact cheer does not duck the ambient.
 - From the contact the ambient holds at least `crowdPlayLevel` (default 1) tension, rising over 0.5 s,
   until the defence's pitcher holds the ball for 1.5 s, the ball is dead, the next pitch is ruled or
   `crowdPlayMaxSeconds` (20 s) pass; then it returns over 3.5 s.
@@ -176,11 +177,11 @@ stops with it.
 - **Slots:** two reaction voices (A/B) at a source behind home plate (same low localisation as the
   ambient), so a new reaction can cross-fade over the old one (0.2 s). Total crowd voices: 2 + 2.
 - **Priority:** `HomeRun` / `GameEnd` 4, `CheerLarge` / `Boo` 3, `CheerSmall` / `Applause` /
-  `Sigh` 2, `Surprise` / `Swell` 1. A reaction replaces the playing one if its priority is equal or
-  higher; a lower one is dropped. Reactions arriving in the same frame (rulings read together):
+  `Sigh` 2, `Surprise` 1; the contact cheer always plays and gives way to anything. A reaction replaces the playing one if its priority is equal or
+  higher; a lower one is dropped, for the playing one's first 5 s only (`ReactionHoldSeconds`;
+  `HomeRun` / `GameEnd` to their end): the tail of a long cheer gives way to the next play's
+  reaction and steps back over 1.5 s. Reactions arriving in the same frame (rulings read together):
   the highest one only.
-- **Swell resolution:** a `Swell` is resolved by the next reaction of the same play (cross-fade into
-  it), or fades out by itself after `swellMaxSeconds`.
 - Practice / no match: automatic reactions are not played, except the home run (D2). The umpire's
   manual buttons always play (D3: a person asked for it).
 
@@ -195,13 +196,14 @@ age rules as the calls):
 | Run scores | `JudgeRunScored`; a walk or hit by pitch with the bases loaded (no `JudgeRunScored` is logged for a forced-in run) | `CheerLarge` |
 | Batter-runner reaches 2B or 3B on a fair ball | batter-runner advance / force advance to base 2–3 | `CheerLarge` |
 | Batter-runner reaches 1B on a fair ball | batter-runner safe or advance to base 1 after `JudgeFairBall` | `CheerSmall` |
-| Fly caught | `JudgeCatch` (runner 0) | `Sigh` if a `Swell` was playing (a carried ball caught), else `Applause` |
-| Strikeout | strike three with `PaStrikeout` | `Applause` |
+| Fly caught | `JudgeCatch` (runner 0) | `CheerLarge` for a big fly (a strong hit from 15°, toward fair territory; 2026-12-25), else `Applause` |
+| Force out (a groundout) | `JudgeForceOut` | `Applause` (2026-12-25) |
+| Strikeout | strike three with `PaStrikeout` | `Applause`, 1.5 s after the ruling (2026-12-24; see *Stings*) |
 | Two or more outs on one pitch | second out ruling since the last pitch ruling (ball, strike, foul, fair, walk, hit by pitch; a live play spans plate appearances, so outs of an earlier pitch do not count) | `CheerLarge` (double play) |
 | Close tag play | `JudgeTagOut` / `JudgeTagSafe` | `Surprise` |
 | Hit by pitch | `JudgeHitByPitch` (bases not loaded) | `Surprise` |
 | Error recorded | `RulingError` | `Sigh` |
-| Third out | the half inning ends | `Applause` |
+| Third out | the half inning ends | `Applause` (an applause already playing goes on) |
 | Game over | the match result is set | `GameEnd` |
 
 The exact codes of the "batter-runner reaches" rows (force advance / force safe / runner advance
@@ -212,7 +214,7 @@ From the ball (through the adapter, local, before any ruling):
 
 | Situation | Condition | Reaction |
 |---|---|---|
-| A ball carries | `_OnBallBattedFlightStarted` of a hit (not a bunt): exit speed ≥ `swellMinSpeed` and launch angle in `swellAngleRange`, or predicted carry ≥ `swellMinCarry` | `Swell`, volume growing with the carry |
+| A ball is hit toward fair territory | `_OnBallBattedFlightStarted` | the contact cheer: `CheerLarge` for a strong hit, else `CheerSmall` (*Batted-ball play*) |
 
 From the umpire console (manual, D3):
 
@@ -247,7 +249,7 @@ per moment, made in advance); this section fixes when and how they play.
 |---|---|---|
 | `HalfInning` | the half inning ends (after the third-out `Applause`) | the next plate appearance's first live play, or the clip ends |
 | `Time` | a play is committed by Time (`DeadTime`, `DeadForcedTime`: the same condition as the TIME call) | the next live play, or the clip ends |
-| `GameStart` | the match phase becomes playing (before the first pitch) | the first live play, or the clip ends |
+| `GameStart` | the match phase becomes playing (before the first pitch) | the clip ends (never faded by the first live play, 2026-12-24) |
 | `GameEnd` | after the `GameEnd` reaction | the clip ends |
 | `Strikeout` (sting) | a strikeout that puts the batter out (strike three with `PaStrikeout`, `StrikeoutCaught`; not an uncaught third strike the batter runs on), either team | the clip ends |
 | `HomeRun` (sting) | the `HomeRun` reaction: the automatic home-run award or the umpire's HOME RUN button (every mode, D2) | the next live play, or the clip ends |
@@ -262,9 +264,13 @@ interlude asked for while a sting plays waits for it: on a third-out strikeout t
 the `HalfInning` piece; on a walk-off home run the sting plays before the `GameEnd` piece. A sting
 replaces a running break interlude.
 
+A strikeout's `Applause` and its sting start together **1.5 s after the ruling** (2026-12-24). The
+reaction and the interlude of a change of sides or a game end made by that strikeout wait with it:
+the highest reaction plays once after the delay, then the sting, then the interlude.
+
 Default clips (`org.vvbc.assets` `Runtime/Sounds/StudioOrgan/`, package default config):
-`GameStart` 01, `Strikeout` 03, `HomeRun` 05, `HalfInning` 04 / 06 / 09, `Time` 02 (Clap Back),
-`GameEnd` 12 (Organ Scale Chant). The other pieces (07, 10, 11) are kept for later presentation.
+`GameStart` 01, `Strikeout` 03, `HomeRun` 05, `HalfInning` 04 / 06 / 09, `Time` 02 (Clap Back) / 07 (Bullfighter) /
+12 (Organ Scale Chant) (2026-12-24), `GameEnd` 12. The other pieces (10, 11) are kept for later presentation.
 
 ### Playback
 
@@ -382,8 +388,8 @@ Both are kept to these two points until the sequencer's design asks for more.
 - `crowd.reaction.<category>`: clip arrays and a volume per category.
 - `crowd.tension.*`: weights, `base`, `betweenInnings`, `preGame`, `postGame`, `postGameSeconds`,
   `practiceLevel`.
-- `crowd.swell.*`: `minSpeed`, `angleRange`, `maxSeconds`. The carry (no drag) only scales the
-  swell's volume (full at 110 m, at least 0.4).
+- `crowdStrongHitMinSpeedKmh`, `crowdStrongHitMinAngle`, `crowdStrongHitMaxAngle` (the contact cheer),
+  `crowdBigFlyMinAngle` (a strong hit from this angle is a big fly).
 - `crowd.pickoff.moundRadius`.
 - `crowd.interlude.<moment>`: clip arrays and a volume per moment; `interludeFadeSeconds`.
 
@@ -404,7 +410,7 @@ their `VRCSpatialAudioSource`), not in the config.
 ## Tests and checks
 
 - T# tests: the tension function (table of states), the ruling → reaction mapping, priority and
-  same-frame selection, swell resolution, pickoff counting and reset, interlude start / early end
+  same-frame selection, the contact cheer, the delayed strikeout, pickoff counting and reset, interlude start / early end
   and the seeded pick, the volume setting, the background lift and its envelope, the voice probe's
   counting and log line.
 - ClientSim: the official match (F5_S1, [clientsim-simulation.md](clientsim-simulation.md)) checks

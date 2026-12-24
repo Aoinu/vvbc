@@ -57,7 +57,7 @@ namespace VVBC.Simulation
         const int OpAddRuns = 1, OpSelectHalf = 2, OpAddStat = 3, OpSetCount = 4, OpSetRunner = 6, OpClearAttention = 9;
         const int StatHits = 0, StatErrors = 1, StatWalks = 2;
         const int CountBalls = 0, CountStrikes = 1, CountOuts = 2;
-        const int CallPlay = 1, CallTime = 9;
+        const int CallPlay = 1, CallTime = 9, CallPlayBall = 12;
         const int RoleC = 1, RoleSS = 5, RoleCF = 7, RoleDH = 9, RoleCount = 10;
 
         const float RunSpeed = 6f;
@@ -937,9 +937,11 @@ namespace VVBC.Simulation
             var w = OpenStep();
             yield return Press($"{name}: the umpire presses PLAY", ActPlayTime, 0, () => Clients.All(c => Live(c)));
             double start = (double)Call(Match(LocalId), "GetPlayStartServerTime");
+            // The first play of the match is called PLAY BALL.
+            int call = want[St.Phase] == St.NotStarted ? CallPlayBall : CallPlay;
             if (want[St.Phase] == St.NotStarted) { want[St.Phase] = St.InProgress; want[St.Inning] = 1; want[St.Half] = St.Top; }
             wantLive = true;
-            yield return CloseStep(name, w, new StepOutcome { calls = new[] { (CallPlay, start, start) } });
+            yield return CloseStep(name, w, new StepOutcome { calls = new[] { (call, start, start) } });
         }
 
         // gameEnd: the TIME that commits the walk-off (want already says Ended): the GameEnd
@@ -1754,7 +1756,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallOut, caught, caught) },
                 effects = new[] { (EffectOut, a3) },
-                crowd = new[] { Either(CrowdApplause, CrowdSigh) },
+                crowd = new[] { Either(CrowdApplause, CrowdCheerLarge) },
             });
         }
 
@@ -1807,6 +1809,7 @@ namespace VVBC.Simulation
             yield return CloseStep("#6 H2 out at first, H1 to third", w, new StepOutcome
             {
                 calls = new[] { (CallFair, fielded, fielded), (CallOut, atFirst, atFirst) },
+                crowd = new[] { Either(CrowdApplause) },
                 effects = new[] { (EffectOut, h2) },
             });
             w = OpenStep();
@@ -1845,7 +1848,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallOut, caught, caught) },
                 effects = new[] { (EffectOut, h3) },
-                crowd = new[] { Either(CrowdApplause, CrowdSigh) },
+                crowd = new[] { Either(CrowdApplause, CrowdCheerLarge) },
                 expectedFailure = "tag-up adjudication is not implemented: the engine reviews a runner moving after a caught fly",
             });
             yield return ReturnByThrow("#8 CF returns the ball to P", a4);
@@ -2002,7 +2005,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallOut, caught, caught) },
                 effects = new[] { (EffectOut, a3) },
-                crowd = new[] { Either(CrowdApplause, CrowdSigh) },
+                crowd = new[] { Either(CrowdApplause, CrowdCheerLarge) },
                 crowdMay = new[] { CrowdCheerLarge },
             });
             Place(a3, Bench(TeamAway, 3), home);
@@ -2120,6 +2123,7 @@ namespace VVBC.Simulation
             yield return CloseStep("#19 H1 comebacker, force out at home", w19, new StepOutcome
             {
                 calls = new[] { (CallFair, fielded, fielded), (CallOut, atHome, atHome) },
+                crowd = new[] { Either(CrowdApplause) },
                 effects = new[] { (EffectOut, h2) },
                 crowdMay = new[] { CrowdCheerSmall },
             });
@@ -2151,6 +2155,7 @@ namespace VVBC.Simulation
             yield return CloseStep("#21 H3 out at first, the virtual runner left on third", w21, new StepOutcome
             {
                 calls = new[] { (CallFair, fielded, fielded), (CallOut, atFirst, atFirst) },
+                crowd = new[] { Either(CrowdApplause) },
                 effects = new[] { (EffectOut, h3) },
             });
 

@@ -4,7 +4,7 @@ using VRC.Udon;
 
 // Hands the main field ball's events to the crowd (CrowdBehaviour, docs/development/crowd-audio.md).
 // It sits in Runtime/ because Match/ does not see Gameplay/Ball/; it only reads and forwards, one
-// call per event: a batted flight's exit speed and launch angle (OnBattedFlight), and every newly
+// call per event: a batted flight's exit speed, launch angle and side (OnBattedFlight), and every newly
 // accepted Throw state's publisher and distance from the pitching plate (OnBallThrow, the
 // pickoff check). The throws come from the ball's possession history, read when the ball notifies
 // a presentation change and its history revision moved, so every client sees the same accepted
@@ -147,9 +147,9 @@ public partial class CrowdBallAdapterBehaviour : TsukimiBehaviour
         // The flight's own velocity (the sampled one can still be the pitch's), against the
         // direction the pitch came from (a remote copy may already be metres out).
         Vector3 velocity = ball.body != null ? ball.body.velocity : ball.sampledVelocity;
-        if (!TowardFair(-ball.releasedPitchVelocity, velocity)) return;
+        bool fair = TowardFair(-ball.releasedPitchVelocity, velocity);
         float horizontal = new Vector2(velocity.x, velocity.z).magnitude;
-        ForwardFlight(velocity.magnitude * 3.6f, Mathf.Atan2(velocity.y, horizontal) * Mathf.Rad2Deg);
+        ForwardFlight(velocity.magnitude * 3.6f, Mathf.Atan2(velocity.y, horizontal) * Mathf.Rad2Deg, fair);
     }
 
     // A batted ball heading into fair territory: within 45 degrees of the line from the plate
@@ -163,9 +163,9 @@ public partial class CrowdBallAdapterBehaviour : TsukimiBehaviour
         return Vector2.Angle(a, b) <= 45f;
     }
 
-    public void ForwardFlight(float speedKmh, float angleDegrees)
+    public void ForwardFlight(float speedKmh, float angleDegrees, bool fair)
     {
-        crowd.OnBattedFlight(speedKmh, angleDegrees);
+        crowd.OnBattedFlight(speedKmh, angleDegrees, fair);
     }
 
 #if VVBC_PROFILING

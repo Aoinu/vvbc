@@ -82,14 +82,14 @@ Remote sounds are unchanged: each client plays them with its own copy of the sce
 | `ball.wind` | `ballWindClip`, `ballWindStartSpeed`, `ballWindMaxSpeed`, `ballWindMaxVolume` | same |
 | `glove.catch`, `glove.fastPitchCatch` | `gloveCatchClip`, `gloveFastPitchCatchClip`, `gloveFastPitchThresholdKmh`, `gloveCatchSlow/FastSpeedKmh`, `gloveCatchMin/MaxVolume`, `gloveCatchMin/MaxPitch` | `GloveBehaviour` |
 | `tag.contact` | `tagContactClip`, `tagContactVolume` | `TagContactFeedbackBehaviour` |
-| `umpire.*` (11 calls) | `umpire<Call>Clip`, `umpire<Call>Volume` | `UmpireCallBehaviour` |
+| `umpire.*` (12 calls) | `umpire<Call>Clip`, `umpire<Call>Volume` | `UmpireCallBehaviour` |
 | `umpire.effect` | `umpireEffectOut/SafeColor` (Color), `umpireEffectEmission`, `umpireEffectTextHeight/Size/Seconds`, `umpireEffectBarrierHeight/Radius/Seconds`, `umpireEffectShatterDelay` | `UmpireCallEffectBehaviour` ([call effects](automatic-umpire.md#call-effects)) |
-| `crowd.*` | `crowdAmbient*`, `crowdDuckVolume`, `crowdTension*`, `crowd<Reaction>Clips` (AudioClip arrays) / `crowd<Reaction>Volume`, `crowdSwell*`, `crowdPickoffMoundRadius`, `crowdOrgan<Moment>Clips` / `crowdOrgan<Moment>Volume`, `crowdOrganFadeSeconds` | `CrowdBehaviour` ([crowd audio](crowd-audio.md); read once at Start; the package default has the `org.vvbc.assets` crowd and organ clips) |
+| `crowd.*` | `crowdAmbient*`, `crowdDuckVolume`, `crowdTension*`, `crowd<Reaction>Clips` (AudioClip arrays) / `crowd<Reaction>Volume`, `crowdStrongHit*`, `crowdBigFlyMinAngle`, `crowdPickoffMoundRadius`, `crowdOrgan<Moment>Clips` / `crowdOrgan<Moment>Volume`, `crowdOrganFadeSeconds` | `CrowdBehaviour` ([crowd audio](crowd-audio.md); read once at Start; the package default has the `org.vvbc.assets` crowd and organ clips) |
 | `umpire.review` | `umpireReviewClip`, `umpireReviewVolume` | `MatchPresentationBehaviour` ([review beep](automatic-umpire.md#review-items-manual-rulings-and-corrections); the package default is `Runtime/Sounds/UmpireReviewBeep.wav`) |
 | `knock.hitSoundFullSpeedKmh` | `knockHitSoundFullSpeedKmh` | `AutomaticKnockBehaviour` |
 
 An empty clip keeps its meaning: no sound, or the documented fallback (the fast-pitch catch uses
-the normal catch clip; the Bunt and critical bat contacts use the contact clip; Strike Three and Walk use the Strike and Ball clip and volume; an umpire
+the normal catch clip; the Bunt and critical bat contacts use the contact clip; Play Ball, Strike Three and Walk use the Play, Strike and Ball clip and volume; an umpire
 call without a clip still shows its text).
 
 AudioSources and their 3D settings, cooldowns, collision layers, haptics, timing limits and the

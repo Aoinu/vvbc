@@ -112,7 +112,8 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public const int CallTime = 9;
     public const int CallWalk = 10;
     public const int CallHitByPitch = 11;
-    public const int CallCount = 12;
+    public const int CallPlayBall = 12;
+    public const int CallCount = 13;
 
     [Header("References")]
     [Tooltip("The MatchController (calls follow its applied rulings).")]
@@ -149,6 +150,8 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     private bool _primed;
     private int _lastLivePlayId;
     private int _lastCommittedSeen;
+    // The match (its serial) whose start was called, or was over before this client looked: its later plays are PLAY.
+    private int _startedMatch = -1;
     // Calls waiting for their turn (by priority when full).
     private const int MaxQueue = 4;
     private readonly int[] _queue = new int[MaxQueue];
@@ -160,10 +163,11 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     private int _textSerial;
     private bool _listening;
 
-    // From VVBCConfigRoot (umpire.*). A missing clip shows the text only; StrikeThree and Walk
-    // without their own clip use the Strike and Ball clip and volume.
+    // From VVBCConfigRoot (umpire.*). A missing clip shows the text only; PlayBall, StrikeThree and
+    // Walk without their own clip use the Play, Strike and Ball clip and volume.
     private bool _configLoaded;
     private AudioClip playClip;
+    private AudioClip playBallClip;
     private AudioClip ballClip;
     private AudioClip strikeClip;
     private AudioClip strikeThreeClip;
@@ -175,6 +179,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     private AudioClip walkClip;
     private AudioClip hitByPitchClip;
     private float playVolume = 1f;
+    private float playBallVolume = 1f;
     private float ballVolume = 1f;
     private float strikeVolume = 1f;
     private float strikeThreeVolume = 1f;
@@ -227,6 +232,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         switch (call)
         {
             case CallPlay: return "PLAY!";
+            case CallPlayBall: return "PLAY BALL!";
             case CallBall: return "BALL";
             case CallStrike: return "STRIKE!";
             case CallStrikeThree: return "STRIKE THREE!";
@@ -417,6 +423,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             _primed = true;
             _lastLivePlayId = _lookPlay;
             _lastCommittedSeen = committed;
+            RememberMatch();
             RememberAll();
             return;
         }
@@ -430,7 +437,9 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
                 // saved around every call into the controller here.
                 _age = serverNow - match.adjPlayStart;
                 FoldAge();
-                if (_age <= maxCallAgeSeconds) Enqueue(CallPlay);
+                int call = match.adjMatchSerial != _startedMatch ? CallPlayBall : CallPlay;
+                _startedMatch = match.adjMatchSerial;
+                if (_age <= maxCallAgeSeconds) Enqueue(call);
             }
         }
         _practice = _lookPractice;
@@ -452,6 +461,12 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             }
         }
         PlayNext();
+    }
+
+    // The first look: a match already started is not called PLAY BALL at its next play.
+    public void RememberMatch()
+    {
+        if (match.GetPhase() != MatchRules.PhaseNotStarted) _startedMatch = match.adjMatchSerial;
     }
 
     private void FollowPlay(int index, double serverNow)
@@ -692,6 +707,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
         if (config == null) return;
         playClip = (AudioClip)config.GetProgramVariable("umpirePlayClip");
+        playBallClip = (AudioClip)config.GetProgramVariable("umpirePlayBallClip");
         ballClip = (AudioClip)config.GetProgramVariable("umpireBallClip");
         strikeClip = (AudioClip)config.GetProgramVariable("umpireStrikeClip");
         strikeThreeClip = (AudioClip)config.GetProgramVariable("umpireStrikeThreeClip");
@@ -703,6 +719,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         walkClip = (AudioClip)config.GetProgramVariable("umpireWalkClip");
         hitByPitchClip = (AudioClip)config.GetProgramVariable("umpireHitByPitchClip");
         playVolume = ConfigFloat(config, "umpirePlayVolume", playVolume);
+        playBallVolume = ConfigFloat(config, "umpirePlayBallVolume", playBallVolume);
         ballVolume = ConfigFloat(config, "umpireBallVolume", ballVolume);
         strikeVolume = ConfigFloat(config, "umpireStrikeVolume", strikeVolume);
         strikeThreeVolume = ConfigFloat(config, "umpireStrikeThreeVolume", strikeThreeVolume);
@@ -728,6 +745,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         switch (call)
         {
             case CallPlay: return playClip;
+            case CallPlayBall: return playBallClip != null ? playBallClip : playClip;
             case CallBall: return ballClip;
             case CallStrike: return strikeClip;
             case CallStrikeThree: return strikeThreeClip != null ? strikeThreeClip : strikeClip;
@@ -747,6 +765,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         switch (call)
         {
             case CallPlay: return playVolume;
+            case CallPlayBall: return playBallClip != null ? playBallVolume : playVolume;
             case CallBall: return ballVolume;
             case CallStrike: return strikeVolume;
             case CallStrikeThree: return strikeThreeClip != null ? strikeThreeVolume : strikeVolume;

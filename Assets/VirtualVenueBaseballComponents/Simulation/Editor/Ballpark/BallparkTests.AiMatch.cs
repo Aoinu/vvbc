@@ -474,6 +474,7 @@ namespace VVBC.Simulation
             yield return CloseStep("#2 A-LF out at first, AI to AI", w, new StepOutcome
             {
                 calls = new[] { FieldedFair(fielded), (CallOut, atFirst - 0.3, atFirst) },
+                crowd = new[] { Either(CrowdApplause) },
                 effects = new[] { (EffectOut, a3) },
             });
             Go(a3, Bench(TeamAway, 2), RunSpeed);
@@ -495,6 +496,7 @@ namespace VVBC.Simulation
             yield return CloseStep("#3 A-1B out at first, player to AI: change of sides", w, new StepOutcome
             {
                 calls = new[] { FieldedFair(fielded), (CallOut, atFirst - 0.3, atFirst) },
+                crowd = new[] { Either(CrowdApplause) },
                 effects = new[] { (EffectOut, a1) },
             });
         }
@@ -705,7 +707,7 @@ namespace VVBC.Simulation
             {
                 calls = new[] { (CallOut, caught - 0.3, caught), (CallOut, atFirst - 0.3, atFirst) },
                 effects = new[] { (EffectOut, a1), (EffectOut, a3) },
-                crowd = new[] { Either(CrowdApplause, CrowdSigh), Either(CrowdCheerLarge) },
+                crowd = new[] { Either(CrowdApplause, CrowdCheerLarge), Either(CrowdCheerLarge) },
             });
             StopRunners();
         }

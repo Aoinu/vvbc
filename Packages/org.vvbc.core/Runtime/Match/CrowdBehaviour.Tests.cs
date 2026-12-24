@@ -90,13 +90,31 @@ public partial class CrowdBehaviour
     }
 
     [TsukimiTest]
-    public void EveryBattedBallSwellsLouderTheHarderItIsHit()
+    public void AStrongHitIsCheeredLarge()
     {
-        Assert.IsTrue(Mathf.Abs(SwellScale(50f, -10f) - 0.4f) < 0.001f, "a weak grounder: the quietest");
-        float grounder = SwellScale(120f, -5f);
-        Assert.IsTrue(grounder > 0.75f && grounder < 0.85f, "a hard grounder by its speed");
-        Assert.IsTrue(SwellScale(160f, 30f) > 0.99f, "a deep fly at full volume");
-        Assert.IsTrue(SwellScale(140f, 25f) > SwellScale(140f, 5f), "a fly carries farther than a liner of the same speed");
+        Assert.IsTrue(IsStrongHit(120f, 5f), "a hard liner");
+        Assert.IsTrue(IsStrongHit(150f, 30f), "a big fly");
+        Assert.IsFalse(IsStrongHit(119f, 30f), "too slow");
+        Assert.IsFalse(IsStrongHit(150f, 4f), "a hard grounder");
+        Assert.IsFalse(IsStrongHit(150f, 51f), "a pop-up");
+    }
+
+    [TsukimiTest]
+    public void TheContactIsCheeredInFairDirectionOnly()
+    {
+        matchPlaying = true;
+        OnBattedFlight(150f, 30f, false);
+        Assert.AreEqual(ReactionNone, GetPendingReaction(), "toward foul territory: nothing");
+        OnBattedFlight(60f, -10f, true);
+        Assert.AreEqual(ReactionContact, GetPendingReaction(), "every fair one, a weak grounder too");
+        Assert.IsFalse(_strongHit);
+        OnBattedFlight(130f, 10f, true);
+        Assert.IsTrue(_strongHit);
+        Assert.IsFalse(_bigFly, "a liner");
+        matchPlaying = false;
+        _pending = ReactionNone;
+        OnBattedFlight(150f, 30f, true);
+        Assert.AreEqual(ReactionNone, GetPendingReaction(), "matches only");
     }
 
     [TsukimiTest]
@@ -131,17 +149,43 @@ public partial class CrowdBehaviour
     }
 
     [TsukimiTest]
-    public void OnlyACarriedFlyCaughtSighs()
+    public void ABigFlyCaughtIsCheeredLarge()
     {
-        _currentKind = ReactionSwell;
-        _reactionEndsAt = 20.0;
-        _swellStartedAt = 10.0;
-        _swellBig = false;
-        Assert.AreEqual(ReactionApplause, ReactionForRuling(30, PlayRules.JudgeCatch, PlayRules.ResultApplied, 0, 0, 7, 11.0), "a pop-up caught");
-        _swellBig = true;
-        Assert.AreEqual(ReactionSigh, ReactionForRuling(31, PlayRules.JudgeCatch, PlayRules.ResultApplied, 0, 0, 7, 11.0), "a carried fly caught");
+        int ok = PlayRules.ResultApplied;
+        matchPlaying = true;
+        OnBattedFlight(130f, 10f, true);
+        Assert.AreEqual(ReactionApplause, ReactionForRuling(30, PlayRules.JudgeCatch, ok, 0, 0, 7), "a liner caught");
+        OnBattedFlight(150f, 30f, true);
+        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(31, PlayRules.JudgeCatch, ok, 0, 0, 7), "a big fly caught, however long it flew");
+        OnBattedFlight(150f, 30f, false);
+        Assert.AreEqual(ReactionApplause, ReactionForRuling(32, PlayRules.JudgeCatch, ok, 0, 0, 7), "a foul fly after it");
+        _currentKind = ReactionContact;
         EndPlay(true);
-        Assert.AreEqual(ReactionNone, GetCurrentReaction(), "a foul fades its swell");
+        Assert.AreEqual(ReactionNone, GetCurrentReaction(), "a foul fades the contact cheer");
+    }
+
+    [TsukimiTest]
+    public void TheChangeOfSidesDoesNotRestartTheApplause()
+    {
+        _currentKind = ReactionApplause;
+        QueueBreak(ReactionApplause);
+        Assert.AreEqual(ReactionNone, GetPendingReaction(), "the third out's applause goes on");
+        _currentKind = ReactionNone;
+        QueueBreak(ReactionApplause);
+        Assert.AreEqual(ReactionApplause, GetPendingReaction());
+    }
+
+    [TsukimiTest]
+    public void ALongCheerHoldsLowerReactionsBackAtItsStartOnly()
+    {
+        Assert.AreEqual(5f, HoldSeconds(ReactionCheerLarge, 12.5f));
+        Assert.AreEqual(5f, HoldSeconds(ReactionCheerSmall, 11.5f));
+        Assert.AreEqual(2f, HoldSeconds(ReactionBoo, 2f), "a short one to its end");
+        Assert.AreEqual(11.75f, HoldSeconds(ReactionHomeRun, 11.75f), "a home run to its end");
+        Assert.AreEqual(12.5f, HoldSeconds(ReactionGameEnd, 12.5f));
+        Assert.AreEqual(1.5f, StepBackSeconds(ReactionCheerLarge, true), "its tail steps back slowly");
+        Assert.AreEqual(0.2f, StepBackSeconds(ReactionCheerLarge, false));
+        Assert.AreEqual(1.5f, StepBackSeconds(ReactionContact, false));
     }
 
     [TsukimiTest]
@@ -193,26 +237,26 @@ public partial class CrowdBehaviour
         PlayingState(2, MatchRules.HalfTop, 0, 5);
         Follow(true, true, 9);
         int ok = PlayRules.ResultApplied;
-        Assert.AreEqual(ReactionNone, ReactionForRuling(1, PlayRules.JudgeFairBall, ok, 0, 0, 7, 0.0), "fair: nothing yet");
-        Assert.AreEqual(ReactionCheerSmall, ReactionForRuling(1, PlayRules.JudgeForceSafe, ok, 0, 1, 7, 0.0), "a single");
-        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(1, PlayRules.JudgeRunnerAdvance, ok, 0, 2, 7, 0.0), "stretched to a double");
-        Assert.AreEqual(ReactionNone, ReactionForRuling(1, PlayRules.JudgeRunnerAdvance, ok, 0, 3, 7, 0.0), "already cheered large");
-        Assert.AreEqual(ReactionNone, ReactionForRuling(1, PlayRules.JudgeRunnerAdvance, ok, 0, 2, 8, 0.0), "another runner");
-        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(1, PlayRules.JudgeRunScored, ok, 0, 0, 8, 0.0), "a run");
-        Assert.AreEqual(ReactionNone, ReactionForRuling(1, PlayRules.JudgeForceSafe, PlayRules.ResultDuplicate, 0, 1, 7, 0.0), "not applied");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(1, PlayRules.JudgeFairBall, ok, 0, 0, 7), "fair: nothing yet");
+        Assert.AreEqual(ReactionCheerSmall, ReactionForRuling(1, PlayRules.JudgeForceSafe, ok, 0, 1, 7), "a single");
+        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(1, PlayRules.JudgeRunnerAdvance, ok, 0, 2, 7), "stretched to a double");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(1, PlayRules.JudgeRunnerAdvance, ok, 0, 3, 7), "already cheered large");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(1, PlayRules.JudgeRunnerAdvance, ok, 0, 2, 8), "another runner");
+        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(1, PlayRules.JudgeRunScored, ok, 0, 0, 8), "a run");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(1, PlayRules.JudgeForceSafe, PlayRules.ResultDuplicate, 0, 1, 7), "not applied");
     }
 
     [TsukimiTest]
     public void OutsOfAPlay()
     {
         int ok = PlayRules.ResultApplied;
-        Assert.AreEqual(ReactionApplause, ReactionForRuling(2, PlayRules.JudgeCatch, ok, 0, 0, 7, 0.0), "a catch without a swell");
-        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(2, PlayRules.JudgeForceOut, ok, 0, 1, 8, 0.0), "the second out: a double play");
-        Assert.AreEqual(ReactionSurprise, ReactionForRuling(3, PlayRules.JudgeTagOut, ok, 0, 2, 8, 0.0), "a new play: a tag out");
-        Assert.AreEqual(ReactionNone, ReactionForRuling(4, PlayRules.JudgeCalledStrike, ok, 0, 0, 7, 0.0), "a strike that ends nothing");
-        Assert.AreEqual(ReactionApplause, ReactionForRuling(5, PlayRules.JudgeStrikeoutCaught, ok, 0, 0, 7, 0.0), "a strikeout");
-        Assert.AreEqual(ReactionSigh, ReactionForRuling(6, PlayRules.RulingError, ok, 0, 0, 0, 0.0), "an error");
-        Assert.AreEqual(ReactionSurprise, ReactionForRuling(7, PlayRules.JudgeHitByPitch, ok, 0, 0, 7, 0.0), "hit by pitch");
+        Assert.AreEqual(ReactionApplause, ReactionForRuling(2, PlayRules.JudgeCatch, ok, 0, 0, 7), "a routine catch");
+        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(2, PlayRules.JudgeForceOut, ok, 0, 1, 8), "the second out: a double play");
+        Assert.AreEqual(ReactionSurprise, ReactionForRuling(3, PlayRules.JudgeTagOut, ok, 0, 2, 8), "a new play: a tag out");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(4, PlayRules.JudgeCalledStrike, ok, 0, 0, 7), "a strike that ends nothing");
+        Assert.AreEqual(ReactionApplause, ReactionForRuling(5, PlayRules.JudgeStrikeoutCaught, ok, 0, 0, 7), "a strikeout");
+        Assert.AreEqual(ReactionSigh, ReactionForRuling(6, PlayRules.RulingError, ok, 0, 0, 0), "an error");
+        Assert.AreEqual(ReactionSurprise, ReactionForRuling(7, PlayRules.JudgeHitByPitch, ok, 0, 0, 7), "hit by pitch");
     }
 
     [TsukimiTest]
@@ -221,13 +265,13 @@ public partial class CrowdBehaviour
         int ok = PlayRules.ResultApplied;
         int strikeout = PlayEvents.OutcomePaEnded | (PlayRules.PaStrikeout << PlayEvents.OutcomePaShift);
         // One live play: a fly out, then the next batter strikes out.
-        Assert.AreEqual(ReactionApplause, ReactionForRuling(9, PlayRules.JudgeCatch, ok, 0, 0, 7, 0.0), "the fly out");
-        Assert.AreEqual(ReactionNone, ReactionForRuling(9, PlayRules.JudgeCalledStrike, ok, PlayEvents.OutcomeStrikeoutPending, 0, 8, 0.0), "the open third strike");
-        Assert.AreEqual(ReactionApplause, ReactionForRuling(9, PlayRules.JudgeStrikeoutCaught, ok, strikeout, 0, 8, 0.0), "a strikeout, no double play");
+        Assert.AreEqual(ReactionApplause, ReactionForRuling(9, PlayRules.JudgeCatch, ok, 0, 0, 7), "the fly out");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(9, PlayRules.JudgeCalledStrike, ok, PlayEvents.OutcomeStrikeoutPending, 0, 8), "the open third strike");
+        Assert.AreEqual(ReactionApplause, ReactionForRuling(9, PlayRules.JudgeStrikeoutCaught, ok, strikeout, 0, 8), "a strikeout, no double play");
         // The next pitch's grounder: a force at second and at first is one.
-        Assert.AreEqual(ReactionNone, ReactionForRuling(9, PlayRules.JudgeFairBall, ok, 0, 0, 6, 0.0), "fair");
-        Assert.AreEqual(ReactionNone, ReactionForRuling(9, PlayRules.JudgeForceOut, ok, 0, 2, 5, 0.0), "the force at second");
-        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(9, PlayRules.JudgeForceOut, ok, 0, 1, 6, 0.0), "the double play");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(9, PlayRules.JudgeFairBall, ok, 0, 0, 6), "fair");
+        Assert.AreEqual(ReactionApplause, ReactionForRuling(9, PlayRules.JudgeForceOut, ok, 0, 2, 5), "the force at second");
+        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(9, PlayRules.JudgeForceOut, ok, 0, 1, 6), "the double play");
     }
 
     [TsukimiTest]
@@ -236,13 +280,13 @@ public partial class CrowdBehaviour
         int ok = PlayRules.ResultApplied;
         int walk = PlayEvents.OutcomePaEnded | (PlayRules.PaWalk << PlayEvents.OutcomePaShift);
         PlayingState(5, MatchRules.HalfBottom, 0, 7);
-        Assert.AreEqual(ReactionNone, ReactionForRuling(10, PlayRules.JudgeBall, ok, walk, 0, 7, 0.0), "a walk that loads the bases, no run");
-        Assert.AreEqual(ReactionNone, ReactionForRuling(10, PlayRules.JudgeBall, ok, 0, 0, 7, 0.0), "ball three");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(10, PlayRules.JudgeBall, ok, walk, 0, 7), "a walk that loads the bases, no run");
+        Assert.AreEqual(ReactionNone, ReactionForRuling(10, PlayRules.JudgeBall, ok, 0, 0, 7), "ball three");
         _state[MatchRules.InningRunsIndex(RosterRules.TeamHome, 5)] = 1;
-        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(10, PlayRules.JudgeBall, ok, walk, 0, 7, 0.0), "forced in");
+        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(10, PlayRules.JudgeBall, ok, walk, 0, 7), "forced in");
         _state[MatchRules.InningRunsIndex(RosterRules.TeamHome, 5)] = 2;
-        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(11, PlayRules.JudgeHitByPitch, ok, 0, 0, 7, 0.0), "hit by pitch, forced in");
-        Assert.AreEqual(ReactionSurprise, ReactionForRuling(12, PlayRules.JudgeHitByPitch, ok, 0, 0, 7, 0.0), "hit by pitch, no run");
+        Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(11, PlayRules.JudgeHitByPitch, ok, 0, 0, 7), "hit by pitch, forced in");
+        Assert.AreEqual(ReactionSurprise, ReactionForRuling(12, PlayRules.JudgeHitByPitch, ok, 0, 0, 7), "hit by pitch, no run");
     }
 
     [TsukimiTest]
@@ -266,15 +310,6 @@ public partial class CrowdBehaviour
     }
 
     [TsukimiTest]
-    public void SwellsNeedALongFly()
-    {
-        Assert.AreEqual(0f, SwellCarry(100f, 30f), "too slow");
-        Assert.AreEqual(0f, SwellCarry(150f, 5f), "a liner");
-        Assert.AreEqual(0f, SwellCarry(150f, 70f), "a pop-up");
-        Assert.IsTrue(SwellCarry(160f, 30f) > 100f, "a deep fly");
-    }
-
-    [TsukimiTest]
     public void InterludesPickTheSameClipEverywhere()
     {
         Assert.AreEqual(0, PickSeeded(5, MomentTime, 1));
@@ -291,11 +326,11 @@ public partial class CrowdBehaviour
     {
         int ok = PlayRules.ResultApplied;
         _strikeoutCue = false;
-        ReactionForRuling(1, PlayRules.JudgeCalledStrike, ok, 0, 0, 7, 0.0);
+        ReactionForRuling(1, PlayRules.JudgeCalledStrike, ok, 0, 0, 7);
         Assert.IsFalse(_strikeoutCue, "a strike that ends nothing");
-        ReactionForRuling(2, PlayRules.JudgeThirdStrikeUncaught, ok, 0, 0, 7, 0.0);
+        ReactionForRuling(2, PlayRules.JudgeThirdStrikeUncaught, ok, 0, 0, 7);
         Assert.IsFalse(_strikeoutCue, "an uncaught third strike: the batter runs");
-        ReactionForRuling(3, PlayRules.JudgeStrikeoutCaught, ok, 0, 0, 7, 0.0);
+        ReactionForRuling(3, PlayRules.JudgeStrikeoutCaught, ok, 0, 0, 7);
         Assert.IsTrue(_strikeoutCue, "a strikeout");
     }
 
@@ -315,6 +350,67 @@ public partial class CrowdBehaviour
         Assert.IsFalse(DeferInterlude(MomentTime, 1, 10.5), "the sting is over");
         _organMoment = MomentHalfInning;
         Assert.IsFalse(DeferInterlude(MomentTime, 1, 9.0), "a break interlude is replaced, not waited for");
+    }
+
+    [TsukimiTest]
+    public void AStrikeoutReactsAfterItsDelayWithTheChangeItMakes()
+    {
+        matchPlaying = true;
+        HoldStrikeout(ReactionApplause, 4, 10.0);
+        Assert.AreEqual(ReactionNone, GetPendingReaction(), "not at the ruling");
+        QueueBreak(ReactionApplause);
+        Assert.AreEqual(ReactionNone, GetPendingReaction(), "the change of sides waits with it");
+        Assert.IsTrue(DeferInterlude(MomentHalfInning, 7, 10.1), "and its organ");
+        PlayStrikeout(11.0);
+        Assert.AreEqual(ReactionNone, GetPendingReaction(), "not before the delay");
+        PlayStrikeout(11.5);
+        Assert.AreEqual(ReactionApplause, GetPendingReaction(), "1.5 s after the ruling");
+        Assert.IsFalse(_strikeoutWaiting);
+        Assert.IsFalse(DeferInterlude(MomentHalfInning, 7, 12.0), "nothing waits any more");
+    }
+
+    [TsukimiTest]
+    public void AGameEndingStrikeoutHoldsTheGameEnd()
+    {
+        matchPlaying = true;
+        // The end of the game followed first, in the same frame.
+        QueueBreak(ReactionGameEnd);
+        HoldStrikeout(ReactionApplause, 4, 10.0);
+        Assert.AreEqual(ReactionNone, GetPendingReaction(), "waits with the strikeout");
+        PlayStrikeout(11.5);
+        Assert.AreEqual(ReactionGameEnd, GetPendingReaction(), "the highest one plays");
+    }
+
+    [TsukimiTest]
+    public void TheHalfInningOrganOfTheSameFrameWaitsForTheStrikeout()
+    {
+        interludeActive = true;
+        _organMoment = MomentHalfInning;
+        _organSeed = 7;
+        _organStartedAt = 10.0;
+        HoldStrikeout(ReactionApplause, 4, 10.0);
+        Assert.IsFalse(interludeActive);
+        Assert.AreEqual(MomentHalfInning, _deferredMoment);
+        Assert.AreEqual(7, _deferredSeed);
+    }
+
+    [TsukimiTest]
+    public void OnlyTheGameStartAndEndPlayOut()
+    {
+        Assert.IsTrue(PlaysOut(MomentGameStart));
+        Assert.IsTrue(PlaysOut(MomentGameEnd));
+        Assert.IsFalse(PlaysOut(MomentHalfInning));
+        Assert.IsFalse(PlaysOut(MomentTime));
+        PlayingState(1, MatchRules.HalfTop, 0, 1);
+        Follow(true, false, 9);
+        interludeActive = true;
+        _organMoment = MomentGameStart;
+        Follow(true, true, 9);
+        Assert.IsTrue(interludeActive, "the first play does not cut the start jingle");
+        Follow(true, false, 9);
+        _organMoment = MomentTime;
+        Follow(true, true, 9);
+        Assert.IsFalse(interludeActive, "it cuts a break's piece");
     }
 
     [TsukimiTest]

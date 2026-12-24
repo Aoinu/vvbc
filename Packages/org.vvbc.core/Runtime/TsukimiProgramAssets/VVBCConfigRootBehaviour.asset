@@ -53,7 +53,8 @@ MonoBehaviour:
     gloveCatchMinPitch\n    gloveCatchMaxPitch: %SystemSingle, 0\n    .export gloveCatchMaxPitch\n   
     tagContactClip: %UnityEngineAudioClip, null\n    .export tagContactClip\n   
     tagContactVolume: %SystemSingle, 0\n    .export tagContactVolume\n    umpirePlayClip:
-    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpireBallClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpirePlayBallClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayBallClip\n    umpireBallClip:
     %UnityEngineAudioClip, null\n    .export umpireBallClip\n    umpireStrikeClip:
     %UnityEngineAudioClip, null\n    .export umpireStrikeClip\n    umpireStrikeThreeClip:
     %UnityEngineAudioClip, null\n    .export umpireStrikeThreeClip\n    umpireFoulClip:
@@ -64,8 +65,9 @@ MonoBehaviour:
     .export umpireTimeClip\n    umpireWalkClip: %UnityEngineAudioClip, null\n   
     .export umpireWalkClip\n    umpireHitByPitchClip: %UnityEngineAudioClip, null\n   
     .export umpireHitByPitchClip\n    umpirePlayVolume: %SystemSingle, 0\n    .export
-    umpirePlayVolume\n    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n   
-    umpireStrikeVolume: %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
+    umpirePlayVolume\n    umpirePlayBallVolume: %SystemSingle, 0\n    .export umpirePlayBallVolume\n   
+    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n    umpireStrikeVolume:
+    %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
     %SystemSingle, 0\n    .export umpireStrikeThreeVolume\n    umpireFoulVolume:
     %SystemSingle, 0\n    .export umpireFoulVolume\n    umpireFairVolume: %SystemSingle,
     0\n    .export umpireFairVolume\n    umpireOutVolume: %SystemSingle, 0\n    .export
@@ -102,8 +104,7 @@ MonoBehaviour:
     crowdTensionPreGame\n    crowdTensionPostGame: %SystemSingle, 0\n    .export
     crowdTensionPostGame\n    crowdTensionPractice: %SystemSingle, 0\n    .export
     crowdTensionPractice\n    crowdTensionPostGameSeconds: %SystemSingle, 0\n   
-    .export crowdTensionPostGameSeconds\n    crowdSwellClips: %UnityEngineAudioClipArray,
-    null\n    .export crowdSwellClips\n    crowdCheerSmallClips: %UnityEngineAudioClipArray,
+    .export crowdTensionPostGameSeconds\n    crowdCheerSmallClips: %UnityEngineAudioClipArray,
     null\n    .export crowdCheerSmallClips\n    crowdCheerLargeClips: %UnityEngineAudioClipArray,
     null\n    .export crowdCheerLargeClips\n    crowdHomeRunClips: %UnityEngineAudioClipArray,
     null\n    .export crowdHomeRunClips\n    crowdSighClips: %UnityEngineAudioClipArray,
@@ -111,69 +112,68 @@ MonoBehaviour:
     null\n    .export crowdApplauseClips\n    crowdSurpriseClips: %UnityEngineAudioClipArray,
     null\n    .export crowdSurpriseClips\n    crowdBooClips: %UnityEngineAudioClipArray,
     null\n    .export crowdBooClips\n    crowdGameEndClips: %UnityEngineAudioClipArray,
-    null\n    .export crowdGameEndClips\n    crowdSwellVolume: %SystemSingle, 0\n   
-    .export crowdSwellVolume\n    crowdCheerSmallVolume: %SystemSingle, 0\n    .export
-    crowdCheerSmallVolume\n    crowdCheerLargeVolume: %SystemSingle, 0\n    .export
-    crowdCheerLargeVolume\n    crowdHomeRunVolume: %SystemSingle, 0\n    .export
-    crowdHomeRunVolume\n    crowdSighVolume: %SystemSingle, 0\n    .export crowdSighVolume\n   
-    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n    crowdSurpriseVolume:
-    %SystemSingle, 0\n    .export crowdSurpriseVolume\n    crowdBooVolume: %SystemSingle,
-    0\n    .export crowdBooVolume\n    crowdSurpriseLiftDb: %SystemSingle, 0\n   
-    .export crowdSurpriseLiftDb\n    crowdSurpriseLiftPitch: %SystemSingle, 0\n   
-    .export crowdSurpriseLiftPitch\n    crowdSurpriseLiftSeconds: %SystemSingle,
-    0\n    .export crowdSurpriseLiftSeconds\n    crowdSighLiftDb: %SystemSingle,
-    0\n    .export crowdSighLiftDb\n    crowdSighLiftPitch: %SystemSingle, 0\n   
-    .export crowdSighLiftPitch\n    crowdSighLiftSeconds: %SystemSingle, 0\n    .export
-    crowdSighLiftSeconds\n    crowdBooLiftDb: %SystemSingle, 0\n    .export crowdBooLiftDb\n   
-    crowdBooLiftPitch: %SystemSingle, 0\n    .export crowdBooLiftPitch\n    crowdBooLiftSeconds:
-    %SystemSingle, 0\n    .export crowdBooLiftSeconds\n    crowdGameEndVolume: %SystemSingle,
-    0\n    .export crowdGameEndVolume\n    crowdSwellMinSpeedKmh: %SystemSingle,
-    0\n    .export crowdSwellMinSpeedKmh\n    crowdSwellMinAngle: %SystemSingle,
-    0\n    .export crowdSwellMinAngle\n    crowdSwellMaxAngle: %SystemSingle, 0\n   
-    .export crowdSwellMaxAngle\n    crowdSwellMaxSeconds: %SystemSingle, 0\n    .export
-    crowdSwellMaxSeconds\n    crowdPlayLevel: %SystemSingle, 0\n    .export crowdPlayLevel\n   
-    crowdPlayMaxSeconds: %SystemSingle, 0\n    .export crowdPlayMaxSeconds\n    crowdPickoffMoundRadius:
-    %SystemSingle, 0\n    .export crowdPickoffMoundRadius\n    crowdOrganHalfInningClips:
-    %UnityEngineAudioClipArray, null\n    .export crowdOrganHalfInningClips\n   
-    crowdOrganTimeClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganTimeClips\n   
-    crowdOrganGameStartClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganGameStartClips\n   
-    crowdOrganGameEndClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganGameEndClips\n   
-    crowdOrganStrikeoutClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganStrikeoutClips\n   
-    crowdOrganHomeRunClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganHomeRunClips\n   
-    crowdOrganHalfInningVolume: %SystemSingle, 0\n    .export crowdOrganHalfInningVolume\n   
-    crowdOrganTimeVolume: %SystemSingle, 0\n    .export crowdOrganTimeVolume\n   
-    crowdOrganGameStartVolume: %SystemSingle, 0\n    .export crowdOrganGameStartVolume\n   
-    crowdOrganGameEndVolume: %SystemSingle, 0\n    .export crowdOrganGameEndVolume\n   
-    crowdOrganStrikeoutVolume: %SystemSingle, 0\n    .export crowdOrganStrikeoutVolume\n   
-    crowdOrganHomeRunVolume: %SystemSingle, 0\n    .export crowdOrganHomeRunVolume\n   
-    crowdOrganFadeSeconds: %SystemSingle, 0\n    .export crowdOrganFadeSeconds\n   
-    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
-    throwAimDistance: %SystemSingle, 0\n    .export throwAimDistance\n    throwMaxAimElevation:
-    %SystemSingle, 0\n    .export throwMaxAimElevation\n    throwAimElevationGain:
-    %SystemSingle, 0\n    .export throwAimElevationGain\n    throwReferenceSpeedKmh:
-    %SystemSingle, 0\n    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle,
-    0\n    .export throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n   
-    .export throwMaxSpeedKmh\n    throwSlowArmSpeed: %SystemSingle, 0\n    .export
-    throwSlowArmSpeed\n    throwFastArmSpeed: %SystemSingle, 0\n    .export throwFastArmSpeed\n   
-    throwMinArmSpeed: %SystemSingle, 0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation:
-    %SystemSingle, 0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle,
-    0\n    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n   
-    .export throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n   
-    .export throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export
-    throwMinErrorDegrees\n    throwMaxErrorDegrees: %SystemSingle, 0\n    .export
-    throwMaxErrorDegrees\n    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export
-    throwMaxSampleGapSeconds\n    throwMinDirectionSpeed: %SystemSingle, 0\n    .export
-    throwMinDirectionSpeed\n    throwReceiverHeight: %SystemSingle, 0\n    .export
-    throwReceiverHeight\n    throwFallbackSpeedKmh: %SystemSingle, 0\n    .export
-    throwFallbackSpeedKmh\n    throwSelfCatchDelay: %SystemSingle, 0\n    .export
-    throwSelfCatchDelay\n    throwCatchRadiusMultiplier: %SystemSingle, 0\n    .export
-    throwCatchRadiusMultiplier\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n.data_end\n.code_start\n.code_end\n"
+    null\n    .export crowdGameEndClips\n    crowdCheerSmallVolume: %SystemSingle,
+    0\n    .export crowdCheerSmallVolume\n    crowdCheerLargeVolume: %SystemSingle,
+    0\n    .export crowdCheerLargeVolume\n    crowdHomeRunVolume: %SystemSingle,
+    0\n    .export crowdHomeRunVolume\n    crowdSighVolume: %SystemSingle, 0\n   
+    .export crowdSighVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export
+    crowdApplauseVolume\n    crowdSurpriseVolume: %SystemSingle, 0\n    .export crowdSurpriseVolume\n   
+    crowdBooVolume: %SystemSingle, 0\n    .export crowdBooVolume\n    crowdSurpriseLiftDb:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftDb\n    crowdSurpriseLiftPitch:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftPitch\n    crowdSurpriseLiftSeconds:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftSeconds\n    crowdSighLiftDb:
+    %SystemSingle, 0\n    .export crowdSighLiftDb\n    crowdSighLiftPitch: %SystemSingle,
+    0\n    .export crowdSighLiftPitch\n    crowdSighLiftSeconds: %SystemSingle, 0\n   
+    .export crowdSighLiftSeconds\n    crowdBooLiftDb: %SystemSingle, 0\n    .export
+    crowdBooLiftDb\n    crowdBooLiftPitch: %SystemSingle, 0\n    .export crowdBooLiftPitch\n   
+    crowdBooLiftSeconds: %SystemSingle, 0\n    .export crowdBooLiftSeconds\n    crowdGameEndVolume:
+    %SystemSingle, 0\n    .export crowdGameEndVolume\n    crowdStrongHitMinSpeedKmh:
+    %SystemSingle, 0\n    .export crowdStrongHitMinSpeedKmh\n    crowdStrongHitMinAngle:
+    %SystemSingle, 0\n    .export crowdStrongHitMinAngle\n    crowdStrongHitMaxAngle:
+    %SystemSingle, 0\n    .export crowdStrongHitMaxAngle\n    crowdBigFlyMinAngle:
+    %SystemSingle, 0\n    .export crowdBigFlyMinAngle\n    crowdPlayLevel: %SystemSingle,
+    0\n    .export crowdPlayLevel\n    crowdPlayMaxSeconds: %SystemSingle, 0\n   
+    .export crowdPlayMaxSeconds\n    crowdPickoffMoundRadius: %SystemSingle, 0\n   
+    .export crowdPickoffMoundRadius\n    crowdOrganHalfInningClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganHalfInningClips\n    crowdOrganTimeClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganTimeClips\n    crowdOrganGameStartClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganGameStartClips\n    crowdOrganGameEndClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganGameEndClips\n    crowdOrganStrikeoutClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganStrikeoutClips\n    crowdOrganHomeRunClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganHomeRunClips\n    crowdOrganHalfInningVolume: %SystemSingle,
+    0\n    .export crowdOrganHalfInningVolume\n    crowdOrganTimeVolume: %SystemSingle,
+    0\n    .export crowdOrganTimeVolume\n    crowdOrganGameStartVolume: %SystemSingle,
+    0\n    .export crowdOrganGameStartVolume\n    crowdOrganGameEndVolume: %SystemSingle,
+    0\n    .export crowdOrganGameEndVolume\n    crowdOrganStrikeoutVolume: %SystemSingle,
+    0\n    .export crowdOrganStrikeoutVolume\n    crowdOrganHomeRunVolume: %SystemSingle,
+    0\n    .export crowdOrganHomeRunVolume\n    crowdOrganFadeSeconds: %SystemSingle,
+    0\n    .export crowdOrganFadeSeconds\n    knockHitSoundFullSpeedKmh: %SystemSingle,
+    0\n    .export knockHitSoundFullSpeedKmh\n    throwAimDistance: %SystemSingle,
+    0\n    .export throwAimDistance\n    throwMaxAimElevation: %SystemSingle, 0\n   
+    .export throwMaxAimElevation\n    throwAimElevationGain: %SystemSingle, 0\n   
+    .export throwAimElevationGain\n    throwReferenceSpeedKmh: %SystemSingle, 0\n   
+    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle, 0\n    .export
+    throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n    .export throwMaxSpeedKmh\n   
+    throwSlowArmSpeed: %SystemSingle, 0\n    .export throwSlowArmSpeed\n    throwFastArmSpeed:
+    %SystemSingle, 0\n    .export throwFastArmSpeed\n    throwMinArmSpeed: %SystemSingle,
+    0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation: %SystemSingle,
+    0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle, 0\n   
+    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n    .export
+    throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n    .export
+    throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export throwMinErrorDegrees\n   
+    throwMaxErrorDegrees: %SystemSingle, 0\n    .export throwMaxErrorDegrees\n   
+    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export throwMaxSampleGapSeconds\n   
+    throwMinDirectionSpeed: %SystemSingle, 0\n    .export throwMinDirectionSpeed\n   
+    throwReceiverHeight: %SystemSingle, 0\n    .export throwReceiverHeight\n    throwFallbackSpeedKmh:
+    %SystemSingle, 0\n    .export throwFallbackSpeedKmh\n    throwSelfCatchDelay:
+    %SystemSingle, 0\n    .export throwSelfCatchDelay\n    throwCatchRadiusMultiplier:
+    %SystemSingle, 0\n    .export throwCatchRadiusMultiplier\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: f77432a3663ead247ad83104e7b95ea6, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 290005f6ee652775198018958f7f3421896edb0150c0a3e347fca4c93401511c
+  sourceFingerprint: 0ddc12d7a65ee7525a9340dbe033083f3af1851ea0f99fbb10079a0db3490926
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -331,6 +331,7 @@ MonoBehaviour:
   - tagContactClip
   - tagContactVolume
   - umpirePlayClip
+  - umpirePlayBallClip
   - umpireBallClip
   - umpireStrikeClip
   - umpireStrikeThreeClip
@@ -342,6 +343,7 @@ MonoBehaviour:
   - umpireWalkClip
   - umpireHitByPitchClip
   - umpirePlayVolume
+  - umpirePlayBallVolume
   - umpireBallVolume
   - umpireStrikeVolume
   - umpireStrikeThreeVolume
@@ -383,7 +385,6 @@ MonoBehaviour:
   - crowdTensionPostGame
   - crowdTensionPractice
   - crowdTensionPostGameSeconds
-  - crowdSwellClips
   - crowdCheerSmallClips
   - crowdCheerLargeClips
   - crowdHomeRunClips
@@ -392,7 +393,6 @@ MonoBehaviour:
   - crowdSurpriseClips
   - crowdBooClips
   - crowdGameEndClips
-  - crowdSwellVolume
   - crowdCheerSmallVolume
   - crowdCheerLargeVolume
   - crowdHomeRunVolume
@@ -410,10 +410,10 @@ MonoBehaviour:
   - crowdBooLiftPitch
   - crowdBooLiftSeconds
   - crowdGameEndVolume
-  - crowdSwellMinSpeedKmh
-  - crowdSwellMinAngle
-  - crowdSwellMaxAngle
-  - crowdSwellMaxSeconds
+  - crowdStrongHitMinSpeedKmh
+  - crowdStrongHitMinAngle
+  - crowdStrongHitMaxAngle
+  - crowdBigFlyMinAngle
   - crowdPlayLevel
   - crowdPlayMaxSeconds
   - crowdPickoffMoundRadius
@@ -651,7 +651,8 @@ MonoBehaviour:
     gloveCatchMinPitch\n    gloveCatchMaxPitch: %SystemSingle, 0\n    .export gloveCatchMaxPitch\n   
     tagContactClip: %UnityEngineAudioClip, null\n    .export tagContactClip\n   
     tagContactVolume: %SystemSingle, 0\n    .export tagContactVolume\n    umpirePlayClip:
-    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpireBallClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpirePlayBallClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayBallClip\n    umpireBallClip:
     %UnityEngineAudioClip, null\n    .export umpireBallClip\n    umpireStrikeClip:
     %UnityEngineAudioClip, null\n    .export umpireStrikeClip\n    umpireStrikeThreeClip:
     %UnityEngineAudioClip, null\n    .export umpireStrikeThreeClip\n    umpireFoulClip:
@@ -662,8 +663,9 @@ MonoBehaviour:
     .export umpireTimeClip\n    umpireWalkClip: %UnityEngineAudioClip, null\n   
     .export umpireWalkClip\n    umpireHitByPitchClip: %UnityEngineAudioClip, null\n   
     .export umpireHitByPitchClip\n    umpirePlayVolume: %SystemSingle, 0\n    .export
-    umpirePlayVolume\n    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n   
-    umpireStrikeVolume: %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
+    umpirePlayVolume\n    umpirePlayBallVolume: %SystemSingle, 0\n    .export umpirePlayBallVolume\n   
+    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n    umpireStrikeVolume:
+    %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
     %SystemSingle, 0\n    .export umpireStrikeThreeVolume\n    umpireFoulVolume:
     %SystemSingle, 0\n    .export umpireFoulVolume\n    umpireFairVolume: %SystemSingle,
     0\n    .export umpireFairVolume\n    umpireOutVolume: %SystemSingle, 0\n    .export
@@ -700,8 +702,7 @@ MonoBehaviour:
     crowdTensionPreGame\n    crowdTensionPostGame: %SystemSingle, 0\n    .export
     crowdTensionPostGame\n    crowdTensionPractice: %SystemSingle, 0\n    .export
     crowdTensionPractice\n    crowdTensionPostGameSeconds: %SystemSingle, 0\n   
-    .export crowdTensionPostGameSeconds\n    crowdSwellClips: %UnityEngineAudioClipArray,
-    null\n    .export crowdSwellClips\n    crowdCheerSmallClips: %UnityEngineAudioClipArray,
+    .export crowdTensionPostGameSeconds\n    crowdCheerSmallClips: %UnityEngineAudioClipArray,
     null\n    .export crowdCheerSmallClips\n    crowdCheerLargeClips: %UnityEngineAudioClipArray,
     null\n    .export crowdCheerLargeClips\n    crowdHomeRunClips: %UnityEngineAudioClipArray,
     null\n    .export crowdHomeRunClips\n    crowdSighClips: %UnityEngineAudioClipArray,
@@ -709,65 +710,64 @@ MonoBehaviour:
     null\n    .export crowdApplauseClips\n    crowdSurpriseClips: %UnityEngineAudioClipArray,
     null\n    .export crowdSurpriseClips\n    crowdBooClips: %UnityEngineAudioClipArray,
     null\n    .export crowdBooClips\n    crowdGameEndClips: %UnityEngineAudioClipArray,
-    null\n    .export crowdGameEndClips\n    crowdSwellVolume: %SystemSingle, 0\n   
-    .export crowdSwellVolume\n    crowdCheerSmallVolume: %SystemSingle, 0\n    .export
-    crowdCheerSmallVolume\n    crowdCheerLargeVolume: %SystemSingle, 0\n    .export
-    crowdCheerLargeVolume\n    crowdHomeRunVolume: %SystemSingle, 0\n    .export
-    crowdHomeRunVolume\n    crowdSighVolume: %SystemSingle, 0\n    .export crowdSighVolume\n   
-    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n    crowdSurpriseVolume:
-    %SystemSingle, 0\n    .export crowdSurpriseVolume\n    crowdBooVolume: %SystemSingle,
-    0\n    .export crowdBooVolume\n    crowdSurpriseLiftDb: %SystemSingle, 0\n   
-    .export crowdSurpriseLiftDb\n    crowdSurpriseLiftPitch: %SystemSingle, 0\n   
-    .export crowdSurpriseLiftPitch\n    crowdSurpriseLiftSeconds: %SystemSingle,
-    0\n    .export crowdSurpriseLiftSeconds\n    crowdSighLiftDb: %SystemSingle,
-    0\n    .export crowdSighLiftDb\n    crowdSighLiftPitch: %SystemSingle, 0\n   
-    .export crowdSighLiftPitch\n    crowdSighLiftSeconds: %SystemSingle, 0\n    .export
-    crowdSighLiftSeconds\n    crowdBooLiftDb: %SystemSingle, 0\n    .export crowdBooLiftDb\n   
-    crowdBooLiftPitch: %SystemSingle, 0\n    .export crowdBooLiftPitch\n    crowdBooLiftSeconds:
-    %SystemSingle, 0\n    .export crowdBooLiftSeconds\n    crowdGameEndVolume: %SystemSingle,
-    0\n    .export crowdGameEndVolume\n    crowdSwellMinSpeedKmh: %SystemSingle,
-    0\n    .export crowdSwellMinSpeedKmh\n    crowdSwellMinAngle: %SystemSingle,
-    0\n    .export crowdSwellMinAngle\n    crowdSwellMaxAngle: %SystemSingle, 0\n   
-    .export crowdSwellMaxAngle\n    crowdSwellMaxSeconds: %SystemSingle, 0\n    .export
-    crowdSwellMaxSeconds\n    crowdPlayLevel: %SystemSingle, 0\n    .export crowdPlayLevel\n   
-    crowdPlayMaxSeconds: %SystemSingle, 0\n    .export crowdPlayMaxSeconds\n    crowdPickoffMoundRadius:
-    %SystemSingle, 0\n    .export crowdPickoffMoundRadius\n    crowdOrganHalfInningClips:
-    %UnityEngineAudioClipArray, null\n    .export crowdOrganHalfInningClips\n   
-    crowdOrganTimeClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganTimeClips\n   
-    crowdOrganGameStartClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganGameStartClips\n   
-    crowdOrganGameEndClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganGameEndClips\n   
-    crowdOrganStrikeoutClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganStrikeoutClips\n   
-    crowdOrganHomeRunClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganHomeRunClips\n   
-    crowdOrganHalfInningVolume: %SystemSingle, 0\n    .export crowdOrganHalfInningVolume\n   
-    crowdOrganTimeVolume: %SystemSingle, 0\n    .export crowdOrganTimeVolume\n   
-    crowdOrganGameStartVolume: %SystemSingle, 0\n    .export crowdOrganGameStartVolume\n   
-    crowdOrganGameEndVolume: %SystemSingle, 0\n    .export crowdOrganGameEndVolume\n   
-    crowdOrganStrikeoutVolume: %SystemSingle, 0\n    .export crowdOrganStrikeoutVolume\n   
-    crowdOrganHomeRunVolume: %SystemSingle, 0\n    .export crowdOrganHomeRunVolume\n   
-    crowdOrganFadeSeconds: %SystemSingle, 0\n    .export crowdOrganFadeSeconds\n   
-    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
-    throwAimDistance: %SystemSingle, 0\n    .export throwAimDistance\n    throwMaxAimElevation:
-    %SystemSingle, 0\n    .export throwMaxAimElevation\n    throwAimElevationGain:
-    %SystemSingle, 0\n    .export throwAimElevationGain\n    throwReferenceSpeedKmh:
-    %SystemSingle, 0\n    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle,
-    0\n    .export throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n   
-    .export throwMaxSpeedKmh\n    throwSlowArmSpeed: %SystemSingle, 0\n    .export
-    throwSlowArmSpeed\n    throwFastArmSpeed: %SystemSingle, 0\n    .export throwFastArmSpeed\n   
-    throwMinArmSpeed: %SystemSingle, 0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation:
-    %SystemSingle, 0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle,
-    0\n    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n   
-    .export throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n   
-    .export throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export
-    throwMinErrorDegrees\n    throwMaxErrorDegrees: %SystemSingle, 0\n    .export
-    throwMaxErrorDegrees\n    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export
-    throwMaxSampleGapSeconds\n    throwMinDirectionSpeed: %SystemSingle, 0\n    .export
-    throwMinDirectionSpeed\n    throwReceiverHeight: %SystemSingle, 0\n    .export
-    throwReceiverHeight\n    throwFallbackSpeedKmh: %SystemSingle, 0\n    .export
-    throwFallbackSpeedKmh\n    throwSelfCatchDelay: %SystemSingle, 0\n    .export
-    throwSelfCatchDelay\n    throwCatchRadiusMultiplier: %SystemSingle, 0\n    .export
-    throwCatchRadiusMultiplier\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n.data_end\n.code_start\n.code_end\n"
+    null\n    .export crowdGameEndClips\n    crowdCheerSmallVolume: %SystemSingle,
+    0\n    .export crowdCheerSmallVolume\n    crowdCheerLargeVolume: %SystemSingle,
+    0\n    .export crowdCheerLargeVolume\n    crowdHomeRunVolume: %SystemSingle,
+    0\n    .export crowdHomeRunVolume\n    crowdSighVolume: %SystemSingle, 0\n   
+    .export crowdSighVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export
+    crowdApplauseVolume\n    crowdSurpriseVolume: %SystemSingle, 0\n    .export crowdSurpriseVolume\n   
+    crowdBooVolume: %SystemSingle, 0\n    .export crowdBooVolume\n    crowdSurpriseLiftDb:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftDb\n    crowdSurpriseLiftPitch:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftPitch\n    crowdSurpriseLiftSeconds:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftSeconds\n    crowdSighLiftDb:
+    %SystemSingle, 0\n    .export crowdSighLiftDb\n    crowdSighLiftPitch: %SystemSingle,
+    0\n    .export crowdSighLiftPitch\n    crowdSighLiftSeconds: %SystemSingle, 0\n   
+    .export crowdSighLiftSeconds\n    crowdBooLiftDb: %SystemSingle, 0\n    .export
+    crowdBooLiftDb\n    crowdBooLiftPitch: %SystemSingle, 0\n    .export crowdBooLiftPitch\n   
+    crowdBooLiftSeconds: %SystemSingle, 0\n    .export crowdBooLiftSeconds\n    crowdGameEndVolume:
+    %SystemSingle, 0\n    .export crowdGameEndVolume\n    crowdStrongHitMinSpeedKmh:
+    %SystemSingle, 0\n    .export crowdStrongHitMinSpeedKmh\n    crowdStrongHitMinAngle:
+    %SystemSingle, 0\n    .export crowdStrongHitMinAngle\n    crowdStrongHitMaxAngle:
+    %SystemSingle, 0\n    .export crowdStrongHitMaxAngle\n    crowdBigFlyMinAngle:
+    %SystemSingle, 0\n    .export crowdBigFlyMinAngle\n    crowdPlayLevel: %SystemSingle,
+    0\n    .export crowdPlayLevel\n    crowdPlayMaxSeconds: %SystemSingle, 0\n   
+    .export crowdPlayMaxSeconds\n    crowdPickoffMoundRadius: %SystemSingle, 0\n   
+    .export crowdPickoffMoundRadius\n    crowdOrganHalfInningClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganHalfInningClips\n    crowdOrganTimeClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganTimeClips\n    crowdOrganGameStartClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganGameStartClips\n    crowdOrganGameEndClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganGameEndClips\n    crowdOrganStrikeoutClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganStrikeoutClips\n    crowdOrganHomeRunClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganHomeRunClips\n    crowdOrganHalfInningVolume: %SystemSingle,
+    0\n    .export crowdOrganHalfInningVolume\n    crowdOrganTimeVolume: %SystemSingle,
+    0\n    .export crowdOrganTimeVolume\n    crowdOrganGameStartVolume: %SystemSingle,
+    0\n    .export crowdOrganGameStartVolume\n    crowdOrganGameEndVolume: %SystemSingle,
+    0\n    .export crowdOrganGameEndVolume\n    crowdOrganStrikeoutVolume: %SystemSingle,
+    0\n    .export crowdOrganStrikeoutVolume\n    crowdOrganHomeRunVolume: %SystemSingle,
+    0\n    .export crowdOrganHomeRunVolume\n    crowdOrganFadeSeconds: %SystemSingle,
+    0\n    .export crowdOrganFadeSeconds\n    knockHitSoundFullSpeedKmh: %SystemSingle,
+    0\n    .export knockHitSoundFullSpeedKmh\n    throwAimDistance: %SystemSingle,
+    0\n    .export throwAimDistance\n    throwMaxAimElevation: %SystemSingle, 0\n   
+    .export throwMaxAimElevation\n    throwAimElevationGain: %SystemSingle, 0\n   
+    .export throwAimElevationGain\n    throwReferenceSpeedKmh: %SystemSingle, 0\n   
+    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle, 0\n    .export
+    throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n    .export throwMaxSpeedKmh\n   
+    throwSlowArmSpeed: %SystemSingle, 0\n    .export throwSlowArmSpeed\n    throwFastArmSpeed:
+    %SystemSingle, 0\n    .export throwFastArmSpeed\n    throwMinArmSpeed: %SystemSingle,
+    0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation: %SystemSingle,
+    0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle, 0\n   
+    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n    .export
+    throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n    .export
+    throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export throwMinErrorDegrees\n   
+    throwMaxErrorDegrees: %SystemSingle, 0\n    .export throwMaxErrorDegrees\n   
+    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export throwMaxSampleGapSeconds\n   
+    throwMinDirectionSpeed: %SystemSingle, 0\n    .export throwMinDirectionSpeed\n   
+    throwReceiverHeight: %SystemSingle, 0\n    .export throwReceiverHeight\n    throwFallbackSpeedKmh:
+    %SystemSingle, 0\n    .export throwFallbackSpeedKmh\n    throwSelfCatchDelay:
+    %SystemSingle, 0\n    .export throwSelfCatchDelay\n    throwCatchRadiusMultiplier:
+    %SystemSingle, 0\n    .export throwCatchRadiusMultiplier\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
   optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
     null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
     %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
@@ -807,7 +807,8 @@ MonoBehaviour:
     gloveCatchMinPitch\n    gloveCatchMaxPitch: %SystemSingle, 0\n    .export gloveCatchMaxPitch\n   
     tagContactClip: %UnityEngineAudioClip, null\n    .export tagContactClip\n   
     tagContactVolume: %SystemSingle, 0\n    .export tagContactVolume\n    umpirePlayClip:
-    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpireBallClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayClip\n    umpirePlayBallClip:
+    %UnityEngineAudioClip, null\n    .export umpirePlayBallClip\n    umpireBallClip:
     %UnityEngineAudioClip, null\n    .export umpireBallClip\n    umpireStrikeClip:
     %UnityEngineAudioClip, null\n    .export umpireStrikeClip\n    umpireStrikeThreeClip:
     %UnityEngineAudioClip, null\n    .export umpireStrikeThreeClip\n    umpireFoulClip:
@@ -818,8 +819,9 @@ MonoBehaviour:
     .export umpireTimeClip\n    umpireWalkClip: %UnityEngineAudioClip, null\n   
     .export umpireWalkClip\n    umpireHitByPitchClip: %UnityEngineAudioClip, null\n   
     .export umpireHitByPitchClip\n    umpirePlayVolume: %SystemSingle, 0\n    .export
-    umpirePlayVolume\n    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n   
-    umpireStrikeVolume: %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
+    umpirePlayVolume\n    umpirePlayBallVolume: %SystemSingle, 0\n    .export umpirePlayBallVolume\n   
+    umpireBallVolume: %SystemSingle, 0\n    .export umpireBallVolume\n    umpireStrikeVolume:
+    %SystemSingle, 0\n    .export umpireStrikeVolume\n    umpireStrikeThreeVolume:
     %SystemSingle, 0\n    .export umpireStrikeThreeVolume\n    umpireFoulVolume:
     %SystemSingle, 0\n    .export umpireFoulVolume\n    umpireFairVolume: %SystemSingle,
     0\n    .export umpireFairVolume\n    umpireOutVolume: %SystemSingle, 0\n    .export
@@ -856,8 +858,7 @@ MonoBehaviour:
     crowdTensionPreGame\n    crowdTensionPostGame: %SystemSingle, 0\n    .export
     crowdTensionPostGame\n    crowdTensionPractice: %SystemSingle, 0\n    .export
     crowdTensionPractice\n    crowdTensionPostGameSeconds: %SystemSingle, 0\n   
-    .export crowdTensionPostGameSeconds\n    crowdSwellClips: %UnityEngineAudioClipArray,
-    null\n    .export crowdSwellClips\n    crowdCheerSmallClips: %UnityEngineAudioClipArray,
+    .export crowdTensionPostGameSeconds\n    crowdCheerSmallClips: %UnityEngineAudioClipArray,
     null\n    .export crowdCheerSmallClips\n    crowdCheerLargeClips: %UnityEngineAudioClipArray,
     null\n    .export crowdCheerLargeClips\n    crowdHomeRunClips: %UnityEngineAudioClipArray,
     null\n    .export crowdHomeRunClips\n    crowdSighClips: %UnityEngineAudioClipArray,
@@ -865,65 +866,64 @@ MonoBehaviour:
     null\n    .export crowdApplauseClips\n    crowdSurpriseClips: %UnityEngineAudioClipArray,
     null\n    .export crowdSurpriseClips\n    crowdBooClips: %UnityEngineAudioClipArray,
     null\n    .export crowdBooClips\n    crowdGameEndClips: %UnityEngineAudioClipArray,
-    null\n    .export crowdGameEndClips\n    crowdSwellVolume: %SystemSingle, 0\n   
-    .export crowdSwellVolume\n    crowdCheerSmallVolume: %SystemSingle, 0\n    .export
-    crowdCheerSmallVolume\n    crowdCheerLargeVolume: %SystemSingle, 0\n    .export
-    crowdCheerLargeVolume\n    crowdHomeRunVolume: %SystemSingle, 0\n    .export
-    crowdHomeRunVolume\n    crowdSighVolume: %SystemSingle, 0\n    .export crowdSighVolume\n   
-    crowdApplauseVolume: %SystemSingle, 0\n    .export crowdApplauseVolume\n    crowdSurpriseVolume:
-    %SystemSingle, 0\n    .export crowdSurpriseVolume\n    crowdBooVolume: %SystemSingle,
-    0\n    .export crowdBooVolume\n    crowdSurpriseLiftDb: %SystemSingle, 0\n   
-    .export crowdSurpriseLiftDb\n    crowdSurpriseLiftPitch: %SystemSingle, 0\n   
-    .export crowdSurpriseLiftPitch\n    crowdSurpriseLiftSeconds: %SystemSingle,
-    0\n    .export crowdSurpriseLiftSeconds\n    crowdSighLiftDb: %SystemSingle,
-    0\n    .export crowdSighLiftDb\n    crowdSighLiftPitch: %SystemSingle, 0\n   
-    .export crowdSighLiftPitch\n    crowdSighLiftSeconds: %SystemSingle, 0\n    .export
-    crowdSighLiftSeconds\n    crowdBooLiftDb: %SystemSingle, 0\n    .export crowdBooLiftDb\n   
-    crowdBooLiftPitch: %SystemSingle, 0\n    .export crowdBooLiftPitch\n    crowdBooLiftSeconds:
-    %SystemSingle, 0\n    .export crowdBooLiftSeconds\n    crowdGameEndVolume: %SystemSingle,
-    0\n    .export crowdGameEndVolume\n    crowdSwellMinSpeedKmh: %SystemSingle,
-    0\n    .export crowdSwellMinSpeedKmh\n    crowdSwellMinAngle: %SystemSingle,
-    0\n    .export crowdSwellMinAngle\n    crowdSwellMaxAngle: %SystemSingle, 0\n   
-    .export crowdSwellMaxAngle\n    crowdSwellMaxSeconds: %SystemSingle, 0\n    .export
-    crowdSwellMaxSeconds\n    crowdPlayLevel: %SystemSingle, 0\n    .export crowdPlayLevel\n   
-    crowdPlayMaxSeconds: %SystemSingle, 0\n    .export crowdPlayMaxSeconds\n    crowdPickoffMoundRadius:
-    %SystemSingle, 0\n    .export crowdPickoffMoundRadius\n    crowdOrganHalfInningClips:
-    %UnityEngineAudioClipArray, null\n    .export crowdOrganHalfInningClips\n   
-    crowdOrganTimeClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganTimeClips\n   
-    crowdOrganGameStartClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganGameStartClips\n   
-    crowdOrganGameEndClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganGameEndClips\n   
-    crowdOrganStrikeoutClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganStrikeoutClips\n   
-    crowdOrganHomeRunClips: %UnityEngineAudioClipArray, null\n    .export crowdOrganHomeRunClips\n   
-    crowdOrganHalfInningVolume: %SystemSingle, 0\n    .export crowdOrganHalfInningVolume\n   
-    crowdOrganTimeVolume: %SystemSingle, 0\n    .export crowdOrganTimeVolume\n   
-    crowdOrganGameStartVolume: %SystemSingle, 0\n    .export crowdOrganGameStartVolume\n   
-    crowdOrganGameEndVolume: %SystemSingle, 0\n    .export crowdOrganGameEndVolume\n   
-    crowdOrganStrikeoutVolume: %SystemSingle, 0\n    .export crowdOrganStrikeoutVolume\n   
-    crowdOrganHomeRunVolume: %SystemSingle, 0\n    .export crowdOrganHomeRunVolume\n   
-    crowdOrganFadeSeconds: %SystemSingle, 0\n    .export crowdOrganFadeSeconds\n   
-    knockHitSoundFullSpeedKmh: %SystemSingle, 0\n    .export knockHitSoundFullSpeedKmh\n   
-    throwAimDistance: %SystemSingle, 0\n    .export throwAimDistance\n    throwMaxAimElevation:
-    %SystemSingle, 0\n    .export throwMaxAimElevation\n    throwAimElevationGain:
-    %SystemSingle, 0\n    .export throwAimElevationGain\n    throwReferenceSpeedKmh:
-    %SystemSingle, 0\n    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle,
-    0\n    .export throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n   
-    .export throwMaxSpeedKmh\n    throwSlowArmSpeed: %SystemSingle, 0\n    .export
-    throwSlowArmSpeed\n    throwFastArmSpeed: %SystemSingle, 0\n    .export throwFastArmSpeed\n   
-    throwMinArmSpeed: %SystemSingle, 0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation:
-    %SystemSingle, 0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle,
-    0\n    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n   
-    .export throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n   
-    .export throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export
-    throwMinErrorDegrees\n    throwMaxErrorDegrees: %SystemSingle, 0\n    .export
-    throwMaxErrorDegrees\n    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export
-    throwMaxSampleGapSeconds\n    throwMinDirectionSpeed: %SystemSingle, 0\n    .export
-    throwMinDirectionSpeed\n    throwReceiverHeight: %SystemSingle, 0\n    .export
-    throwReceiverHeight\n    throwFallbackSpeedKmh: %SystemSingle, 0\n    .export
-    throwFallbackSpeedKmh\n    throwSelfCatchDelay: %SystemSingle, 0\n    .export
-    throwSelfCatchDelay\n    throwCatchRadiusMultiplier: %SystemSingle, 0\n    .export
-    throwCatchRadiusMultiplier\n    __refl_typeid: %SystemInt64, null\n    __refl_typename:
-    %SystemString, \"VVBCConfigRootBehaviour\"\n    __refl_typeids: %SystemInt64Array,
-    null\n.data_end\n.code_start\n.code_end\n"
+    null\n    .export crowdGameEndClips\n    crowdCheerSmallVolume: %SystemSingle,
+    0\n    .export crowdCheerSmallVolume\n    crowdCheerLargeVolume: %SystemSingle,
+    0\n    .export crowdCheerLargeVolume\n    crowdHomeRunVolume: %SystemSingle,
+    0\n    .export crowdHomeRunVolume\n    crowdSighVolume: %SystemSingle, 0\n   
+    .export crowdSighVolume\n    crowdApplauseVolume: %SystemSingle, 0\n    .export
+    crowdApplauseVolume\n    crowdSurpriseVolume: %SystemSingle, 0\n    .export crowdSurpriseVolume\n   
+    crowdBooVolume: %SystemSingle, 0\n    .export crowdBooVolume\n    crowdSurpriseLiftDb:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftDb\n    crowdSurpriseLiftPitch:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftPitch\n    crowdSurpriseLiftSeconds:
+    %SystemSingle, 0\n    .export crowdSurpriseLiftSeconds\n    crowdSighLiftDb:
+    %SystemSingle, 0\n    .export crowdSighLiftDb\n    crowdSighLiftPitch: %SystemSingle,
+    0\n    .export crowdSighLiftPitch\n    crowdSighLiftSeconds: %SystemSingle, 0\n   
+    .export crowdSighLiftSeconds\n    crowdBooLiftDb: %SystemSingle, 0\n    .export
+    crowdBooLiftDb\n    crowdBooLiftPitch: %SystemSingle, 0\n    .export crowdBooLiftPitch\n   
+    crowdBooLiftSeconds: %SystemSingle, 0\n    .export crowdBooLiftSeconds\n    crowdGameEndVolume:
+    %SystemSingle, 0\n    .export crowdGameEndVolume\n    crowdStrongHitMinSpeedKmh:
+    %SystemSingle, 0\n    .export crowdStrongHitMinSpeedKmh\n    crowdStrongHitMinAngle:
+    %SystemSingle, 0\n    .export crowdStrongHitMinAngle\n    crowdStrongHitMaxAngle:
+    %SystemSingle, 0\n    .export crowdStrongHitMaxAngle\n    crowdBigFlyMinAngle:
+    %SystemSingle, 0\n    .export crowdBigFlyMinAngle\n    crowdPlayLevel: %SystemSingle,
+    0\n    .export crowdPlayLevel\n    crowdPlayMaxSeconds: %SystemSingle, 0\n   
+    .export crowdPlayMaxSeconds\n    crowdPickoffMoundRadius: %SystemSingle, 0\n   
+    .export crowdPickoffMoundRadius\n    crowdOrganHalfInningClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganHalfInningClips\n    crowdOrganTimeClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganTimeClips\n    crowdOrganGameStartClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganGameStartClips\n    crowdOrganGameEndClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganGameEndClips\n    crowdOrganStrikeoutClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganStrikeoutClips\n    crowdOrganHomeRunClips: %UnityEngineAudioClipArray,
+    null\n    .export crowdOrganHomeRunClips\n    crowdOrganHalfInningVolume: %SystemSingle,
+    0\n    .export crowdOrganHalfInningVolume\n    crowdOrganTimeVolume: %SystemSingle,
+    0\n    .export crowdOrganTimeVolume\n    crowdOrganGameStartVolume: %SystemSingle,
+    0\n    .export crowdOrganGameStartVolume\n    crowdOrganGameEndVolume: %SystemSingle,
+    0\n    .export crowdOrganGameEndVolume\n    crowdOrganStrikeoutVolume: %SystemSingle,
+    0\n    .export crowdOrganStrikeoutVolume\n    crowdOrganHomeRunVolume: %SystemSingle,
+    0\n    .export crowdOrganHomeRunVolume\n    crowdOrganFadeSeconds: %SystemSingle,
+    0\n    .export crowdOrganFadeSeconds\n    knockHitSoundFullSpeedKmh: %SystemSingle,
+    0\n    .export knockHitSoundFullSpeedKmh\n    throwAimDistance: %SystemSingle,
+    0\n    .export throwAimDistance\n    throwMaxAimElevation: %SystemSingle, 0\n   
+    .export throwMaxAimElevation\n    throwAimElevationGain: %SystemSingle, 0\n   
+    .export throwAimElevationGain\n    throwReferenceSpeedKmh: %SystemSingle, 0\n   
+    .export throwReferenceSpeedKmh\n    throwMinSpeedKmh: %SystemSingle, 0\n    .export
+    throwMinSpeedKmh\n    throwMaxSpeedKmh: %SystemSingle, 0\n    .export throwMaxSpeedKmh\n   
+    throwSlowArmSpeed: %SystemSingle, 0\n    .export throwSlowArmSpeed\n    throwFastArmSpeed:
+    %SystemSingle, 0\n    .export throwFastArmSpeed\n    throwMinArmSpeed: %SystemSingle,
+    0\n    .export throwMinArmSpeed\n    throwMaxLaunchElevation: %SystemSingle,
+    0\n    .export throwMaxLaunchElevation\n    throwSpinRpm: %SystemSingle, 0\n   
+    .export throwSpinRpm\n    throwPerfectAimRadius: %SystemSingle, 0\n    .export
+    throwPerfectAimRadius\n    throwWildAimRadius: %SystemSingle, 0\n    .export
+    throwWildAimRadius\n    throwMinErrorDegrees: %SystemSingle, 0\n    .export throwMinErrorDegrees\n   
+    throwMaxErrorDegrees: %SystemSingle, 0\n    .export throwMaxErrorDegrees\n   
+    throwMaxSampleGapSeconds: %SystemSingle, 0\n    .export throwMaxSampleGapSeconds\n   
+    throwMinDirectionSpeed: %SystemSingle, 0\n    .export throwMinDirectionSpeed\n   
+    throwReceiverHeight: %SystemSingle, 0\n    .export throwReceiverHeight\n    throwFallbackSpeedKmh:
+    %SystemSingle, 0\n    .export throwFallbackSpeedKmh\n    throwSelfCatchDelay:
+    %SystemSingle, 0\n    .export throwSelfCatchDelay\n    throwCatchRadiusMultiplier:
+    %SystemSingle, 0\n    .export throwCatchRadiusMultiplier\n    __refl_typeid:
+    %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBCConfigRootBehaviour\"\n   
+    __refl_typeids: %SystemInt64Array, null\n.data_end\n.code_start\n.code_end\n"
   optBeforeInject:
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
@@ -934,7 +934,6 @@ MonoBehaviour:
     Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
   - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
     Side\x01String:=Large"
-  - "=crowdSwellClips\tArrayAlloc\t=UnityEngineAudioClipArray\t0\t\t\t\t\t"
   - "=crowdCheerSmallClips\tArrayAlloc\t=UnityEngineAudioClipArray\t0\t\t\t\t\t"
   - "=crowdCheerLargeClips\tArrayAlloc\t=UnityEngineAudioClipArray\t0\t\t\t\t\t"
   - "=crowdHomeRunClips\tArrayAlloc\t=UnityEngineAudioClipArray\t0\t\t\t\t\t"
@@ -961,7 +960,6 @@ MonoBehaviour:
     Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
   - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
     Side\x01String:=Large"
-  - "=crowdSwellClips\tArrayAlloc\t=UnityEngineAudioClipArray\t0\t\t\t\t\t"
   - "=crowdCheerSmallClips\tArrayAlloc\t=UnityEngineAudioClipArray\t0\t\t\t\t\t"
   - "=crowdCheerLargeClips\tArrayAlloc\t=UnityEngineAudioClipArray\t0\t\t\t\t\t"
   - "=crowdHomeRunClips\tArrayAlloc\t=UnityEngineAudioClipArray\t0\t\t\t\t\t"

@@ -180,6 +180,7 @@ public partial class UmpireCallBehaviour
         _playing = true;
         _tm[MatchRules.FieldMode] = practicePlay ? MatchRules.FieldPractice : MatchRules.FieldMatch;
         match.SetProgramVariable("_match", _tm);
+        match.SetProgramVariable("_baseMatch", _tm);
         match.SetProgramVariable("_stateKnown", true);
         match.SetProgramVariable("_recovering", false);
         match.SetProgramVariable("_playConsistent", live && !practicePlay);
@@ -299,6 +300,40 @@ public partial class UmpireCallBehaviour
         Follow(110.1);
         Assert.AreEqual(CallPlay, Dequeue(), "the next play");
         Assert.AreEqual(CallNone, Dequeue(), "nothing of the play before");
+    }
+
+    // The first play of a match is PLAY BALL, the ones after a Time are PLAY; the next match starts again.
+    [TsukimiTest(maxSteps: 4000000)]
+    public void TheFirstPlayOfAMatchIsPlayBall()
+    {
+        NewPlayForTest();
+        _tm[MatchRules.Phase] = MatchRules.PhaseNotStarted;
+        NoticeForTest(false);
+        match.adjMatchSerial = 3;
+        Follow(99.0);
+        Assert.AreEqual(CallNone, Dequeue(), "before the match");
+        _tm[MatchRules.Phase] = MatchRules.PhaseInProgress;
+        NoticeForTest(true);
+        Follow(100.1);
+        Assert.AreEqual(CallPlayBall, Dequeue());
+        Assert.AreEqual(CallNone, Dequeue(), "not PLAY as well");
+        CommitForTest(PlayRules.DeadTime);
+        NoticeForTest(false);
+        Follow(105.0);
+        Assert.AreEqual(CallTime, Dequeue());
+        NextPlayForTest(2, 110.0);
+        NoticeForTest(true);
+        Follow(110.1);
+        Assert.AreEqual(CallPlay, Dequeue(), "play resumes");
+        CommitForTest(PlayRules.DeadTime);
+        NoticeForTest(false);
+        Follow(115.0);
+        Assert.AreEqual(CallTime, Dequeue());
+        match.adjMatchSerial = 4;
+        NextPlayForTest(3, 120.0);
+        NoticeForTest(true);
+        Follow(120.1);
+        Assert.AreEqual(CallPlayBall, Dequeue(), "the next match");
     }
 
     // Practice: the same through the practice state; its plays begin without a PLAY call.
