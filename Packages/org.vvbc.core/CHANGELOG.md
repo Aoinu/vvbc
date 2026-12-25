@@ -17,14 +17,14 @@ First release, for the Ballpark world. The package itself is not distributed yet
 
 ### Known issues
 
-- A player's pitch results can stop arriving at the umpire; the pitches are then ruled as not swung at.
+- A batter's pitch results can stop arriving at the umpire; the pitches are then ruled as not swung at (#98).
 - A full swing is sometimes ruled as no swing (#67).
 - Dropped third strikes are not confirmed as fixed: a caught third strike while the host pitches (#68), and a
   late foul beside home plate ruled as a foul tip and a dropped third strike (#69).
 - Nothing announces a dropped third strike, so umpires overruled some correct rulings by hand.
 - Without a play, runs and bases are confirmed about 5.5 seconds after the touch.
-- Broadcast close-ups cut off the head of tall avatars, and the follow shot can start before the swing is seen.
-- Players other than the one who starts the automatic knock may not see the knocker or hear the hit.
+- Broadcast close-ups cut off the head of tall avatars (#99), and the follow shot can start before the swing is seen.
+- Players other than the one who starts the automatic knock may not see the knocker or hear the hit (#100).
 - Quest is not verified.
 
 ## [0.0.1]
