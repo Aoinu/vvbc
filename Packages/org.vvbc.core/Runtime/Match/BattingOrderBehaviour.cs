@@ -97,8 +97,10 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
     public MatchControllerBehaviour match;
     public RosterManagerBehaviour roster;
     [HideInInspector] public BattingOrderTeam team;
-    [Tooltip("Optional display name. Blank uses AWAY or HOME for the selected team.")]
+    [Tooltip("Optional display name. Blank uses the synced team name, or AWAY / HOME without one.")]
     public string teamName = "";
+    [Tooltip("Synced team names (MatchTeamMetadataBehaviour on the MatchManager), shown while Team Name is blank.")]
+    public MatchTeamMetadataBehaviour teamNames;
 
     [Header("Appearance")]
     public Color backgroundColor = new Color(10f / 255f, 19f / 255f, 27f / 255f);
@@ -106,7 +108,15 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
     public Color alternateRowColor = new Color(23f / 255f, 41f / 255f, 54f / 255f);
     public Color textColor = new Color(244f / 255f, 248f / 255f, 250f / 255f);
     public Color positionColor = new Color(175f / 255f, 193f / 255f, 205f / 255f);
+    public Color numberColor = new Color(244f / 255f, 248f / 255f, 250f / 255f);
+    [Tooltip("The indicator of the lit batter row: a bar, or a surface behind the row's texts where the scene sizes it so.")]
     public Color batterColor = new Color(1f, 211f / 255f, 110f / 255f);
+    [Tooltip("The texts of the lit batter row.")]
+    public Color batterTextColor = new Color(1f, 211f / 255f, 110f / 255f);
+    [Tooltip("The indicator of the lit pitcher row.")]
+    public Color pitcherColor = new Color(109f / 255f, 217f / 255f, 245f / 255f);
+    [Tooltip("The label P, and the other texts of the lit pitcher row.")]
+    public Color pitcherTextColor = new Color(109f / 255f, 217f / 255f, 245f / 255f);
     public Color lineColor = new Color(54f / 255f, 79f / 255f, 94f / 255f);
     [Min(1f)] public float teamFontSize = 88f;
     [Min(1f)] public float numberFontSize = 36f;
@@ -124,7 +134,18 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
     public TextMeshProUGUI[] playerNames = new TextMeshProUGUI[RosterRules.OrderCount];
     public TextMeshProUGUI[] positions = new TextMeshProUGUI[RosterRules.OrderCount];
 
+    [Header("Pitcher row (the P bats in no row behind a DH)")]
+    public Image pitcherBackground;
+    public Image pitcherIndicator;
+    public TextMeshProUGUI pitcherLabel;
+    public TextMeshProUGUI pitcherName;
+    [Tooltip("Pitches thrown this match.")]
+    public TextMeshProUGUI pitcherPitches;
+
     private int _activeRow = -2;
+    private int _pitcherId;
+    private int _pitches = -2;          // shown now, -1 none
+    private int _pitcherLit = -1;       // shown now, -1 not drawn yet
 
 #if VVBC_PROFILING
     void Start()
@@ -142,7 +163,24 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         UdonBehaviour self = (UdonBehaviour)(Component)this;
         if (match != null) match.AddDeferredChangeListener(self, true);
         if (roster != null) roster.AddChangeListener(self);
+        if (teamNames != null) teamNames.AddChangeListener(self);
         _OnRosterChanged();
+    }
+
+    // The synced team names changed (the umpire console).
+#if VVBC_PROFILING
+    public void _OnTeamNamesChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnTeamNamesChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnTeamNamesChanged()
+#else
+    public void _OnTeamNamesChanged()
+#endif
+    {
+        ShowTitle();
     }
 
 #if VVBC_PROFILING
@@ -165,6 +203,9 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
             int role = playerId > 0 ? roster.GetRoleAtOrder((int)team, order) : RosterRules.NotRegistered;
             ShowRow(row, playerId > 0 ? PlayerName(playerId) : "", role);
         }
+        int pitcher = ready ? roster.GetPlayerAtRole((int)team, RosterRules.RoleP) : RosterRules.NoPlayer;
+        _pitcherId = pitcher > 0 ? pitcher : 0;
+        SetText(pitcherName, _pitcherId > 0 ? PlayerName(_pitcherId) : "");
         _OnMatchChanged();
     }
 
@@ -198,12 +239,17 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
 #endif
     {
         int row = -1;
+        int pitches = -1;
+        bool inField = false;
         if (match != null && roster != null && match.IsMatchReady() && roster.IsRosterReady())
         {
             int displayTeam = (int)team;
+            int offense = match.GetOffenseTeam();
+            inField = PitcherInField(offense, displayTeam, _pitcherId);
+            if (_pitcherId > 0) pitches = match.GetPitchCount(_pitcherId);
             int cursorRow = match.GetCursor(displayTeam);
             int cursorBatter = RosterRules.ValidRow(cursorRow) ? roster.GetPlayerAtOrder(displayTeam, cursorRow + RosterRules.FirstOrder) : RosterRules.NoPlayer;
-            int batter = ActiveBatter(match.GetOffenseTeam(), displayTeam, match.GetShownBatterId(), cursorBatter);
+            int batter = ActiveBatter(offense, displayTeam, match.GetShownBatterId(), cursorBatter);
             if (batter > 0 && batter == cursorBatter) row = cursorRow;
             else if (batter > 0)
             {
@@ -216,6 +262,7 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
             }
         }
         ShowActiveRow(row);
+        ShowPitcher(pitches, inField);
     }
 
     // The batter this team's board highlights, in every phase, live or not: the offense's shown
@@ -228,9 +275,14 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         return cursorBatterId > 0 ? cursorBatterId : 0;
     }
 
-    public static string DisplayTeamName(BattingOrderTeam displayTeam, string name)
+    // The P's row is lit while the team is in the field, live or not (as ActiveBatter).
+    public static bool PitcherInField(int offenseTeam, int displayTeam, int pitcherId) { return pitcherId > 0 && offenseTeam != displayTeam; }
+
+    // The title: the board's own name, then the synced one, then the side.
+    public static string DisplayTeamName(BattingOrderTeam displayTeam, string name, string syncedName)
     {
         if (!string.IsNullOrEmpty(name)) return name;
+        if (!string.IsNullOrEmpty(syncedName)) return syncedName;
         return displayTeam == BattingOrderTeam.Home ? "HOME" : "AWAY";
     }
 
@@ -243,7 +295,7 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         {
             teamLabel.color = textColor;
             teamLabel.fontSizeMax = teamFontSize;
-            SetText(teamLabel, DisplayTeamName(team, teamName));
+            ShowTitle();
         }
         for (int row = 0; row < RosterRules.OrderCount; row++)
         {
@@ -253,6 +305,20 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
             if (playerNames[row] != null) playerNames[row].fontSizeMax = playerFontSize;
             if (positions[row] != null) positions[row].fontSize = positionFontSize;
         }
+        if (pitcherBackground != null) pitcherBackground.color = alternateRowColor;
+        if (pitcherIndicator != null) pitcherIndicator.color = pitcherColor;
+        if (pitcherLabel != null)
+        {
+            pitcherLabel.color = pitcherTextColor;
+            pitcherLabel.fontSize = numberFontSize;
+        }
+        if (pitcherName != null) pitcherName.fontSizeMax = playerFontSize;
+        if (pitcherPitches != null) pitcherPitches.fontSize = positionFontSize;
+    }
+
+    private void ShowTitle()
+    {
+        SetText(teamLabel, DisplayTeamName(team, teamName, teamNames != null ? teamNames.GetTeamName((int)team) : ""));
     }
 
     public void ShowRow(int row, string playerName, int role)
@@ -276,11 +342,27 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         _activeRow = row;
     }
 
+    // pitches: thrown by the P this match, below zero without a P or a match.
+    public void ShowPitcher(int pitches, bool inField)
+    {
+        if (pitches != _pitches)
+        {
+            _pitches = pitches;
+            SetText(pitcherPitches, pitches >= 0 ? pitches.ToString() : "");
+        }
+        int lit = inField ? 1 : 0;
+        if (lit == _pitcherLit) return;
+        _pitcherLit = lit;
+        SetColor(pitcherName, inField ? pitcherTextColor : textColor);
+        SetColor(pitcherPitches, inField ? pitcherTextColor : positionColor);
+        if (pitcherIndicator != null && pitcherIndicator.enabled != inField) pitcherIndicator.enabled = inField;
+    }
+
     private void SetRowHighlight(int row, bool active)
     {
-        SetColor(orderNumbers[row], active ? batterColor : textColor);
-        SetColor(playerNames[row], active ? batterColor : textColor);
-        SetColor(positions[row], active ? batterColor : positionColor);
+        SetColor(orderNumbers[row], active ? batterTextColor : numberColor);
+        SetColor(playerNames[row], active ? batterTextColor : textColor);
+        SetColor(positions[row], active ? batterTextColor : positionColor);
         Image indicator = indicators[row];
         if (indicator != null && indicator.enabled != active) indicator.enabled = active;
     }

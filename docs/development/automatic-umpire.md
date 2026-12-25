@@ -28,7 +28,7 @@ see both `Ball/` / `Bat/` and `Match/`).
 | `Match/FairFoulRules.cs`, `FairFoulFieldGeometryBehaviour.cs` | Adjudication | Fair / foul territory of one field, its dead-ball zones and foul poles |
 | `Match/DeadBallZoneBehaviour.cs`, `OutOfPlayRules.cs`, `UmpireEngineBehaviour.OutOfPlay.cs` | Adjudication | Out of play: zones (trigger boxes), the swept exit of a batted ball, foul / home run / two bases ([Out of play](#out-of-play)) |
 | `Match/PlayRules.cs`, `MatchControllerBehaviour*.cs` | State | (changed) the physical pitch handled (`PhysPitcher/Number/Stage`), `DeadThreeOuts`, engine queries, the commit flag for open adjudications |
-| `Match/UmpireCallBehaviour.cs` | Presentation | Calls (audio + text) from applied rulings |
+| `Match/UmpireCallBehaviour.cs` | Presentation | Calls (audio + text) from applied rulings; hands each ruling to the [crowd](crowd-audio.md) and the [back screen movies](back-screen-movies.md) |
 | `Match/UmpireCallEffectBehaviour.cs`, `UmpireCallEffect.prefab` | Presentation | OUT / SAFE over the player each call was about ([Call effects](#call-effects)) |
 | `Match/InningScoreboardBehaviour.cs`, `CountDisplayBehaviour.cs`, `BaseRunnerDisplayBehaviour.cs` | Presentation | Scoreboard, B/S/O lamps, base diamonds |
 
@@ -903,11 +903,25 @@ state; corrections redraw. No Render Texture or camera is needed (world-space Ca
   next one replaces it (empty before the first). It registers on its `ball` (the main
   HomePlateSet's shared Ball) as a presentation listener and takes `_OnBallPitchReleased` only for a
   pitch whose pitcher is a player (`releasedPitchPitcher` between 1 and `PitchLineage.MachineBase`):
-  batting pitcher and knock flights never show. The Ballpark places one on each screen: under the
-  CountDisplay on BackScreenCanvas, and in the inning scoreboard's empty header cell above the team
-  names on BacknetScreenCanvas (its CountDisplay column has no free space).
+  batting pitcher and knock flights never show. The Ballpark places one on each screen, at the right
+  end of the strip with the stadium's name under the inning scoreboard.
+- `BattingOrder.prefab`: one team's order and its pitcher ([below](#batting-order)).
 - H is counted by `PlayRules` ([H / E / BB](umpire-console.md#h--e--bb)); E is never inferred, the
   umpire enters it (console ±, or a correction). The displays show the MatchState.
+
+### The Ballpark's screens
+
+Decided 2026-12-25. BackScreenCanvas (centre field) is a band: the away order on the left wing, the
+home order on the right wing, and between them the inning scoreboard, the count as three rows
+B / S / O with the runners below it at its right end, and a strip with the stadium's name and the
+pitch speed under it. BacknetScreenCanvas (behind home plate) has the same middle part.
+
+The look is flat: surfaces of one colour each and space, no outline around an element and no grid
+lines. The surfaces are not drawn by the displays: in centre field they are the picture
+`TX_Scoreboard` of the stadium, behind home plate plain Images under `BacknetScreenCanvas/Surfaces`.
+The displays keep their objects and get their look from their Inspector values in the scene:
+background, row and line colours are transparent, the current inning and the lit rows are filled
+cells. The names on both screens come from one source, the synced team names.
 
 ### Inning scoreboard
 
@@ -924,6 +938,10 @@ ready (no state yet, an Owner recovering) and before the match starts, no score 
 cells and totals, header 1..9, no offense or current-inning highlight. A late joiner, a recovered
 Owner and a manual correction are drawn from the state at that event like any other.
 
+**Totals.** R, H, E and B. B counts the walks **and** hit batters a team received (decided
+2026-12-25); no hit batter is called yet, so it is `MatchRules.Walks` alone for now. Whoever adds the
+hit by pitch adds its count to this column (`Draw`), not to the BB of the console.
+
 **Cells.** Away is the upper row, Home the lower (RosterRules); top = Away bats. A half-inning is
 shown when `MatchRules.InningReached` (the current half included: its runs so far, 0 included);
 one not reached is blank, so a played scoreless inning (0) and one not reached (blank) differ.
@@ -931,7 +949,7 @@ one not reached is blank, so a played scoreless inning (0) and one not reached (
 `ResultHomeWin` and Home ahead, which is how `GameFlowRules.EndHalf` ends a game whose Home team
 leads after the top of the last inning. A Home win after batting (walk-off) shows its runs; an
 umpire's end in the top with Away ahead or tied leaves the bottom blank. R is the sum of the
-inning runs (`MatchRules.TeamRuns`), H / E the MatchState values. Scores are 0..99 by design.
+inning runs (`MatchRules.TeamRuns`), H / E / B the MatchState values. Scores are 0..99 by design.
 
 **Columns.** 12 inning columns are prepared in the prefab; `ColumnsFor(GetInningsToShow)` (9..12)
 are active and share the inning area equally (`1062 / n`: 118, 106.2, 96.55, 88.5). Only the
@@ -941,18 +959,21 @@ R still counts every inning); `GetOverflowInning` names the inning and one warni
 (`[VVBC Scoreboard] inning N needs more than 12 columns …`) is logged when it starts. MatchState
 keeps 30 innings regardless; nothing in the engine changes.
 
-**Layout** (design units, top-left origin; all Inspector values): board 1800 × 320; margins 24 / 16;
-team 24 + 360; innings 384 + 1062; separator 1446 + 18; R / H / E 1464 + 3 × 104; header 16 + 64,
+**Layout** (design units, top-left origin; all Inspector values): board 1904 × 320; margins 24 / 16;
+team 24 + 360; innings 384 + 1062; separator 1446 + 18; R / H / E / B 1464 + 4 × 104; header 16 + 64,
 Away 80 + 112, Home 192 + 112. Lines: header / rows, Away / Home, team / innings and innings /
-R H E at 3, between innings (and R, H, E) at 1, all one `lineColor` on untextured `Image`s.
-Offense bar 6 × 88 at the left of the team column; current-inning underline 4.
+totals at 3, between innings (and between the totals) at 1, all one `lineColor` on untextured
+`Image`s. Offense bar 6 × 88 at the left of the team column; current-inning underline 4. Names are
+centred in the team column, or start at its left with `namesLeft` (the offense bar then stands at the
+board's edge: `OffenseBarX`). The Ballpark uses its own values (1936 × 320, no side margin, team 400,
+innings 1080, names at the left, bar 16 × 112).
 
 **Typography.** Barlow Semi Condensed Bold, one static TMP SDF Font Asset (ASCII 32..126, 90 pt
 sampling, padding 9, 1024² Alpha8 atlas, not readable) and its one shared material for every text;
 colours are vertex colours, never extra materials. Kerning off, no auto-size, no wrapping, no
-ellipsis. Scores, R / H / E and `X` are 66 everywhere: the widest two-digit score of this font is
+ellipsis. Scores, totals and `X` are 66 everywhere: the widest two-digit score of this font is
 "44" (1.0878 em, proportional digits), 71.8 units at 66, inside the 72.5 units of a 12-column cell
-less 2 × 8 padding; 67 would not fit. Inning headers 47, R / H / E headers 46. Team names: both
+less 2 × 8 padding; 67 would not fit. Inning headers 47, totals headers 46. Team names: both
 use one size, the largest (≤ 64, step 1, ≥ 24) at which the wider name fits 360 − 2 × 24 units,
 measured with `glyphAdvances` (the font's advances per unit size, measured in the Editor; Udon
 cannot measure TMP text). Numbers and headers are vertically centred on their glyphs
@@ -972,13 +993,14 @@ No Update, no LayoutGroup, no GraphicRaycaster, every `raycastTarget` off, no ru
 *Apply Layout* applies the Font Asset and `ApplyLayout`, and runs by itself when a variable is
 edited; *Measure Font* stores `glyphAdvances` from the Font Asset; a report shows the two-digit
 fit, the largest fitting score size, the shared name size and characters missing from the font.
-*Preview* draws a sample state (phase, regulation, inning, half, result, runs per inning, H / E;
+*Preview* draws a sample state (phase, regulation, inning, half, result, runs per inning, H / E / B;
 presets Regulation, 12 Innings, X Ending) with the runtime's own `Draw`, run as C# on a hidden
 temporary instance; its settings live in the Editor session only and never touch a match.
 *Clear Preview* reverts the preview's overrides on a prefab instance and draws the not-ready board.
 
-**Tests** (`InningScoreboardBehaviour.Tests.cs`, 14): areas add up to 1800 × 320; only the inning
-columns change width (9..12) and R / H / E stay; two digits fit the narrowest column and 66 is the
+**Tests** (`InningScoreboardBehaviour.Tests.cs`): areas add up to 1904 × 320; only the inning
+columns change width (9..12) and the totals stay; the B column shows each team's own walks; names at
+the left and the offense bar at the edge; two digits fit the narrowest column and 66 is the
 largest that does; both names share the size the wider drawn name fits (width, not length);
 texts for scores, blank and X; not ready and not started show nothing; top / bottom of the first
 (offense, current column, 0 vs blank); a live play's forced run, hit and error through
@@ -990,6 +1012,25 @@ check turned them red. ClientSim (`Match.unity`, one client): not started (blank
 1, Away highlighted, zeros), a correction to the bottom half (Home highlighted, runs and H), a
 correction to the 11th (11 columns of 96.55, highlight moved), End match (no highlight); the
 background colour never changed. Not covered: several clients, a real Owner change.
+
+### Batting order
+
+`BattingOrder.prefab` (`Match/BattingOrderBehaviour.cs`) shows one team: the title, the nine order
+rows (number, name, position) and below them the pitcher's row. Display only, no sync. It reads the
+roster (`_OnRosterChanged`) and the match (`AddDeferredChangeListener`); place one instance per team
+and set `team`, `match`, `roster` and `teamNames`.
+
+- **Title**: the board's own `teamName`, then the synced team name (`teamNames`,
+  `MatchTeamMetadataBehaviour`), then AWAY / HOME (`DisplayTeamName`).
+- **Lit batter row**: `ActiveBatter`, see [batter box](batter-box-match.md).
+- **Pitcher's row** (decided 2026-12-25): always there, with and without a DH, so that the P can be
+  read while a DH bats. Label P, the name and the pitches thrown in this match
+  (`GetPitchCount`; blank without a P or a match). Without a DH the P is also in one of the nine
+  rows. It is lit while the team is in the field (`PitcherInField`), so at every moment one team's
+  batter and the other team's pitcher are lit.
+- Colours: the lit row's surface or bar (`batterColor`, `pitcherColor`) and its texts
+  (`batterTextColor`, `pitcherTextColor`) are separate values, so that a scene can fill the row and
+  darken the texts on it.
 
 ## Inspector and prefabs
 

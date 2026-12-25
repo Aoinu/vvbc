@@ -19,6 +19,7 @@ namespace VVBC.Editor
             "Alex Rivera", "山田 太郎", "陳小龍", "김하늘", "MaximilianTheLeftFieldSpecialist",
             "Casey Morgan", "Emery Brooks", "", "Jordan Lee"
         };
+        private const string SamplePitcher = "Kai Morgan";
         private static readonly int[] SampleRoles =
         {
             RosterRules.RoleCF, RosterRules.RoleSS, RosterRules.Role1B, RosterRules.Role3B,
@@ -30,6 +31,9 @@ namespace VVBC.Editor
         private int outs;
         private int bases;
         private int batter;
+        private string pitcher = SamplePitcher;
+        private int pitches = 63;
+        private bool pitching;
         private bool expanded;
         private bool lineupPreview;
         private readonly string[] names = (string[])Samples.Clone();
@@ -71,7 +75,9 @@ namespace VVBC.Editor
                 if (GUILayout.Button("Reset Preview"))
                 {
                     balls = strikes = outs = bases = batter = 0;
-                    lineupPreview = false;
+                    pitcher = SamplePitcher;
+                    pitches = 63;
+                    lineupPreview = pitching = false;
                     Array.Copy(Samples, names, names.Length);
                     Array.Copy(SampleRoles, roles, roles.Length);
                     changed = true;
@@ -114,6 +120,13 @@ namespace VVBC.Editor
                     roles[row] = EditorGUILayout.Popup(roles[row] + 1, options, GUILayout.Width(62)) - 1;
                 }
             }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label("P", GUILayout.Width(16));
+                pitcher = EditorGUILayout.TextField(pitcher);
+                pitches = Mathf.Max(0, EditorGUILayout.IntField(pitches, GUILayout.Width(62)));
+            }
+            pitching = EditorGUILayout.Toggle("In the Field", pitching);
         }
 
         internal void Render(UdonBehaviour behaviour, string program)
@@ -142,6 +155,9 @@ namespace VVBC.Editor
                             order.ShowRow(row, occupied ? names[row] : "", occupied ? roles[row] : RosterRules.NotRegistered);
                         }
                         order.ShowActiveRow(lineupPreview && batter > 0 && !string.IsNullOrEmpty(names[batter - 1]) ? batter - 1 : -1);
+                        bool throwing = lineupPreview && !string.IsNullOrEmpty(pitcher);
+                        if (order.pitcherName != null) order.pitcherName.text = throwing ? pitcher : "";
+                        order.ShowPitcher(throwing ? pitches : -1, throwing && pitching);
                         break;
                 }
             }
