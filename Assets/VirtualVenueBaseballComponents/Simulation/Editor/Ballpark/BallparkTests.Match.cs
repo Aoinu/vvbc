@@ -319,11 +319,11 @@ namespace VVBC.Simulation
 
         static readonly int[] NineColumns = Enumerable.Range(0, 9).ToArray();
 
-        // InningScoreboardBehaviour.Draw's output: the nine inning cells per team, R/H/E, the current
+        // InningScoreboardBehaviour.Draw's output: the nine inning cells per team, R/H/E/B, the current
         // inning's column and the team at bat (innings past nine never come up here).
         static string ReadBoard(UdonBehaviour board) =>
             $"A {Texts(board, "awayInnings", NineColumns)} | H {Texts(board, "homeInnings", NineColumns)} | " +
-            $"RHE {Texts(board, "awayTotals", new[] { 0, 1, 2 })} / {Texts(board, "homeTotals", new[] { 0, 1, 2 })} | " +
+            $"RHEB {Texts(board, "awayTotals", new[] { 0, 1, 2, 3 })} / {Texts(board, "homeTotals", new[] { 0, 1, 2, 3 })} | " +
             $"current {Call(board, "GetCurrentColumn")} | offense {Call(board, "GetOffenseShown")}";
 
         static string TruthBoard(int[] m, bool ready, int toShow)
@@ -339,9 +339,9 @@ namespace VVBC.Simulation
                 int runs = RunsIn(m, team, inning);
                 return !InningReached(m, team, inning) && runs == 0 ? "" : runs.ToString();
             }
-            string Totals(int team) => started ? $"{TeamRuns(m, team)},{m[St.Hits + team]},{m[St.Errors + team]}" : ",,";
+            string Totals(int team) => started ? $"{TeamRuns(m, team)},{m[St.Hits + team]},{m[St.Errors + team]},{m[St.Walks + team]}" : ",,,";
             string Row(int team) => string.Join(",", NineColumns.Select(c => Cell(team, c + 1)));
-            return $"A {Row(TeamAway)} | H {Row(TeamHome)} | RHE {Totals(TeamAway)} / {Totals(TeamHome)} | " +
+            return $"A {Row(TeamAway)} | H {Row(TeamHome)} | RHEB {Totals(TeamAway)} / {Totals(TeamHome)} | " +
                 $"current {(inProgress ? current - 1 : -1)} | offense {(inProgress ? (m[St.Half] == St.Top ? TeamAway : TeamHome) : -1)}";
         }
 

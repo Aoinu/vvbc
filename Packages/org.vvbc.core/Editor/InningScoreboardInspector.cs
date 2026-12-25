@@ -39,7 +39,7 @@ namespace VVBC.Editor
         private static PreviewResult result = PreviewResult.HomeWin;
         private static string awayRuns = "0,1,0,0,2,0,0";
         private static string homeRuns = "1,0,0,3,0,0,1";
-        private static int awayHits = 6, homeHits = 9, awayErrors = 1, homeErrors = 0;
+        private static int awayHits = 6, homeHits = 9, awayErrors = 1, homeErrors = 0, awayWalks = 2, homeWalks = 4;
 
         internal static void Draw(UdonBehaviour behaviour, bool variablesChanged)
         {
@@ -68,13 +68,15 @@ namespace VVBC.Editor
             homeRuns = EditorGUILayout.TextField("Home Runs (1, 2, ...)", homeRuns);
             using (new EditorGUILayout.HorizontalScope())
             {
-                awayHits = EditorGUILayout.IntField("Away H / E", awayHits);
+                awayHits = EditorGUILayout.IntField("Away H / E / B", awayHits);
                 awayErrors = EditorGUILayout.IntField(awayErrors, GUILayout.Width(50f));
+                awayWalks = EditorGUILayout.IntField(awayWalks, GUILayout.Width(50f));
             }
             using (new EditorGUILayout.HorizontalScope())
             {
-                homeHits = EditorGUILayout.IntField("Home H / E", homeHits);
+                homeHits = EditorGUILayout.IntField("Home H / E / B", homeHits);
                 homeErrors = EditorGUILayout.IntField(homeErrors, GUILayout.Width(50f));
+                homeWalks = EditorGUILayout.IntField(homeWalks, GUILayout.Width(50f));
             }
             bool settingsChanged = EditorGUI.EndChangeCheck();
             using (new EditorGUILayout.HorizontalScope())
@@ -188,6 +190,8 @@ namespace VVBC.Editor
             m[MatchRules.Hits + RosterRules.TeamHome] = Mathf.Max(0, homeHits);
             m[MatchRules.Errors + RosterRules.TeamAway] = Mathf.Max(0, awayErrors);
             m[MatchRules.Errors + RosterRules.TeamHome] = Mathf.Max(0, homeErrors);
+            m[MatchRules.Walks + RosterRules.TeamAway] = Mathf.Max(0, awayWalks);
+            m[MatchRules.Walks + RosterRules.TeamHome] = Mathf.Max(0, homeWalks);
             return m;
         }
 

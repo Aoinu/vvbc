@@ -45,8 +45,8 @@ The page's layout is `UnifiedMenuBuilder`'s (see [menu](menu.md#unified-menu)).
 
 Scene setup: **VVBC > Menu > Connect Unified Menu In Open Scene** links the console (match,
 authority, roster, team names, event log, presentation). For the back screen, set
-`InningScoreboardBehaviour.teamNames` to the MatchManager's `MatchTeamMetadataBehaviour`. Labels
-are ASCII (the bundled TMP font has no Japanese glyphs).
+`InningScoreboardBehaviour.teamNames` and `BattingOrderBehaviour.teamNames` to the MatchManager's
+`MatchTeamMetadataBehaviour`. Labels are ASCII (the bundled TMP font has no Japanese glyphs).
 
 ## Requests and their checks
 
@@ -126,7 +126,9 @@ reached, only negative runs) and every scoreboard shows them (`InningScoreboardB
 ### H / E / BB
 
 BB is counted by `PlayRules` when a plate appearance ends `PaWalk` (four balls or an intentional
-walk; a hit by pitch is not a BB).
+walk; a hit by pitch is not a BB). The B of the inning scoreboard is walks and hit batters together;
+until a hit by pitch exists it shows this BB
+([totals](automatic-umpire.md#inning-scoreboard)).
 
 **H is counted by `PlayRules`** (decided 2026-12-24, `CountHit`); errors are not considered:
 
@@ -240,7 +242,8 @@ calls come from (once per event id, official and practice plays alike, the knock
 home-run award (`JudgeOutOfPlayAward` with arg 4) with the home run presentation: the crowd's
 `HomeRun` reaction ([crowd audio](crowd-audio.md); `crowdHomeRunClips` / `crowdHomeRunVolume` of the
 [common config](config-system.md); no clip = silent), and `_OnHomeRun` sent to `homeRunReceivers`
-(empty = nothing; the world's own celebration). The event log records it (below). The umpire can also play the
+(empty = nothing; the world's own celebration; in the Ballpark also the
+[back screen movie](back-screen-movies.md)). The event log records it (below). The umpire can also play the
 home run effect by hand like the other effects.
 
 ## Event log

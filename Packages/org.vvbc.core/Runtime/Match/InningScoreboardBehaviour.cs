@@ -14,7 +14,7 @@ using VRC.Udon;
 // a correction is drawn from whatever the controller holds at that event. While the controller is
 // not ready (IsMatchReady) nothing is shown as a score.
 //
-// Layout (top-left design units, Inspector values): fixed board, team and R / H / E widths; the
+// Layout (top-left design units, Inspector values): fixed board, team and R / H / E / B widths; the
 // inning area is shared by 9..12 equal columns, 12 prepared in the prefab and switched on as the
 // game needs them. Past 12 innings the board keeps 12 columns and shows the last 12 (the header
 // numbers follow), logging one warning; the match data itself keeps every inning.
@@ -107,7 +107,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
 #endif
     public const int MaxColumns = 12;
     public const int BaseColumns = 9;
-    public const int TotalsCount = 3;           // R, H, E
+    public const int TotalsCount = 4;           // R, H, E, B (walks and hit batters received)
     public const int CellBlank = -1;            // inning not reached, or nothing to show
     public const int CellX = -2;                // the Home half that was not needed
     private const int Unset = -100;
@@ -126,7 +126,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
 
     [Header("Layout (design units, top-left origin)")]
     [Tooltip("Size of the whole board.")]
-    public Vector2 boardSize = new Vector2(1800f, 320f);
+    public Vector2 boardSize = new Vector2(1904f, 320f);
     [Tooltip("Left and right margin.")]
     public float marginX = 24f;
     [Tooltip("Top and bottom margin.")]
@@ -134,20 +134,22 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     public float teamColumnWidth = 360f;
     [Tooltip("Width shared by the 9..12 inning columns.")]
     public float inningAreaWidth = 1062f;
-    [Tooltip("Gap between the innings and R / H / E.")]
+    [Tooltip("Gap between the innings and R / H / E / B.")]
     public float separatorWidth = 18f;
-    [Tooltip("Width of each of R, H and E.")]
+    [Tooltip("Width of each of R, H, E and B.")]
     public float totalsCellWidth = 104f;
     public float headerHeight = 64f;
     [Tooltip("Height of the Away row and of the Home row.")]
     public float rowHeight = 112f;
     [Tooltip("Left and right padding of the team names.")]
     public float teamNamePadding = 24f;
+    [Tooltip("Off: the names are centred and the offense bar stands in the middle of their padding. On: the names start at the padding and the bar at the board's margin.")]
+    public bool namesLeft = false;
     [Tooltip("Left and right padding that a two-digit score must fit within in the narrowest inning column.")]
     public float cellPadding = 8f;
-    [Tooltip("Header / rows, Away / Home, team / innings and innings / R H E lines.")]
+    [Tooltip("Header / rows, Away / Home, team / innings and innings / R H E B lines.")]
     public float majorLineWidth = 3f;
-    [Tooltip("Lines between inning columns (and between R, H and E).")]
+    [Tooltip("Lines between inning columns (and between R, H, E and B).")]
     public float inningLineWidth = 1f;
     public float offenseBarWidth = 6f;
     public float offenseBarHeight = 88f;
@@ -156,7 +158,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     [Header("Typography")]
     [Tooltip("TMP Font Asset applied by the Editor (Apply Layout); used at runtime only through the texts.")]
     public Object fontAsset;
-    [Tooltip("Inning scores, R / H / E and X. Never auto-sized.")]
+    [Tooltip("Inning scores, R / H / E / B and X. Never auto-sized.")]
     public float numberFontSize = 66f;
     public float inningHeaderFontSize = 47f;
     public float totalsHeaderFontSize = 46f;
@@ -205,13 +207,13 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     public Image[] inningLines = new Image[MaxColumns - 1];
     public Image currentInningBackground;
     public Image currentInningUnderline;
-    [Tooltip("R, H, E headers.")]
+    [Tooltip("R, H, E, B headers.")]
     public TextMeshProUGUI[] totalsHeaders = new TextMeshProUGUI[TotalsCount];
-    [Tooltip("Away R, H, E.")]
+    [Tooltip("Away R, H, E, B.")]
     public TextMeshProUGUI[] awayTotals = new TextMeshProUGUI[TotalsCount];
-    [Tooltip("Home R, H, E.")]
+    [Tooltip("Home R, H, E, B.")]
     public TextMeshProUGUI[] homeTotals = new TextMeshProUGUI[TotalsCount];
-    [Tooltip("Lines between R, H and E (TotalsCount - 1).")]
+    [Tooltip("Lines between R, H, E and B (TotalsCount - 1).")]
     public Image[] totalsLines = new Image[TotalsCount - 1];
     public Image headerLine;
     public Image rowLine;
@@ -223,7 +225,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     private int[] _headerCodes = new int[] { Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset };
     private int[] _awayCodes = new int[] { Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset };
     private int[] _homeCodes = new int[] { Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset };
-    private int[] _totalCodes = new int[] { Unset, Unset, Unset, Unset, Unset, Unset };
+    private int[] _totalCodes = new int[] { Unset, Unset, Unset, Unset, Unset, Unset, Unset, Unset };
     private int _columns = Unset;
     private int _firstInning = 1;
     private int _currentColumn = Unset;
@@ -250,7 +252,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         if (column < 0 || column >= MaxColumns) return Unset;
         return team == RosterRules.TeamHome ? _homeCodes[column] : _awayCodes[column];
     }
-    // k: 0 R, 1 H, 2 E.
+    // k: 0 R, 1 H, 2 E, 3 B.
     public int GetTotalCode(int team, int k) { return k >= 0 && k < TotalsCount ? _totalCodes[(team == RosterRules.TeamHome ? TotalsCount : 0) + k] : Unset; }
 
 #if VVBC_PROFILING
@@ -326,6 +328,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     public static int FirstInningFor(int current, int columns) { return current > columns ? current - columns + 1 : 1; }
     public static float InningColumnWidth(float areaWidth, int columns) { return columns > 0 ? areaWidth / columns : 0f; }
 
+    public float OffenseBarX() { return namesLeft ? marginX : marginX + (teamNamePadding - offenseBarWidth) * 0.5f; }
     public float InningsLeft() { return marginX + teamColumnWidth; }
     public float TotalsLeft() { return InningsLeft() + inningAreaWidth + separatorWidth; }
     public float TotalsRight() { return TotalsLeft() + totalsCellWidth * TotalsCount; }
@@ -424,6 +427,9 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
             SetCode(cells, _totalCodes, at, 0, started ? MatchRules.TeamRuns(m, team) : CellBlank);
             SetCode(cells, _totalCodes, at, 1, started ? m[MatchRules.Hits + team] : CellBlank);
             SetCode(cells, _totalCodes, at, 2, started ? m[MatchRules.Errors + team] : CellBlank);
+            // B is the walks and the hit batters of the team at bat. No hit batter is called yet: when one is,
+            // it has to be counted here too (PlayRules counts PaWalk only).
+            SetCode(cells, _totalCodes, at, 3, started ? m[MatchRules.Walks + team] : CellBlank);
         }
         ShowOffense(inProgress ? MatchRules.OffenseTeam(m) : -1);
     }
@@ -568,7 +574,12 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         float nameWidth = teamColumnWidth - 2f * teamNamePadding;
         PlaceText(awayName, marginX + teamNamePadding, rowsTop, nameWidth, rowHeight, maxNameFontSize, textColor, false);
         PlaceText(homeName, marginX + teamNamePadding, rowsTop + rowHeight, nameWidth, rowHeight, maxNameFontSize, textColor, false);
-        float barX = marginX + (teamNamePadding - offenseBarWidth) * 0.5f;
+        if (namesLeft)
+        {
+            if (awayName != null) awayName.alignment = TextAlignmentOptions.Left;
+            if (homeName != null) homeName.alignment = TextAlignmentOptions.Left;
+        }
+        float barX = OffenseBarX();
         float barY = (rowHeight - offenseBarHeight) * 0.5f;
         PlaceImage(awayOffenseBar, barX, rowsTop + barY, offenseBarWidth, offenseBarHeight, offenseBarColor);
         PlaceImage(homeOffenseBar, barX, rowsTop + rowHeight + barY, offenseBarWidth, offenseBarHeight, offenseBarColor);
@@ -584,7 +595,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         if (currentInningBackground != null) Style(currentInningBackground, currentInningBackgroundColor);
         if (currentInningUnderline != null) Style(currentInningUnderline, currentInningUnderlineColor);
 
-        // R / H / E.
+        // R / H / E / B.
         for (int k = 0; k < TotalsCount; k++)
         {
             float x = totalsLeft + totalsCellWidth * k;

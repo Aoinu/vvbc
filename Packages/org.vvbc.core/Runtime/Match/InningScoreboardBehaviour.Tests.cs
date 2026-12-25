@@ -30,8 +30,12 @@ public partial class InningScoreboardBehaviour
     {
         Assert.AreEqual(384f, InningsLeft());
         Assert.AreEqual(1464f, TotalsLeft());
-        Assert.AreEqual(1776f, TotalsRight());
-        Assert.AreEqual(boardSize.x, TotalsRight() + marginX, "left margin, team, innings, separator, R / H / E, right margin");
+        Assert.AreEqual(1880f, TotalsRight());
+        Assert.AreEqual(boardSize.x, TotalsRight() + marginX, "left margin, team, innings, separator, R / H / E / B, right margin");
+        Assert.AreEqual(33f, OffenseBarX(), "in the middle of the names' padding");
+        namesLeft = true;
+        Assert.AreEqual(24f, OffenseBarX(), "at the margin, before names that start at the left");
+        namesLeft = false;
         Assert.AreEqual(boardSize.y, 2f * marginY + headerHeight + 2f * rowHeight);
     }
 
@@ -48,7 +52,7 @@ public partial class InningScoreboardBehaviour
             Assert.IsTrue(Near(1446f, InningColumnX(columns, columns), 0.001f), "the columns fill exactly the inning area");
             float width = InningColumnWidth(inningAreaWidth, columns);
             for (int c = 1; c < columns; c++) Assert.IsTrue(Near(width, InningColumnX(columns, c) - InningColumnX(columns, c - 1), 0.001f), "equal columns");
-            Assert.AreEqual(1464f, TotalsLeft(), "R / H / E do not move");
+            Assert.AreEqual(1464f, TotalsLeft(), "R / H / E / B do not move");
         }
     }
 
@@ -114,6 +118,7 @@ public partial class InningScoreboardBehaviour
         Assert.AreEqual(9, GetHeaderCode(8));
         Assert.AreEqual(CellBlank, GetInningCode(Away, 0), "the controller is not ready: no score");
         Assert.AreEqual(CellBlank, GetTotalCode(Away, 0));
+        Assert.AreEqual(CellBlank, GetTotalCode(Away, 3));
         Assert.AreEqual(-1, GetOffenseShown());
         Assert.AreEqual(-1, GetCurrentColumn());
 
@@ -135,6 +140,7 @@ public partial class InningScoreboardBehaviour
         Assert.AreEqual(CellBlank, GetInningCode(Away, 1), "an inning not reached is blank");
         Assert.AreEqual(0, GetTotalCode(Away, 0));
         Assert.AreEqual(0, GetTotalCode(Home, 1));
+        Assert.AreEqual(0, GetTotalCode(Home, 3));
         Assert.AreEqual(Away, GetOffenseShown(), "top: Away bats");
         Assert.AreEqual(0, GetCurrentColumn());
 
@@ -154,7 +160,7 @@ public partial class InningScoreboardBehaviour
     }
 
     [TsukimiTest]
-    public void LiveRunsHitsAndErrorsShowFromTheEffectiveState()
+    public void LiveRunsHitsErrorsAndWalksShowFromTheEffectiveState()
     {
         int[] m = InProgressForTest(1, MatchRules.HalfTop);
         m[MatchRules.Runners] = 15;
@@ -186,6 +192,8 @@ public partial class InningScoreboardBehaviour
         Assert.AreEqual(1, GetTotalCode(Away, 1), "a hit entered during the live play");
         Assert.AreEqual(1, GetTotalCode(Home, 2), "an error charged to Home");
         Assert.AreEqual(0, GetTotalCode(Home, 0));
+        Assert.AreEqual(1, GetTotalCode(Away, 3), "the walk is the batting team's B");
+        Assert.AreEqual(0, GetTotalCode(Home, 3), "not the pitching team's");
     }
 
     [TsukimiTest]
@@ -284,8 +292,10 @@ public partial class InningScoreboardBehaviour
         m[MatchRules.InningRunsIndex(Home, 10)] = 12;
         m[MatchRules.Hits] = 5;
         m[MatchRules.Errors + Home] = 1;
+        m[MatchRules.Walks + Home] = 4;
         DrawForTest(m);
         Assert.AreEqual(11, GetShownColumns(), "a late joiner gets the whole state in one draw");
+        Assert.AreEqual(4, GetTotalCode(Home, 3));
         Assert.AreEqual(12, GetInningCode(Home, 9));
         Assert.AreEqual(Home, GetOffenseShown());
 
