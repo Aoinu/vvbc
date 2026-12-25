@@ -10,8 +10,8 @@ VPM dependencies (declared in `package.json`):
 
 - VRChat SDK - Worlds (`com.vrchat.worlds`) 3.10.6
 - TsukimiSharp (`com.tsukimicode.udon-tools`) 0.11.0
-- VVBC Assets (`org.vvbc.assets`) 0.0.1: models, textures, materials and sounds; it has no
-  dependencies of its own
+- VVBC Assets (`org.vvbc.assets`) 0.0.1: models, textures, materials and sounds; it
+  depends on Mochie's Unity Shaders (`com.mochie.shaders`)
 - VRCUI (`black.kit.vrcui`) 0.14.2 and Launchpad Icons (`black.kit.launchpadicons`) 0.14.1, from
   `https://kurone-kito.github.io/vpm/index.json`: the menu and panel UI
 
@@ -58,6 +58,10 @@ MIT License
 
 ### Third-party assets
 
+- `Runtime/Fonts/Archivo/`: Archivo SemiExpanded Black, Copyright 2020 The Archivo Project Authors
+  (https://github.com/Omnibus-Type/Archivo), licensed under the SIL Open Font License 1.1
+  (`OFL.txt` beside the font). The TMP SDF Font Asset in that folder is generated from it and is
+  distributed under the same license. The MIT License does not cover these files.
 - `Runtime/Fonts/BarlowSemiCondensed/`: Barlow Semi Condensed Bold, Copyright 2017 The Barlow
   Project Authors (https://github.com/jpt/barlow), licensed under the SIL Open Font License 1.1
   (`OFL.txt` beside the font). The TMP SDF Font Asset in that folder is generated from it and is
