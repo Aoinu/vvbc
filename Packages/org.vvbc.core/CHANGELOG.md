@@ -24,9 +24,7 @@ First release, for the Ballpark world. The package itself is not distributed yet
 - Nothing announces a dropped third strike, so umpires overruled some correct rulings by hand.
 - Without a play, runs and bases are confirmed about 5.5 seconds after the touch.
 - Broadcast close-ups cut off the head of tall avatars, and the follow shot can start before the swing is seen.
-- The AI catcher sometimes ignores a runner going to second (#92).
 - Players other than the one who starts the automatic knock may not see the knocker or hear the hit.
-- Late in a match the sent data can exceed the provisional ten-second limit (#43).
 - Quest is not verified.
 
 ## [0.0.1]
