@@ -251,6 +251,7 @@ namespace VVBC.Simulation
             presentations = Clients.ToDictionary(id => id, id => new List<(double, int, string)>());
             presentedSeen = Clients.ToDictionary(id => id, id => (int)Call(Presentation(id), "GetPlayedCount"));
             StartCrowdObserving();
+            StartMovieObserving();
         }
 
         // The batter's Bat's contact effects (the UdonBehaviour its 'vvbcBatContactEffects' names,
@@ -360,6 +361,7 @@ namespace VVBC.Simulation
                         presentedSeen[id] = presented;
                     }
                     TickCrowd(id, now);
+                    TickMovies(id, now);
                 }
             }
             if (trackingFlight && trackedBall) TrackFlight();
@@ -875,6 +877,7 @@ namespace VVBC.Simulation
             var reviewsBefore = Clients.ToDictionary(id => id, id => (int)Call(Engine(id), "GetNoteTotal"));
             var soundsBefore = Clients.ToDictionary(id => id, id => contactSounds[id].Count);
             var presentationsBefore = Clients.ToDictionary(id => id, id => presentations[id].Count);
+            var moviesBefore = Clients.ToDictionary(id => id, id => moviesShown[id].Count);
             var baseLampsBefore = baseLamps.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
             bool homeRun = IsHomeRun(step);
             stepFindings.Clear();
@@ -928,6 +931,7 @@ namespace VVBC.Simulation
             verdicts.AddRange(CheckEffect(expected.out_, effectsBefore));
             verdicts.AddRange(CheckContactSound(soundsBefore, out string soundLine));
             verdicts.AddRange(CheckPresentation(homeRun, earliest, deciding, presentationsBefore, out string presentationLine));
+            verdicts.AddRange(CheckPracticeMovies(homeRun, moviesBefore));
             if (homeRun) verdicts.AddRange(CheckBaseLamps(0, 0, deciding, baseLampsBefore));
             verdicts.AddRange(stepFindings);
             foreach (var id in Clients)

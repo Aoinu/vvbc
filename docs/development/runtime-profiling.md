@@ -145,7 +145,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | BatterBoxBehaviour | None | Start, OnPlayerTriggerEnter, OnPlayerTriggerExit |
 | BattingFeedbackBehaviour | None | Start, OnBallReset, OnFlightStarted, OnContactAccessLost, OnContactAccessGained, OnBatContactPose, Update*, OnContactConfirmed, OnFeedbackBatPose, OnFeedbackPreContact |
 | BattingInfoPageBehaviour | None | Start |
-| BattingOrderBehaviour | None | Start, _OnRosterChanged, OnPlayerJoined, _OnMatchChanged |
+| BattingOrderBehaviour | None | Start, _OnTeamNamesChanged, _OnRosterChanged, OnPlayerJoined, _OnMatchChanged |
 | BattingPitcherBehaviour | Manual | Start, _StartController, OnOwnershipTransferred, _OwnerSettled, _CheckCycle, _BeginPreparation, Update*, _TryReserve, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _OnMotionDue, _OnReleaseDue, _OnCycleReady, _OnBallPresentationChanged, _OnBallGroundContact, RequestEdit, _RetryStateRequest, ResendState |
 | CatcherAdapterBehaviour | None | Start |
 | CountDisplayBehaviour | None | Start, _OnMatchChanged |
@@ -165,6 +165,8 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | ManualPitchControlSettingsBehaviour | Manual | Start, _CapChanged, OnDeserialization |
 | ManualPitchPanelBehaviour | None | Start, OnManualPitchChanged, _OnMenuClick, ResetReleasePlate |
 | MatchControllerBehaviour | Manual | Start, RequestInitializeMatch, RequestStartMatch, RequestEndMatch, RequestStartLive, RequestTime, RequestForceTime, RequestCorrection, RequestRuling, CommandAnswer, RequestEdit, EditAnswered, BallToPitcher, _OnBallPitchReleased, _PrepareCheck, _OnRosterChanged, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _RecoveryCheck, RequestRecoveryReset, OwnerNeedsState, ProvideState, ReportNoState, OnOwnershipTransferred |
+| BackScreenMovieBehaviour | None | Start, _OnMatchChanged, _OnHomeRun, _Advance, _CountUp |
+| BackScreenMovieBallAdapterBehaviour | None | Start, _OnBallPitchReleased |
 | CrowdBehaviour | None | Start, _OnMatchChanged, _FollowMatch, _PostGameDecay, _Fade, _FlushReactions, _ReactionDone, _PlayStrikeout, _OrganDone, _StartGameEndInterlude, _ProbeLater |
 | CrowdBallAdapterBehaviour | None | Start, _OnBallBattedFlightStarted, _OnBallPresentationChanged |
 | CrowdSoundSettingsBehaviour | None | OnPlayerRestored, _AmbientChanged, _ReactionsChanged, _OrganChanged |

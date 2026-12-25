@@ -175,6 +175,7 @@ public partial class UmpireCallBehaviour
     private void NoticeForTest(bool practicePlay, bool live)
     {
         crowd = null;
+        movies = null;
         callEffect = null;
         presentation = null;
         _playing = true;

@@ -675,6 +675,9 @@ namespace VVBC.Simulation
             // The crowd's counts (BallparkTests.Crowd.cs) and the expected state before the step.
             public Dictionary<int, int> reactions, drops, organ, lifts;
             public int[] wantBefore;
+            // The movies shown so far (BallparkTests.Movies.cs) and the umpire's corrections.
+            public Dictionary<int, int> movies;
+            public int corrections;
         }
 
         class StepOutcome
@@ -694,6 +697,8 @@ namespace VVBC.Simulation
             public int[][] crowd = new int[0][];
             public int[] crowdMay = new int[0];
             public int[] organ = new int[0];
+            // The back screen movies ExpectMovies cannot derive from the step's state change.
+            public int[] movies;
         }
 
         StepWindow OpenStep() => new StepWindow
@@ -709,6 +714,8 @@ namespace VVBC.Simulation
             organ = Clients.ToDictionary(id => id, id => crowdOrgan[id].Count),
             lifts = Clients.ToDictionary(id => id, id => crowdLifts[id].Count),
             wantBefore = want?.ToArray(),
+            movies = Clients.ToDictionary(id => id, id => moviesShown[id].Count),
+            corrections = CorrectionsNow(),
         };
 
         string CallsSince(int id, StepWindow w) => string.Join(" ", heard[id].Skip(w.heard[id]).Select(c => CallName(c.value)));
@@ -738,6 +745,8 @@ namespace VVBC.Simulation
             var crowdExpected = ExpectCrowd(w, o);
             double crowdWait = CrowdWaitSeconds(crowdExpected);
             if (crowdWait > 0) yield return SoftAwait(() => CrowdHeard(w, crowdExpected), crowdWait);
+            var moviesExpected = ExpectMovies(w, o);
+            if (moviesExpected.Count > 0) yield return SoftAwait(() => MoviesSeen(w, moviesExpected), MovieWaitSeconds);
             yield return AwaitSeconds(1.5);
 
             var verdicts = new List<string>();
@@ -766,6 +775,7 @@ namespace VVBC.Simulation
             verdicts.AddRange(CheckTags(o.tags, w.tags));
             verdicts.AddRange(CheckPresentation(o.homeRun, o.homeRunTime, o.homeRunTime, w.presented, out string presented));
             verdicts.AddRange(CheckCrowd(w, crowdExpected, out string crowdLine));
+            verdicts.AddRange(CheckMovies(w, moviesExpected, out string movieLine));
             verdicts.AddRange(displayFindings.Where(f => f.time >= w.opened).Select(f => f.finding).Distinct().Take(12));
             foreach (var track in displayTracks)
             {
@@ -780,7 +790,7 @@ namespace VVBC.Simulation
                 $", {wantKey}, {(wantLive ? "live" : "dead")}; " +
                 string.Join(" | ", Clients.Select(id => $"{id}: [{CallsTimed(id, w.heard[id], reference)}] " +
                     $"tag [{string.Join(" ", tagShown[id].Skip(w.tags[id]).Select(t => $"{t.time - reference:+0.000;-0.000}{(t.sound ? "" : " silent")}{(t.particles ? "" : " no particles")}"))}]")) +
-                (o.homeRun ? presented : "") + crowdLine +
+                (o.homeRun ? presented : "") + crowdLine + movieLine +
                 (o.expectedFailure != null ? $" (expected to fail: {o.expectedFailure})" : "") +
                 " -> " + (verdicts.Count == 0 ? "ok" : "FAIL " + string.Join("; ", verdicts));
             result.steps.Add(line);
@@ -945,7 +955,7 @@ namespace VVBC.Simulation
         }
 
         // gameEnd: the TIME that commits the walk-off (want already says Ended): the GameEnd
-        // reaction, then its organ.
+        // reaction, then its organ, and the movie of the end.
         IEnumerator UmpireTime(string name, bool gameEnd = false)
         {
             var w = OpenStep();
@@ -957,7 +967,7 @@ namespace VVBC.Simulation
             });
             wantLive = false;
             var o = new StepOutcome { calls = new[] { (CallTime, dead, dead) } };
-            if (gameEnd) { o.crowd = new[] { Either(CrowdGameEnd) }; o.organ = new[] { OrganGameEnd }; }
+            if (gameEnd) { o.crowd = new[] { Either(CrowdGameEnd) }; o.organ = new[] { OrganGameEnd }; o.movies = new[] { MovieFinal }; }
             yield return CloseStep(name, w, o);
         }
 

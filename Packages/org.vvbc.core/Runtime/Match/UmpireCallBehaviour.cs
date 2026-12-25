@@ -132,6 +132,8 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public UmpireCallEffectBehaviour callEffect;
     [Tooltip("The crowd: hears every applied ruling and the plays Time ends (crowd-audio.md). Optional.")]
     public CrowdBehaviour crowd;
+    [Tooltip("The back screen movies: hear every applied ruling and a match's first play (back-screen-movies.md). Optional.")]
+    public BackScreenMovieBehaviour movies;
 
     [Header("Timing")]
     [Tooltip("A ruling older than this (server time) when it arrives is not called. Default 3.")]
@@ -439,7 +441,11 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
                 FoldAge();
                 int call = match.adjMatchSerial != _startedMatch ? CallPlayBall : CallPlay;
                 _startedMatch = match.adjMatchSerial;
-                if (_age <= maxCallAgeSeconds) Enqueue(call);
+                if (_age <= maxCallAgeSeconds)
+                {
+                    Enqueue(call);
+                    if (call == CallPlayBall && movies != null) ForwardPlayBall();
+                }
             }
         }
         _practice = _lookPractice;
@@ -502,6 +508,7 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             int outcome = _entries[at + PlayEvents.LogOutcome];
             int arg = _entries[at + PlayEvents.LogArg];
             if (crowd != null) ForwardRuling(playId, code, result, outcome, arg, _entries[at + PlayEvents.LogPlayer]);
+            if (movies != null) ForwardToMovies(code, result, outcome, arg, _entries[at + PlayEvents.LogPlayer]);
             // A home run has no call: every client plays the home run presentation instead.
             if (PlayRules.IsHomeRunAward(code, result, arg))
             {
@@ -539,8 +546,8 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
         callEffect.Show(effect, playerId);
     }
 
-    // The crowd's forwarders: public, so the call into the crowd saves only their own locals, not
-    // FollowPlay's (a private helper would be inlined back).
+    // The forwarders to the crowd and the back screen movies: public, so the call saves only their
+    // own locals, not FollowPlay's (a private helper would be inlined back).
     public void ForwardRuling(int playId, int code, int result, int outcome, int arg, int player)
     {
         crowd.OnRuling(playId, code, result, outcome, arg, player);
@@ -549,6 +556,16 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
     public void ForwardTime(int playId)
     {
         crowd.OnTime(playId);
+    }
+
+    public void ForwardToMovies(int code, int result, int outcome, int arg, int player)
+    {
+        movies.OnRuling(code, result, outcome, arg, player);
+    }
+
+    public void ForwardPlayBall()
+    {
+        movies.OnPlayBall();
     }
 
     private void RememberAll()
