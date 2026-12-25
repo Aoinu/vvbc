@@ -26,6 +26,7 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryPlayer, CategoryOfPage(PageGloveStyle), "glove types and skins");
             Assert.AreEqual(CategoryConfig, CategoryOfPage(PageGloveDisplay), "hiding gloves");
             Assert.AreEqual(CategoryConfig, CategoryOfPage(PageSound), "crowd volumes");
+            Assert.AreEqual(CategoryConfig, CategoryOfPage(PageStadium), "stadium model and crowd");
             Assert.AreEqual(-1, CategoryOfPage(PageCount));
             Assert.AreEqual(PageUmpire, FirstPageOf(CategoryMatch));
             Assert.AreEqual(PageFielding, FirstPageOf(CategoryPlayer));

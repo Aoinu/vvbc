@@ -16,7 +16,7 @@ namespace VVBC.Editor
     // Builds the content of the VVBC Main Menu (docs/development/menu.md, "Unified menu"): the
     // category column (Match, Practice, Player, Perks, Pitch, Config, Debug), the sub tabs and the pages
     // (Umpire, Roster; Practice Settings, Batting Pitcher, Knock; Fielding (Pitcher, Throwing, Glove,
-    // Feedback), Batting; the five perk categories; Pitch Repertoire; Ball; FPS), all made of
+    // Feedback), Batting; the five perk categories; Pitch Repertoire; Ball, Stadium; FPS), all made of
     // black.kit.vrcui parts (nested prefab instances, never copied), plus the Behaviours that draw
     // them, on an always-active Logic object, and the field-mode overlays.
     //
@@ -31,6 +31,7 @@ namespace VVBC.Editor
         private const string BallFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/";
         private const string FieldingFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/Fielding/";
         private const string PerkFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/Perk/";
+        private const string WorldFolder = "Packages/org.vvbc.core/Runtime/World/";
         // VVBC's own icons (white line art, tinted by the views): MenuIcons/<name>.svg.
         private const string MenuIconFolder = "Packages/org.vvbc.core/Runtime/Textures/MenuIcons/";
 
@@ -76,6 +77,7 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram("GloveDisplaySettingsBehaviour", FieldingFolder);
             UmpireConsoleBuilder.EnsureProgram("FieldModeMenuBehaviour", MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("CrowdSoundSettingsBehaviour", MatchFolder);
+            UmpireConsoleBuilder.EnsureProgram("StadiumSettingsBehaviour", WorldFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkPageBehaviour", PerkFolder);
             UmpireConsoleBuilder.EnsureProgram("PitchRepertoirePageBehaviour", PerkFolder);
             UmpireConsoleBuilder.EnsureProgram("PerkBuildPageBehaviour", PerkFolder);
@@ -149,6 +151,8 @@ namespace VVBC.Editor
             var fielding = Logic("VVBCFieldingSettings", "FieldingPlayerSettingsBehaviour", BallFolder);
             // Found by name (CrowdBehaviour.SettingsName) by the crowd.
             var sound = Logic(SoundSettingsName, "CrowdSoundSettingsBehaviour", MatchFolder);
+            // Config / Stadium: switches the scene's stadium objects (set by Connect).
+            var stadium = Logic("StadiumSettings", "StadiumSettingsBehaviour", WorldFolder);
             // The Perks category's three tabs (perk-build.md 6.0) and Match / Perk Rules.
             var perks = Logic("Perks", "PerkPageBehaviour", PerkFolder);
             var perkBuild = Logic("PerkBuild", "PerkBuildPageBehaviour", PerkFolder);
@@ -179,11 +183,11 @@ namespace VVBC.Editor
             int[] categoryIds = { 0, 2, 1, 4, 5, 3, VVBC.Menu.UnifiedMenuNavigationBehaviour.CategoryDebug };
             string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Pitch", "Config", "Debug" };
             string[][] pageNames = { new[] { "Umpire", "Roster", "Perk Rules" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting", "Glove" },
-                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove", "Sound" }, new[] { "FPS" } };
+                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove", "Sound", "Stadium" }, new[] { "FPS" } };
             int[][] pageIds = { new[] { 0, 1, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules }, new[] { 4, 5, 6 }, new[] { 2, 3, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveStyle },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkBuild, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerks, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkPlayers },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire },
-                new[] { 7, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound },
+                new[] { 7, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageStadium },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
@@ -228,6 +232,8 @@ namespace VVBC.Editor
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay] = gloveDisplay;
             pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound] = BuildSoundPage(pageHost, sound);
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound] = sound;
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageStadium] = BuildStadiumPage(pageHost, stadium);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageStadium] = stadium;
             pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps] = BuildFpsPage(pageHost, fps);
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps] = fps;
             for (int p = 1; p < pageCount; p++) if (pages[p] != null) pages[p].SetActive(false);
@@ -2056,6 +2062,47 @@ namespace VVBC.Editor
             return page.gameObject;
         }
 
+        // Config / Stadium: how this client draws the ballpark, one of several buttons per row.
+        private static GameObject BuildStadiumPage(RectTransform host, UdonBehaviour stadium)
+        {
+            var page = Page(host, "StadiumPage");
+            Label(page, "Heading", 32f, 8f, InnerW - 64f, 44f, "STADIUM", FontLarge, AccentText).alignment = TextAlignmentOptions.MidlineLeft;
+            var explain = Label(page, "Explain", 32f, 54f, InnerW - 64f, 40f,
+                "Your own view only; play is the same in every choice. The crowd's sounds are on the Sound tab.", FontSmall, MutedText);
+            explain.alignment = TextAlignmentOptions.TopLeft;
+            explain.enableWordWrapping = true;
+            const float top = 104f, rowH = 120f, gap = 10f, buttonW = 220f, buttonH = 72f, buttonGap = 12f;
+            Toggle[] Row(string name, int index, string title, string description, string eventName, params string[] labels)
+            {
+                float y = top + index * (rowH + gap), buttonsW = labels.Length * (buttonW + buttonGap) - buttonGap;
+                float buttonsX = InnerW - 32f - buttonsW, textW = buttonsX - 48f;
+                Part("Atoms/Panels/PanelWithBorder", page, name + "Panel", 0f, y, InnerW, rowH).GetComponent<Image>().raycastTarget = false;
+                Label(page, name + "Title", 32f, y + 12f, textW, 44f, title, FontLarge, TextColor).alignment = TextAlignmentOptions.MidlineLeft;
+                var text = Label(page, name + "Description", 32f, y + 58f, textW, 40f, description, FontSmall, MutedText);
+                text.alignment = TextAlignmentOptions.TopLeft;
+                text.enableWordWrapping = true;
+                var group = Area(page, name, buttonsX, y + (rowH - buttonH) / 2f, buttonsW, buttonH).gameObject.AddComponent<ToggleGroup>();
+                group.allowSwitchOff = false;
+                var toggles = new Toggle[labels.Length];
+                for (int i = 0; i < labels.Length; i++)
+                {
+                    var rect = Part(StageTogglePart, group.transform, labels[i].Replace(" ", ""), i * (buttonW + buttonGap), 0f, buttonW, buttonH);
+                    var label = rect.GetComponentInChildren<TextMeshProUGUI>(true);
+                    label.text = labels[i];
+                    label.enableAutoSizing = false;
+                    label.fontSize = FontNormal / PartScale;
+                    label.enableWordWrapping = false;
+                    toggles[i] = SetUpToggle(rect.GetComponent<Toggle>(), group, stadium, eventName, i == 0);
+                }
+                return toggles;
+            }
+            Set(stadium, "modelToggles", Row("Model", 0, "STADIUM MODEL", "How finely the ballpark is drawn. LIGHT lowers the drawing load.",
+                "_ModelToggled", "HIGH QUALITY", "LIGHT"));
+            Set(stadium, "crowdToggles", Row("Crowd", 1, "CROWD", "How the spectators are drawn. MOVING has the highest load, NONE the lowest.",
+                "_CrowdToggled", "MOVING", "STILL", "NONE"));
+            return page.gameObject;
+        }
+
         // Debug / FPS (docs/development/fps-page.md): this client's graph (a shader over a Custom Render
         // Texture) above every player's row, in the same number of rows as the Players tab's cards.
         private static GameObject BuildFpsPage(RectTransform host, UdonBehaviour view)
@@ -2288,6 +2335,7 @@ namespace VVBC.Editor
             var pitcherSettings = InMenu("ManualPitchPlayerSettingsBehaviour");
             var pitchPage = InMenu("PitchSettingsBehaviour");
             var visibility = InMenu("BallVisibilitySettingsBehaviour");
+            var stadium = InMenu("StadiumSettingsBehaviour");
             var summon = InMenu("MainMenuSummonBehaviour");
             Transform[] keptPoints = null, keptSpawns = null;
             if (roster != null)
@@ -2295,7 +2343,7 @@ namespace VVBC.Editor
                 roster.publicVariables.TryGetVariableValue("teamTeleportPoints", out keptPoints);
                 roster.publicVariables.TryGetVariableValue("teamRespawnPoints", out keptSpawns);
             }
-            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage, visibility, summon })
+            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage, visibility, stadium, summon })
                 if (udon != null && PrefabUtility.IsPartOfPrefabInstance(udon))
                     PrefabUtility.RevertObjectOverride(udon, InteractionMode.UserAction);
 
@@ -2350,6 +2398,7 @@ namespace VVBC.Editor
             // The main field's lane (the knock's): the menu's Batting Pitcher tab is its page.
             var knockSet = First("AutomaticKnockSetBehaviour");
             ConnectBallVisibility(visibility, First("AutomaticKnockBehaviour"));
+            ConnectStadium(stadium, scene.GetRootGameObjects().FirstOrDefault(r => r.name == "BallparkStadium"));
             var mainLane = knockSet != null && knockSet.publicVariables.TryGetVariableValue("lane", out UdonBehaviour laneValue) ? laneValue : null;
             GameObject retiredPanel = null, retiredSwitch = null;
             if (mainLane != null && pitchPage != null)
@@ -2443,6 +2492,23 @@ namespace VVBC.Editor
             else Debug.LogWarning("[VVBC] menu: no main field Ball (AutomaticKnock.ball) for the ball visibility aids");
             var renderers = displayBall != null ? displayBall.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
             SetInScene(visibility, "extraBallRenderers", renderers);
+        }
+
+        // The ballpark's models and each model's crowds (BallparkStadium.prefab), in the order of
+        // StadiumSettingsBehaviour's ids.
+        private static void ConnectStadium(UdonBehaviour settings, GameObject stadium)
+        {
+            if (settings == null) return;
+            if (stadium == null) { Debug.LogWarning("[VVBC] menu: no BallparkStadium in the scene for the Stadium page"); return; }
+            string[] modelNames = { "High", "Low" }, crowdNames = { "Crowd_Moving", "Crowd_Still", "Crowd_None" };
+            GameObject Find(string path)
+            {
+                var found = stadium.transform.Find(path);
+                if (found == null) Debug.LogWarning("[VVBC] menu: no " + path + " in " + stadium.name + " for the Stadium page");
+                return found != null ? found.gameObject : null;
+            }
+            SetInScene(settings, "models", modelNames.Select(Find).ToArray());
+            SetInScene(settings, "crowds", modelNames.SelectMany(m => crowdNames.Select(c => Find(m + "/" + c))).ToArray());
         }
 
         private static void SetInScene(UdonBehaviour udon, string symbol, object value)

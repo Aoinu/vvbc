@@ -75,13 +75,14 @@ VVBCMainMenu             container (the effect must not move with the menu)
 │   │           └── ContentHost
 │   │               ├── TabNavigation    MatchTabs (Umpire, Roster, Perk Rules), PracticeTabs (Settings,
 │   │               │                    Batting Pitcher, Knock), PlayerTabs (Fielding, Batting), PerksTabs
-│   │               │                    (Build, Perks, Players), PitchTabs (Repertoire), ConfigTabs (Ball), DebugTabs (FPS)
+│   │               │                    (Build, Perks, Players), PitchTabs (Repertoire), ConfigTabs (Ball, Glove,
+│   │               │                    Sound, Stadium), DebugTabs (FPS)
 │   │               └── PageHost         one page per page id in use (UmpirePage ... PerkPlayersPage)
 │   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
 │                        ManualPitchPanel, GloveLocker, BattingInfo, FieldModeMenu, PracticeEquipment,
 │                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility,
 │                        VVBCFieldingSettings, Perks, PerkBuild, PerkPlayers, PerkRules,
-│                        PitchRepertoire, Fps
+│                        PitchRepertoire, StadiumSettings, Fps
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
@@ -209,8 +210,8 @@ Config 3 (the id once reserved as System), Perks 4, Pitch 5, Debug 6; they are s
 Practice, Player, Perks, Pitch, Config, Debug. Page ids: Umpire 0, Roster 1 (Match), Fielding 2, Batting Info 3 (Player),
 Practice Settings 4, Batting Pitcher 5, Knock 6 (Practice), Ball Visibility 7 (Config), Perks 8,
 Build 15, Players 16 (Perks; Build is its first tab), Pitch Repertoire 13 (Pitch), Perk Rules 14
-(Match, the third tab), Glove Style 9 (Player), Glove Display 10 and Sound 11 (Config), FPS 12
-(Debug). No summon route opens a Perks, Pitch, Perk Rules or Debug page.
+(Match, the third tab), Glove Style 9 (Player), Glove Display 10, Sound 11 and Stadium 17 (Config),
+FPS 12 (Debug). No summon route opens a Perks, Pitch, Perk Rules or Debug page.
 
 - **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu
   before it is placed), never while it stays open, in this order:
@@ -261,6 +262,7 @@ pitching on, as with the Pitcher row's own button.
 | Practice / Knock | `AutomaticKnockPanelBehaviour` (+ `PracticeEquipmentToggleBehaviour`) | [automatic knock](automatic-knock.md) |
 | Config / Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
 | Config / Sound | `CrowdSoundSettingsBehaviour` (`Logic/VVBCSoundSettings`) | [crowd audio](crowd-audio.md#personal-volume-d6) |
+| Config / Stadium | `StadiumSettingsBehaviour` (`Logic/StadiumSettings`) | the drawing of the ballpark ([Config](#config)) |
 | Debug / FPS | `FpsPageBehaviour` (`Logic/Fps`) | [FPS page](fps-page.md) |
 | Match / Perk Rules | `PerkRulesPageBehaviour` (`Logic/PerkRules`) | [perk build](perk-build.md#62-match--perk-rules-ページ新規) |
 | Perks / Build | `PerkBuildPageBehaviour` (`Logic/PerkBuild`) | [perk build](perk-build.md#115-build-タブ) |
@@ -439,6 +441,24 @@ kept in PlayerData (`vvbc.volume.*`). The view is the settings store on `Logic/V
 name the crowd looks it up by; umpire calls and the sounds of play are not affected. The CHEER row
 comes with the cheer-song package.
 
+**Stadium.** How the local client draws the ballpark (page 17, decided 2026-12-24): STADIUM MODEL
+(HIGH QUALITY / LIGHT) and CROWD (MOVING / STILL / NONE), each a row of buttons of which one is on.
+Every platform offers every choice; only the first one differs:
+
+| Client | First choice | PlayerData |
+|---|---|---|
+| PC | HIGH QUALITY, MOVING | `vvbc.stadium.model`, `vvbc.stadium.crowd` |
+| Android, iOS | LIGHT, STILL | `vvbc.stadium.mobile.model`, `vvbc.stadium.mobile.crowd` |
+
+The keys are apart because PlayerData is shared between a player's devices: a headset must not draw
+what was chosen for a PC. Each choice is an object of the ballpark (`BallparkStadium.prefab` of
+org.vvbc.assets: `High` and `Low`, each with `Crowd_Moving`, `Crowd_Still` and `Crowd_None`), and the
+view keeps one model and one crowd active. The colliders are outside those objects, so play is the
+same in every choice; the crowd's sounds stay on the Sound page. In a build without the high quality
+model (its object tagged `EditorOnly` for an Android build) the light one is drawn and HIGH QUALITY
+cannot be pressed. The view is the settings store on `Logic/StadiumSettings`. Connect writes the
+objects of the scene's `BallparkStadium`: run it again after the ballpark is placed again.
+
 Player / **Glove** (page 9, `GloveStylePageBehaviour`): the glove type buttons (in a match only the
 role's types while the ball is dead), the worn type's fine adjustment and its reset, the worn type's
 preset skins with previews, and the custom skin row (URL field, CUSTOM SKIN switch and its status).
@@ -500,13 +520,14 @@ press. It finds the rules through the local player's `PlayerPerkBehaviour.instan
 
 **VVBC > Menu > Connect Unified Menu In Open Scene** connects the menu in the open scene (match,
 authority, roster, team names, event log, presentation, roster manager, every mound, every batting
-feedback) and retires the world UIs it replaces that remain in other prefabs. The scene keeps a
-connected Behaviour's whole Udon variable table as one override, so Connect first reverts the
-menu's console, roster panel, pitch panel, field-mode view, practice toggles, knock page, location
-route, pitcher settings and nested pitch settings page to the prefab (keeping the roster panel's
-per-team points, which are scene references) and then writes the scene references: run it again
-after **Build Menu Prefabs**, or the scene keeps the old table (missing variables, references
-into the rebuilt prefab mixed up). Connect is safe to run repeatedly.
+feedback, the ballpark's models and crowds) and retires the world UIs it replaces that remain in
+other prefabs. The scene keeps a connected Behaviour's whole Udon variable table as one override, so
+Connect first reverts the menu's console, roster panel, pitch panel, field-mode view, practice
+toggles, knock page, location route, pitcher settings, nested pitch settings page and stadium
+settings to the prefab (keeping the roster panel's per-team points, which are scene references) and
+then writes the scene references: run it again after **Build Menu Prefabs**, or the scene keeps the
+old table (missing variables, references into the rebuilt prefab mixed up). Connect is safe to run
+repeatedly.
 
 | Old UI | Done |
 |---|---|

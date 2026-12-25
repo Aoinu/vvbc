@@ -136,6 +136,7 @@ namespace VVBC.Simulation
             ("VVBCMainMenu/Menu/Logic/GloveLocker", "GloveLockerBehaviour"),
             ("VVBCMainMenu/Menu/Logic/RosterPanel", "RosterPanelBehaviour"),
             ("VVBCMainMenu/Menu/Logic/UmpireConsole", "UmpireConsoleBehaviour"),
+            ("VVBCMainMenu/Menu/Logic/StadiumSettings", "StadiumSettingsBehaviour"),
             ("VVBCPlayerObjectTemplate/Glove", "GloveBehaviour"),
             ("VVBCPlayerObjectTemplate/Bat", "BatBehaviour"),
         };
