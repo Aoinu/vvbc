@@ -505,4 +505,15 @@ public partial class AutomaticKnockBehaviour
         RequestRange(KnockMath.Speed, 60f, 80f);
         Assert.AreEqual(80f, speedMaxKmh, "settings stay editable while hidden");
     }
+
+    [TsukimiTest]
+    public void KnockEventsAreKeptInARingForThePlayRecord()
+    {
+        recordCount = 0;
+        for (int i = 0; i <= PlayRecordEvents.Capacity; i++) Record(PlayRecordEvents.KnockLaunch, 0, i, PlayRecordEvents.KnockLate);
+        Assert.AreEqual(PlayRecordEvents.Capacity + 1, recordCount);
+        Assert.AreEqual(PlayRecordEvents.Capacity, recordData[2], "the oldest is replaced");
+        Assert.AreEqual(1, recordData[PlayRecordEvents.Stride + 2]);
+        Assert.AreEqual(PlayRecordEvents.KnockLate, recordData[3]);
+    }
 }

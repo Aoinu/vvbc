@@ -183,8 +183,8 @@ namespace VVBC.Editor
             skyAim.position = C5Aim;
             // Equal weights: the director fades a fielder in and out by moving his point from the ball.
             var follow = TargetGroup(targets, "FollowGroup", (ball.transform, 1f, 1f), (focus, 1f, 0.5f), (focusOut, 1f, 0.5f), (ballLead, 1f, 0.5f));
-            var batterGroup = TargetGroup(targets, "BatterGroup", (batterTarget, 1f, 0.45f));
-            var pitcherGroup = TargetGroup(targets, "PitcherGroup", (pitcherTarget, 1f, 0.8f));
+            var batterGroup = TargetGroup(targets, "BatterGroup", (batterTarget, 1f, BroadcastRules.CloseUpFrame * 0.5f));
+            var pitcherGroup = TargetGroup(targets, "PitcherGroup", (pitcherTarget, 1f, BroadcastRules.CloseUpFrame * 0.5f));
             var fielderGroup = TargetGroup(targets, "FielderGroup", (fielderTarget, 1f, 1f), (ball.transform, 1f, 1f));
             var plateGroup = TargetGroup(targets, "PlateGroup", (platePoint, 1f, 2f), (ball.transform, 0.7f, 1f));
             var runnerGroup = TargetGroup(targets, "RunnerGroup", (runnerTarget, 1f, 1.4f));
@@ -196,14 +196,14 @@ namespace VVBC.Editor
             shots[1] = Vcam(shotRoot, "C2", C2Position, C2Aim, C2Fov);
             shots[2] = Aimed(Vcam(shotRoot, "C2Wide", C2Position, C2Aim, C2WideFov), ball.transform, false);
             shots[3] = Framed(Vcam(shotRoot, "C2Follow", C2Position, C2Aim, C2FollowMaxFov), follow, 0.45f, C2FollowMinFov, C2FollowMaxFov, false);
-            shots[4] = Aimed(Vcam(shotRoot, "C1Tight", C1Position, BatterAimRight, 0.9f), batterTarget, true);
+            shots[4] = CloseUpOf(Vcam(shotRoot, "C1Tight", C1Position, BatterAimRight, 0.9f), batterGroup);
             shots[5] = Framed(Vcam(shotRoot, "C1W", C1Position, new Vector3(0f, 0.5f, -20f), 10f), follow, 0.6f, 6f, 14f, false);
-            shots[6] = Framed(Vcam(shotRoot, "C3Batter", C3Position, BatterAimRight, 3f), batterGroup, 0.9f, 1.5f, 6f, true);
-            shots[7] = Framed(Vcam(shotRoot, "C3Pitcher", C3Position, PitcherAim, 2.4f), pitcherGroup, 0.9f, 1.5f, 6f, true);
+            shots[6] = CloseUpOf(Vcam(shotRoot, "C3Batter", C3Position, BatterAimRight, 6f), batterGroup);
+            shots[7] = CloseUpOf(Vcam(shotRoot, "C3Pitcher", C3Position, PitcherAim, 3.6f), pitcherGroup);
             shots[8] = Framed(Vcam(shotRoot, "C3Plate", C3Position, PlateAim, 10f), plateGroup, 0.7f, 6f, 20f, false);
             shots[9] = Aimed(Vcam(shotRoot, "C3PlateWide", C3Position, PlateAim, 14f), platePoint, false);
-            shots[10] = Framed(Vcam(shotRoot, "C4Pitcher", C4Position, PitcherAim, 2.4f), pitcherGroup, 0.9f, 1.5f, 6f, true);
-            shots[11] = Framed(Vcam(shotRoot, "C4Batter", C4Position, BatterAimLeft, 3f), batterGroup, 0.9f, 1.5f, 6f, true);
+            shots[10] = CloseUpOf(Vcam(shotRoot, "C4Pitcher", C4Position, PitcherAim, 3.6f), pitcherGroup);
+            shots[11] = CloseUpOf(Vcam(shotRoot, "C4Batter", C4Position, BatterAimLeft, 6f), batterGroup);
             // A batter who walks off stays near the middle of these narrow close-ups.
             foreach (int batterShot in new[] { 6, 11 })
                 shots[batterShot].GetCinemachineComponent<CinemachineGroupComposer>().m_SoftZoneWidth = 0.4f;
@@ -374,6 +374,13 @@ namespace VVBC.Editor
             composer.m_MinimumFOV = minFov;
             composer.m_MaximumFOV = maxFov;
             return vcam;
+        }
+
+        // The close-up of one player: his group (BroadcastRules.CloseUpFrame high) fills the frame at any
+        // distance, from the center camera (about 122 m) to a batter who walks past the low ones.
+        private static CinemachineVirtualCamera CloseUpOf(CinemachineVirtualCamera vcam, CinemachineTargetGroup group)
+        {
+            return Framed(vcam, group, 1f, 0.5f, 15f, true);
         }
 
         private static void CloseUp(CinemachineComposer composer)

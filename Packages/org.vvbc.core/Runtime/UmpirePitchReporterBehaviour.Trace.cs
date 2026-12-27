@@ -4,8 +4,10 @@ using VRC.SDKBase;
 public partial class UmpirePitchReporterBehaviour
 {
     // Allocate only on a batter's first pitch, never for spectators or dry swings.
-    // 3 independent slots: one recording and up to two waiting to be written.
-    private const int Frames = 640, Banks = 3, Chunk = 4, Columns = 14;
+    // 4 independent slots: one recording, and the last three pitches, waiting to be written or kept
+    // for the play record (UmpirePitchReporterBehaviour.Record.cs).
+    public const int Frames = 640, Banks = 4, Columns = 14;
+    private const int Chunk = 4;
     private int[] _frameData;
     private Vector3[] _positions;
     private Quaternion[] _rotations;
@@ -32,6 +34,7 @@ public partial class UmpirePitchReporterBehaviour
             _positions = new Vector3[Banks * Frames * 3];
             _rotations = new Quaternion[Banks * Frames * 3];
             _angles = new Vector3[Banks * Frames];
+            ShareTrace();
         }
         if (_queued == Banks)
         {
@@ -60,9 +63,16 @@ public partial class UmpirePitchReporterBehaviour
         _releaseFixed = Time.fixedTimeAsDouble;
         _zoneOrigin = strikeZone.snapshotOrigin;
         _zoneSize = new Vector3(strikeZone.snapshotWidth, strikeZone.snapshotBottom, strikeZone.snapshotTop);
+        WriteHead(false);
     }
 
-    private int Offset(double time) { return time < 0 ? -1 : (int)((time - _release) * 1000000.0 + 0.5); }
+    // Microseconds since the release, -1 for a time not observed. A cast past the int range (35 minutes)
+    // stops the Behaviour, so a time that cannot belong to this pitch is not observed either.
+    private int Offset(double time)
+    {
+        double offset = (time - _release) * 1000000.0 + 0.5;
+        return time < 0 || offset <= int.MinValue || offset >= int.MaxValue ? -1 : (int)offset;
+    }
 
     // Called from Update (or the release event), filled in PostLateUpdate. A
     // failed solve, an idle Bat or a missing hand still has a row, never a fake pose.
@@ -192,6 +202,7 @@ public partial class UmpirePitchReporterBehaviour
         if (_slot >= 0 && _frameData[_slot * Columns + 2] == 0 && _previousHeld) _invalid++;
         _sealedAt = Time.timeAsDouble;
         _queued++;
+        WriteHead(true);
         if (_evtOn) LogSwing();
         ScheduleTick();
     }

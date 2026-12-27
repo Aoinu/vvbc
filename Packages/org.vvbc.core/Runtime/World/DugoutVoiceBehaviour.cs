@@ -277,7 +277,8 @@ namespace VVBC.World
         public override void OnPlayerJoined(VRCPlayerApi player)
 #endif
         {
-            if (!Utilities.IsValid(player)) return;
+            // Without zones there is nothing to look up.
+            if (!Utilities.IsValid(player) || zones.Length == 0) return;
             if (_joinedCount == _joined.Length)
             {
                 VRCPlayerApi[] longer = new VRCPlayerApi[_joinedCount * 2];

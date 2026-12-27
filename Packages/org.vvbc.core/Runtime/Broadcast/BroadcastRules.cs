@@ -44,6 +44,17 @@ public static class BroadcastRules
     public const int ViewPlay = 2;
     public const int ViewOther = 3;
 
+    // A close-up shows CloseUpFrame metres of height at the player (BroadcastBuilder's groups). Its
+    // middle is this far below the eyes, which puts them on the upper third.
+    public const float CloseUpFrame = 2f;
+    private const float EyesAboveMiddle = 0.33f;
+
+    // The height above the feet a close-up aims at; `fallback` without an eye height (an AI actor).
+    public static float CloseUpHeight(float eyeHeight, float fallback)
+    {
+        return eyeHeight > 0f ? eyeHeight - EyesAboveMiddle : fallback;
+    }
+
     // The view of each shot between plays, in the order of ShotCameras.
     private static readonly int[] ShotViews = { 1, 3, 3, 3, 0, 1, 0, 0, 3, 3, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 3, 3, 3, 3, 3 };
 

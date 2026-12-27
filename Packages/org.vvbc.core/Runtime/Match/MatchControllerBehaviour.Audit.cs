@@ -1,4 +1,6 @@
+using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 // Local evidence only. Neither the candidate pitch nor any of these snapshots is synced.
 public partial class MatchControllerBehaviour
@@ -9,6 +11,28 @@ public partial class MatchControllerBehaviour
     private bool _candidatePractice, _conflictingPitch;
     private string _manualContext, _manualBefore, _manualDiff, _practiceBefore;
     private int _manualRevision, _manualPlayRevision, _manualPitcher, _manualOrdinal;
+
+    // The play record (docs/development/play-record.md): on the umpire's client, told when a
+    // correction made there was applied, with the time its button was pressed (server clock).
+    [HideInInspector] public UdonBehaviour correctionListener;
+    [HideInInspector] public double correctionPressedAt;
+
+    // op: the edit of a CommandEdit.
+    public static bool IsAppliedCorrection(int command, int op, int result)
+    {
+        if (command == CommandRuling) return RulingApplied(result);
+        return result == Applied && (command == CommandCorrection || (command == CommandEdit && MatchEditRules.CorrectsPlay(op)));
+    }
+
+    private void NoteCorrectionPressed()
+    {
+        if (correctionListener != null) correctionPressedAt = Networking.GetServerTimeInSeconds();
+    }
+
+    private void NotifyCorrection()
+    {
+        if (correctionListener != null) correctionListener.SendCustomEvent("_OnCorrectionApplied");
+    }
 
     // The console and the owner each keep the pitch visible on that client.
     public void NotePitchCandidate(int pitcher, int number)
@@ -86,7 +110,7 @@ public partial class MatchControllerBehaviour
     // PracticeGameState.Commit does and compare only the editable counts and bases.
     private string PracticeValues()
     {
-        return "[" + GetShownBalls() + "," + UnityEngine.Mathf.Clamp(GetShownStrikes(), 0, 2) + "," + GetShownOuts()
+        return "[" + GetShownBalls() + "," + Mathf.Clamp(GetShownStrikes(), 0, 2) + "," + GetShownOuts()
             + "," + GetShownRunnerOnBase(1) + "," + GetShownRunnerOnBase(2) + "," + GetShownRunnerOnBase(3) + "]";
     }
 

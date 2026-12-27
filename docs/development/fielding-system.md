@@ -531,8 +531,13 @@ The contact point can lie inside the catcher's catch capsule (issue #69: a fair 
 caught at flight time 0 on the catcher's client). A batted ball that starts inside this client's
 capsule is caught there only when it moves toward the capsule's axis (a foul tip); one that moves away
 is not caught, neither in the catch-up nor in the free flight, before it has left the capsule once
-(`FieldingMath.LeavingCapsule`, `_leavingFlight`). It holds for every fielder's glove. AI actors catch
-by their own reach and are not covered.
+(`FieldingMath.LeavingCapsule`, `_leavingFlight`). It holds for every fielder's glove.
+
+AI actors have the same rule with their own reach (`AiPlanRules.LeavingReach`, `_aiLeaving`): each AI
+actor whose reach the batted ball starts in and heads out of does not catch it before it has left that
+reach once. "Out" is away from the vertical line through the feet, above the shoulder away from the
+shoulder. From the first touch of the ground on the rule ends, so that a ball that drops and stays at
+the AI catcher's feet is fielded.
 
 ### Catches during network catch-up
 

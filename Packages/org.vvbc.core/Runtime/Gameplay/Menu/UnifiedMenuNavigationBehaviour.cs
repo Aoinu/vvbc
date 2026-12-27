@@ -146,9 +146,11 @@ namespace VVBC.Menu
         public const int PagePerkPlayers = 16;
         // Config / Stadium: how this client draws the ballpark (StadiumSettingsBehaviour).
         public const int PageStadium = 17;
-        public const int PageCount = 18;
+        // Debug / Record: play data for the umpire's log (RecordPageBehaviour).
+        public const int PageRecord = 18;
+        public const int PageCount = 19;
 
-        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, Glove Style, Glove Display, Sound, FPS, Pitch Repertoire, Perk Rules, Perk Build, Perk Players, Stadium)")]
+        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, Glove Style, Glove Display, Sound, FPS, Pitch Repertoire, Perk Rules, Perk Build, Perk Players, Stadium, Record)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
@@ -240,6 +242,7 @@ namespace VVBC.Menu
                 case PagePerkBuild: return CategoryPerks;
                 case PagePerkPlayers: return CategoryPerks;
                 case PageStadium: return CategoryConfig;
+                case PageRecord: return CategoryDebug;
             }
             return -1;
         }

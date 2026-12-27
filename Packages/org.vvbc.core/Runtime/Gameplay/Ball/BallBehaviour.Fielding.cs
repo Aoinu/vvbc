@@ -310,6 +310,7 @@ public partial class BallBehaviour
         _localFromPitch = _flightFromPitch && _lineage.IsPitch();
         // Read before EnterHold stops the flight and clears it.
         _localGrounded = GroundedBeforeTake();
+        Record(PlayRecordEvents.LocalCatch, local, 0, speed < 10000f ? (int)(speed * 10f) : -1, serverTime, position);
         EnterHold(HoldGlove, local, Vector3.zero);
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, local);
         // Played at once, without waiting for ownership or serialization.

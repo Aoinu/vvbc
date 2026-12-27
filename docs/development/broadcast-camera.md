@@ -1,7 +1,7 @@
-# Broadcast camera (draft)
+# Broadcast camera
 
-Status: **draft for review (2026-12-15). Nothing is implemented.** Decisions D1–D7 are settled;
-the first-build device check is open. Implementation waits for the user's go-ahead.
+Status: **implemented** (designed 2026-12-15, decisions D1–D7 settled). Where the text below and the
+code differ, a note marked "as built" or with a later date says so.
 
 A TV-style broadcast of a match: cameras placed around Ballpark and switched by an automatic
 director (or by hand) render into a RenderTexture, a score bug and batter captions are drawn on
@@ -235,15 +235,15 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 | Shot | Camera position (x, y, z) | Aim (x, y, z) | vFOV | 35 mm eq. | Use |
 |---|---|---|---|---|---|
 | 01 C1 Center: standard | (12.5, 6, −121) | (0.22, 1.43, −9.01) (rotation x 2.32°, y −6.26°) | 2.4° | ≈570 mm | every pitch. NPB composition (user reference, 2026-12-16): pitcher on the left vertical third line, batter on the right one, catcher and umpire between; pitcher's feet ≈13 % above the bottom edge. Solved by fitting pitcher feet (0.33, 0.13), pitcher head (0.35, 0.56), batter feet (0.69, 0.30), batter head (0.68, 0.64) in viewport coordinates (RMS error 0.011). The ≈5.9° offset toward left-center and the 6 m height produce the side-by-side spacing. A left-handed batter stands on the 1B side, left of the plate in this view, so he appears between the pitcher and the catcher (about 0.15 of the width right of the pitcher); the shot is unchanged, as in real broadcasts. |
-| 02 C1 Center: batter tight | same (12.5, 6, −121) | (0.9, 1.2, 0) | 0.9° | ≈1500 mm | batter over the pitcher's shoulder (follows the batter side) |
+| 02 C1 Center: batter tight | same (12.5, 6, −121) | (0.9, 1.2, 0) | 0.94° (dynamic) | ≈1460 mm | batter over the pitcher's shoulder (follows the batter side) |
 | 03 C1W Center wide | same | (0, 0.5, −20) | 10° | ≈140 mm | steals, throws to 2B, plays up the middle |
 | 04 C2 High 1B: infield | (−45, 17.5, 24) | (−6, 0, −16) | 26° | ≈52 mm | batted-ball follow start, diamond with runners |
 | 05 C2 High 1B: follow | same | ball (dynamic) | 16° (dynamic 10–30°) | ≈85 mm | fly / line drive follow (preview aimed at LF) |
-| 06 C3 Low 1B: RHB batter | (−16.15, 1.6, 8.95) | (0.9, 1.3, −0.1) | 3.0° | ≈460 mm | right-handed batter, chest-up from the front |
-| 07 C3 Low 1B: pitcher (LHB) | same | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a left-handed batter is up |
+| 06 C3 Low 1B: RHB batter | (−16.15, 1.6, 8.95) | (0.9, 1.3, −0.1) | 5.9° (dynamic) | ≈230 mm | right-handed batter, whole body from the front |
+| 07 C3 Low 1B: pitcher (LHB) | same | (0, 1.6, −18.7) | 3.6° (dynamic) | ≈380 mm | pitcher when a left-handed batter is up |
 | 08 C3 Low 1B: play at the plate | same | (0, 1.0, −1) | 10° | ≈140 mm | runner coming home, slides, tags |
-| 09 C4 Low 3B: pitcher (RHB) | (16.15, 1.6, 8.95) | (0, 1.6, −18.7) | 2.4° | ≈570 mm | pitcher when a right-handed batter is up |
-| 10 C4 Low 3B: LHB batter | same | (−0.9, 1.3, −0.1) | 3.0° | ≈460 mm | left-handed batter (preview empty: no LHB placed) |
+| 09 C4 Low 3B: pitcher (RHB) | (16.15, 1.6, 8.95) | (0, 1.6, −18.7) | 3.6° (dynamic) | ≈380 mm | pitcher when a right-handed batter is up |
+| 10 C4 Low 3B: LHB batter | same | (−0.9, 1.3, −0.1) | 5.9° (dynamic) | ≈230 mm | left-handed batter (preview empty: no LHB placed) |
 | 11 C5 High home | (0, 17, 38) | (0, 0, −35) | 28° | ≈48 mm | whole diamond, alternative follow, pickoffs |
 | 12 C6 High 3B: fielder | (45, 17.5, 24) | fielder (dynamic) | 6° | ≈230 mm | fielder close-ups, pickoffs to 1B (preview: SS) |
 | 13 C7 LF stand | (62, 14, −112) | LF (dynamic) | 7° | ≈200 mm | LF catches, wall plays, home-run landing |
@@ -366,7 +366,16 @@ pitcher / batter, dugouts, wide) do not track except the close-ups below.
 | 03 C1W | ball (1.0) + target base (1.0) | 15 % / 70 % | 0.5 s / 0.5 s | 0 | vFOV 6–14° |
 | 08 play at the plate | home plate (1.0) + runner (0.7) + ball (0.7) | 20 % / 80 % | 0.3 s / 0.3 s | 0 | vFOV 6–20° (2026-12-23) |
 | runner (C3 / C4) | runner's head | 10 % / 50 % | 0.2 s / 0.6 s | 0.2 s | runner's body 50 % of the frame height |
-| batter / pitcher close-up (06, 07, 09, 10) | the player's head | 20 % / 80 % (batter: 40 % of the width) | 1.0 s / 1.0 s | 0 | fixed vFOV (table above), distance-corrected so the chest-up framing holds if the player moves |
+| batter / pitcher close-up (02, 06, 07, 09, 10) | the player, 0.33 m below the eyes | 20 % / 80 % (batter: 40 % of the width) | 1.0 s / 1.0 s | 0 | 2 m of height at the player at any distance (*Close-up framing*), vFOV 0.5–15°, zoom damping 1 s |
+
+**Close-up framing** (2026-12-27, #99). A close-up of a batter or pitcher always shows
+`BroadcastRules.CloseUpFrame` = 2 m of height at the player, so the lens angle follows his distance:
+`vFOV = 2 atan(1 m / distance)`, 0.94° for the batter from C1 (122 m), 5.9° for him from C3 / C4
+(19 m), 3.6° for the pitcher (32 m). His target group has a radius of 1 m and fills the frame
+(framing size 1). The middle of the frame is 0.33 m below his avatar's eyes, which puts the eyes on
+the upper third and leaves 0.67 m above them; the first version framed 0.9–1.6 m around a fixed
+1.3 m and cut off the head of tall avatars. An AI actor, or a player whose eye height is not known, is
+framed around 1.3 m. The runner shots (14, 25) keep their own framing.
 
 The **focus** of a follow shot is, in order: the predicted landing point while a batted ball
 flies (landing indicator), the nearest fielder to the ball on the ground, the target base of a throw.
@@ -479,8 +488,8 @@ between two fielders at similar distances. A change of fielder is faded (see *Fo
 | Shot | Rule |
 |---|---|
 | 01 C1 | pitcher on the left vertical third, right-handed batter on the right one, catcher and umpire between, pitcher's feet ≈13 % above the bottom (solved values in the camera table) |
-| Batter close-up 06 / 10 | chest-up; eyes on the upper third; the batter on the third line away from the pitcher, so he looks across the frame (RHB on C3: left third) |
-| Pitcher close-up 07 / 09 | waist-up; eyes on the upper third; the pitcher on the third line away from home |
+| Batter close-up 06 / 10 | 2 m of height (*Close-up framing*); eyes on the upper third; the batter on the third line away from the pitcher, so he looks across the frame (RHB on C3: left third) |
+| Pitcher close-up 07 / 09 | 2 m of height; eyes on the upper third; the pitcher on the third line away from home |
 | Follow 04 / 05 / 11 | ball inside the central 60 %, ahead-room in its direction of travel; the focus (landing point / fielder / base) also in frame; horizon level (no roll) |
 | Fielder close-up 12–14 | fielder's whole body, ball entering from the open side |
 | 08 play at the plate | plate in the center of the lower third, the runner's path entering from the side |

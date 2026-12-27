@@ -508,10 +508,23 @@ namespace VVBC.Simulation
             catcherPhase = CatcherPhase.Armed;
             ResetFlight();
 
-            if (pitchSource == PitchSource.Hand) HandPitch(number, false, 18.44f, 30f);
-            else yield return MachinePitch(number);
-
+            // The contact chance: the batter's ball in this step's pitch flight at the contact point (a
+            // ball left behind the plate by the previous step is not the pitch).
             bool contact = step != Step.Strike;
+            var batterBall = MainBall(batterId);
+            PlateContact batted = null;
+            void Register()
+            {
+                if (contact) batted = RegisterContact(number, step, NormalLead, when: () => ShowsStepPitch(batterId) &&
+                    (bool)Call(batterBall, "PitchFlightUnsettled") && !(bool)Call(batterBall, "BattedFlight"));
+            }
+            if (pitchSource == PitchSource.Hand)
+            {
+                HandPitch(number, false, 18.44f, 30f);
+                Register();
+            }
+            else yield return ReleaseMachinePitch(number, Register);
+
             double earliest = 0, deciding = 0;
             if (!contact)
             {
@@ -521,18 +534,13 @@ namespace VVBC.Simulation
             }
             else
             {
-                // The contact chance: the batter's pitch reaches the contact point in its own view.
-                // The batter's ball in this step's pitch flight at the contact point (a ball left
-                // behind the plate by the previous step is not the pitch).
-                var batterBall = MainBall(batterId);
-                bool Reached() => ShowsStepPitch(batterId) && (bool)Call(batterBall, "PitchFlightUnsettled") && !(bool)Call(batterBall, "BattedFlight")
-                    && ReachedContactPoint(NormalLead);
-                yield return SoftAwait(() => Reached() || (ShowsStepPitch(batterId) && !Equals(Call(batterBall, "ConfirmedHolderId"), 0)), 10);
-                if (!Reached())
+                yield return SoftAwait(() => batted.applied || (ShowsStepPitch(batterId) && !Equals(Call(batterBall, "ConfirmedHolderId"), 0)), 10);
+                batted.cancelled = !batted.applied;
+                if (batted.cancelled)
                     stepFindings.Add($"the batter's pitch never reached the contact point on its client (holder {Call(MainBall(batterId), "ConfirmedHolderId")}): the contact chance was lost");
                 else
                 {
-                    yield return Contact(number, step, NormalLead, soft: true);
+                    yield return ContactResult(batted, soft: true);
                     yield return SoftEvents(step, number);
                     (earliest, deciding) = Deciding(step);
                 }
@@ -549,6 +557,7 @@ namespace VVBC.Simulation
                 deciding - Networking.GetServerTimeInSeconds() + Late(condition) + FollowingCallSeconds * (expected.calls.Length - 1) + 5);
             // The slow link: the hit reaches the catcher BatterToCatcherSeconds late; then anything more shows.
             yield return AwaitSeconds(BatterToCatcherSeconds + 1.5);
+            if (pitchSource != PitchSource.Hand) yield return MachineStopped(number);
             if (catcherPhase != CatcherPhase.Done)
                 stepFindings.Add($"the catcher's own sequence stopped at {catcherPhase} (the scenario's catch behind the plate did not happen)");
             stepObserved = false;

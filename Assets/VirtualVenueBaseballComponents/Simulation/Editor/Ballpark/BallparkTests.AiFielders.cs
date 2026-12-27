@@ -256,9 +256,15 @@ namespace VVBC.Simulation
             float direction = ((float)Call(Knock(LocalId), "Setting", 2) + (float)Call(Knock(LocalId), "Setting", 7)) / 2f - 7f;
             Call(Knock(LocalId), "RequestRange", 0, hardKmh, hardKmh);
             Call(Knock(LocalId), "RequestRange", 2, direction, direction);
-            yield return Await("every client has the hard grounder's settings", () => Clients.All(id =>
-                Mathf.Abs((float)Call(Knock(id), "Setting", 0) - hardKmh) < 0.01f && Mathf.Abs((float)Call(Knock(id), "Setting", 5) - hardKmh) < 0.01f &&
-                Mathf.Abs((float)Call(Knock(id), "Setting", 2) - direction) < 0.01f && Mathf.Abs((float)Call(Knock(id), "Setting", 7) - direction) < 0.01f),
+            // The preset's middle, not a draw: the bounce decides whether the ball stays within the
+            // infielders' reach height and so whether one of them goes for it.
+            const float angle = -5f, rpm = 1200f, roll = 180f;
+            Call(Knock(LocalId), "RequestRange", 1, angle, angle);
+            Call(Knock(LocalId), "RequestRange", 3, rpm, rpm);
+            Call(Knock(LocalId), "RequestRange", 4, roll, roll);
+            var hard = new[] { hardKmh, angle, direction, rpm, roll };
+            yield return Await("every client has the hard grounder's settings", () => Clients.All(id => Enumerable.Range(0, 5).All(i =>
+                Mathf.Abs((float)Call(Knock(id), "Setting", i) - hard[i]) < 0.01f && Mathf.Abs((float)Call(Knock(id), "Setting", i + 5) - hard[i]) < 0.01f)),
                 () => string.Join(" | ", Clients.Select(id => $"{id}: {Call(Knock(id), "Setting", 0)}-{Call(Knock(id), "Setting", 5)} km/h, {Call(Knock(id), "Setting", 2)}..{Call(Knock(id), "Setting", 7)} deg")), settle);
             Record("hard grounder", "180 km/h through the hole", $"{hardKmh} km/h, direction {direction:0.0}");
             Call(KnockPanel(LocalId), "_Start");
@@ -292,8 +298,11 @@ namespace VVBC.Simulation
             aiThrowEntries.Clear();
             var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
             ResetFlight();
-            yield return MachinePitch(1);
-            yield return Contact(1, Step.FairGrounder, NormalLead, Flat(stations[5].position - home).normalized * 22f + Vector3.down * 3f);
+            PlateContact contact = null;
+            yield return ReleaseMachinePitch(1, () => contact = RegisterContact(1, Step.FairGrounder, NormalLead,
+                Flat(stations[5].position - home).normalized * 22f + Vector3.down * 3f));
+            yield return ContactResult(contact);
+            yield return MachineStopped(1);
             const int aiFirstBaseman = AiActorBase + 12;
             yield return AiHoldsAgree("the fielded hit went to first", 2, IsAiActorId, settle + 60);
             string Calls(int id) => string.Join(" ", heard[id].Skip(heardBefore[id]).Select(c => CallName(c.value)));

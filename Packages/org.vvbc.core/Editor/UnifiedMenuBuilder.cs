@@ -86,6 +86,7 @@ namespace VVBC.Editor
             foreach (var name in BallPrograms) UmpireConsoleBuilder.EnsureProgram(name, BallFolder);
             BattingResultPanelBuilder.CreatePrograms();
             PlayerFpsBuilder.CreatePrograms();
+            PlayRecordBuilder.CreatePrograms();
         }
 
         private static readonly string[] BallPrograms =
@@ -162,6 +163,8 @@ namespace VVBC.Editor
 
             // Debug / FPS (docs/development/fps-page.md).
             var fps = Logic("Fps", "FpsPageBehaviour", PlayerFpsBuilder.ProfilingFolder);
+            // Debug / Record (docs/development/play-record.md).
+            var record = Logic("Record", "RecordPageBehaviour", PlayRecordBuilder.RuntimeFolder);
 
             // Category column (left) and content host (right).
             var categories = Area(screen, "CategoryNavigation", 0f, HeaderH, CategoryW, H - HeaderH);
@@ -183,12 +186,12 @@ namespace VVBC.Editor
             int[] categoryIds = { 0, 2, 1, 4, 5, 3, VVBC.Menu.UnifiedMenuNavigationBehaviour.CategoryDebug };
             string[] categoryNames = { "Match", "Practice", "Player", "Perks", "Pitch", "Config", "Debug" };
             string[][] pageNames = { new[] { "Umpire", "Roster", "Perk Rules" }, new[] { "Settings", "Batting Pitcher", "Knock" }, new[] { "Fielding", "Batting", "Glove" },
-                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove", "Sound", "Stadium" }, new[] { "FPS" } };
+                new[] { "Build", "Perks", "Players" }, new[] { "Repertoire" }, new[] { "Ball", "Glove", "Sound", "Stadium" }, new[] { "FPS", "Record" } };
             int[][] pageIds = { new[] { 0, 1, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkRules }, new[] { 4, 5, 6 }, new[] { 2, 3, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveStyle },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkBuild, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerks, VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePerkPlayers },
                 new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PagePitchRepertoire },
                 new[] { 7, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageGloveDisplay, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageSound, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageStadium },
-                new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps } };
+                new[] { VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps, VVBC.Menu.UnifiedMenuNavigationBehaviour.PageRecord } };
             for (int slot = 0; slot < categoryIds.Length; slot++)
             {
                 int c = categoryIds[slot];
@@ -201,8 +204,7 @@ namespace VVBC.Editor
                 for (int i = 0; i < pageNames[slot].Length; i++)
                 {
                     int page = pageIds[slot][i];
-                    pageToggles[page] = TextTab(bar, "Tab" + pageNames[slot][i].Replace(" ", ""), i * 248f, 0f, 236f, TabH, pageNames[slot][i], group,
-                        navigation, "_OnPageToggle", i == 0);
+                    pageToggles[page] = PageTab(bar, i, pageNames[slot][i], group, navigation);
                 }
                 bar.gameObject.SetActive(c == 0);
             }
@@ -236,6 +238,8 @@ namespace VVBC.Editor
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageStadium] = stadium;
             pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps] = BuildFpsPage(pageHost, fps);
             views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageFps] = fps;
+            pages[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageRecord] = BuildRecordPage(pageHost, record);
+            views[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageRecord] = record;
             for (int p = 1; p < pageCount; p++) if (pages[p] != null) pages[p].SetActive(false);
             views[0] = _console; views[1] = roster; views[2] = pitch; views[3] = batting;
             views[4] = fieldMode; views[5] = equipment; views[6] = knockPanel; views[7] = visibility;
@@ -270,6 +274,53 @@ namespace VVBC.Editor
             Set(navigation, "locationRoute", locationRoute);
             Set(navigation, "modeRoute", fieldMode);
             return navigation;
+        }
+
+        // The i-th sub tab of a category's tab bar.
+        private static Toggle PageTab(RectTransform bar, int i, string name, ToggleGroup group, UdonBehaviour navigation)
+        {
+            return TextTab(bar, "Tab" + name.Replace(" ", ""), i * 248f, 0f, 236f, TabH, name, group, navigation, "_OnPageToggle", i == 0);
+        }
+
+        // Adds the Debug / Record page to a menu prefab built before it existed, as Build makes it, and
+        // leaves everything else of the prefab as it is (a whole rebuild rewrites every object of it).
+        [MenuItem("VVBC/Menu/Add Record Page To Main Menu")]
+        internal static void AddRecordPage()
+        {
+            PlayRecordBuilder.CreatePrograms();
+            const string path = "Packages/org.vvbc.core/Runtime/Prefabs/VVBCMainMenu.prefab";
+            const int id = VVBC.Menu.UnifiedMenuNavigationBehaviour.PageRecord;
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                Transform Named(string name) => root.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+                var navigation = Named("Navigation").GetComponent<UdonBehaviour>();
+                if (Named("PageHost").Find("RecordPage") != null) { Debug.Log("[VVBC] the main menu has the Record page already"); return; }
+                _font = ReadVrcUiFont();
+                var logic = new GameObject("Record");
+                logic.transform.SetParent(navigation.transform.parent, false);
+                var record = AddUdon(logic, "RecordPageBehaviour", PlayRecordBuilder.RuntimeFolder);
+                var bar = (RectTransform)Named("DebugTabs");
+                T[] With<T>(string symbol, T value)
+                {
+                    // Untyped: Udon keeps an array of UdonBehaviours as Components.
+                    navigation.publicVariables.TryGetVariableValue(symbol, out object stored);
+                    var old = (Array)stored;
+                    var next = new T[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageCount];
+                    Array.Copy(old, next, Mathf.Min(old.Length, next.Length));
+                    next[id] = value;
+                    return next;
+                }
+                var toggles = With("pageToggles", PageTab(bar, 1, "Record", bar.GetComponent<ToggleGroup>(), navigation));
+                var pages = With("pages", BuildRecordPage((RectTransform)Named("PageHost"), record));
+                pages[id].SetActive(false);
+                Set(navigation, "pageToggles", toggles);
+                Set(navigation, "pages", pages);
+                Set(navigation, "pageViews", With("pageViews", record));
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                Debug.Log("[VVBC] the Record page was added to the main menu");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         // The page objects the builders return are the pages' Content areas.
@@ -2236,6 +2287,37 @@ namespace VVBC.Editor
             Set(view, "rowPitch", pitch);
             return page.gameObject;
         }
+
+        // Debug / Record (docs/development/play-record.md): the notice that play data may be sent, the
+        // umpire's button, the last collection and the players whose swing judge stopped.
+        private static GameObject BuildRecordPage(RectTransform host, UdonBehaviour view)
+        {
+            var page = Page(host, "RecordPage");
+            const float x = 32f, w = InnerW - 2f * x;
+            TextMeshProUGUI Text(string name, float y, float h, string text, float size, Color color)
+            {
+                var label = Label(page, name, x, y, w, h, text, size, color);
+                label.alignment = TextAlignmentOptions.TopLeft;
+                label.enableWordWrapping = true;
+                return label;
+            }
+            Text("Heading", 8f, 44f, "PLAY RECORD", FontLarge, AccentText);
+            Text("Notice", 64f, 72f, RecordNotice, FontNormal, TextColor);
+            Text("Explain", 144f, 60f, "Used to find out why a swing was not judged or a ball was not shown. It is written to the umpire's VRChat log and changes nothing in the game.",
+                FontSmall, MutedText);
+            var button = MenuButton(page, "Collect", x, 224f, 440f, 80f, "COLLECT LAST PLAY", FontNormal, view, "_CollectPressed", out _);
+            button.interactable = false;
+            var reason = Label(page, "Reason", x + 464f, 224f, w - 464f, 80f, "", FontNormal, MutedText);
+            reason.alignment = TextAlignmentOptions.MidlineLeft;
+            Set(view, "collectButton", button);
+            Set(view, "reasonText", reason);
+            Set(view, "statusText", Text("Status", 328f, 140f, "", FontNormal, TextColor));
+            Set(view, "warningText", Text("Warning", 488f, InnerH - 488f, "", FontNormal, new Color(1f, 0.62f, 0.35f, 1f)));
+            return page.gameObject;
+        }
+
+        internal const string RecordNotice =
+            "When an umpire corrects a call, recent swing and play data (player number, no name) may be sent to the umpire's log.";
 
         // A one-line VRChat URL input (VRCUrlInputField: a URL cannot be set from text in Udon).
         private static VRC.SDK3.Components.VRCUrlInputField UrlField(RectTransform parent, string name, float x, float y, float w, float h, string placeholder)

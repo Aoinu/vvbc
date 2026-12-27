@@ -175,6 +175,16 @@ public static class AiPlanRules
         return flat + up * up <= radius * radius;
     }
 
+    // Whether a ball there is in reach and moves away from the actor: from the vertical line through
+    // its feet, or above the shoulder from the shoulder.
+    public static bool LeavingReach(Vector3 fromFeet, Vector3 velocity, float radius, float shoulder)
+    {
+        if (!InReach(fromFeet, radius, shoulder)) return false;
+        // Not "fromFeet.y = ...fromFeet.y...": T# 0.11.0 writes that into a copy and loses it.
+        float up = Mathf.Max(0f, fromFeet.y - shoulder);
+        return fromFeet.x * velocity.x + up * velocity.y + fromFeet.z * velocity.z >= 0f;
+    }
+
     // ---- Places ----
 
     // The point `depth` metres behind the plate's origin, on the line from second base through home.

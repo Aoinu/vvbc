@@ -605,6 +605,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
     {
         if (proposed == null || proposed.Length != MatchRules.Length) return false;
         LogRequest(CommandCorrection, "\"reason\":" + reason);
+        NoteCorrectionPressed();
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestCorrection), proposed, reason, GetMatchRevision());
         return true;
     }
@@ -620,6 +621,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
             _rulingSequence = 0;
         }
         _rulingSequence++;
+        NoteCorrectionPressed();
         LogRequest(CommandRuling, "\"code\":" + code + ",\"runner\":" + runnerId + ",\"arg\":" + arg + ",\"seq\":" + _rulingSequence);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestRuling), GetPlayId(), _rulingSequence, Networking.GetServerTimeInSeconds(), code, runnerId, arg);
     }
@@ -797,6 +799,7 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         _lastCommand = command;
         _lastCommandResult = result;
         NotifyChanged();
+        if (IsAppliedCorrection(command, 0, result)) NotifyCorrection();
     }
 
     private void Answer(int requester, int command, int result)

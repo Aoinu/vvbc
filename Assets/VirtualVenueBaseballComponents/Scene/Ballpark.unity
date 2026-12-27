@@ -6098,7 +6098,7 @@ MonoBehaviour:
   m_Targets:
   - target: {fileID: 1479645333}
     weight: 1
-    radius: 0.8
+    radius: 1
 --- !u!1001 &107207015
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12439,7 +12439,7 @@ MonoBehaviour:
   m_StreamingVersion: 20170927
   m_Priority: 0
   m_StandbyUpdate: 0
-  m_LookAt: {fileID: 151901344}
+  m_LookAt: {fileID: 1430339041}
   m_Follow: {fileID: 0}
   m_Lens:
     FieldOfView: 0.9
@@ -18900,7 +18900,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 1430339041}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 3
+    FieldOfView: 6
     OrthographicSize: 10
     NearClipPlane: 0.5
     FarClipPlane: 2000
@@ -22083,7 +22083,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 105536024}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 2.4
+    FieldOfView: 3.6
     OrthographicSize: 10
     NearClipPlane: 0.5
     FarClipPlane: 2000
@@ -43332,7 +43332,7 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
-  m_GroupFramingSize: 0.9
+  m_GroupFramingSize: 1
   m_FramingMode: 2
   m_FrameDamping: 1
   m_AdjustmentMode: 0
@@ -43340,8 +43340,8 @@ MonoBehaviour:
   m_MaxDollyOut: 5000
   m_MinimumDistance: 1
   m_MaximumDistance: 5000
-  m_MinimumFOV: 1.5
-  m_MaximumFOV: 6
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
   m_MinimumOrthoSize: 1
   m_MaximumOrthoSize: 5000
 --- !u!114 &600547305
@@ -97723,7 +97723,7 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
-  m_GroupFramingSize: 0.9
+  m_GroupFramingSize: 1
   m_FramingMode: 2
   m_FrameDamping: 1
   m_AdjustmentMode: 0
@@ -97731,8 +97731,8 @@ MonoBehaviour:
   m_MaxDollyOut: 5000
   m_MinimumDistance: 1
   m_MaximumDistance: 5000
-  m_MinimumFOV: 1.5
-  m_MaximumFOV: 6
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
   m_MinimumOrthoSize: 1
   m_MaximumOrthoSize: 5000
 --- !u!114 &686412317
@@ -137883,7 +137883,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 105536024}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 2.4
+    FieldOfView: 3.6
     OrthographicSize: 10
     NearClipPlane: 0.5
     FarClipPlane: 2000
@@ -138011,7 +138011,7 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
-  m_GroupFramingSize: 0.9
+  m_GroupFramingSize: 1
   m_FramingMode: 2
   m_FrameDamping: 1
   m_AdjustmentMode: 0
@@ -138019,8 +138019,8 @@ MonoBehaviour:
   m_MaxDollyOut: 5000
   m_MinimumDistance: 1
   m_MaximumDistance: 5000
-  m_MinimumFOV: 1.5
-  m_MaximumFOV: 6
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
   m_MinimumOrthoSize: 1
   m_MaximumOrthoSize: 5000
 --- !u!114 &1045604215
@@ -138450,7 +138450,7 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
-  m_GroupFramingSize: 0.9
+  m_GroupFramingSize: 1
   m_FramingMode: 2
   m_FrameDamping: 1
   m_AdjustmentMode: 0
@@ -138458,8 +138458,8 @@ MonoBehaviour:
   m_MaxDollyOut: 5000
   m_MinimumDistance: 1
   m_MaximumDistance: 5000
-  m_MinimumFOV: 1.5
-  m_MaximumFOV: 6
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
   m_MinimumOrthoSize: 1
   m_MaximumOrthoSize: 5000
 --- !u!114 &1055998669
@@ -145199,6 +145199,12 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 1414546448}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1152614064 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2314374696670576568, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
+    type: 3}
+  m_PrefabInstance: {fileID: 1001107850}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1154126921
 GameObject:
   m_ObjectHideFlags: 0
@@ -145437,7 +145443,7 @@ PrefabInstance:
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.size
-      value: 679
+      value: 681
       objectReference: {fileID: 0}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
@@ -148847,12 +148853,12 @@ PrefabInstance:
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[679].ID
-      value: 2441
+      value: 2562
       objectReference: {fileID: 0}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[680].ID
-      value: 2442
+      value: 2563
       objectReference: {fileID: 0}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
@@ -153483,12 +153489,12 @@ PrefabInstance:
         type: 3}
       propertyPath: NetworkIDs.Array.data[679].gameObject
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1152614064}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[680].gameObject
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 103455681519569935}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[681].gameObject
@@ -183044,7 +183050,7 @@ MonoBehaviour:
   m_Targets:
   - target: {fileID: 151901344}
     weight: 1
-    radius: 0.45
+    radius: 1
 --- !u!1 &1431527482
 GameObject:
   m_ObjectHideFlags: 0
@@ -194407,7 +194413,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 1430339041}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 3
+    FieldOfView: 6
     OrthographicSize: 10
     NearClipPlane: 0.5
     FarClipPlane: 2000
@@ -214869,7 +214875,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1851247155}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4044717213e31446939f7bd49c896ea, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f7633c93f0364a418841eeb8b058634, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_TrackedObjectOffset: {x: 0, y: 0, z: 0}
@@ -214887,6 +214893,18 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
+  m_GroupFramingSize: 1
+  m_FramingMode: 2
+  m_FrameDamping: 1
+  m_AdjustmentMode: 0
+  m_MaxDollyIn: 5000
+  m_MaxDollyOut: 5000
+  m_MinimumDistance: 1
+  m_MaximumDistance: 5000
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
+  m_MinimumOrthoSize: 1
+  m_MaximumOrthoSize: 5000
 --- !u!114 &1851247158
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -238341,6 +238359,12 @@ GameObject:
 --- !u!1 &103455681519569934 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6442365721118070407, guid: d023c51b6303df945a45fb0c65795b8b,
+    type: 3}
+  m_PrefabInstance: {fileID: 103455681519569931}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &103455681519569935 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1553033550964614405, guid: d023c51b6303df945a45fb0c65795b8b,
     type: 3}
   m_PrefabInstance: {fileID: 103455681519569931}
   m_PrefabAsset: {fileID: 0}

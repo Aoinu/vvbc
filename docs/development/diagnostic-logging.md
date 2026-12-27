@@ -28,7 +28,8 @@
    （`FlightDiag`、`BallNetwork[diag]`、`PitchSync[diag]`、`[VVBC Locomotion] sample`）は対象外で、
    既存のスイッチのまま（§7）。
 4. **コードの数値ではなく名前で出す**（`RejectedNotBatter` → `"NotBatter"`、base 4 → `"home"`）。
-5. ログはローカル出力のみで、同期量は増えない。
+5. ログはローカル出力のみで、同期量は増えない。例外は、審判の訂正時などに対象のプレー 1 回分を審判の端末へ送る
+   [プレー記録の収集](play-record.md)だけ。
 
 ## 2. 形式
 
