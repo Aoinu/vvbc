@@ -20,6 +20,7 @@
   the controllers vibrate stronger and longer (#110).
 - The batter's name on the ground is in front of the batter's boxes, clear of their lines; long names are drawn
   smaller. The cross and TIME / STANDBY stand on the strike zone frame and follow the batter's height (#117).
+- Ballpark: players start in front of the main menu (#111).
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
 - Broadcast: close-ups of the batter and the pitcher show 2 m of height, so tall avatars keep their heads (#99).
 
