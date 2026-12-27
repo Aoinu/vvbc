@@ -26,30 +26,30 @@ public partial class PlayRecordBehaviour
         return new Quaternion(a, b, c, d);
     }
 
-    private void CheckPose(Vector3 p, Quaternion q)
+    // What is wrong with the pose read back, "" nothing (only a test itself can assert).
+    private static string PoseError(Vector3 p, Quaternion q)
     {
         int[] words = new int[5];
         PlayRecordRules.WritePose(words, 1, p, q);
         Vector3 back = PosePosition(words, 1);
-        Assert.IsTrue(Mathf.Abs(back.x - p.x) <= 0.00011f && Mathf.Abs(back.y - p.y) <= 0.00011f && Mathf.Abs(back.z - p.z) <= 0.00011f, "position within 0.1 mm");
+        if (Mathf.Abs(back.x - p.x) > 0.00011f || Mathf.Abs(back.y - p.y) > 0.00011f || Mathf.Abs(back.z - p.z) > 0.00011f) return "position off by over 0.1 mm";
         Quaternion r = PoseRotation(words, 1);
         // The angle between them: 2 * |the vector part of r * conjugate(q)|, to 0.01 degrees.
         float sign = Quaternion.Dot(r, q) < 0f ? -1f : 1f;
         float dx = r.x - q.x * sign, dy = r.y - q.y * sign, dz = r.z - q.z * sign, dw = r.w - q.w * sign;
-        Assert.IsTrue(2f * Mathf.Sqrt(dx * dx + dy * dy + dz * dz + dw * dw) < 0.000175f, "rotation within 0.01 degrees");
-        Assert.AreEqual(0, words[0], "nothing before the pose");
-        Assert.AreEqual(0, words[4], "nothing after it");
+        if (2f * Mathf.Sqrt(dx * dx + dy * dy + dz * dz + dw * dw) >= 0.000175f) return "rotation off by over 0.01 degrees";
+        return words[0] == 0 && words[4] == 0 ? "" : "written outside its place";
     }
 
     [TsukimiTest]
     public void APoseComesBackWithinItsPrecision()
     {
-        CheckPose(new Vector3(0.1234f, 1.0567f, -0.4321f), new Quaternion(0f, 0f, 0f, 1f));
-        CheckPose(new Vector3(-6.4999f, 6.4999f, -0.00004f), new Quaternion(0.5f, -0.5f, 0.5f, -0.5f));
-        CheckPose(new Vector3(1f, 0f, 2.5f), new Quaternion(-0.8f, 0f, 0.6f, 0f));
-        CheckPose(Vector3.zero, new Quaternion(0.48f, -0.6f, 0f, 0.64f));
-        CheckPose(Vector3.one, new Quaternion(0.36f, 0.48f, -0.8f, 0f));
-        CheckPose(-Vector3.one, new Quaternion(0f, 0.70710678f, 0f, 0.70710678f));
+        Assert.AreEqual("", PoseError(new Vector3(0.1234f, 1.0567f, -0.4321f), new Quaternion(0f, 0f, 0f, 1f)));
+        Assert.AreEqual("", PoseError(new Vector3(-6.4999f, 6.4999f, -0.00004f), new Quaternion(0.5f, -0.5f, 0.5f, -0.5f)));
+        Assert.AreEqual("", PoseError(new Vector3(1f, 0f, 2.5f), new Quaternion(-0.8f, 0f, 0.6f, 0f)));
+        Assert.AreEqual("", PoseError(Vector3.zero, new Quaternion(0.48f, -0.6f, 0f, 0.64f)));
+        Assert.AreEqual("", PoseError(Vector3.one, new Quaternion(0.36f, 0.48f, -0.8f, 0f)));
+        Assert.AreEqual("", PoseError(-Vector3.one, new Quaternion(0f, 0.70710678f, 0f, 0.70710678f)));
     }
 
     [TsukimiTest]
