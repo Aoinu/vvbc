@@ -228,6 +228,7 @@ namespace VVBC.Editor
         private static UdonBehaviour AddUdon(GameObject go, TsukimiProgramAsset program)
         {
             var udon = go.AddComponent<UdonBehaviour>();
+            udon.SyncMethod = VRC.SDKBase.Networking.SyncType.None;
             udon.programSource = program;
             var so = new SerializedObject(udon);
             so.FindProperty("serializedProgramAsset").objectReferenceValue = program.SerializedProgramAsset;
