@@ -127,6 +127,8 @@ namespace VVBC.Simulation
             ("Bases", "BaseTouchDetectorBehaviour"),
             ("Bases/FieldGeometry", "FairFoulFieldGeometryBehaviour"),
             ("DugoutVoice", "DugoutVoiceBehaviour"),
+            ("DugoutRosterPanels/Away", "RosterPanelBehaviour"),
+            ("DugoutRosterPanels/Home", "RosterPanelBehaviour"),
             ("AutomaticKnock", "AutomaticKnockSetBehaviour"),
             ("AutomaticKnock/Knock", "AutomaticKnockBehaviour"),
             ("VVBCMainMenu/Menu", "MainMenuBehaviour"),

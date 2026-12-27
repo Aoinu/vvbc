@@ -157,7 +157,8 @@ Graphics ([Graphics](#graphics)): shown in a match only; drawn on match changes,
 director's calls, never per frame.
 
 Streaming room (R7, D4): reached only by the Entry plate in the 1B dugout's back passage (Exit in
-the room returns there). Its position is a builder constant (`EntryPoint`), so it can move.
+the room returns there). The passage is in the 1B dugout's [voice zone](dugout-voice.md) and the room is
+not, so both gates report their teleports to it (`teleportListener`). Its position is a builder constant (`EntryPoint`), so it can move.
 
 Aids (unit 6): **VVBC > Broadcast > Move Aids To UI Layer** (`Editor/BroadcastAidLayers.cs`) puts
 the aid renderers of HomePlate, Ball (outline, flight path, marker; the speed trail stays on Default
