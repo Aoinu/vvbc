@@ -498,13 +498,12 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             int at = e * PlayEvents.LogStride;
             int source = _entries[at + PlayEvents.LogSource];
             int seq = _entries[at + PlayEvents.LogSeq];
-            if (Seen(playId, source, seq)) { continue; }
-            Remember(playId, source, seq);
+            int result = _entries[at + PlayEvents.LogResult];
+            if (!TakeRuling(playId, source, seq, result)) continue;
             _age = serverNow - _entryTimes[e];
             FoldAge();
             if (_age > maxCallAgeSeconds) { _skippedOld++; continue; }
             int code = _entries[at + PlayEvents.LogCode];
-            int result = _entries[at + PlayEvents.LogResult];
             int outcome = _entries[at + PlayEvents.LogOutcome];
             int arg = _entries[at + PlayEvents.LogArg];
             if (crowd != null) ForwardRuling(playId, code, result, outcome, arg, _entries[at + PlayEvents.LogPlayer]);
@@ -576,8 +575,19 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
             int playId = match.AdjHistoryPlayField(index, MatchControllerBehaviour.HistoryPlayId);
             int entries = match.AdjCopyHistoryEntries(index, _entries, _entryTimes);
             for (int e = 0; e < entries; e++)
-                Remember(playId, _entries[e * PlayEvents.LogStride + PlayEvents.LogSource], _entries[e * PlayEvents.LogStride + PlayEvents.LogSeq]);
+                TakeRuling(playId, _entries[e * PlayEvents.LogStride + PlayEvents.LogSource], _entries[e * PlayEvents.LogStride + PlayEvents.LogSeq],
+                    _entries[e * PlayEvents.LogStride + PlayEvents.LogResult]);
         }
+    }
+
+    // True for a ruling not read before, which is remembered. A ruling that waits for a runner ahead
+    // is logged twice under one event id, when it is stashed and when it is applied: the first entry
+    // says nothing yet and is not remembered, so the second is still read (#116).
+    public bool TakeRuling(int playId, int source, int seq, int result)
+    {
+        if (result == PlayRules.ResultStashed || Seen(playId, source, seq)) return false;
+        Remember(playId, source, seq);
+        return true;
     }
 
     public bool Seen(int playId, int source, int seq)

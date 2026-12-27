@@ -53,7 +53,7 @@ the batter's result or a new Owner's engine therefore never calls the same pitch
 
 | Event | Source | Carried as |
 |---|---|---|
-| PitchReleased | the ball's HandPitch (pitcher's client publishes) | ball history entry `KindHandPitch` with lineage and release time |
+| PitchReleased | the ball's HandPitch (pitcher's client publishes) | ball history entry `KindHandPitch` (a machine: `KindPitch`) with lineage and release time. A Hit accepted before its Pitch state arrived records the release this client launched the pitch from first (#115) |
 | StrikeZoneCrossed / bounced / SwingStarted / SwingMissed | batter's client | `TypePitchResult` (flags, crossing time and point, pitcher, pitch number) |
 | BatContactConfirmed | the ball's accepted Hit (batter's client publishes) | ball history entry `KindHit` with the batter and lineage |
 | BallGroundContact | this client's flight of the ball (every client records it; the Owner decides) | `_OnBallGroundContact` → engine (pitch or batted ball of that lineage) |
