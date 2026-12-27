@@ -730,12 +730,18 @@ after the third out.
 ### Drawing
 
 - The cards and boards are plain plates of any size: their colours are the strips of `BroadcastBoards.png` (512², no
-  mipmaps, uncompressed: BC7 lets the picture shine through gradients), stretched by Unity. `export.js` writes both
-  images; with a sheet's name only that one.
+  mipmaps, uncompressed: BC7 lets the picture shine through gradients), stretched by Unity. `export.js` writes all
+  three images; with a sheet's name only that one.
 - Plates, gradients, shadows and marks are sprites of `Runtime/Textures/BroadcastGraphics.png` (2048², twice the
   design's size), written with `BroadcastGraphics.json` from the design by
   `node Tools/VVBC.BroadcastGraphics/export.js` (needs Chrome). Change `parts.js`, export, then **Rebuild Graphics**.
   The plates' outermost pixels go on into the gaps of the image; without that the field shows along their joints.
+- Whatever has a team's colour (name plates, chips, tabs, bands, the lit batter's box, the wipe's outer bands) is a
+  sprite of `BroadcastTeams.png` (1024², not sRGB). It holds amounts instead of colours: red Away's, green Home's,
+  blue white, the rest ink. `VVBC/Broadcast Team Plate` mixes them with the `Row` role of the
+  [team colours](team-colors.md), which white letters can stand on for every pattern. The graphics hear nothing of a
+  change; the shader reads the world's table. In the plates of the score bug these places are open.
+- Red of an out, gold and the pitch types' colours are never a team's.
 - Texts are TextMeshPro (Barlow Semi Condensed Bold; VRChat's fallback for other scripts), set on their base line and
   never cut off: a line of a fallback font is higher than its box and would disappear. The four names are set in bold
   with a material of their own (`BarlowSemiCondensed-Bold SDF Names`), which only thickens the fallback font.

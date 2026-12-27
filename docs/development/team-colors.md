@@ -1,8 +1,8 @@
 # Team colors
 
-Status: **stages 1 and 2 implemented 2026-12-28** ([issue #119](https://github.com/Aoinu/vvbc/issues/119)): the patterns,
-their sync, the umpire's controls, the back screen movies, the boards and the LED bands. The crowd (stage 3) and the
-broadcast graphics (stage 4) still have their fixed colours. Device check pending.
+Status: **stages 1, 2 and 4 implemented 2026-12-28** ([issue #119](https://github.com/Aoinu/vvbc/issues/119)): the patterns,
+their sync, the umpire's controls, the back screen movies, the boards, the LED bands and the broadcast
+graphics. The crowd (stage 3) still has its fixed colours. Device check pending.
 
 The umpire gives each team one of 18 colour patterns. Only the colour's name is shown in the world.
 
@@ -88,6 +88,7 @@ written (w = 0), as in the Editor, the movies keep the colours of their drawing.
 | Line-ups | the lit batter in the team's accent, the pitcher's row in its row colours |
 | The stadium's name (both screens) | on Home's panel |
 | LED bands | see [LED bands](#led-bands) |
+| Broadcast | name plates, chips, tabs, home run band, score and final boards, the lit batter's box, the wipe: `Row`, behind white letters ([broadcast-camera.md](broadcast-camera.md#drawing)) |
 
 The picture behind the centre boards (`TX_Scoreboard`) still has its green strip; a surface in the canvas
 (`BackScreenCanvas/Surfaces/Name`) stands over it, with the name texture of the screen behind home plate.

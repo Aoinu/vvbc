@@ -5,7 +5,7 @@
 ### Added
 
 - Team colours: the umpire gives each team one of 18 colours; the back screen movies, the scoreboards, the
-  line-ups and the LED bands follow (#119).
+  line-ups, the LED bands and the broadcast graphics follow (#119).
 - LED bands show play ball, runs, home runs, strikeouts, the change of sides and the end of the game together with the
   centre screen (#119).
 - Broadcast: steals, pickoffs and runs at home plate have their own shots.

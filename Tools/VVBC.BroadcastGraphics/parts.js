@@ -98,7 +98,7 @@ function pmark(n, type, d, o = {}) {
     (n === '' ? '' : text(n, { x: pad, y: pad, w: d, h: d, size: Math.round(d * 0.72), color: t.ink ? C.ink : '#FFFFFF', align: 'center', min: 0.75 })), o.key);
 }
 function ground(d) {
-  const w = PP.w, h = PP.h, hz = 216, lit = d.bats === 'L' ? 0 : 1, tc = C.team[d.side || 'home'];
+  const w = PP.w, h = PP.h, hz = 216, lit = d.bats === 'L' ? 0 : d.bats === 'none' ? -1 : 1, tc = C.team[d.side || 'home'];
   const bx = [[[6, 278], [56, 278], [68, 232], [30, 232]], [[184, 278], [234, 278], [210, 232], [172, 232]]].map((q, i) => `<path d="M${q.map(p => p.join(' ')).join('L')}Z" fill="${i === lit ? tc.hi : 'none'}" fill-opacity="${i === lit ? 0.85 : 0}" stroke="${i === lit ? '#DCE6EC' : '#6E8898'}" stroke-width="2"></path>`).join('');
   return box({ left: 0, top: hz, width: w, height: h - hz, background: 'linear-gradient(180deg, rgba(58,81,96,0) 0%, rgba(58,81,96,0.75) 100%)' }) + `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="position:absolute;left:0px;top:0px">${bx}<path d="M76 266L164 266L158 252L120 238L82 252Z" fill="#E6EDF1"></path><path d="M76 266L164 266L164 270L76 270Z" fill="#9FB2BE"></path></svg>`;
 }
