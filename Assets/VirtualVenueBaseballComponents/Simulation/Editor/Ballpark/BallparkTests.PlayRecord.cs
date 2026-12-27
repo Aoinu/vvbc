@@ -138,7 +138,11 @@ namespace VVBC.Simulation
             int[] words = Answer(id);
             Assert.That(words[0] >> 8 & RecordSwing, Is.EqualTo(RecordSwing), "the batter sends the swing trace");
             Assert.AreEqual(1, words[RecordHeader], "the trace is complete");
-            Assert.That(words[2] & 0xffff, Is.GreaterThan(5), "frames of the trace");
+            // How many there are depends on how late the pitch reached the batter's client: the trace runs
+            // from there to the ruling.
+            Record($"player {id}'s trace", "every recorded frame", $"{words[2] & 0xffff} of {words[5]} from {words[2] >> 16}");
+            Assert.That(words[5], Is.GreaterThan(0), "frames of the trace");
+            Assert.AreEqual(words[5], words[2] & 0xffff, "every recorded frame was sent");
         }
     }
 }
