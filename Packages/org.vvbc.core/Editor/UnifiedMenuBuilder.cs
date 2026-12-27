@@ -27,7 +27,7 @@ namespace VVBC.Editor
         private const string VrcUi = "Packages/black.kit.vrcui/Runtime/Prefabs/";
         private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Menu/";
         private const string MatchFolder = "Packages/org.vvbc.core/Runtime/Match/";
-        private const string RosterFolder = "Packages/org.vvbc.core/Runtime/Match/Roster/";
+        internal const string RosterFolder = "Packages/org.vvbc.core/Runtime/Match/Roster/";
         private const string BallFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/";
         private const string FieldingFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/Fielding/";
         private const string PerkFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Ball/Perk/";
@@ -49,7 +49,7 @@ namespace VVBC.Editor
         internal const float FontSmall = 18f, FontNormal = 24f, FontLarge = 32f, FontHuge = 64f;
         private static readonly Color TextColor = new Color(0.93f, 0.95f, 0.96f, 1f);
         private static readonly Color MutedText = new Color(0.62f, 0.70f, 0.74f, 1f);
-        private static readonly Color AccentText = new Color(1f, 0.83f, 0.43f, 1f);
+        internal static readonly Color AccentText = new Color(1f, 0.83f, 0.43f, 1f);
 
         private static TMP_FontAsset _font;
         private static string _up = "▲", _down = "▼", _prev = "◀", _next = "▶";
@@ -95,7 +95,7 @@ namespace VVBC.Editor
             "ManualPitchPlayerSettingsBehaviour", "BallVisibilitySettingsBehaviour", "FieldingPlayerSettingsBehaviour",
         };
 
-        private static UdonBehaviour AddUdon(GameObject go, string className, string folder)
+        internal static UdonBehaviour AddUdon(GameObject go, string className, string folder)
         {
             var program = UmpireConsoleBuilder.EnsureProgram(className, folder);
             var udon = go.AddComponent<UdonBehaviour>();
@@ -108,7 +108,7 @@ namespace VVBC.Editor
             return udon;
         }
 
-        private static void Set(UdonBehaviour udon, string symbol, object value) => UmpireConsoleBuilder.Set(udon, symbol, value);
+        internal static void Set(UdonBehaviour udon, string symbol, object value) => UmpireConsoleBuilder.Set(udon, symbol, value);
 
         // ---- Content ----
 
@@ -1613,14 +1613,153 @@ namespace VVBC.Editor
 
         // Roster page layout (design units): two team panels side by side, each with the field
         // (POSITIONS) or the nine rows (BATTING ORDER).
-        private const float RosterTop = TabH + 16f, RosterFooterH = 56f;
-        private const float RosterBodyH = InnerH - RosterTop - RosterFooterH - 12f;
-        private const float RosterColGap = 32f, RosterPanelW = (InnerW - RosterColGap) / 2f, RosterImagePad = 8f;
+        private const float RosterTop = TabH + 16f;
+        internal const float RosterFooterH = 56f;
+        internal const float RosterBodyH = InnerH - RosterTop - RosterFooterH - 12f;
+        internal const float RosterColGap = 32f, RosterPanelW = (InnerW - RosterColGap) / 2f;
+        private const float RosterImagePad = 8f;
         // The field fits the panel's width (the foul poles span about 1.19 fence radii), so its
         // height is set by the width, with a few units to spare; it stands at the panel's bottom and
         // the team heading sits in the corner above the fan.
         internal const float RosterImageW = RosterPanelW - 2f * RosterImagePad, RosterImageH = 736f;
         private const float RosterImageY = RosterBodyH - RosterImagePad - RosterImageH;
+
+        // The buttons and labels of the teams built, by team then role or row (RosterPanelBehaviour).
+        internal sealed class RosterParts
+        {
+            internal readonly Button[] Roles, Teleports, Orders, Ups, Downs;
+            internal readonly Image[] RoleImages, OrderImages;
+            internal readonly TextMeshProUGUI[] RoleTexts, OrderNames, OrderRoles;
+
+            internal RosterParts(int teams)
+            {
+                int roles = teams * RosterRules.RoleCount, rows = teams * RosterRules.OrderCount;
+                Roles = new Button[roles];
+                Teleports = new Button[roles];
+                RoleImages = new Image[roles];
+                RoleTexts = new TextMeshProUGUI[roles];
+                Orders = new Button[rows];
+                Ups = new Button[rows];
+                Downs = new Button[rows];
+                OrderImages = new Image[rows];
+                OrderNames = new TextMeshProUGUI[rows];
+                OrderRoles = new TextMeshProUGUI[rows];
+            }
+
+            internal void Assign(UdonBehaviour roster)
+            {
+                Set(roster, "roleButtons", Roles);
+                Set(roster, "roleButtonImages", RoleImages);
+                Set(roster, "roleNameTexts", RoleTexts);
+                Set(roster, "orderButtons", Orders);
+                Set(roster, "orderButtonImages", OrderImages);
+                Set(roster, "orderNameTexts", OrderNames);
+                Set(roster, "orderRoleTexts", OrderRoles);
+                Set(roster, "orderUpButtons", Ups);
+                Set(roster, "orderDownButtons", Downs);
+            }
+        }
+
+        // One team's field (RosterPanelW x RosterBodyH): each role's tag, TP and Entry stand at its place
+        // on it. `team` is the team's place in the arrays (0 on a wall panel, which shows one team).
+        // Entry is 170 x 52 with 1-unit label margins top and bottom: room for the taller lines
+        // of VRChat's fallback fonts (Japanese names), which a shorter label drops altogether.
+        internal static void BuildRosterField(Transform parent, string name, float panelX, float panelY, UdonBehaviour roster, int team, RosterParts parts)
+        {
+            var fieldSprite = AssetDatabase.LoadAssetAtPath<Sprite>(RosterFieldImage.AssetPath);
+            // Drawn for this layout: made again when it is missing or the space changed size.
+            if (fieldSprite == null || Mathf.RoundToInt(fieldSprite.rect.width) != Mathf.RoundToInt(RosterImageW * 2f) ||
+                Mathf.RoundToInt(fieldSprite.rect.height) != Mathf.RoundToInt(RosterImageH * 2f))
+                fieldSprite = RosterFieldImage.Generate(RosterImageW, RosterImageH);
+            const float tagW = 56f, tpW = 56f, topH = 40f, entryW = 170f, entryH = 52f, rowGap = 4f;
+            const float groupW = entryW, groupH = topH + rowGap + entryH;
+            var field = Area(parent, name, panelX, panelY, RosterPanelW, RosterBodyH);
+            Part("Atoms/Panels/PanelWithBorder", field, "Background", 0f, 0f, RosterPanelW, RosterBodyH).GetComponent<Image>().raycastTarget = false;
+            var image = Area(field, "FieldImage", RosterImagePad, RosterImageY, RosterImageW, RosterImageH).gameObject.AddComponent<Image>();
+            image.sprite = fieldSprite;
+            image.raycastTarget = false;
+            for (int role = 0; role < RosterRules.RoleCount; role++)
+            {
+                int slot = team * RosterRules.RoleCount + role;
+                var at = RosterFieldImage.ToImage(RoleSpots[role].x, RoleSpots[role].y, RosterImageW, RosterImageH);
+                float x = RosterImagePad + at.x - groupW / 2f;
+                float y = RosterImageY + at.y - groupH / 2f;
+                float topX = x + (groupW - tagW - 6f - tpW) / 2f;
+                var tag = Part("Atoms/Panels/Panel", field, "RoleTag" + role, topX, y, tagW, topH);
+                tag.GetComponent<Image>().raycastTarget = false;
+                var tagText = Label(tag, "Label", 0f, 0f, tagW / PartScale, topH / PartScale, RoleNames[role], FontNormal / PartScale, AccentText);
+                Stretch((RectTransform)tagText.transform);
+                parts.Teleports[slot] = MenuButton(field, "Teleport" + role, topX + tagW + 6f, y, tpW, topH, "", FontSmall, roster, "_Tp" + slot, out _);
+                ButtonIcon(parts.Teleports[slot], JoinIcon);
+                parts.Roles[slot] = MenuButton(field, "Entry" + role, x, y + topH + rowGap, entryW, entryH, "Entry", FontNormal, roster, "_Role" + slot, out parts.RoleTexts[slot]);
+                parts.RoleImages[slot] = Indicator(parts.Roles[slot], "Fill");
+                AutoSize(parts.RoleTexts[slot]);
+                var margin = parts.RoleTexts[slot].margin;
+                parts.RoleTexts[slot].margin = new Vector4(margin.x, 1f, margin.z, 1f);
+            }
+        }
+
+        // One team's nine batting rows under a 56-unit heading space.
+        internal static RectTransform BuildRosterOrder(Transform parent, string name, float panelX, float panelY, float panelW, float bodyH, UdonBehaviour roster, int team, RosterParts parts)
+        {
+            float orderRowH = (bodyH - 56f - 8f) / RosterRules.OrderCount;
+            const float numberW = 48f, roleW = 72f, arrowW = 48f;
+            float nameX = 16f + numberW + 8f;
+            float nameW = panelW - nameX - 8f - roleW - 8f - 2f * arrowW - 8f - 16f;
+            var order = Area(parent, name, panelX, panelY, panelW, bodyH);
+            Part("Atoms/Panels/PanelWithBorder", order, "Background", 0f, 0f, panelW, bodyH).GetComponent<Image>().raycastTarget = false;
+            for (int row = 0; row < RosterRules.OrderCount; row++)
+            {
+                int slot = team * RosterRules.OrderCount + row;
+                float y = 56f + row * orderRowH;
+                Label(order, "Number" + row, 16f, y, numberW, orderRowH, (row + 1).ToString(), FontLarge, AccentText);
+                parts.Orders[slot] = MenuButton(order, "Row" + row, nameX, y + 4f, nameW, orderRowH - 8f, "Entry", FontNormal, roster, "_Order" + slot, out parts.OrderNames[slot]);
+                parts.OrderImages[slot] = Indicator(parts.Orders[slot], "Fill");
+                AutoSize(parts.OrderNames[slot]);
+                parts.OrderRoles[slot] = Label(order, "Role" + row, nameX + nameW + 8f, y, roleW, orderRowH, "", FontNormal, TextColor);
+                parts.Ups[slot] = MenuButton(order, "Up" + row, panelW - 16f - 2f * arrowW - 8f, y + 4f, arrowW, orderRowH - 8f, _up, FontSmall, roster, "_Up" + slot, out _);
+                parts.Downs[slot] = MenuButton(order, "Down" + row, panelW - 16f - arrowW, y + 4f, arrowW, orderRowH - 8f, _down, FontSmall, roster, "_Down" + slot, out _);
+            }
+            return order;
+        }
+
+        // A team's heading in its panel's top-left corner: a team-coloured chip and the text.
+        internal static TextMeshProUGUI RosterHeading(Transform parent, string name, float panelX, float panelY, string text, out Image chip)
+        {
+            chip = Part("Atoms/Panels/Panel", parent, name + "Chip", panelX + 16f, panelY + 14f, 12f, 28f).GetComponent<Image>();
+            chip.raycastTarget = false;
+            var heading = Label(parent, name + "Heading", panelX + 36f, panelY + 8f, 420f, 40f, text, FontNormal, TextColor);
+            heading.alignment = TextAlignmentOptions.MidlineLeft;
+            return heading;
+        }
+
+        internal static TextMeshProUGUI RosterStatus(Transform parent, float x, float y, float w)
+        {
+            var status = Label(parent, "Status", x, y, w, RosterFooterH, "", FontNormal, TextColor);
+            status.alignment = TextAlignmentOptions.MidlineLeft;
+            AutoSize(status);
+            return status;
+        }
+
+        // The font and the arrow glyphs the elements are built with.
+        internal static void UseVrcUiFont()
+        {
+            _font = ReadVrcUiFont();
+            ChooseArrows();
+        }
+
+        internal static void RosterColours(UdonBehaviour roster)
+        {
+            // Dark theme colours for the panel's state fills (text stays light).
+            Set(roster, "emptyColor", new Color(0.16f, 0.25f, 0.27f, 1f));
+            Set(roster, "mineColor", new Color(0.62f, 0.47f, 0.10f, 1f));
+            Set(roster, "otherColor", new Color(0.20f, 0.24f, 0.28f, 1f));
+            Set(roster, "operableColor", new Color(0.55f, 0.28f, 0.20f, 1f));
+            Set(roster, "pendingColor", new Color(0.16f, 0.36f, 0.55f, 1f));
+            Set(roster, "syncingColor", new Color(0.25f, 0.25f, 0.25f, 1f));
+            Set(roster, "rowColor", new Color(0.16f, 0.25f, 0.27f, 1f));
+            Set(roster, "rowAltColor", new Color(0.13f, 0.21f, 0.23f, 1f));
+        }
 
         private static GameObject BuildRosterPage(RectTransform host, UdonBehaviour roster, UdonBehaviour mainMenu)
         {
@@ -1637,74 +1776,13 @@ namespace VVBC.Editor
             tabRoots[1] = orderTab.gameObject;
 
             const float bodyH = RosterBodyH, panelW = RosterPanelW;
-            var fieldSprite = AssetDatabase.LoadAssetAtPath<Sprite>(RosterFieldImage.AssetPath);
-            // Drawn for this layout: made again when it is missing or the space changed size.
-            if (fieldSprite == null || Mathf.RoundToInt(fieldSprite.rect.width) != Mathf.RoundToInt(RosterImageW * 2f) ||
-                Mathf.RoundToInt(fieldSprite.rect.height) != Mathf.RoundToInt(RosterImageH * 2f))
-                fieldSprite = RosterFieldImage.Generate(RosterImageW, RosterImageH);
-
-            // Positions: each role's tag, TP and Entry stand at its place on the team's field.
-            // Entry is 170 x 52 with 1-unit label margins top and bottom: room for the taller lines
-            // of VRChat's fallback fonts (Japanese names), which a shorter label drops altogether.
-            const float tagW = 56f, tpW = 56f, topH = 40f, entryW = 170f, entryH = 52f, rowGap = 4f;
-            const float groupW = entryW, groupH = topH + rowGap + entryH;
-            var roleButtons = new Button[20];
-            var roleImages = new Image[20];
-            var roleTexts = new TextMeshProUGUI[20];
-            // Batting order: nine rows per team.
-            float orderRowH = (bodyH - 56f - 8f) / 9f;
-            const float numberW = 48f, roleW = 72f, arrowW = 48f;
-            float nameX = 16f + numberW + 8f;
-            float nameW = panelW - nameX - 8f - roleW - 8f - 2f * arrowW - 8f - 16f;
-            var orderButtons = new Button[18];
-            var orderImages = new Image[18];
-            var orderNames = new TextMeshProUGUI[18];
-            var orderRoles = new TextMeshProUGUI[18];
-            var ups = new Button[18];
-            var downs = new Button[18];
+            var parts = new RosterParts(2);
             string[] teamNames = { "Away", "Home" };
             for (int team = 0; team < 2; team++)
             {
                 float panelX = team * (panelW + RosterColGap);
-                var field = Area(positionsTab, teamNames[team] + "Field", panelX, 0f, panelW, bodyH);
-                Part("Atoms/Panels/PanelWithBorder", field, "Background", 0f, 0f, panelW, bodyH).GetComponent<Image>().raycastTarget = false;
-                var image = Area(field, "FieldImage", RosterImagePad, RosterImageY, RosterImageW, RosterImageH).gameObject.AddComponent<Image>();
-                image.sprite = fieldSprite;
-                image.raycastTarget = false;
-                for (int role = 0; role < 10; role++)
-                {
-                    int slot = team * 10 + role;
-                    var at = RosterFieldImage.ToImage(RoleSpots[role].x, RoleSpots[role].y, RosterImageW, RosterImageH);
-                    float x = RosterImagePad + at.x - groupW / 2f;
-                    float y = RosterImageY + at.y - groupH / 2f;
-                    float topX = x + (groupW - tagW - 6f - tpW) / 2f;
-                    var tag = Part("Atoms/Panels/Panel", field, "RoleTag" + role, topX, y, tagW, topH);
-                    tag.GetComponent<Image>().raycastTarget = false;
-                    var tagText = Label(tag, "Label", 0f, 0f, tagW / PartScale, topH / PartScale, RoleNames[role], FontNormal / PartScale, AccentText);
-                    Stretch((RectTransform)tagText.transform);
-                    var tp = MenuButton(field, "Teleport" + role, topX + tagW + 6f, y, tpW, topH, "", FontSmall, roster, "_Tp" + slot, out _);
-                    ButtonIcon(tp, JoinIcon);
-                    roleButtons[slot] = MenuButton(field, "Entry" + role, x, y + topH + rowGap, entryW, entryH, "Entry", FontNormal, roster, "_Role" + slot, out roleTexts[slot]);
-                    roleImages[slot] = Indicator(roleButtons[slot], "Fill");
-                    AutoSize(roleTexts[slot]);
-                    var margin = roleTexts[slot].margin;
-                    roleTexts[slot].margin = new Vector4(margin.x, 1f, margin.z, 1f);
-                }
-
-                var order = Area(orderTab, teamNames[team] + "Order", panelX, 0f, panelW, bodyH);
-                Part("Atoms/Panels/PanelWithBorder", order, "Background", 0f, 0f, panelW, bodyH).GetComponent<Image>().raycastTarget = false;
-                for (int row = 0; row < 9; row++)
-                {
-                    int slot = team * 9 + row;
-                    float y = 56f + row * orderRowH;
-                    Label(order, "Number" + row, 16f, y, numberW, orderRowH, (row + 1).ToString(), FontLarge, AccentText);
-                    orderButtons[slot] = MenuButton(order, "Row" + row, nameX, y + 4f, nameW, orderRowH - 8f, "Entry", FontNormal, roster, "_Order" + slot, out orderNames[slot]);
-                    orderImages[slot] = Indicator(orderButtons[slot], "Fill");
-                    AutoSize(orderNames[slot]);
-                    orderRoles[slot] = Label(order, "Role" + row, nameX + nameW + 8f, y, roleW, orderRowH, "", FontNormal, TextColor);
-                    ups[slot] = MenuButton(order, "Up" + row, panelW - 16f - 2f * arrowW - 8f, y + 4f, arrowW, orderRowH - 8f, _up, FontSmall, roster, "_Up" + slot, out _);
-                    downs[slot] = MenuButton(order, "Down" + row, panelW - 16f - arrowW, y + 4f, arrowW, orderRowH - 8f, _down, FontSmall, roster, "_Down" + slot, out _);
-                }
+                BuildRosterField(positionsTab, teamNames[team] + "Field", panelX, 0f, roster, team, parts);
+                BuildRosterOrder(orderTab, teamNames[team] + "Order", panelX, 0f, panelW, bodyH, roster, team, parts);
             }
             orderTab.gameObject.SetActive(false);
 
@@ -1716,41 +1794,19 @@ namespace VVBC.Editor
             for (int team = 0; team < 2; team++)
             {
                 float panelX = team * (panelW + RosterColGap);
-                var chip = Part("Atoms/Panels/Panel", page, teamNames[team] + "Chip", panelX + 16f, RosterTop + 14f, 12f, 28f);
-                headerImages[team] = chip.GetComponent<Image>();
-                headerImages[team].raycastTarget = false;
-                headerTexts[team] = Label(page, teamNames[team] + "Heading", panelX + 36f, RosterTop + 8f, 420f, 40f, headings[team], FontNormal, TextColor);
-                headerTexts[team].alignment = TextAlignmentOptions.MidlineLeft;
+                headerTexts[team] = RosterHeading(page, teamNames[team], panelX, RosterTop, headings[team], out headerImages[team]);
             }
 
-            var status = Label(page, "Status", 0f, InnerH - RosterFooterH, InnerW, RosterFooterH, "", FontNormal, TextColor);
-            status.alignment = TextAlignmentOptions.MidlineLeft;
-            AutoSize(status);
+            var status = RosterStatus(page, 0f, InnerH - RosterFooterH, InnerW);
 
             Set(roster, "tabToggles", tabToggles);
             Set(roster, "tabRoots", tabRoots);
             Set(roster, "teamHeaderTexts", headerTexts);
             Set(roster, "teamHeaderImages", headerImages);
-            Set(roster, "roleButtons", roleButtons);
-            Set(roster, "roleButtonImages", roleImages);
-            Set(roster, "roleNameTexts", roleTexts);
-            Set(roster, "orderButtons", orderButtons);
-            Set(roster, "orderButtonImages", orderImages);
-            Set(roster, "orderNameTexts", orderNames);
-            Set(roster, "orderRoleTexts", orderRoles);
-            Set(roster, "orderUpButtons", ups);
-            Set(roster, "orderDownButtons", downs);
+            parts.Assign(roster);
             Set(roster, "statusText", status);
             Set(roster, "closeAfterTeleport", mainMenu);
-            // Dark theme colours for the panel's state fills (text stays light).
-            Set(roster, "emptyColor", new Color(0.16f, 0.25f, 0.27f, 1f));
-            Set(roster, "mineColor", new Color(0.62f, 0.47f, 0.10f, 1f));
-            Set(roster, "otherColor", new Color(0.20f, 0.24f, 0.28f, 1f));
-            Set(roster, "operableColor", new Color(0.55f, 0.28f, 0.20f, 1f));
-            Set(roster, "pendingColor", new Color(0.16f, 0.36f, 0.55f, 1f));
-            Set(roster, "syncingColor", new Color(0.25f, 0.25f, 0.25f, 1f));
-            Set(roster, "rowColor", new Color(0.16f, 0.25f, 0.27f, 1f));
-            Set(roster, "rowAltColor", new Color(0.13f, 0.21f, 0.23f, 1f));
+            RosterColours(roster);
             return page.gameObject;
         }
 
@@ -2593,7 +2649,7 @@ namespace VVBC.Editor
             SetInScene(settings, "crowds", modelNames.SelectMany(m => crowdNames.Select(c => Find(m + "/" + c))).ToArray());
         }
 
-        private static void SetInScene(UdonBehaviour udon, string symbol, object value)
+        internal static void SetInScene(UdonBehaviour udon, string symbol, object value)
         {
             Undo.RecordObject(udon, "Connect VVBC menu");
             Set(udon, symbol, value);

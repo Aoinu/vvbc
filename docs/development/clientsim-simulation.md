@@ -59,6 +59,10 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 各クライアントへトリガーイベントを渡す。パペットのテレポートはマスター以外ではトリガーが起きず、イベントだけで
 伝わる場合の確認になる。ClientSim Net はパペット自身にも遅れて届いた位置を返すため、テスト中は本人の位置を返す。
 
+`F6_S3/S4_DugoutPanel_FollowsItsPlayer`：[ダグアウトの壁パネル](dugout-roster-panel.md)が、本人のいるダグアウトの 1 枚だけ
+表示されること（裏通路、壁の TP、配信室の出入りを含む）、壁とメニューの登録がどちらの表示にも出ること、審判だけが
+他人のボタンを押せることを確認する。
+
 #### 球場の描画設定（Stadium）
 
 `F6_S1_Stadium_EachPlayerChoosesTheirOwnView`（カテゴリ `Stadium`）：リモートとマスターが順にメニューの Config / Stadium を
