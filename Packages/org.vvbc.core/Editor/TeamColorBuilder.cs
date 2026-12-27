@@ -87,7 +87,9 @@ namespace VVBC.Editor
                     {
                         if (canvas.name == CentreCanvas) NameOnTheCentre(scene, canvas.transform);
                         var name = canvas.transform.Find(Surfaces + "/" + NameSurface);
-                        if (name != null) panels.Add(name.GetComponent<Image>());
+                        if (name == null) continue;
+                        UploadReadiness.ApplySuperSampledUi(name.gameObject);
+                        panels.Add(name.GetComponent<Image>());
                     }
             UnifiedMenuBuilder.SetInScene(colors, "homePanels", panels.ToArray());
             EditorSceneManager.MarkSceneDirty(scene);
