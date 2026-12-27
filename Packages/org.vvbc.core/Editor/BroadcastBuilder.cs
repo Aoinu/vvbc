@@ -286,6 +286,8 @@ namespace VVBC.Editor
             Set(director, "aiFielders", AiActors());
             Set(director, "desk", desk);
             Set(director, "graphics", graphics);
+            SetDugouts(director);
+            EnsureZoneFrame(logic, director);
             Set(controller, "director", director);
             Set(controller, "desk", desk);
             Set(controller, "graphics", graphics);

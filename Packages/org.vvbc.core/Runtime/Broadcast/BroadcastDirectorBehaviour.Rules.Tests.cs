@@ -254,4 +254,14 @@ public partial class BroadcastDirectorBehaviour
         Assert.IsFalse(BroadcastRules.InsideUnitBox(new Vector3(0f, feet, 0f)));
         Assert.IsTrue(BroadcastRules.InsideUnitBox(new Vector3(0f, lifted, 0f)));
     }
+
+    [TsukimiTest]
+    public void ABoxHoldsWhatIsWithinHalfItsSizeOnEveryAxis()
+    {
+        Vector3 size = new Vector3(5.55f, 2.8f, 17.6f);
+        Assert.IsTrue(BroadcastRules.InBox(new Vector3(-2.7f, -1.1f, 8.7f), size));
+        Assert.IsFalse(BroadcastRules.InBox(new Vector3(2.8f, 0f, 0f), size));
+        Assert.IsFalse(BroadcastRules.InBox(new Vector3(0f, 1.5f, 0f), size));
+        Assert.IsFalse(BroadcastRules.InBox(new Vector3(0f, 0f, -8.9f), size));
+    }
 }

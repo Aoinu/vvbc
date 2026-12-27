@@ -414,6 +414,10 @@ The close-up (06 / 10, from the side he is on) lasts at least 3 s, until the nex
 in the box, 6 s at most. It ends at once when he left or moved over 10 m within a tick
 (teleported). He is followed every frame, because he usually walks off. With runners on base the play first has to end (rule 11). A pitch always cuts to C1.
 
+He is no longer shown once he enters a dugout (2026-12-27, #106): the director compares his position
+with the boxes of the [dugout voice zones](dugout-voice.md) (`dugouts`) and goes on to the next shot
+at once, also before the 3 s are over; a batter who is in a dugout already gets no close-up.
+
 #### Steals and runs
 
 Decided 2026-12-27. Judged on the streamer's client from where the runners and the ball are
@@ -872,7 +876,7 @@ Rules for the move:
 - Brain camera culling mask: everything except Water, UI, UiMenu, InternalUI and PlayerLocal. MirrorReflection
   stays in (2026-12-17): the streamer's own avatar is drawn there in full (PlayerLocal is the
   headless first-person copy), so excluding it left the streamer out of the feed. Ballpark has no
-  other renderers on it.
+  other renderers on it except the broadcast's [strike zone frame](#strike-zone-frame).
 - Broadcast graphics need no layer of their own: the graphics canvas sits alone in an isolated
   spot under the field (away from the streaming room), on UI; the graphics camera renders only UI
   with a short far clip that reaches nothing but the canvas, clearing depth only.
@@ -880,6 +884,26 @@ Rules for the move:
   player's view; the broadcast shows the plain ball (aid renderers on UI, enlargement inspected
   during implementation).
 - The hidden room is below the field surface and never in a broadcast camera's view.
+
+### Strike zone frame
+
+Decided 2026-12-27 (#109). The pitching shot 01 (C1), automatic or held by hand, shows the main field's strike
+zone frame; no other shot does, and the ball phantom and the practice lanes' frames stay out of the feed.
+
+- The players' frame is an aid on UI, so the feed has a frame of its own: `Logic/ZoneFrame`, a second
+  `StrikeZoneFrameBehaviour` (`fixedBorder`) with the LineRenderers `Line` and `Border` on
+  **MirrorReflection (18)**. The players' own view never draws that layer, so nobody sees two frames.
+- It has no work of its own: the main field's frame redraws it when the batter or the height changes
+  (`follower`). The director enables the two renderers with C1 and disables them at every other shot
+  and at the stop (`zoneFrameLines`); while the broadcast is off they are never drawn, and on the other
+  clients never at all.
+- Line 15 mm (about 3 pixels at 1080p; the players' 5 mm would be one), black border 10 mm outside it,
+  on by default (`showBorder`). Set the widths and colours on the two LineRenderers. The player's
+  Config / Ball border switch does not touch it.
+- The layer is drawn in mirrors, so the streamer sees this frame in a mirror while C1 is on
+  air. To check on device: mirrors, and whether the VRChat camera draws it.
+- **VVBC > Broadcast > Build In Open Scene** places it; **Update Cameras And Zone Frame In Open Scene** adds
+  it to an existing broadcast and leaves an existing frame's settings.
 
 First device check (in the first Ballpark test build, no separate test world): an interactive
 canvas whose root (VRCUiShape) stays on its layer with a nested Canvas on UI is still clickable in

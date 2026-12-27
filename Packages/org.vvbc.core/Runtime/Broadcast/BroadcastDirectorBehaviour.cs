@@ -284,10 +284,15 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     public Transform pitcherTarget;
     public Transform fielderTarget;
     public Transform runnerTarget;
+    [Tooltip("The broadcast's strike zone frame (its line and border), drawn while the pitching shot C1 is on air only.")]
+    public LineRenderer[] zoneFrameLines = new LineRenderer[0];
     [Tooltip("The sky cam's cart, sent back to the start of its path when the sky cam goes on air.")]
     public CinemachineDollyCart skyCart;
     [Tooltip("AI actor roots, candidates for the nearest fielder with the players (one whose first child is hidden is benched).")]
     public Transform[] aiFielders = new Transform[0];
+
+    [Tooltip("The dugouts (the dugout voice zones' boxes): an out batter who enters one is no longer shown.")]
+    public BoxCollider[] dugouts = new BoxCollider[0];
 
     [Header("View")]
     public BroadcastDeskBehaviour desk;
@@ -431,6 +436,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         _action = ActNone;
         _pendingShot = -1;
         onAir = -1;
+        ShowZoneFrame();
     }
 
     // Kept out of BeginAt: the call into the source can run other code.
@@ -872,10 +878,11 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     }
 
     // One tick of an out batter's close-up; false once it is over (Due ends it after OutMaxSeconds).
+    // It ends at once when he teleports, leaves the world or enters a dugout.
     public bool OutBatterStep(float now, bool found, Vector3 position)
     {
         if (!running || _phase != PhaseOutBatter) return false;
-        bool gone = !found || (position - _outPosition).sqrMagnitude > OutTeleportDistance * OutTeleportDistance;
+        bool gone = !found || (position - _outPosition).sqrMagnitude > OutTeleportDistance * OutTeleportDistance || InDugout(position);
         if (gone || (_batterReady && _pendingIntro && now - _outStart >= OutMinSeconds - Early))
         {
             Next(now, gone);
@@ -883,6 +890,16 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         }
         _outPosition = position;
         return true;
+    }
+
+    private bool InDugout(Vector3 position)
+    {
+        for (int i = 0; i < dugouts.Length; i++)
+        {
+            BoxCollider box = dugouts[i];
+            if (box != null && BroadcastRules.InBox(box.transform.InverseTransformPoint(position) - box.center, box.size)) return true;
+        }
+        return false;
     }
 
     // A match change: what the next pause shows (game start / end, half-inning end, new batter).
@@ -1112,7 +1129,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         {
             int batter = _pendingOut;
             _pendingOut = 0;
-            if (FindPlayer(batter))
+            if (FindPlayer(batter) && !InDugout(_found))
             {
                 _outHeight = CloseUpHeightOf(batter);
                 ShowOutBatter(now, batter, _found, forced);
@@ -1229,11 +1246,21 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             }
             onAir = shot;
             _cutAt = now;
+            ShowZoneFrame();
             if (shot == ShotC13 && skyCart != null) skyCart.m_Position = 0f;
         }
         ShowView();
         EnsureTick();
         if (desk != null) desk.Refresh();
+    }
+
+    // The strike zone in the picture: C1 alone, held by hand or not. The lines are on a layer the
+    // players' own view does not draw, and keep the zone's shape by themselves (StrikeZoneFrameBehaviour).
+    private void ShowZoneFrame()
+    {
+        bool shown = onAir == ShotC1;
+        for (int i = 0; i < zoneFrameLines.Length; i++)
+            if (zoneFrameLines[i] != null) zoneFrameLines[i].enabled = shown;
     }
 
     private void Present(int mode)

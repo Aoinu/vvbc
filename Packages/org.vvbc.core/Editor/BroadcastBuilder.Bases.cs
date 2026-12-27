@@ -44,6 +44,7 @@ namespace VVBC.Editor
                 AddBaseShots(rig.Find("Targets"), rig.Find("Shots"), shots, director);
                 Set(director, "shots", shots);
             }
+            UpdateCamerasAndZoneFrame(logic, rig, director);
             var camera = rig.Find("ProgramCamera").GetComponent<Camera>();
             camera.cullingMask = CullingMask;
             camera.GetComponent<CinemachineBrain>().m_CustomBlends = Blends();
@@ -51,6 +52,45 @@ namespace VVBC.Editor
             EditorUtility.SetDirty(director);
             BroadcastGraphicsBuilder.RebuildInOpenScene();
             Debug.Log("[VVBC] Broadcast updated in " + root.scene.name);
+        }
+
+        // The low cameras' place, the dugouts an out batter disappears into and the pitching shot's strike zone
+        // frame; everything else in the scene stays.
+        [MenuItem("VVBC/Broadcast/Update Cameras And Zone Frame In Open Scene")]
+        internal static void UpdateCamerasInOpenScene()
+        {
+            var root = GameObject.Find(RootName);
+            if (root == null) throw new InvalidOperationException("No " + RootName + " in the open scene: VVBC > Broadcast > Build In Open Scene");
+            var logic = root.transform.Find("Logic");
+            var rig = root.transform.Find("Rig");
+            var director = logic.Find("Director").GetComponent<UdonBehaviour>();
+            Undo.RegisterFullObjectHierarchyUndo(rig.gameObject, "Update VVBC cameras");
+            Undo.RecordObject(director, "Update VVBC cameras");
+            UpdateCamerasAndZoneFrame(logic, rig, director);
+            EditorUtility.SetDirty(director);
+            EditorSceneManager.MarkSceneDirty(root.scene);
+        }
+
+        private static void UpdateCamerasAndZoneFrame(Transform logic, Transform rig, UdonBehaviour director)
+        {
+            foreach (var shot in rig.Find("Shots").GetComponentsInChildren<CinemachineVirtualCamera>(true))
+            {
+                if (shot.name.StartsWith("C3")) shot.transform.position = C3Position;
+                else if (shot.name.StartsWith("C4")) shot.transform.position = C4Position;
+            }
+            SetDugouts(director);
+            EnsureZoneFrame(logic, director);
+        }
+
+        // The dugout voice zones' boxes (docs/development/dugout-voice.md).
+        private static void SetDugouts(UdonBehaviour director)
+        {
+            var boxes = new System.Collections.Generic.List<BoxCollider>();
+            foreach (var u in Object.FindObjectsOfType<UdonBehaviour>(true))
+                if (u.programSource != null && u.programSource.name == "DugoutVoiceZoneBehaviour" && u.TryGetComponent(out BoxCollider box)) boxes.Add(box);
+            if (boxes.Count == 0) Debug.LogWarning("[VVBC] Broadcast: no dugout voice zones; an out batter is followed into the dugout");
+            boxes.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            Set(director, "dugouts", boxes.ToArray());
         }
 
         // The five shots after the others, with the points of the play the director moves.
