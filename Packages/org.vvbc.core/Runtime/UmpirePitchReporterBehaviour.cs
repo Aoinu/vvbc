@@ -380,6 +380,12 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
 
     public void _OnBallPitchReleased()
     {
+        // First of all: PlayRecordBehaviour tells from them that this Behaviour still runs.
+        if (ball != null)
+        {
+            noticedPitcher = ball.releasedPitchPitcher;
+            noticedNumber = ball.releasedPitchNumber;
+        }
         if (_watchReceiver != null) _StopWatching();
         if (ball == null || match == null || strikeZone == null) return;
         int pitcher = ball.releasedPitchPitcher;

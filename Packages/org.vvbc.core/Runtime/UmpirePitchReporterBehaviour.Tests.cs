@@ -339,4 +339,40 @@ public partial class UmpirePitchReporterBehaviour
         int near = Offset(5411.6);
         Assert.IsTrue(near > 999990 && near < 1000010);
     }
+
+    // The trace's head for the play record (play-record.md): each slot its own, and what the release
+    // tells is there before the pitch is judged, also when this Behaviour stops in between.
+    [TsukimiTest]
+    public void TheTraceHeadIsReadableBeforeAndAfterTheJudgment()
+    {
+        ShareTrace();
+        _write = 1;
+        _waitPitcher = 3;
+        _waitNumber = 41;
+        _release = 100;
+        _releaseServer = 1000.5;
+        _releaseFixed = 99.99;
+        _origin = new Vector3(1f, 0f, -2f);
+        _contact = false;
+        _passFrame = 12;
+        _passAt = _ground = -1;
+        WriteHead(false);
+        Assert.AreEqual(0, traceHeads[HeadWords]);
+        Assert.AreEqual(3, traceHeads[HeadWords + 2]);
+        Assert.AreEqual(41, traceHeads[HeadWords + 3]);
+        Assert.AreEqual(1000500, traceHeads[HeadWords + 8]);
+        Assert.AreEqual(10000, traceHeads[HeadWords + 12]);
+        Assert.AreEqual(-20000, traceHeads[HeadWords + 14]);
+        Assert.AreEqual(-1, tracePassRows[1]);
+        _passAt = 100.25;
+        _lastSwing = SwingRules.SwingYes;
+        WriteHead(true);
+        Assert.AreEqual(1, traceHeads[HeadWords]);
+        Assert.AreEqual(-1, traceHeads[HeadWords + 29], "no bounce");
+        Assert.AreEqual(250000, traceHeads[HeadWords + 39]);
+        Assert.AreEqual(SwingRules.SwingYes, traceHeads[HeadWords + 52]);
+        Assert.AreEqual(12, tracePassRows[1]);
+        Assert.AreEqual(0, traceHeads[3], "the slot before it is untouched");
+        Assert.AreEqual(0, traceHeads[2 * HeadWords + 3], "and the one after it");
+    }
 }

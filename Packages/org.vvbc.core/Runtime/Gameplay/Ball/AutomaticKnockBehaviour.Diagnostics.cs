@@ -12,6 +12,29 @@ public partial class AutomaticKnockBehaviour
     // The display last written to the log (-1 none yet), so a repeated refresh writes nothing.
     private int _diagShown = -1, _diagModelActive = -1;
 
+    // The same events for the play record (PlayRecordEvents), read by PlayRecordBehaviour only when
+    // an umpire asks. Local times (Time.timeAsDouble).
+    [HideInInspector] public double[] recordSeen;
+    [HideInInspector] public int[] recordData;
+    [HideInInspector] public int recordCount;
+
+    private void Record(int kind, int actor, int number, int value)
+    {
+        if (recordSeen == null || recordSeen.Length == 0)
+        {
+            recordSeen = new double[PlayRecordEvents.Capacity];
+            recordData = new int[PlayRecordEvents.Capacity * PlayRecordEvents.Stride];
+        }
+        int at = recordCount % PlayRecordEvents.Capacity;
+        recordSeen[at] = Time.timeAsDouble;
+        int data = at * PlayRecordEvents.Stride;
+        recordData[data] = kind;
+        recordData[data + 1] = actor;
+        recordData[data + 2] = number;
+        recordData[data + 3] = value;
+        recordCount++;
+    }
+
     // The envelope up to and including "obs"; the caller appends its fields and the closing brace.
     private string KnockEvt(string ev)
     {
@@ -65,6 +88,7 @@ public partial class AutomaticKnockBehaviour
     private void LogKnockOwner(int to, bool awaiting, int ops)
     {
         if (!_initialized) return;
+        Record(PlayRecordEvents.KnockOwner, to, _appliedShotId, IsController() ? 1 : 0);
         Debug.Log(KnockEvt("knock.owner") + ",\"to\":" + to + ",\"owner\":" + KnockOwnerId() +
             ",\"mine\":" + KnockBool(IsController()) + ",\"stateKnown\":" + KnockBool(_stateKnown) +
             ",\"awaiting\":" + KnockBool(awaiting) + ",\"ops\":" + ops + ",\"applied\":" + _appliedShotId + "}");
@@ -92,6 +116,7 @@ public partial class AutomaticKnockBehaviour
     private void LogKnockSend(bool success, int bytes, bool commit)
     {
         if (!_initialized) return;
+        Record(PlayRecordEvents.KnockSend, KnockOwnerId(), _shotId, (success ? 1 : 0) | (commit ? 2 : 0));
         Debug.Log(KnockEvt("knock.send") + ",\"success\":" + KnockBool(success) + ",\"bytes\":" + bytes +
             ",\"owner\":" + KnockOwnerId() + ",\"mine\":" + KnockBool(IsController()) + ",\"shown\":" + KnockBool(_shown) +
             ",\"running\":" + KnockBool(_running) + ",\"shot\":" + _shotId + ",\"launchIn\":" +
@@ -104,6 +129,8 @@ public partial class AutomaticKnockBehaviour
     private void LogKnockState(bool firstState, bool accepted)
     {
         if (!_initialized) return;
+        Record(PlayRecordEvents.KnockState, KnockOwnerId(), _shotId, (_shown ? 1 : 0) | (_running ? 2 : 0) | (_shotCancelled ? 4 : 0) |
+            (accepted ? 8 : 0) | (firstState ? 16 : 0));
         Debug.Log(KnockEvt("knock.state") + ",\"owner\":" + KnockOwnerId() + ",\"mine\":" + KnockBool(IsController()) +
             ",\"first\":" + KnockBool(firstState) + ",\"shown\":" + KnockBool(_shown) + ",\"running\":" + KnockBool(_running) +
             ",\"shot\":" + _shotId + ",\"launchIn\":" + KnockFixed(ServerDelta(_launchTime, ServerNow())) +
@@ -120,6 +147,7 @@ public partial class AutomaticKnockBehaviour
         if (shown == _diagShown && active == _diagModelActive) return;
         _diagShown = shown;
         _diagModelActive = active;
+        Record(PlayRecordEvents.KnockDisplay, 0, _appliedShotId, shown | (active == 1 ? 2 : 0));
         bool inHierarchy = batterModel != null && batterModel.activeInHierarchy;
         Vector3 position = batterModel != null ? batterModel.transform.position : Vector3.zero;
         Debug.Log(KnockEvt("knock.display") + ",\"shown\":" + KnockBool(_shown) + ",\"model\":" + active +
@@ -132,6 +160,8 @@ public partial class AutomaticKnockBehaviour
     private void LogKnockSwing(string result, float late)
     {
         if (!_initialized) return;
+        Record(PlayRecordEvents.KnockSwing, 0, _appliedShotId, result == "Played" ? PlayRecordEvents.KnockPlayed :
+            result == "TooLate" ? PlayRecordEvents.KnockLate : PlayRecordEvents.KnockInactive);
         bool animatorActive = batterAnimator != null && batterAnimator.isActiveAndEnabled;
         Debug.Log(KnockEvt("knock.swing") + ",\"shot\":" + _appliedShotId + ",\"result\":\"" + result +
             "\",\"late\":" + KnockFixed(late) + ",\"animatorActive\":" + KnockBool(animatorActive) +
@@ -144,6 +174,8 @@ public partial class AutomaticKnockBehaviour
     private void LogKnockLaunch(string result, string sound, float late)
     {
         if (!_initialized) return;
+        Record(PlayRecordEvents.KnockLaunch, 0, _appliedShotId, result == "Local" ? PlayRecordEvents.KnockPlayed :
+            result == "TooLate" ? PlayRecordEvents.KnockLate : PlayRecordEvents.KnockRefused);
         Debug.Log(KnockEvt("knock.launch") + ",\"shot\":" + _appliedShotId + ",\"result\":\"" + result +
             "\",\"sound\":\"" + sound + "\",\"late\":" + KnockFixed(late) + ",\"owner\":" + KnockOwnerId() +
             ",\"mine\":" + KnockBool(IsController()) + "}");

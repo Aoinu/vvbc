@@ -12,6 +12,8 @@ First release, for the Ballpark world. The package itself is not distributed yet
 - AI fielders, including the catcher.
 - Perk builds for batting, pitching, fielding and running.
 - Main menu with configuration, stadium and crowd settings and the Debug / FPS page.
+- Play record: after an umpire's correction, or by hand on the Debug / Record page, the swing and play data of the
+  last pitch is sent to the umpire's log (#101).
 - Broadcast camera with score display and pitch panel; back screen displays and movies.
 - Crowd audio, umpire calls and dugout voice.
 

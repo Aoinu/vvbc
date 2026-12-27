@@ -383,4 +383,21 @@ public partial class MatchControllerBehaviour
         PitchCountRules.Clear(table);
         Assert.AreEqual(0, PitchCountRules.Get(table, 5));
     }
+
+    // What makes the umpire's client collect the play record (play-record.md).
+    [TsukimiTest]
+    public void OnlyAnAppliedCorrectionOfAPlayCollectsItsRecord()
+    {
+        Assert.IsTrue(IsAppliedCorrection(CommandCorrection, 0, Applied));
+        Assert.IsFalse(IsAppliedCorrection(CommandCorrection, 0, RejectedStale));
+        Assert.IsTrue(IsAppliedCorrection(CommandRuling, 0, PlayRules.ResultApplied));
+        Assert.IsTrue(IsAppliedCorrection(CommandRuling, 0, PlayRules.ResultEndsLive));
+        Assert.IsFalse(IsAppliedCorrection(CommandRuling, 0, PlayRules.RejectedDenied));
+        Assert.IsTrue(IsAppliedCorrection(CommandEdit, MatchEditRules.OpSetCount, Applied));
+        Assert.IsTrue(IsAppliedCorrection(CommandEdit, MatchEditRules.OpSetRunner, Applied));
+        Assert.IsFalse(IsAppliedCorrection(CommandEdit, MatchEditRules.OpSetCount, EditUnchanged), "nothing was changed");
+        Assert.IsFalse(IsAppliedCorrection(CommandEdit, MatchEditRules.OpSetFieldMode, Applied), "not about a play");
+        Assert.IsFalse(IsAppliedCorrection(CommandEdit, MatchEditRules.OpResetMatch, Applied));
+        Assert.IsFalse(IsAppliedCorrection(CommandStartLive, 0, Applied));
+    }
 }

@@ -78,6 +78,7 @@ namespace VVBC.Menu
         public void DebugCategoryOpensTheFpsPage()
         {
             Assert.AreEqual(CategoryDebug, CategoryOfPage(PageFps));
+            Assert.AreEqual(CategoryDebug, CategoryOfPage(PageRecord));
             Assert.IsTrue(SelectCategory(CategoryDebug));
             Assert.AreEqual(PageFps, CurrentPage());
         }

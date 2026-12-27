@@ -76,6 +76,8 @@ Recall する。どちらも、保持していた側のクライアントが Rec
 
 #### F9 中継の投球データ（Broadcast）
 
+`F10_S1/S2_PlayRecord_ByHand` と `F10_S1_PlayRecord_AfterACorrection`（カテゴリ `PlayRecord`、メニュー `VVBC/Simulation/Run Play Record Tests`）：[プレー記録の収集](play-record.md)。前者は練習モードでリモートがマシンの 1 球を見送り、審判（マスター）が Record ページの COLLECT LAST PLAY を押す。後者は試合モードでストライクを 1 つコールさせ、審判がカウントを直す。どちらも、要求した相手が決めたとおりで、全員の記録が欠けなく届き、打者の記録に確定済みのスイングの行があることを、審判の端末の `[VVBC-REC]` 行から検査する。
+
 `F9_S1/S2_BroadcastPitches_AgreeOnEveryClient`（カテゴリ `Broadcast`、メニュー `VVBC/Simulation/Run Broadcast Tests`）：中継を動かす人は投手でも打者でもないことが多く、配球パネルの球種・球速・投げ腕・ストライクゾーン上の位置は各クライアントが自分の画面のボールから測る。打者（マスター）、投手、見ているだけの 3 人で、球種の違う手投げの投球 5 球（右投げ 3 種、左投げ、ワンバウンド）を投げ、`BroadcastPitchAdapter` の値が全クライアントで一致すること（位置の差はゾーンの幅・高さの 6 % 以内。バウンドした後に届いた投球だけは、そのクライアントで接地点から始まるため 30 % 以内かつゾーンより下）、投げた球種と投げ腕のとおりに判定され、位置が取れることを検査する。
 
 #### F7 AI 野手（AiFielders）

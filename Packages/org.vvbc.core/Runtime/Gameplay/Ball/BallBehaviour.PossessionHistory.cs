@@ -110,6 +110,7 @@ public partial class BallBehaviour
         _possessionHistoryNext = (_possessionHistoryNext + 1) % PossessionHistoryCapacity;
         if (_possessionHistoryCount < PossessionHistoryCapacity) _possessionHistoryCount++;
         _possessionHistoryRevision++;
+        RecordAccepted();
         if (_acceptedKind == HitState && _acceptedLineage.IsPitch())
         {
             NoteHit(_acceptedLineage, _acceptedServerTime);
@@ -126,6 +127,7 @@ public partial class BallBehaviour
         for (int entry = 0; entry < count; entry++)
             if (CatchOfHitPitchEntry(PossessionHistoryIndex(entry))) removed++;
         if (removed == 0) return;
+        Record(PlayRecordEvents.CatchWithdrawn, _acceptedLineage.pitcher, _acceptedLineage.number, removed, _acceptedServerTime, _acceptedPosition);
         int[] fields = new int[_possessionHistory.Length];
         double[] times = new double[PossessionHistoryCapacity];
         Vector3[] positions = new Vector3[PossessionHistoryCapacity];

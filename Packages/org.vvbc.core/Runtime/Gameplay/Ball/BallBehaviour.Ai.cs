@@ -149,6 +149,7 @@ public partial class BallBehaviour
                 " velocity=" + (body != null ? body.velocity.ToString() : "-"));
         _localFromPitch = _flightFromPitch && _lineage.IsPitch();
         _localGrounded = GroundedBeforeTake();
+        Record(PlayRecordEvents.LocalCatch, actor, 0, speed < 10000f ? (int)(speed * 10f) : -1, serverTime, position);
         if (body != null) body.position = position;
         EnterHold(HoldGlove, actor, Vector3.zero);
         QueueSnapshot(PossessionState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldGlove, actor);

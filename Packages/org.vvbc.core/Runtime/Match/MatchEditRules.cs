@@ -41,6 +41,13 @@ public static class MatchEditRules
     public const int BatterOnBase = -3;      // the batter cannot be put on a base
     public const int NotInOrder = -4;        // the runner does not bat for the offense
 
+    // An edit that puts right what a play did (play-record.md): not a new match, mode, half or duty.
+    public static bool CorrectsPlay(int op)
+    {
+        return op == OpAddRuns || op == OpAddStat || op == OpSetCount || op == OpSetCursor || op == OpSetRunner
+            || op == OpClearPlayerBases || op == OpPitchCount;
+    }
+
     // The edits that change the MatchState (the others are decided by the controller).
     public static bool IsStateEdit(int op)
     {

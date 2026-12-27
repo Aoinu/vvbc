@@ -40,6 +40,7 @@ public partial class MatchControllerBehaviour
     private int _editCallerNext;
     // Requester: the numbering and the last answer.
     private int _editSequence;
+    private int _editOp;
     private int _lastEditSequence;
     private int _lastEditResult;
     private int _lastEditRevision;
@@ -113,6 +114,8 @@ public partial class MatchControllerBehaviour
     public int SubmitEdit(int op, int a, int b, int c, int expectedRevision)
     {
         _editSequence++;
+        _editOp = op;
+        if (MatchEditRules.CorrectsPlay(op)) NoteCorrectionPressed();
         LogRequest(CommandEdit, "\"op\":" + op + ",\"a\":" + a + ",\"b\":" + b + ",\"c\":" + c + ",\"gen\":" + GetAuthorityGeneration() + ",\"seq\":" + _editSequence + ",\"expected\":" + expectedRevision);
         SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestEdit), op, a, b, c, GetAuthorityGeneration(), expectedRevision, _editSequence);
         return _editSequence;
@@ -167,6 +170,7 @@ public partial class MatchControllerBehaviour
         _lastEditResult = result;
         _lastEditRevision = revision;
         NotifyChanged();
+        if (sequence == _editSequence && IsAppliedCorrection(CommandEdit, _editOp, result)) NotifyCorrection();
     }
 
     private void AnswerEdit(int requester, int sequence, int result)

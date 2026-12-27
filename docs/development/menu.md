@@ -76,13 +76,13 @@ VVBCMainMenu             container (the effect must not move with the menu)
 │   │               ├── TabNavigation    MatchTabs (Umpire, Roster, Perk Rules), PracticeTabs (Settings,
 │   │               │                    Batting Pitcher, Knock), PlayerTabs (Fielding, Batting), PerksTabs
 │   │               │                    (Build, Perks, Players), PitchTabs (Repertoire), ConfigTabs (Ball, Glove,
-│   │               │                    Sound, Stadium), DebugTabs (FPS)
+│   │               │                    Sound, Stadium), DebugTabs (FPS, Record)
 │   │               └── PageHost         one page per page id in use (UmpirePage ... PerkPlayersPage)
 │   └── Logic            always active (outside Visual): Navigation, UmpireConsole, RosterPanel,
 │                        ManualPitchPanel, GloveLocker, BattingInfo, FieldModeMenu, PracticeEquipment,
 │                        KnockPanel, LocationRoute, PitcherSettings, VVBCBallVisibility,
 │                        VVBCFieldingSettings, Perks, PerkBuild, PerkPlayers, PerkRules,
-│                        PitchRepertoire, StadiumSettings, Fps
+│                        PitchRepertoire, StadiumSettings, Fps, Record
 └── DisappearEffect      VVBCMenuDisappearEffect.prefab
 ```
 
@@ -211,7 +211,7 @@ Practice, Player, Perks, Pitch, Config, Debug. Page ids: Umpire 0, Roster 1 (Mat
 Practice Settings 4, Batting Pitcher 5, Knock 6 (Practice), Ball Visibility 7 (Config), Perks 8,
 Build 15, Players 16 (Perks; Build is its first tab), Pitch Repertoire 13 (Pitch), Perk Rules 14
 (Match, the third tab), Glove Style 9 (Player), Glove Display 10, Sound 11 and Stadium 17 (Config),
-FPS 12 (Debug). No summon route opens a Perks, Pitch, Perk Rules or Debug page.
+FPS 12 and Record 18 (Debug). No summon route opens a Perks, Pitch, Perk Rules or Debug page.
 
 - **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu
   before it is placed), never while it stays open, in this order:
@@ -264,6 +264,7 @@ pitching on, as with the Pitcher row's own button.
 | Config / Sound | `CrowdSoundSettingsBehaviour` (`Logic/VVBCSoundSettings`) | [crowd audio](crowd-audio.md#personal-volume-d6) |
 | Config / Stadium | `StadiumSettingsBehaviour` (`Logic/StadiumSettings`) | the drawing of the ballpark ([Config](#config)) |
 | Debug / FPS | `FpsPageBehaviour` (`Logic/Fps`) | [FPS page](fps-page.md) |
+| Debug / Record | `RecordPageBehaviour` (`Logic/Record`) | [play record](play-record.md) |
 | Match / Perk Rules | `PerkRulesPageBehaviour` (`Logic/PerkRules`) | [perk build](perk-build.md#62-match--perk-rules-ページ新規) |
 | Perks / Build | `PerkBuildPageBehaviour` (`Logic/PerkBuild`) | [perk build](perk-build.md#115-build-タブ) |
 | Perks / Perks | `PerkPageBehaviour` (`Logic/Perks`) | [player perks](player-perks.md#menu-pages) |
@@ -469,6 +470,10 @@ heading only while the worn type shows one; the custom skin row stays for every 
 
 **FPS.** The local client's frame rate graph and every player's average and lowest frame rate, measured
 only while somebody has the page open ([FPS page](fps-page.md)).
+
+**Record.** The standing notice that recent swing and play data may be sent to the umpire's log, the
+umpire's COLLECT LAST PLAY button, how the last collection went, and the players whose swing judge
+stopped ([play record](play-record.md)).
 
 ### Perks
 

@@ -308,6 +308,7 @@ public partial class BallBehaviour
     private void ApplyGroundBounce(bool scripted)
     {
         ClearWake();
+        if (!_flightGrounded) Record(PlayRecordEvents.GroundContact, 0, 0, RecordSpeed(body.velocity), 0.0, body.position);
         _flightGrounded = true;
         if (scripted)
         {

@@ -2250,6 +2250,7 @@ public partial class BallBehaviour
     // A pitch was launched on this client with its wake prepared; its release is in released*.
     private void NotifyPitchReleasedListeners()
     {
+        Record(PlayRecordEvents.PitchShown, releasedPitchPitcher, releasedPitchNumber, RecordSpeed(releasedPitchVelocity), releasedPitchServerTime, releasedPitchPosition);
         for (int i = 0; i < _presentationListeners.Length; i++)
             if (_presentationListeners[i] != null) _presentationListeners[i].SendCustomEvent("_OnBallPitchReleased");
     }
@@ -2562,6 +2563,7 @@ public partial class BallBehaviour
     {
         int sequence = HitEventSequence();
         if (sequence <= 0) return;
+        Record(PlayRecordEvents.LocalHit, LocalId(), sequence, RecordSpeed(velocity), time, position);
         PitchLineage lineage = _pending ? _pendingLineage : _acceptedLineage;
         if (networkDiagnostics) Diag("hit event send seq=" + sequence + " time=" + time + " pitch=" + lineage.pitcher + "/" + lineage.number);
         SendCustomNetworkEvent(NetworkEventTarget.Others, nameof(HitEvent), position, velocity, spin, time, code,
@@ -2608,6 +2610,7 @@ public partial class BallBehaviour
         {
             _lateHitRefused = true;
             _hitEventVerdict = HitAnswerRefused;
+            Record(PlayRecordEvents.LateHit, pitcher, number, 0, time, position);
         }
         else
         {
@@ -2659,6 +2662,7 @@ public partial class BallBehaviour
     private void RefuseLateHit()
     {
         _lateHitRefused = true;
+        Record(PlayRecordEvents.LateHit, _pitchPitcher, _pitchNumber, 0, _serverTime, _position);
         if (networkDiagnostics) Diag("refuse late hit seq=" + _sequence + "/" + _publisherId + " time=" + _serverTime);
         ReassertAccepted();
     }
