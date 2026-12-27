@@ -41,6 +41,9 @@ public partial class StadiumColorsBehaviour
         Assert.IsTrue(Least(TeamColorRules.RoleOnSurface, TeamColorRules.RoleStripe) >= 3f, "on their stripes");
         Assert.IsTrue(Least(TeamColorRules.RoleOnSide, TeamColorRules.RoleSide) >= 3f, "on the smaller areas");
         Assert.IsTrue(Least(TeamColorRules.RoleAccent, TeamColorRules.RolePanel) >= 3f, "the accent on the dark area");
+        Assert.IsTrue(Least(TeamColorRules.RoleBandWord, TeamColorRules.RoleBandPeak) >= 3f, "on the LED bands");
+        Assert.IsTrue(Least(TeamColorRules.RoleOnCloth, TeamColorRules.RoleCloth) >= 3f, "on the clothes");
+        Assert.IsTrue(Least(TeamColorRules.RoleOnDarkCloth, TeamColorRules.RoleDarkCloth) >= 4.5f, "on the dark uniform");
         for (int i = 0; i < TeamColorRules.PatternCount; i++)
         {
             Assert.IsTrue(Contrast(Color.white, Of(i, TeamColorRules.RolePanel)) >= 3f, "a name on the dark area");

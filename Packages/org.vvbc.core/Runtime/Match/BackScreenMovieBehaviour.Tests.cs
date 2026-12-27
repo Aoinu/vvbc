@@ -234,4 +234,47 @@ public partial class BackScreenMovieBehaviour
         _state[MatchRules.Result] = MatchRules.ResultTie;
         Assert.AreEqual(RosterRules.TeamHome, TeamOf(MovieDraw, false), "nobody won");
     }
+
+    [TsukimiTest]
+    public void TheBandsFollowTheCentreFirst()
+    {
+        MatchForTest();
+        Take(MovieHit, 1f, 3f);
+        Assert.AreEqual(BandNone, GetBandEvent(), "a hit leaves the bands alone");
+        _team = RosterRules.TeamAway;
+        Take(MovieRun, 2f, 3.2f);
+        Assert.AreEqual(BandRun, GetBandEvent());
+        Assert.AreEqual(RosterRules.TeamAway, GetBandTeam());
+        Assert.AreEqual(2f, _band.y);
+
+        _team = RosterRules.TeamHome;
+        Take(MovieChange, 3f, 4.4f);
+        Assert.AreEqual(BandChange, GetBandEvent(), "the centre goes first");
+        Take(MovieStrikeout, 4f, 3.1f);
+        Assert.AreEqual(BandChange, GetBandEvent(), "the lower screen waits for nobody, the bands stay");
+        Assert.AreEqual(3f, _band.y);
+        Stop(ScreenLower);
+        Assert.AreEqual(BandChange, GetBandEvent(), "the end of the other movie changes nothing");
+        Stop(ScreenCentre);
+        Assert.AreEqual(BandNone, GetBandEvent());
+
+        Take(MovieStrikeout, 9f, 3.1f);
+        Assert.AreEqual(BandStrikeout, GetBandEvent());
+        Take(MovieWalk, 10f, 3f);
+        Assert.AreEqual(BandNone, GetBandEvent(), "a walk takes the strikeout's screen");
+        Take(MovieHomeRun, 11f, 7.4f);
+        Assert.AreEqual(BandHomeRun, GetBandEvent());
+        OnPitch(21, 140);
+        Assert.AreEqual(BandNone, GetBandEvent(), "a pitch: the usual pictures");
+    }
+
+    [TsukimiTest]
+    public void EveryMovieHasItsBands()
+    {
+        Assert.AreEqual(BandPlayBall, BandOf(MoviePlayBall));
+        Assert.AreEqual(BandFinal, BandOf(MovieFinal));
+        Assert.AreEqual(BandDraw, BandOf(MovieDraw));
+        Assert.AreEqual(BandNone, BandOf(MovieWalk));
+        Assert.AreEqual(BandNone, BandOf(MovieNone));
+    }
 }

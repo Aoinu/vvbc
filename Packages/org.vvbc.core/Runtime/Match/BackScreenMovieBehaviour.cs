@@ -149,6 +149,17 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
     // x, y: when the movie on the lower / centre screen started, in _Time.y (Time.timeSinceLevelLoad).
     // z, w: whose movie it is (RosterRules.TeamAway / TeamHome): the shader takes that team's colours.
     public const string StartGlobal = "_UdonBackScreenMovieStart";
+    // The LED bands of the stadium (StadiumLedBand.shader): x what they show (Band*), y when it started,
+    // z whose it is. The centre screen's movie goes before the lower one's; a hit and a walk leave them alone.
+    public const string BandGlobal = "_UdonStadiumEvent";
+    public const int BandNone = 0;
+    public const int BandPlayBall = 1;
+    public const int BandHomeRun = 2;
+    public const int BandRun = 3;
+    public const int BandStrikeout = 4;
+    public const int BandChange = 5;
+    public const int BandFinal = 6;
+    public const int BandDraw = 7;
 
     // The change of sides and the end of the game wait this long: the play's last call and the board come first.
     private const float BreakDelaySeconds = 1.5f;
@@ -206,6 +217,9 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
     private int _team = RosterRules.TeamHome;
     private int _startId;
     private bool _startIdKnown;
+    private Vector4 _band;
+    private int _bandId;
+    private int _bandMovie = MovieNone;
     private readonly int[] _shown = new int[MovieCount];
 
     // ---- The match as the movies know it ----
@@ -239,6 +253,8 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
     public int GetCentreMovie() { return _centre; }
     public int GetShownCount(int movie) { return movie >= 0 && movie < MovieCount ? _shown[movie] : 0; }
     public int GetDueMovies() { return _due; }
+    public int GetBandEvent() { return (int)_band.x; }
+    public int GetBandTeam() { return (int)_band.z; }
     public int GetMovieTeam(int screen) { return (int)(screen == ScreenLower ? _starts.z : _starts.w); }
 
 #if VVBC_PROFILING
@@ -568,6 +584,33 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
             _starts.w = _team;
         }
         _shown[movie]++;
+        TakeBands(movie, now);
+    }
+
+    // The bands follow the movie that starts, but one on the lower screen leaves those of the centre alone.
+    public void TakeBands(int movie, float now)
+    {
+        int shows = BandOf(movie);
+        if (shows == BandNone || (ScreenOf(movie) == ScreenLower && _centre != MovieNone)) return;
+        _bandMovie = movie;
+        _band.x = shows;
+        _band.y = now;
+        _band.z = _team;
+    }
+
+    public static int BandOf(int movie)
+    {
+        switch (movie)
+        {
+            case MoviePlayBall: return BandPlayBall;
+            case MovieHomeRun: return BandHomeRun;
+            case MovieRun: return BandRun;
+            case MovieStrikeout: return BandStrikeout;
+            case MovieChange: return BandChange;
+            case MovieFinal: return BandFinal;
+            case MovieDraw: return BandDraw;
+        }
+        return BandNone;
     }
 
     // Kept small: these calls can run other code.
@@ -577,8 +620,10 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         {
             _startIdKnown = true;
             _startId = VRCShader.PropertyToID(StartGlobal);
+            _bandId = VRCShader.PropertyToID(BandGlobal);
         }
         VRCShader.SetGlobalVector(_startId, _starts);
+        VRCShader.SetGlobalVector(_bandId, _band);
         if (movie < movies.Length && movies[movie] != null) movies[movie].SetActive(true);
         SendCustomEventDelayedSeconds(nameof(_Advance), length);
         if (movie == MovieFinal || movie == MovieDraw) SendCustomEventDelayedSeconds(nameof(_CountUp), CountUpAtSeconds);
@@ -589,6 +634,12 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         int movie = screen == ScreenLower ? _lower : _centre;
         if (movie == MovieNone) return;
         if (screen == ScreenLower) _lower = MovieNone; else _centre = MovieNone;
+        if (movie == _bandMovie)
+        {
+            _bandMovie = MovieNone;
+            _band.x = BandNone;
+            if (_startIdKnown) VRCShader.SetGlobalVector(_bandId, _band);
+        }
         if (movie < movies.Length && movies[movie] != null) movies[movie].SetActive(false);
     }
 

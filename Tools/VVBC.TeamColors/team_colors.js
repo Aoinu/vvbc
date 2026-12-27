@@ -45,8 +45,21 @@ function at(h, want) {
 const between = (h, low, high) => brightness(h) < low ? at(h, low) : brightness(h) > high ? at(h, high) : h;
 
 // In the order of TeamColorRules.Role*.
-const ROLES = ['Surface', 'Stripe', 'OnSurface', 'Panel', 'Side', 'OnSide', 'Accent', 'Row', 'RowQuiet'];
-function rolesOf([, main, accent, dark, floor = .045]) {
+const ROLES = ['Surface', 'Stripe', 'OnSurface', 'Panel', 'Side', 'OnSide', 'Accent', 'Row', 'RowQuiet', 'BandDark', 'BandPeak', 'BandWord', 'Cloth', 'OnCloth', 'DarkCloth', 'OnDarkCloth'];
+// LED bands: a glow between the dark end and the team's colour, the words on it.
+function bandOf(main, accent, end, floor, light) {
+  const peak = between(main, Math.max(.022, floor), light ? .075 : .155);
+  return [end, peak, contrast(accent, peak) >= 3 ? accent : WHITE];
+}
+// The crowd's clothes: the main colour itself, only a very dark one a little brighter, so that the folds stay visible.
+function clothOf(name, main, accent, end) {
+  const cloth = name === 'BLACK' ? '#26262a' : between(main, .04, 1);
+  let dark = end, k = 0;
+  while (brightness(dark) < .011) dark = mix(end, WHITE, k += .005);
+  const on = contrast(cloth, WHITE) >= 3.4 ? WHITE : dark;
+  return [cloth, on, dark, contrast(cloth, dark) >= 4.5 ? cloth : contrast(accent, dark) >= 4.5 ? accent : WHITE];
+}
+function rolesOf([name, main, accent, dark, floor = .045]) {
   const surface = between(main, floor, 1), onSurface = contrast(surface, WHITE) >= 3.4 ? WHITE : INK;
   const end = dark || at(main, .004);
   // A yellow, sky or white team: its dark panels are nearly black instead of a muddy shade of it.
@@ -55,7 +68,7 @@ function rolesOf([, main, accent, dark, floor = .045]) {
   let lift = .16;
   while (contrast(mix(surface, WHITE, lift), onSurface) < 3.05) lift -= .01;
   return [surface, mix(surface, WHITE, lift), onSurface, light ? mix(end, main, .1) : between(main, Math.min(.03, floor), .06),
-    side, light ? onSurface : WHITE, accent, row, mix('#000000', row, .59)];
+    side, light ? onSurface : WHITE, accent, row, mix('#000000', row, .59), ...bandOf(main, accent, end, floor, light), ...clothOf(name, main, accent, end)];
 }
 module.exports = { PATTERNS, ROLES, rolesOf, contrast };
 if (require.main !== module) return;
@@ -68,7 +81,8 @@ const made = source.replace(marks, (_, a, b) => a + lines + '\n' + b);
 // What stands on what: the movies (back-screen-movies.md) and the boards. Every pair of every pattern has to reach 3.
 const R = Object.fromEntries(ROLES.map((r, i) => [r, i]));
 const MEET = [['OnSurface', 'Surface'], ['OnSurface', 'Stripe'], ['OnSide', 'Side'], [WHITE, 'Panel'], ['Accent', 'Panel'], ['Accent', INK], ['Accent', '#24353a'],
-  ['#14201f', 'Accent'], [WHITE, 'Row'], ['#f6f7f3', 'RowQuiet'], ['#93a5a6', 'RowQuiet'], ['#f4efdf', 'Panel']];
+  ['#14201f', 'Accent'], [WHITE, 'Row'], ['#f6f7f3', 'RowQuiet'], ['#93a5a6', 'RowQuiet'], ['#f4efdf', 'Panel'],
+  [WHITE, 'BandPeak'], ['BandWord', 'BandPeak'], ['OnCloth', 'Cloth'], ['OnDarkCloth', 'DarkCloth']];
 let low = false;
 for (const [on, ground] of MEET) {
   const of = (x, i) => x[0] === '#' ? x : table[i][R[x]];

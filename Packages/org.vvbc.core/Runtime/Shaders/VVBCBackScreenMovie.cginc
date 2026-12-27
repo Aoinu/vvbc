@@ -16,7 +16,7 @@ float4 _UdonBackScreenMovieHold;
 half _Brightness;
 // The colours of both teams as they are seen (StadiumColorsBehaviour), team * MOVIE_TEAM_ROLES + role
 // (TeamColorRules); w = 0: not known, the movies keep their own colours.
-#define MOVIE_TEAM_ROLES 9
+#define MOVIE_TEAM_ROLES 16
 float4 _UdonTeamColors[2 * MOVIE_TEAM_ROLES];
 
 struct MovieVaryings

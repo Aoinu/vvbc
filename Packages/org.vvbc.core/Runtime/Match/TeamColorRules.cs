@@ -7,7 +7,8 @@ public static class TeamColorRules
     public const int DefaultAway = 6;
     public const int DefaultHome = 0;
 
-    // What a colour is for. The shaders (VVBCBackScreenMovie.cginc) and Tools/VVBC.TeamColors use the same order.
+    // What a colour is for. The shaders (VVBCBackScreenMovie.cginc, StadiumTeamColors.cginc of the
+    // stadium) and Tools/VVBC.TeamColors use the same order.
     public const int RoleSurface = 0;    // a large area in the team's colour
     public const int RoleStripe = 1;     // stripes on it
     public const int RoleOnSurface = 2;  // letters on it
@@ -17,7 +18,14 @@ public static class TeamColorRules
     public const int RoleAccent = 6;     // letters, numbers and marks on dark
     public const int RoleRow = 7;        // a lit row behind white letters
     public const int RoleRowQuiet = 8;   // the same row, not lit
-    public const int RoleCount = 9;
+    public const int RoleBandDark = 9;   // LED bands: the dark end of the glow
+    public const int RoleBandPeak = 10;  // its bright middle
+    public const int RoleBandWord = 11;  // words on the glow
+    public const int RoleCloth = 12;     // the crowd: clothes, caps, towels
+    public const int RoleOnCloth = 13;   // letters and lines on them
+    public const int RoleDarkCloth = 14; // the ground of the dark uniform
+    public const int RoleOnDarkCloth = 15;
+    public const int RoleCount = 16;
 
     private const int GroupBlue = 1;
     private const int GroupDark = 2;
