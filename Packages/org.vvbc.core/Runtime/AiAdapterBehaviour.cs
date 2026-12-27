@@ -345,7 +345,7 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         pathCount = BallPathPrediction.Fill(pathPoints, PathStep, Physics.gravity, state, ground + 0.0366f, ball.dragCoefficient, ball.magnusCoefficient,
             ball.BattedFlight() ? ball.battedSpinHalfLife : ThrowSpinHalfLife, ball.bounceSpinRetention,
             ball.groundRestitution, ball.groundFriction, rollingDecay, rollBelowSpeed, ball.FlightGrounded() && state.velocity.y * state.velocity.y < rollBelowSpeed * rollBelowSpeed
-                && state.position.y < ground + 0.2f);
+                && state.position.y < ground + 0.2f, Time.fixedDeltaTime);
     }
 
     // ---- Throws ----
