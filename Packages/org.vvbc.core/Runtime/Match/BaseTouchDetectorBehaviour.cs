@@ -107,8 +107,10 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     public BaseZoneBehaviour[] zones = new BaseZoneBehaviour[ContactRules.BaseCount];
 
     [Header("Hand and foot spheres")]
-    [Tooltip("Radius of each hand and foot sphere, in metres (diameter 10 cm). Default 0.05.")]
-    public float sphereRadius = 0.05f;
+    [Tooltip("Radius of each hand and foot sphere, in metres (diameter 20 cm). Default 0.1.")]
+    public float sphereRadius = 0.1f;
+    [Tooltip("A hand or foot already touching a base leaves it only this much farther than touching, in metres, so resting at the edge is one touch. Default 0.03.")]
+    public float sphereReleaseMargin = 0.03f;
     [Tooltip("Offset of each sphere from its bone, in the bone's space, in metres. Default zero.")]
     public Vector3 sphereOffset = Vector3.zero;
 
@@ -119,6 +121,14 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     public float pollSeconds = 0.2f;
     [Tooltip("A capsule still reported inside is cleared once the player is this far outside the box horizontally, in metres. Default 1.")]
     public float capsuleReleaseMargin = 1f;
+
+    [Header("Touch haptics (VR)")]
+    [Tooltip("Seconds the controllers vibrate at a touch. Default 0.15.")]
+    public float hapticDuration = 0.15f;
+    [Tooltip("Strength of the vibration, 0 to 1. Default 1.")]
+    public float hapticAmplitude = 1f;
+    [Tooltip("Frequency of the vibration, in hertz. Default 150.")]
+    public float hapticFrequency = 150f;
 
     // An AudioSource on the TouchBox opts that base into local feedback, even with no clip.
     private readonly AudioSource[] _touchAudio = new AudioSource[ContactRules.BaseCount];
@@ -342,11 +352,15 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
                     _missedCapsuleExits++;
                 }
                 if (_capsule[b]) parts |= ContactRules.PartCapsule;
+                int held = _parts[b];
                 for (int i = ContactRules.SphereCount - 1; i >= 0; i--)
                 {
                     if (!_sphereValid[i]) continue;
-                    if (!SphereTouchesBase(b, _spheres[i])) continue;
-                    parts |= ContactRules.SpherePart(i);
+                    int part = ContactRules.SpherePart(i);
+                    // A hand or foot that touches this base already has the margin; any other has not.
+                    float radius = (held & part) != 0 ? sphereRadius + sphereReleaseMargin : sphereRadius;
+                    if (!SphereTouchesBase(b, _spheres[i], radius)) continue;
+                    parts |= part;
                     cause = _spheres[i];
                 }
             }
@@ -360,10 +374,10 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         return mask;
     }
 
-    private bool SphereTouchesBase(int b, Vector3 sphere)
+    private bool SphereTouchesBase(int b, Vector3 sphere, float radius)
     {
-        if (_cut[b] <= 0f) return ContactRules.SphereTouchesBox(sphere, sphereRadius, _center[b], _rotation[b], _half[b]);
-        return SphereTouchesCutBox(sphere, sphereRadius, _center[b], _rotation[b], _half[b], _cut[b]);
+        if (_cut[b] <= 0f) return ContactRules.SphereTouchesBox(sphere, radius, _center[b], _rotation[b], _half[b]);
+        return SphereTouchesCutBox(sphere, radius, _center[b], _rotation[b], _half[b], _cut[b]);
     }
 
     // A box whose two +Z corners are cut at 45 degrees, `cut` along each side (Home plate: half its
@@ -435,8 +449,8 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
 
         if (!local.IsUserInVR()) return;
         int hands = TouchHapticHands(parts);
-        if ((hands & 1) != 0) local.PlayHapticEventInHand(VRC_Pickup.PickupHand.Left, 0.05f, 0.25f, 0.5f);
-        if ((hands & 2) != 0) local.PlayHapticEventInHand(VRC_Pickup.PickupHand.Right, 0.05f, 0.25f, 0.5f);
+        if ((hands & 1) != 0) local.PlayHapticEventInHand(VRC_Pickup.PickupHand.Left, hapticDuration, hapticAmplitude, hapticFrequency);
+        if ((hands & 2) != 0) local.PlayHapticEventInHand(VRC_Pickup.PickupHand.Right, hapticDuration, hapticAmplitude, hapticFrequency);
     }
 
     // ---- Collector (thin wrappers; the local PlayerObject) ----
