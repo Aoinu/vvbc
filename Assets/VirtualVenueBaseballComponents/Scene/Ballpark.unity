@@ -114902,6 +114902,12 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 1414546448}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1152614064 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2314374696670576568, guid: 20a3752a3e5a50d4181a8fb69dbbde4b,
+    type: 3}
+  m_PrefabInstance: {fileID: 1001107850}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1154276605
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -115005,7 +115011,7 @@ PrefabInstance:
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.size
-      value: 676
+      value: 678
       objectReference: {fileID: 0}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
@@ -118400,12 +118406,12 @@ PrefabInstance:
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[676].ID
-      value: 2438
+      value: 2559
       objectReference: {fileID: 0}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[677].ID
-      value: 2439
+      value: 2560
       objectReference: {fileID: 0}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
@@ -123036,12 +123042,12 @@ PrefabInstance:
         type: 3}
       propertyPath: NetworkIDs.Array.data[676].gameObject
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1152614064}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[677].gameObject
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 103455681519569935}
     - target: {fileID: 6759095419728963412, guid: 8894fa7e4588a5c4fab98453e558847d,
         type: 3}
       propertyPath: NetworkIDs.Array.data[678].gameObject
@@ -184218,6 +184224,12 @@ GameObject:
 --- !u!1 &103455681519569934 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6442365721118070407, guid: d023c51b6303df945a45fb0c65795b8b,
+    type: 3}
+  m_PrefabInstance: {fileID: 103455681519569931}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &103455681519569935 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1553033550964614405, guid: d023c51b6303df945a45fb0c65795b8b,
     type: 3}
   m_PrefabInstance: {fileID: 103455681519569931}
   m_PrefabAsset: {fileID: 0}
