@@ -1,8 +1,8 @@
 # Team colors
 
-Status: **stages 1, 2 and 4 implemented 2026-12-28** ([issue #119](https://github.com/Aoinu/vvbc/issues/119)): the patterns,
-their sync, the umpire's controls, the back screen movies, the boards, the LED bands and the broadcast
-graphics. The crowd (stage 3) still has its fixed colours. Device check pending.
+Status: **all four stages implemented 2026-12-28** ([issue #119](https://github.com/Aoinu/vvbc/issues/119)): the patterns,
+their sync, the umpire's controls, the back screen movies, the boards, the LED bands, the crowd and the
+broadcast graphics. Device check pending.
 
 The umpire gives each team one of 18 colour patterns. Only the colour's name is shown in the world.
 
@@ -88,6 +88,7 @@ written (w = 0), as in the Editor, the movies keep the colours of their drawing.
 | Line-ups | the lit batter in the team's accent, the pitcher's row in its row colours |
 | The stadium's name (both screens) | on Home's panel |
 | LED bands | see [LED bands](#led-bands) |
+| Crowd | see [The crowd](#the-crowd) |
 | Broadcast | name plates, chips, tabs, home run band, score and final boards, the lit batter's box, the wipe: `Row`, behind white letters ([broadcast-camera.md](broadcast-camera.md#drawing)) |
 
 The picture behind the centre boards (`TX_Scoreboard`) still has its green strip; a surface in the canvas
@@ -120,6 +121,19 @@ the movie on the centre screen. The motion is worked out in the shader; nothing 
   pitcher and the center camera look at that board.
 - `_UdonStadiumEvent.w` above 0 holds the event still at w - 1 seconds, for the Editor's stills.
 - Words and marks are masks (`TX_LedWords`, `TX_LedRibbon`), so another colour needs no other texture.
+
+## The crowd
+
+Every spectator who supports a team wears its colours: `Cloth` and `OnCloth` for shirts, caps, towels and megaphones,
+`DarkCloth` and `OnDarkCloth` for the dark uniform. `StadiumTeamColors.cginc` (`org.vvbc.assets`) reads the same global
+array as the movies. The moving, the still and the light crowd follow alike: the pictures of the distant rows
+and of the light tier have a mask (`TX_CrowdFarMask`, `TX_Low_Crowd*Wear`) that says where the clothes are.
+
+- Shirts say "Baseball" and caps carry a white ball, so nothing on them names a team.
+- Sixteen spectators of their own design take about three of four seats in the first two rows near the field, where
+  players come close and the broadcast looks longest. The same one is at least 1.7 m away. The light tier has one
+  picture for all rows, so they appear all over its stands.
+- While the table was never written, the clothes keep the material's orange and blue.
 
 ## The umpire's controls
 
