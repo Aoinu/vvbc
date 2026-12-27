@@ -59,11 +59,13 @@ namespace VVBC.Editor
         private static readonly Vector3 C2Position = new Vector3(-45f, 17.5f, 24f);
         private static readonly Vector3 C2Aim = new Vector3(-6f, 0f, -16f);
         private const float C2Fov = 26f, C2WideFov = 35f, C2FollowMinFov = 8f, C2FollowMaxFov = 35f;
-        // The low cameras stand 2.5 m in front of the camera wells' back point, past the front wall
-        // (top ≈1.2 m, field face 1.92 m) and the roof edge (≈2.05 m), so the wall never enters the
-        // frame (2026-12-17; inside the well at (±17.9, 1.6, 10.7) it did when the shot tilted down).
-        private static readonly Vector3 C3Position = new Vector3(-16.15f, 1.6f, 8.95f);
-        private static readonly Vector3 C4Position = new Vector3(16.15f, 1.6f, 8.95f);
+        // The low cameras stand on the field, 3 m in front of the wall line of the camera wells and the
+        // dugouts, so that no wall hides a player along it (2026-12-27, #106; docs/development/broadcast-camera.md,
+        // Low cameras). They are on the line from home plate to the old place (±16.15, 1.6, 8.95), 14 % nearer:
+        // the same side of the batter is seen, and the plate shots are that much wider.
+        private static readonly Vector3 C3Position = new Vector3(-13.9f, 1.6f, 7.7f);
+        private static readonly Vector3 C4Position = new Vector3(13.9f, 1.6f, 7.7f);
+        private const float PlateMinFov = 7f, PlateMaxFov = 23f, PlateWideFov = 16f, HomeMinFov = 11.5f;
         private static readonly Vector3 C5Position = new Vector3(0f, 17f, 38f);
         private static readonly Vector3 C5Aim = new Vector3(0f, 0f, -35f);
         private static readonly Vector3 C6Position = new Vector3(45f, 17.5f, 24f);
@@ -200,8 +202,8 @@ namespace VVBC.Editor
             shots[5] = Framed(Vcam(shotRoot, "C1W", C1Position, new Vector3(0f, 0.5f, -20f), 10f), follow, 0.6f, 6f, 14f, false);
             shots[6] = CloseUpOf(Vcam(shotRoot, "C3Batter", C3Position, BatterAimRight, 6f), batterGroup);
             shots[7] = CloseUpOf(Vcam(shotRoot, "C3Pitcher", C3Position, PitcherAim, 3.6f), pitcherGroup);
-            shots[8] = Framed(Vcam(shotRoot, "C3Plate", C3Position, PlateAim, 10f), plateGroup, 0.7f, 6f, 20f, false);
-            shots[9] = Aimed(Vcam(shotRoot, "C3PlateWide", C3Position, PlateAim, 14f), platePoint, false);
+            shots[8] = Framed(Vcam(shotRoot, "C3Plate", C3Position, PlateAim, 11.5f), plateGroup, 0.7f, PlateMinFov, PlateMaxFov, false);
+            shots[9] = Aimed(Vcam(shotRoot, "C3PlateWide", C3Position, PlateAim, PlateWideFov), platePoint, false);
             shots[10] = CloseUpOf(Vcam(shotRoot, "C4Pitcher", C4Position, PitcherAim, 3.6f), pitcherGroup);
             shots[11] = CloseUpOf(Vcam(shotRoot, "C4Batter", C4Position, BatterAimLeft, 6f), batterGroup);
             // A batter who walks off stays near the middle of these narrow close-ups.

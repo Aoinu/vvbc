@@ -191,7 +191,7 @@ Deviations from the draft (2026-12-16):
   C3Plate, but **hands over to C2Follow once the ball is 12 m from home** on the ground plane
   (`BuntLeaveDistance`, 2026-12-17): C3 frames home plate within 14°, so a throw to 1B left the
   picture. The hand-over cuts at once and holds for the rest of the play.
-- C3 / C4 lenses moved **out of the camera wells** to (±16.15, 1.6, 8.95) (2026-12-17): inside
+- C3 / C4 lenses moved **out of the camera wells** to (±16.15, 1.6, 8.95) (2026-12-17; since 2026-12-27 at (±13.9, 1.6, 7.7), [Low cameras](#low-cameras)): inside
   the wells (±17.9, 1.6, 10.7) the front wall (top ≈1.2 m, 1.8–1.9 m ahead, roof to ≈2.05 m)
   entered the frame whenever the shot tilted down or panned toward 1B / 3B.
 
@@ -239,11 +239,11 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 | 03 C1W Center wide | same | (0, 0.5, −20) | 10° | ≈140 mm | steals, throws to 2B, plays up the middle |
 | 04 C2 High 1B: infield | (−45, 17.5, 24) | (−6, 0, −16) | 26° | ≈52 mm | batted-ball follow start, diamond with runners |
 | 05 C2 High 1B: follow | same | ball (dynamic) | 16° (dynamic 10–30°) | ≈85 mm | fly / line drive follow (preview aimed at LF) |
-| 06 C3 Low 1B: RHB batter | (−16.15, 1.6, 8.95) | (0.9, 1.3, −0.1) | 5.9° (dynamic) | ≈230 mm | right-handed batter, whole body from the front |
+| 06 C3 Low 1B: RHB batter | (−13.9, 1.6, 7.7) | (0.9, 1.3, −0.1) | 6.9° (dynamic) | ≈200 mm | right-handed batter, whole body from the front |
 | 07 C3 Low 1B: pitcher (LHB) | same | (0, 1.6, −18.7) | 3.6° (dynamic) | ≈380 mm | pitcher when a left-handed batter is up |
-| 08 C3 Low 1B: play at the plate | same | (0, 1.0, −1) | 10° | ≈140 mm | runner coming home, slides, tags |
-| 09 C4 Low 3B: pitcher (RHB) | (16.15, 1.6, 8.95) | (0, 1.6, −18.7) | 3.6° (dynamic) | ≈380 mm | pitcher when a right-handed batter is up |
-| 10 C4 Low 3B: LHB batter | same | (−0.9, 1.3, −0.1) | 5.9° (dynamic) | ≈230 mm | left-handed batter (preview empty: no LHB placed) |
+| 08 C3 Low 1B: play at the plate | same | (0, 1.0, −1) | 11.5° (dynamic 7–23°) | ≈120 mm | runner coming home, slides, tags |
+| 09 C4 Low 3B: pitcher (RHB) | (13.9, 1.6, 7.7) | (0, 1.6, −18.7) | 3.6° (dynamic) | ≈380 mm | pitcher when a right-handed batter is up |
+| 10 C4 Low 3B: LHB batter | same | (−0.9, 1.3, −0.1) | 6.9° (dynamic) | ≈200 mm | left-handed batter (preview empty: no LHB placed) |
 | 11 C5 High home | (0, 17, 38) | (0, 0, −35) | 28° | ≈48 mm | whole diamond, alternative follow, pickoffs |
 | 12 C6 High 3B: fielder | (45, 17.5, 24) | fielder (dynamic) | 6° | ≈230 mm | fielder close-ups, pickoffs to 1B (preview: SS) |
 | 13 C7 LF stand | (62, 14, −112) | LF (dynamic) | 7° | ≈200 mm | LF catches, wall plays, home-run landing |
@@ -256,13 +256,13 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 | 25 C1 Center: batter-runner | same as 01 | batter-runner's chest (dynamic) | 1–6° (dynamic) | — | home run: from the stands shot until he rounds 2B |
 | 26 C5 High home: steal | same as 11 | wide: rotation x 18°, y 184.5°; then the base and its runner (dynamic) | 16°, then 5–11° | ≈85 mm | steal of 2B, pickoffs: catcher, 1B, runner and 2B in one picture, then the play |
 | 27 C2 High 1B: steal | same as 04 | wide: (9, 0.5, −21.5); then 3B and the runner (dynamic) | 17°, then 6.5–12° | ≈80 mm | steal of 3B |
-| 28 C3 Low 1B: run at home | same as 06 | home plate and the runner (dynamic) | 10–20° | ≈100 mm | a run coming in, steal of home |
+| 28 C3 Low 1B: run at home | same as 06 | home plate and the runner (dynamic) | 11.5–23° | ≈90 mm | a run coming in, steal of home |
 | 20 C14 Infield dolly | on a track inside the diamond, 1.6 m high (see *Home run*) | batter-runner's chest | ≈12–14° (dynamic 8–30°) | ≈100 mm | home-run trot, side to front |
 
 Notes from the previews:
 
-- The low cameras stand just in front of the existing camera wells, past their front wall and
-  roof edge (moved out on 2026-12-17: inside the well the wall entered the frame), lens at **1.6 m**.
+- The low cameras stand on the field in front of the existing camera wells, lens at **1.6 m**
+  ([Low cameras](#low-cameras)).
 - C2, C5, C6, C11 and the low cameras look through the backstop net or its supports, which the
   broadcast does not draw since 2026-12-27 (see [Layers and exclusion](#layers-and-exclusion-r8)).
 - C7 / C8 see the fielder from behind with only grass around at 7°; whether they stay as
@@ -272,6 +272,29 @@ Notes from the previews:
 - Batter side swaps C3 and C4 roles (06/09 for a right-handed batter, 07/10 for a left-handed one).
 
 Replay-only cameras (high speed) are out of scope.
+
+### Low cameras
+
+C3 / C4 stand at (∓13.9, 1.6, 7.7), 3 m in front of the wall line of the camera wells and the dugouts
+(2026-12-27, #106). At 0.6 m from it (∓16.15, 1.6, 8.95) they looked along the wall at a player on
+their own side: an out batter going down into the dugout left a picture of nothing but wall.
+
+The place was chosen with a line-of-sight check in Ballpark: every place a player can stand within 60 m of
+home plate, 0.5 m apart (20,018 of them, foul ground, the fences and the front of the dugouts included, the
+dugouts excluded), from each camera to his head (1.55 m) and chest (1.2 m), against every opaque thing the
+broadcast draws. A line that also meets the legs (0.5 m) is counted apart.
+
+| Position | Head or chest hidden by a wall or a net frame | Only the legs hidden |
+|---|---|---|
+| (∓16.15, 1.6, 8.95) | 8 (by the bullpen's net frame) | 173 |
+| (∓13.9, 1.6, 7.7) | **0** | 49 |
+
+At both places some 20 spots right against the backstop have a spectator of the first row between the player and
+the lens. No place is hidden by a wall, so the out batter's close-up needs no other camera.
+
+The new places are on the lines from home plate to the old ones: the batter is seen from the same side.
+The close-ups keep their 2 m of height at any distance; the plate shots are about 15 % wider in angle to
+show the same (C3PlateWide 16°, C3Plate 7–23°, C3Home 11.5–23°).
 
 ## Automatic director
 
@@ -364,7 +387,7 @@ pitcher / batter, dugouts, wide) do not track except the close-ups below.
 | 11 C5 follow | ball (1.0) + focus (0.5) | 10 % / 60 % | 0.3 s / 0.5 s | 0.25 s | same, vFOV 10–40° |
 | 12 / 13 / 14 fielder close-up | fielder (1.0) + ball (1.0) | 15 % / 70 % | 0.4 s / 0.4 s | 0.1 s | group 60 % of height, vFOV 3–12°; ball out of frame for 0.5 s → back to the follow shot |
 | 03 C1W | ball (1.0) + target base (1.0) | 15 % / 70 % | 0.5 s / 0.5 s | 0 | vFOV 6–14° |
-| 08 play at the plate | home plate (1.0) + runner (0.7) + ball (0.7) | 20 % / 80 % | 0.3 s / 0.3 s | 0 | vFOV 6–20° (2026-12-23) |
+| 08 play at the plate | home plate (1.0) + runner (0.7) + ball (0.7) | 20 % / 80 % | 0.3 s / 0.3 s | 0 | vFOV 7–23° (2026-12-27) |
 | runner (C3 / C4) | runner's head | 10 % / 50 % | 0.2 s / 0.6 s | 0.2 s | runner's body 50 % of the frame height |
 | batter / pitcher close-up (02, 06, 07, 09, 10) | the player, 0.33 m below the eyes | 20 % / 80 % (batter: 40 % of the width) | 1.0 s / 1.0 s | 0 | 2 m of height at the player at any distance (*Close-up framing*), vFOV 0.5–15°, zoom damping 1 s |
 
@@ -396,7 +419,7 @@ members every frame while the ball is followed (`_Frame`):
 - **Lead**: a third point leads the ball by 0.25 s of its smoothed velocity, 8 m at most.
 - **Zoom damping 0.8 s** on the frame size (close-ups 1 s). Cinemachine damping is the time to 1 %
   of the difference: 0.8 s has a time constant of about 0.17 s, so the fade does most of the smoothing.
-- **Weak contact** on C3 (widest vFOV 20°) also hands over to C2Follow when the ball is 24° from
+- **Weak contact** on C3 (widest vFOV 23°) also hands over to C2Follow when the ball is 27° from
   home plate as seen from C3, before both stop fitting.
 - **A shot starts on its target**: its virtual camera is disabled and enabled just before it goes on
   air, so that Cinemachine drops the pose it had when it was last on air and does not swing over.
@@ -475,7 +498,7 @@ VRChat Camera Dolly API.
 A follow shot entered from C1 after a batted ball (rule 6) starts **wide** and then zooms in
 until the ball and the nearest fielder fill the frame:
 
-1. **Cut in wide**: the shot's widest vFOV (04 / 05 C2: 35°, 11 C5: 40°, 08 bunt: 14°), aimed at
+1. **Cut in wide**: the shot's widest vFOV (04 / 05 C2: 35°, 11 C5: 40°, 08 bunt: 16°), aimed at
    the midpoint of the ball and its focus, so the whole play area around the ball is on screen.
 2. **Hold** the wide framing for 0.3 s.
 3. **Zoom in** over 1.2 s (ease in-out) to the group framing: the ball and the fielder nearest to

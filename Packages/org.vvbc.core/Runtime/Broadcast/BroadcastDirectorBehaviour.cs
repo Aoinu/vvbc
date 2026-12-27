@@ -247,7 +247,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     // far from home on the ground plane, so a throw to a base stays in the picture.
     public const float BuntLeaveDistance = 12f;
     // ... or this many degrees from it as seen from C3: both no longer fit into its widest zoom.
-    public const float PlateSpreadDegrees = 24f;
+    public const float PlateSpreadDegrees = 27f;
     public const float HomeTouchRadius = 1.5f;
     public const float LeftHomeDistance = 10f;
     public const float FielderHysteresis = 2f;

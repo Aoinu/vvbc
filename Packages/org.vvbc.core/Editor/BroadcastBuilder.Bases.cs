@@ -77,9 +77,19 @@ namespace VVBC.Editor
             {
                 if (shot.name.StartsWith("C3")) shot.transform.position = C3Position;
                 else if (shot.name.StartsWith("C4")) shot.transform.position = C4Position;
+                if (shot.name == "C3PlateWide") shot.m_Lens.FieldOfView = PlateWideFov;
+                else if (shot.name == "C3Plate") SetZoom(shot, PlateMinFov, PlateMaxFov);
+                else if (shot.name == "C3Home") SetZoom(shot, HomeMinFov, PlateMaxFov);
             }
             SetDugouts(director);
             EnsureZoneFrame(logic, director);
+        }
+
+        private static void SetZoom(CinemachineVirtualCamera shot, float min, float max)
+        {
+            var composer = shot.GetCinemachineComponent<CinemachineGroupComposer>();
+            composer.m_MinimumFOV = min;
+            composer.m_MaximumFOV = max;
         }
 
         // The dugout voice zones' boxes (docs/development/dugout-voice.md).
@@ -105,7 +115,7 @@ namespace VVBC.Editor
             shots[BroadcastDirectorBehaviour.ShotStealC5] = Framed(Vcam(shotRoot, "StealC5", C5Position, new Vector3(-3.5f, 0.8f, -34f), 10f), play, 0.45f, 5f, 11f, false);
             shots[BroadcastDirectorBehaviour.ShotStealC2Wide] = Vcam(shotRoot, "StealC2Wide", C2Position, StealC2Aim, StealC2Fov);
             shots[BroadcastDirectorBehaviour.ShotStealC2] = Framed(Vcam(shotRoot, "StealC2", C2Position, new Vector3(17.5f, 0.8f, -20.2f), 10f), play, 0.45f, 6.5f, 12f, false);
-            shots[BroadcastDirectorBehaviour.ShotC3Home] = Framed(Vcam(shotRoot, "C3Home", C3Position, new Vector3(2.6f, 1f, -2.6f), 14f), play, 0.6f, 10f, 20f, false);
+            shots[BroadcastDirectorBehaviour.ShotC3Home] = Framed(Vcam(shotRoot, "C3Home", C3Position, new Vector3(2.6f, 1f, -2.6f), PlateWideFov), play, 0.6f, HomeMinFov, PlateMaxFov, false);
             for (int i = BroadcastDirectorBehaviour.ShotStealC5Wide; i < BroadcastDirectorBehaviour.ShotCount; i++)
                 shots[i].m_StandbyUpdate = CinemachineVirtualCameraBase.StandbyUpdateMode.Never;
             Set(director, "playBase", playBase);

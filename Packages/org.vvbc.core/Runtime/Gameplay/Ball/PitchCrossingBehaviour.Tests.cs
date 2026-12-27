@@ -276,8 +276,9 @@ public partial class PitchCrossingBehaviour
         Assert.IsTrue(reverse < 0f);
     }
 
-    // One pitch flown straight at (x, y) through the front edge, 0.5 m from sample to sample.
-    private bool StrikeAtForTest(float x, float y, float slopeX, float slopeY)
+    // One pitch flown straight at (x, y) through the front edge, 0.5 m from sample to sample:
+    // 1 a strike, 0 a ball, -1 not judged where it meets the front edge.
+    private int StrikeAtForTest(float x, float y, float slopeX, float slopeY)
     {
         _origin = new Vector3(3f, 0.2f, -7f); _forward = new Vector3(0.6f, 0f, 0.8f);
         _right = StrikeZoneGeometry.Right(_forward);
@@ -288,28 +289,28 @@ public partial class PitchCrossingBehaviour
         Vector3 flight = -_forward + _right * slopeX + Vector3.down * slopeY;
         _previousTime = 1f; _previousPosition = at - flight * 0.25f; _previousVelocity = flight * 40f;
         AcceptSample(1.0125f, at + flight * 0.25f, flight * 40f);
-        Assert.IsTrue(hasResult && (resultCrossing - at).magnitude < 0.0005f, "judged where it meets the front edge");
-        return isStrike;
+        if (!hasResult || (resultCrossing - at).magnitude >= 0.0005f) return -1;
+        return isStrike ? 1 : 0;
     }
 
     [TsukimiTest]
     public void TheEdgesAndCornersOfTheFrontEdgeRectangleDecide()
     {
         const float half = 0.2159f, touch = 0.0356f, miss = 0.0376f, d = 0.7071f;
-        Assert.IsTrue(StrikeAtForTest(0f, 0.75f, 0f, 0f));
+        Assert.AreEqual(1, StrikeAtForTest(0f, 0.75f, 0f, 0f));
         for (int side = -1; side <= 1; side += 2)
         {
-            Assert.IsTrue(StrikeAtForTest(side * (half + touch), 0.75f, 0f, 0f), "touches the side");
-            Assert.IsFalse(StrikeAtForTest(side * (half + miss), 0.75f, 0f, 0f), "misses the side");
-            Assert.IsTrue(StrikeAtForTest(side * (half + touch * d), 1f + touch * d, 0f, 0f), "touches the top corner");
-            Assert.IsFalse(StrikeAtForTest(side * (half + miss * d), 1f + miss * d, 0f, 0f), "misses the top corner");
-            Assert.IsTrue(StrikeAtForTest(side * (half + touch * d), 0.5f - touch * d, 0f, 0f), "touches the bottom corner");
-            Assert.IsFalse(StrikeAtForTest(side * (half + miss * d), 0.5f - miss * d, 0f, 0f), "misses the bottom corner");
+            Assert.AreEqual(1, StrikeAtForTest(side * (half + touch), 0.75f, 0f, 0f), "touches the side");
+            Assert.AreEqual(0, StrikeAtForTest(side * (half + miss), 0.75f, 0f, 0f), "misses the side");
+            Assert.AreEqual(1, StrikeAtForTest(side * (half + touch * d), 1f + touch * d, 0f, 0f), "touches the top corner");
+            Assert.AreEqual(0, StrikeAtForTest(side * (half + miss * d), 1f + miss * d, 0f, 0f), "misses the top corner");
+            Assert.AreEqual(1, StrikeAtForTest(side * (half + touch * d), 0.5f - touch * d, 0f, 0f), "touches the bottom corner");
+            Assert.AreEqual(0, StrikeAtForTest(side * (half + miss * d), 0.5f - miss * d, 0f, 0f), "misses the bottom corner");
         }
-        Assert.IsTrue(StrikeAtForTest(0f, 1f + touch, 0f, 0f));
-        Assert.IsFalse(StrikeAtForTest(0f, 1f + miss, 0f, 0f));
-        Assert.IsTrue(StrikeAtForTest(0f, 0.5f - touch, 0f, 0f));
-        Assert.IsFalse(StrikeAtForTest(0f, 0.5f - miss, 0f, 0f));
+        Assert.AreEqual(1, StrikeAtForTest(0f, 1f + touch, 0f, 0f));
+        Assert.AreEqual(0, StrikeAtForTest(0f, 1f + miss, 0f, 0f));
+        Assert.AreEqual(1, StrikeAtForTest(0f, 0.5f - touch, 0f, 0f));
+        Assert.AreEqual(0, StrikeAtForTest(0f, 0.5f - miss, 0f, 0f));
     }
 
     // Where the ball goes after the front edge no longer matters.
@@ -317,10 +318,10 @@ public partial class PitchCrossingBehaviour
     public void OnlyTheFrontEdgeDecidesNotTheRestOfThePlate()
     {
         const float half = 0.2159f, miss = 0.0376f;
-        Assert.IsFalse(StrikeAtForTest(0f, 1f + miss, 0f, 0.2f), "over the front edge, in the zone at the middle");
-        Assert.IsTrue(StrikeAtForTest(0f, 0.5f, 0f, 0.3f), "in the zone at the front edge, under it at the middle");
-        Assert.IsFalse(StrikeAtForTest(-half - miss, 0.75f, 0.1f, 0f), "outside at the front edge, over the plate behind it");
-        Assert.IsTrue(StrikeAtForTest(half, 0.75f, 0.2f, 0f), "over the front edge, outside behind it");
+        Assert.AreEqual(0, StrikeAtForTest(0f, 1f + miss, 0f, 0.2f), "over the front edge, in the zone at the middle");
+        Assert.AreEqual(1, StrikeAtForTest(0f, 0.5f, 0f, 0.3f), "in the zone at the front edge, under it at the middle");
+        Assert.AreEqual(0, StrikeAtForTest(-half - miss, 0.75f, 0.1f, 0f), "outside at the front edge, over the plate behind it");
+        Assert.AreEqual(1, StrikeAtForTest(half, 0.75f, 0.2f, 0f), "over the front edge, outside behind it");
     }
 
     [TsukimiTest]
