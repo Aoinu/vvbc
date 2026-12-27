@@ -44,6 +44,13 @@ public partial class AiDirectorBehaviour
     private bool _reacting;
     private double _reactUntil;
     private int _chaseRole = -1;
+    // A fly left to a player: their role (-1: none) in this decision, and the flight it was. An AI
+    // that goes for a fly (_takenSerial: its flight) keeps it until it lands.
+    private int _yieldRole = -1;
+    private int _yieldSerial = -1;
+    private int _takenSerial = -1;
+    // The sample PlayerMeetsBy found.
+    private int _meetIndex;
     // Where the ball is played: where it is, or where the chase meets it (a batted ball is
     // still at the plate when the covers are first decided).
     private Vector3 _playAt;
@@ -261,6 +268,7 @@ public partial class AiDirectorBehaviour
         _tickWant = -1f;
         double now = Networking.GetServerTimeInSeconds();
         DecideAt(now);
+        if (_chaseNote.Length > 0) WriteChaseNote();
         if (_tickWant >= 0f) QueueTick(_tickWant);
         if (_contactDueKnown && AiPlanRules.Delta(_contactDue, now) >= 0.0) _TellContact();
     }
@@ -412,6 +420,7 @@ public partial class AiDirectorBehaviour
         // to it. Once it is on the ground the receiver goes after it like any ball.
         bool throwInAir = thrown && !_ballGrounded;
         _playAt = _ballPosition;
+        _yieldRole = -1;
         if (throwInAir)
         {
             _chaseRole = -1;
@@ -454,7 +463,8 @@ public partial class AiDirectorBehaviour
             if (played && busy >= 0) PlanRelay(busy, _playAt);
         }
         if (holderRole >= 0) PlanHolder(holderRole, now);
-        if (!waiting && played && busy >= 0) PlanBackups(busy, _playAt, holderRole >= 0, now);
+        // Behind a fly left to a player too: they may miss it.
+        if (!waiting && played && (busy >= 0 || _yieldRole >= 0)) PlanBackups(busy, _playAt, holderRole >= 0, now);
         ArmTags(holderRole >= 0 && viewActive);
         // The Ball's catch gate: every AI fielder for a ball in play (not the one who just
         // threw it), the catcher's plane for a pitch.
@@ -868,38 +878,85 @@ public partial class AiDirectorBehaviour
             }
         }
         _playAt = path[bestIndex];
+        // A fly met before it lands: the fielder waits where it has come down to the shoulder, as
+        // far on as it gets in time (at the top of its reach the ball may pass over it).
+        bool inAir = _ballState == AiGameSourceBehaviour.BallBatted && !_ballGrounded;
+        bool fly = bestRole >= 0 && inAir && AiPlanRules.MetInAir(path, bestIndex, _pathGround, top);
+        if (fly)
+        {
+            float low = _pathGround + catchShoulder;
+            int drop = AiPlanRules.DropIndex(path, bestIndex, n, low, top);
+            if (drop > bestIndex)
+            {
+                bool outfielder = bestRole >= AiPlanRules.RoleLF;
+                Vector3 feet = RoleFeet(bestRole, bestRole == AiPlanRules.RoleC ? catcherReacted : outfielder ? outfieldReacted : reacted);
+                int shift = bestRole == AiPlanRules.RoleC ? catcherShift : outfielder ? outfieldShift : 0;
+                while (drop > bestIndex)
+                {
+                    float covered = drop >= shift ? _runTable[drop - shift] : reach;
+                    if (Flat(path[drop], feet) <= covered) break;
+                    drop--;
+                }
+            }
+            bestIndex = drop;
+            _playAt = AiPlanRules.PointAtHeight(path, drop, low);
+        }
         // A player of the defense who gets there no later takes it, unless the ball has lain
-        // still for a while (nobody is coming).
-        if (bestRole >= 0 && !(_looseSlow && AiPlanRules.Delta(_looseSlowSince, now) > 3.0) && PlayerMeetsBy(path, bestIndex, top)) bestRole = -1;
+        // still for a while (nobody is coming). A fly an AI can catch is left only to a player who
+        // has yieldSeconds to spare or is under it already, and then until they would be too late.
+        bool yielded = inAir && _yieldSerial == _ballSerial;
+        if (bestRole >= 0 && !(fly && _takenSerial == _ballSerial) && !(_looseSlow && AiPlanRules.Delta(_looseSlowSince, now) > 3.0))
+        {
+            int spare = fly && !yielded ? Mathf.CeilToInt(yieldSeconds / AiGameSourceBehaviour.PathStep - 0.001f) : 0;
+            int player = PlayerMeetsBy(path, fly ? bestIndex & 1 : 0, bestIndex, top, spare);
+            if (player >= 0)
+            {
+                bestRole = -1;
+                if (inAir && (fly || AiPlanRules.MetInAir(path, _meetIndex, _pathGround, top)))
+                {
+                    _yieldRole = player;
+                    _yieldSerial = _ballSerial;
+                    if (!fly) _playAt = path[_meetIndex];
+                    WantTick(yieldCheckSeconds);
+                }
+            }
+        }
+        if (fly && bestRole >= 0) _takenSerial = _ballSerial;
+        if (_ballState == AiGameSourceBehaviour.BallBatted) NoteChase(bestRole, bestIndex * AiGameSourceBehaviour.PathStep, react, yielded && _yieldRole < 0);
+        if (yielded && _yieldRole < 0) _yieldSerial = -1;
         _chaseRole = bestRole;
         if (bestRole >= 0)
         {
             _wantKind[bestRole] = AiPlanRules.KindField;
-            _wantTo[bestRole] = path[bestIndex];
+            _wantTo[bestRole] = _playAt;
             _wantDelay[bestRole] = bestRole == AiPlanRules.RoleC ? catcherReact : bestRole >= AiPlanRules.RoleLF ? outfieldReact : react;
         }
-        // A fly is known until it lands; a ball on the ground is planned again as it goes.
+        // A fly an AI goes for is known until it lands; a ball on the ground is planned again as it goes.
         if (_ballGrounded || bestIndex >= n - 2) WantTick(replanSeconds);
     }
 
-    // Whether a player of the defense reaches the path by `index`, by the same running model.
-    private bool PlayerMeetsBy(Vector3[] path, int index, float top)
+    // The role of a player of the defense who reaches the path between the samples `first` and
+    // `index`, by the same running model, `spare` samples before the ball (one within reach of the
+    // path without running always does); -1: none. The sample goes to _meetIndex.
+    private int PlayerMeetsBy(Vector3[] path, int first, int index, float top, int spare)
     {
         for (int role = 0; role <= LastRole; role++)
         {
             if (!_fielderHere[role]) continue;
             Vector3 feet = _fielderAt[role];
-            for (int i = 0; i <= index; i += 2)
+            for (int i = first; i <= index; i += 2)
             {
                 Vector3 p = path[i];
                 if (p.y > top) continue;
                 float x = p.x - feet.x;
                 float z = p.z - feet.z;
-                float covered = _runTable[i];
-                if (x * x + z * z <= covered * covered) return true;
+                float covered = _runTable[i >= spare ? i - spare : 0];
+                if (x * x + z * z > covered * covered) continue;
+                _meetIndex = i;
+                return role;
             }
         }
-        return false;
+        return -1;
     }
 
     // ---- Bases ----
@@ -1043,7 +1100,7 @@ public partial class AiDirectorBehaviour
         return best;
     }
 
-    // Behind a ball played in the outfield, and behind the base an AI holder throws to. After
+    // Behind a ball played in the outfield (one left to a player: beyond the infield), and behind the base an AI holder throws to. After
     // the covers and the holder's choice: only fielders with nothing else to do go.
     private void PlanBackups(int busy, Vector3 ball, bool holds, double now)
     {
@@ -1051,7 +1108,7 @@ public partial class AiDirectorBehaviour
         if (!(behind > 0f)) return;
         Vector3 home = BasePoint(AiPlanRules.BaseHome);
         float depth = Flat(ball, home);
-        if (depth > backupFrom)
+        if (depth > backupFrom || (_yieldRole >= 0 && Flat(ball, StationPoint(AiPlanRules.RoleP)) > infieldRadius))
         {
             int role = NearestFree(ball, AiPlanRules.RoleLF, AiPlanRules.RoleRF, busy, now);
             if (role >= 0)
