@@ -114,8 +114,8 @@ the movie on the centre screen. The motion is worked out in the shader; nothing 
 | Final | the winner's colours |
 | Draw | Home's colours |
 
-- The bands belong to a movie on the centre screen. One that starts on the lower screen alone, hits and walks leave
-  them as they are.
+- The bands follow the movie that starts. While one plays on the centre screen, a run or a strikeout on the lower
+  screen leaves them alone, also after the centre's has ended. Hits and walks never change them.
 - Behind home plate the picture stands still, and only what stops the game is shown (home run, final, draw): the
   pitcher and the center camera look at that board.
 - `_UdonStadiumEvent.w` above 0 holds the event still at w - 1 seconds, for the Editor's stills.

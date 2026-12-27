@@ -52,6 +52,9 @@ moves, grows, is shown, and inside which wipes. The row of a flat shape is in `T
 alpha byte of its colour, so rows 1-255 are texts and shapes start at row 256. Column 10, w gives an element a
 [team's colour](team-colors.md#what-changes-colour) in place of its own.
 
+The [LED bands](team-colors.md#led-bands) take their event from the movie that starts (`TakeBands`), in a second global
+vector.
+
 The only repeated events are the runs that count up at the end of a game: eight a second for one second.
 
 The flat pass also writes depth, so the boards' own texts behind a movie are covered (movies are drawn at queue
