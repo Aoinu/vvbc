@@ -82,6 +82,11 @@ public partial class AiDirectorBehaviour
         _releasedNow = false;
         ClearAttempts();
         attemptRange = 3f;
+        _yieldRole = -1;
+        _yieldSerial = -1;
+        _takenSerial = -1;
+        _notedSerial = -1;
+        _chaseNote = "";
     }
 
     // A ground ball from home toward `degrees` (0 = second base, negative = the third base
@@ -2204,7 +2209,7 @@ public partial class AiDirectorBehaviour
         Assert.AreEqual(0, WaitsOnTheRunForTest(AiPlanRules.RoleC, catcherReactionSeconds), "the run goes on for the reaction time, then it goes for the ball");
     }
 
-    [TsukimiTest]
+    [TsukimiTest(maxSteps: 2000000)]
     public void AnOutfielderStartsLaterThanAnInfielderAndMeetsTheBallWhereItCanBeByThen()
     {
         Mimic.Join();
@@ -2302,5 +2307,177 @@ public partial class AiDirectorBehaviour
         _ballSerial++;
         DecideAt(213.0);
         Assert.IsTrue(Flat(RowFeet(lf, 213.0), feet) < 0.001f, "a player pitches: nobody jumps");
+    }
+
+    // ---- Flies (issue #113) ----
+
+    // When FlyForTest's ball has come down to `low`, by the same parabola.
+    private float FallTimeForTest(float seconds, float height, float low)
+    {
+        return seconds * 0.5f * (1f + Mathf.Sqrt(1f - (low - 0.04f) / height));
+    }
+
+    // A player who gets within reach of `point` `spare` seconds before `due`, coming from the left.
+    private void PlayerWithTimeToSpareForTest(int role, int id, Vector3 point, float due, float spare)
+    {
+        float metres = catchRadius * 0.6f + AiPlanRules.RunDistance(due - reactionSeconds - spare, maximumSpeed, acceleration, initialSpeed);
+        PlayerFielderForTest(role, id, new Vector3(point.x - metres, 0f, point.z));
+    }
+
+    [TsukimiTest(maxSteps: 20000000)]
+    public void AFlyIsWaitedForWhereItHasComeDownToTheShoulder()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Vector3 landing = new Vector3(4f, 0f, 90f);
+        FlyForTest(landing, 5f, 30f);
+        DecideAt(100.0);
+        Assert.AreEqual(AiPlanRules.RoleCF, GetChaseRole());
+        Vector3 to = RowToForTest(AiPlanRules.RoleCF);
+        Vector3 expected = landing * (FallTimeForTest(5f, 30f, 1.5f) / 5f);
+        Assert.IsTrue(Flat(to, expected) < 0.05f, "where it is at the shoulder, not at the top of the reach");
+        // A fielder who is only just in time goes as far as it gets, and no fly is given up for it.
+        Vector3 feet = _stationPoints[AiPlanRules.RoleCF];
+        int caught = 0;
+        for (float x = 14f; x < 32f; x += 0.5f)
+        {
+            ResetForTest();
+            for (int role = FirstRole; role <= LastRole; role++) if (role != AiPlanRules.RoleCF) viewFielders[role] = 0;
+            landing = new Vector3(x, 0f, 97.5f);
+            FlyForTest(landing, 5f, 30f);
+            float early = 0f;
+            for (int i = 90; i <= 100 && early == 0f; i += 2)
+                if (_path[i].y <= 2.5f && Flat(_path[i], feet) <= 0.6f + AiPlanRules.RunDistance((i - 13) * 0.05f, maximumSpeed, acceleration, initialSpeed) - 0.01f && _path[i].y > 0.05f) early = i * 0.05f;
+            DecideAt(200.0 + x * 10f);
+            if (early == 0f) continue;
+            caught++;
+            Assert.IsTrue(_playAt.y > 0.05f && _playAt.y <= 2.5f, "met in the air");
+            float due = _playAt.x / x * 5f;
+            Assert.IsTrue(due >= early - 0.001f, "never before the first sample it can meet");
+            Assert.IsTrue(Flat(_playAt, feet) <= 0.6f + AiPlanRules.RunDistance(due - 0.6f, maximumSpeed, acceleration, initialSpeed) + 0.01f, "in time");
+        }
+        Assert.IsTrue(caught > 10);
+    }
+
+    [TsukimiTest]
+    public void ABallThatDropsSlowlyIsMetWhereItComesIntoReach()
+    {
+        Vector3[] path = new Vector3[8];
+        for (int i = 0; i < 8; i++) path[i] = new Vector3(0f, 3f - 0.2f * i, i);
+        Assert.AreEqual(3, AiPlanRules.DropIndex(path, 3, 8, 1.5f, 2.5f), "a liner: 4 m/s down");
+        for (int i = 0; i < 8; i++) path[i] = new Vector3(0f, Mathf.Max(0.04f, 3f - 0.4f * i), i);
+        Assert.AreEqual(4, AiPlanRules.DropIndex(path, 2, 8, 1.5f, 2.5f), "a fly: 8 m/s down");
+        Assert.AreEqual(2, AiPlanRules.DropIndex(path, 2, 4, 1.5f, 2.5f), "the path ends first");
+        Assert.IsTrue(Mathf.Abs(AiPlanRules.PointAtHeight(path, 4, 1.5f).z - 3.75f) < 0.001f);
+        Assert.AreEqual(5, AiPlanRules.DropIndex(path, 5, 8, 1.5f, 2.5f), "low already");
+        for (int i = 0; i < 8; i++) path[i] = new Vector3(0f, 1.6f + 0.2f * i, i);
+        Assert.AreEqual(1, AiPlanRules.DropIndex(path, 1, 8, 1.5f, 2.5f), "on its way up");
+        Assert.IsTrue(AiPlanRules.MetInAir(path, 7, 0f, 2.5f));
+        path[3] = new Vector3(0f, 0.0366f, 3f);
+        Assert.IsTrue(AiPlanRules.MetInAir(path, 2, 0f, 2.5f) && !AiPlanRules.MetInAir(path, 5, 0f, 2.5f));
+        // A high fly drops through the catch range between two looked-at samples.
+        for (int i = 0; i < 8; i++) path[i] = new Vector3(0f, i < 5 ? 6.6f - 1.3f * i : 0.04f, i);
+        Assert.AreEqual(4, AiPlanRules.DropIndex(path, 4, 8, 1.5f, 2.5f));
+        for (int i = 0; i < 8; i++) path[i] = new Vector3(0f, i < 5 ? 8f - 1.3f * i : 0.04f, i);
+        Assert.IsTrue(AiPlanRules.MetInAir(path, 6, 0f, 2.5f), "it lands at 5, met at 6");
+        Assert.AreEqual(5, AiPlanRules.DropIndex(path, 6, 8, 1.5f, 2.5f));
+        Assert.IsTrue(AiPlanRules.PointAtHeight(path, 5, 1.5f).z < 5f);
+    }
+
+    [TsukimiTest(maxSteps: 10000000)]
+    public void AFlyIsLeftOnlyToAPlayerWithTimeToSpareAndAnAiGoesBehindThem()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Vector3 landing = new Vector3(4f, 0f, 80f);
+        float due = FallTimeForTest(5f, 30f, 1.5f);
+        Vector3 at = landing * (due / 5f);
+        PlayerWithTimeToSpareForTest(AiPlanRules.RoleLF, 25, at, due, 0.55f);
+        FlyForTest(landing, 5f, 30f);
+        DecideAt(100.0);
+        Assert.AreEqual(AiPlanRules.RoleCF, GetChaseRole(), "0.55 s to spare is too little");
+        Assert.AreEqual(AiPlanRules.KindField, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleCF)));
+        // The player turns out faster: the AI on its way keeps the fly.
+        _fielderAt[AiPlanRules.RoleLF] = at;
+        AdvancePathForTest(1f);
+        DecideAt(101.0);
+        Assert.AreEqual(AiPlanRules.RoleCF, GetChaseRole());
+        ResetForTest();
+        PlayerWithTimeToSpareForTest(AiPlanRules.RoleLF, 25, at, due, 0.85f);
+        FlyForTest(landing, 5f, 30f);
+        DecideAt(200.0);
+        Assert.AreEqual(-1, GetChaseRole(), "0.85 s is enough");
+        Assert.AreEqual(AiPlanRules.KindBackup, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleCF)), "behind them");
+        Vector3 back = RowToForTest(AiPlanRules.RoleCF);
+        Assert.IsTrue(Mathf.Abs(Flat(back, at) - backupDistance) < 0.1f && back.z > at.z + 5f);
+        // A short fly beyond the infield too, though it is within backupFrom of home.
+        ResetForTest();
+        landing = new Vector3(20f, 0f, 45f);
+        PlayerFielderForTest(AiPlanRules.Role2B, 25, landing);
+        FlyForTest(landing, 5f, 30f);
+        DecideAt(300.0);
+        Assert.AreEqual(-1, GetChaseRole());
+        Assert.AreEqual(AiPlanRules.KindBackup, AiPlanRules.RowKind(RowOfRoleForTest(AiPlanRules.RoleRF)));
+        // Not behind one over the infield.
+        ResetForTest();
+        PlayerFielderForTest(AiPlanRules.Role1B, 25, _stationPoints[AiPlanRules.Role1B]);
+        FlyForTest(_stationPoints[AiPlanRules.Role1B], 4f, 20f);
+        DecideAt(400.0);
+        Assert.AreEqual(-1, GetChaseRole());
+        Assert.AreEqual(-1, RoleOfKindForTest(AiPlanRules.KindBackup));
+        // A liner straight at a player is theirs, however little time is left.
+        ResetForTest();
+        PlayerFielderForTest(AiPlanRules.RoleSS, 25, _stationPoints[AiPlanRules.RoleSS]);
+        LinerForTest(_stationPoints[AiPlanRules.RoleSS], 45f, 1.4f, 70f);
+        DecideAt(500.0);
+        Assert.AreEqual(-1, GetChaseRole());
+    }
+
+    [TsukimiTest(maxSteps: 10000000)]
+    public void AnAiTakesAFlyOverFromAPlayerWhoDoesNotGoForIt()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Vector3 landing = new Vector3(4f, 0f, 80f);
+        float due = FallTimeForTest(6f, 40f, 1.5f);
+        Vector3 at = landing * (due / 6f);
+        PlayerWithTimeToSpareForTest(AiPlanRules.RoleLF, 25, at, due, 1.5f);
+        FlyForTest(landing, 6f, 40f);
+        DecideAt(100.0);
+        Assert.AreEqual(-1, GetChaseRole());
+        Assert.IsTrue(_tickWant > 0f && _tickWant <= yieldCheckSeconds, "checked again in the air");
+        Assert.IsTrue(_chaseNote.Contains("\"yieldTo\":25") && _chaseNote.Contains("\"why\":\"hit\""), _chaseNote);
+        _chaseNote = "";
+        float seconds = 0f;
+        while (GetChaseRole() < 0 && seconds < 5.5f)
+        {
+            seconds += 0.5f;
+            AdvancePathForTest(0.5f);
+            DecideAt(100.0 + seconds);
+            if (GetChaseRole() < 0) Assert.AreEqual("", _chaseNote, "one line a ball");
+        }
+        Assert.AreEqual(AiPlanRules.RoleCF, GetChaseRole(), "the player never moved");
+        Assert.IsTrue(seconds >= 1.5f && seconds <= 2.5f, "once they would be too late");
+        Assert.IsTrue(_chaseNote.Contains("\"why\":\"takeover\""), _chaseNote);
+        Assert.IsTrue(Flat(RowFeet(AiPlanRules.RoleCF - FirstRole, 100.0 + due), at) <= catchRadius, "and it is there in time");
+        _chaseNote = "";
+        _fielderAt[AiPlanRules.RoleLF] = at;
+        AdvancePathForTest(0.5f);
+        DecideAt(100.5 + seconds);
+        Assert.AreEqual(AiPlanRules.RoleCF, GetChaseRole(), "not given back");
+        Assert.AreEqual("", _chaseNote, "noted once");
+        // A player who runs for it keeps it to the end.
+        ResetForTest();
+        PlayerWithTimeToSpareForTest(AiPlanRules.RoleLF, 25, at, due, 0.8f);
+        Vector3 from = _fielderAt[AiPlanRules.RoleLF];
+        FlyForTest(landing, 6f, 40f);
+        for (float t = 0f; t < due; t += 0.5f)
+        {
+            float run = AiPlanRules.RunDistance(t - reactionSeconds, maximumSpeed, acceleration, initialSpeed);
+            _fielderAt[AiPlanRules.RoleLF] = Vector3.MoveTowards(from, at, run);
+            DecideAt(200.0 + t);
+            Assert.AreEqual(-1, GetChaseRole(), "theirs");
+            AdvancePathForTest(0.5f);
+        }
     }
 }
