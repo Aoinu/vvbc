@@ -1,5 +1,6 @@
 using Tsukimi;
 using UnityEngine;
+using VRC.SDKBase;
 
 // The low-profile director: C1 for pitches; after contact C1 until 1.5 s or the first bounce, then
 // the class's follow shot cut in wide and zoomed; play over, new batter, half-inning break, game
