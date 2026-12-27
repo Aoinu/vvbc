@@ -3653,7 +3653,7 @@ MonoBehaviour:
   m_Targets:
   - target: {fileID: 1479645333}
     weight: 1
-    radius: 0.8
+    radius: 1
 --- !u!1001 &107207015
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8268,7 +8268,7 @@ MonoBehaviour:
   m_StreamingVersion: 20170927
   m_Priority: 0
   m_StandbyUpdate: 0
-  m_LookAt: {fileID: 151901344}
+  m_LookAt: {fileID: 1430339041}
   m_Follow: {fileID: 0}
   m_Lens:
     FieldOfView: 0.9
@@ -11134,7 +11134,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 1430339041}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 3
+    FieldOfView: 6
     OrthographicSize: 10
     NearClipPlane: 0.5
     FarClipPlane: 2000
@@ -14217,7 +14217,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 105536024}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 2.4
+    FieldOfView: 3.6
     OrthographicSize: 10
     NearClipPlane: 0.5
     FarClipPlane: 2000
@@ -29281,7 +29281,7 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
-  m_GroupFramingSize: 0.9
+  m_GroupFramingSize: 1
   m_FramingMode: 2
   m_FrameDamping: 1
   m_AdjustmentMode: 0
@@ -29289,8 +29289,8 @@ MonoBehaviour:
   m_MaxDollyOut: 5000
   m_MinimumDistance: 1
   m_MaximumDistance: 5000
-  m_MinimumFOV: 1.5
-  m_MaximumFOV: 6
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
   m_MinimumOrthoSize: 1
   m_MaximumOrthoSize: 5000
 --- !u!114 &600547305
@@ -79835,7 +79835,7 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
-  m_GroupFramingSize: 0.9
+  m_GroupFramingSize: 1
   m_FramingMode: 2
   m_FrameDamping: 1
   m_AdjustmentMode: 0
@@ -79843,8 +79843,8 @@ MonoBehaviour:
   m_MaxDollyOut: 5000
   m_MinimumDistance: 1
   m_MaximumDistance: 5000
-  m_MinimumFOV: 1.5
-  m_MaximumFOV: 6
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
   m_MinimumOrthoSize: 1
   m_MaximumOrthoSize: 5000
 --- !u!114 &686412317
@@ -110866,7 +110866,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 105536024}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 2.4
+    FieldOfView: 3.6
     OrthographicSize: 10
     NearClipPlane: 0.5
     FarClipPlane: 2000
@@ -110994,7 +110994,7 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
-  m_GroupFramingSize: 0.9
+  m_GroupFramingSize: 1
   m_FramingMode: 2
   m_FrameDamping: 1
   m_AdjustmentMode: 0
@@ -111002,8 +111002,8 @@ MonoBehaviour:
   m_MaxDollyOut: 5000
   m_MinimumDistance: 1
   m_MaximumDistance: 5000
-  m_MinimumFOV: 1.5
-  m_MaximumFOV: 6
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
   m_MinimumOrthoSize: 1
   m_MaximumOrthoSize: 5000
 --- !u!114 &1045604215
@@ -111375,7 +111375,7 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
-  m_GroupFramingSize: 0.9
+  m_GroupFramingSize: 1
   m_FramingMode: 2
   m_FrameDamping: 1
   m_AdjustmentMode: 0
@@ -111383,8 +111383,8 @@ MonoBehaviour:
   m_MaxDollyOut: 5000
   m_MinimumDistance: 1
   m_MaximumDistance: 5000
-  m_MinimumFOV: 1.5
-  m_MaximumFOV: 6
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
   m_MinimumOrthoSize: 1
   m_MaximumOrthoSize: 5000
 --- !u!114 &1055998669
@@ -147527,7 +147527,7 @@ MonoBehaviour:
   m_Targets:
   - target: {fileID: 151901344}
     weight: 1
-    radius: 0.45
+    radius: 1
 --- !u!1 &1431833515
 GameObject:
   m_ObjectHideFlags: 0
@@ -154478,7 +154478,7 @@ MonoBehaviour:
   m_LookAt: {fileID: 1430339041}
   m_Follow: {fileID: 0}
   m_Lens:
-    FieldOfView: 3
+    FieldOfView: 6
     OrthographicSize: 10
     NearClipPlane: 0.5
     FarClipPlane: 2000
@@ -167600,7 +167600,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1851247155}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4044717213e31446939f7bd49c896ea, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f7633c93f0364a418841eeb8b058634, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_TrackedObjectOffset: {x: 0, y: 0, z: 0}
@@ -167618,6 +167618,18 @@ MonoBehaviour:
   m_BiasX: 0
   m_BiasY: 0
   m_CenterOnActivate: 1
+  m_GroupFramingSize: 1
+  m_FramingMode: 2
+  m_FrameDamping: 1
+  m_AdjustmentMode: 0
+  m_MaxDollyIn: 5000
+  m_MaxDollyOut: 5000
+  m_MinimumDistance: 1
+  m_MaximumDistance: 5000
+  m_MinimumFOV: 0.5
+  m_MaximumFOV: 15
+  m_MinimumOrthoSize: 1
+  m_MaximumOrthoSize: 5000
 --- !u!114 &1851247158
 MonoBehaviour:
   m_ObjectHideFlags: 3

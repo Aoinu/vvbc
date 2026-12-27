@@ -297,6 +297,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     private bool _batterReady;
     // People.
     private int _outBatter;
+    private float _outHeight;
     private float _outStart;
     private Vector3 _outPosition;
     private Vector3 _found;
@@ -565,7 +566,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             // A teleport is left to the tick, which ends the close-up.
             if (batterTarget != null && FindPlayer(_outBatter)
                 && (_found - _outPosition).sqrMagnitude <= OutTeleportDistance * OutTeleportDistance)
-                batterTarget.position = _found + new Vector3(0f, ChestHeight, 0f);
+                batterTarget.position = _found + new Vector3(0f, _outHeight, 0f);
             return;
         }
         if (onAir == ShotC1Runner || onAir == ShotC14)
@@ -878,8 +879,9 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         _outBatter = batter;
         _outStart = now;
         _outPosition = position;
+        _outHeight = CloseUpHeightOf(batter);
         bool fromThird = BroadcastRules.AtPlate(position, homePlate, LeftHomeDistance) ? _batterLeft : position.x > 0f;
-        if (batterTarget != null) batterTarget.position = position + new Vector3(0f, ChestHeight, 0f);
+        if (batterTarget != null) batterTarget.position = position + new Vector3(0f, _outHeight, 0f);
         Choose(fromThird ? ShotC4Batter : ShotC3Batter, now, forced);
         Present(GraphicsBug);
         Schedule(ActNext, OutMaxSeconds, now);
@@ -1081,7 +1083,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             {
                 _pitcherKey = BroadcastRules.PickNearest(_positions, _keys, count, pitchingPlate, _pitcherKey, FielderHysteresis);
                 Vector3 at = KeyPosition(_pitcherKey, count, pitchingPlate);
-                if (pitcherTarget != null) pitcherTarget.position = at + new Vector3(0f, ChestHeight, 0f);
+                if (pitcherTarget != null) pitcherTarget.position = at + new Vector3(0f, CloseUpHeightOf(_pitcherKey), 0f);
             }
         }
         // The batter who is out is followed every frame (_Frame).
@@ -1182,7 +1184,15 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         return fallback;
     }
 
-    // The batter's chest for the close-ups; his side of the plate decides the low cameras' roles.
+    // The aim height of a close-up of a player; an AI actor or nobody (id <= 0) has the default.
+    private float CloseUpHeightOf(int id)
+    {
+        if (id <= 0) return ChestHeight;
+        VRCPlayerApi player = VRCPlayerApi.GetPlayerById(id);
+        return Utilities.IsValid(player) ? BroadcastRules.CloseUpHeight(player.GetAvatarEyeHeightAsMeters(), ChestHeight) : ChestHeight;
+    }
+
+    // The batter for the close-ups; his side of the plate decides the low cameras' roles.
     private bool UpdateBatter()
     {
         int id = source != null ? source.batterId : 0;
@@ -1191,7 +1201,8 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (!Utilities.IsValid(player)) return false;
         Vector3 at = player.GetPosition();
         _batterLeft = BroadcastRules.BatsLeft(at);
-        if (batterTarget != null) batterTarget.position = at + new Vector3(0f, ChestHeight, 0f);
+        if (batterTarget != null)
+            batterTarget.position = at + new Vector3(0f, BroadcastRules.CloseUpHeight(player.GetAvatarEyeHeightAsMeters(), ChestHeight), 0f);
         return true;
     }
 

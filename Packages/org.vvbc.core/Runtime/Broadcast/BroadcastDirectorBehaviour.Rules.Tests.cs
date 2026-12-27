@@ -221,6 +221,18 @@ public partial class BroadcastDirectorBehaviour
         Assert.IsFalse(BroadcastRules.FillsScreen(false, false, new Vector3(0.6f, -0.06f, 0f)));
     }
 
+    // Issue #99: a fixed height cut off the head of tall avatars.
+    [TsukimiTest]
+    public void ACloseUpHoldsAnAvatarsHeadAtAnyEyeHeight()
+    {
+        for (float eyes = 0.4f; eyes < 3f; eyes += 0.4f)
+        {
+            float top = BroadcastRules.CloseUpHeight(eyes, 1.3f) + BroadcastRules.CloseUpFrame * 0.5f;
+            Assert.IsTrue(Mathf.Abs(top - eyes - BroadcastRules.CloseUpFrame / 3f) < 0.01f, "the eyes on the upper third: " + eyes);
+        }
+        Assert.AreEqual(1.3f, BroadcastRules.CloseUpHeight(0f, 1.3f), "no eye height known");
+    }
+
     // The volume stands 0.3 m above the floor and is 1.6 m high (BroadcastBuilder.VolumeSize).
     [TsukimiTest]
     public void ThePointAboveTheFeetIsInsideTheRaisedVolume()
