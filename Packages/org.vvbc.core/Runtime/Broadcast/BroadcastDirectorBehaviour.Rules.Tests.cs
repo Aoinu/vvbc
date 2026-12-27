@@ -83,17 +83,29 @@ public partial class BroadcastDirectorBehaviour
     [TsukimiTest]
     public void GraphicsTextsAreShortEnglishLabelsWithNamesAsGiven()
     {
-        Assert.AreEqual("TIG", BroadcastRules.Abbreviation(" Tigers ", "AWY"));
-        Assert.AreEqual("AWY", BroadcastRules.Abbreviation("  ", "AWY"));
-        Assert.AreEqual("AB", BroadcastRules.Abbreviation("ab", "AWY"));
-        Assert.AreEqual("TOP 3", BroadcastRules.InningText(3, BroadcastRules.HalfTop));
-        Assert.AreEqual("BOT 3", BroadcastRules.InningText(3, 1));
-        Assert.AreEqual("PLAY BALL", BroadcastRules.FullTitle(BroadcastRules.MatchInProgress, 1, BroadcastRules.HalfTop));
-        Assert.AreEqual("END OF TOP 3", BroadcastRules.FullTitle(BroadcastRules.MatchInProgress, 3, 1));
-        Assert.AreEqual("END OF BOT 3", BroadcastRules.FullTitle(BroadcastRules.MatchInProgress, 4, BroadcastRules.HalfTop));
-        Assert.AreEqual("FINAL", BroadcastRules.FullTitle(BroadcastRules.MatchEnded, 9, 1));
-        Assert.AreEqual("3  SS   名前", BroadcastRules.CaptionText(3, "SS", "名前"));
-        Assert.AreEqual("Name", BroadcastRules.CaptionText(0, "", "Name"));
+        Assert.AreEqual("TOP 3RD", BroadcastRules.InningText(3, BroadcastRules.HalfTop));
+        Assert.AreEqual("BOT 3RD", BroadcastRules.InningText(3, 1));
+        Assert.AreEqual("MIDDLE OF 3RD", BroadcastRules.BreakTitle(3, BroadcastRules.HalfTop));
+        Assert.AreEqual("END OF 11TH", BroadcastRules.BreakTitle(11, 1));
+        Assert.AreEqual("22ND", BroadcastRules.Ordinal(22));
+        Assert.AreEqual("SHORTSTOP", BroadcastRules.PositionName("SS"));
+        Assert.AreEqual("SOLO HOME RUN", BroadcastRules.HomeRunText(1));
+        Assert.AreEqual("3-RUN HOME RUN", BroadcastRules.HomeRunText(3));
+        Assert.AreEqual("GRAND SLAM", BroadcastRules.HomeRunText(4));
+        Assert.IsFalse(BroadcastRules.IsAtBat(BroadcastRules.ResultWalk));
+        Assert.IsTrue(BroadcastRules.IsAtBat(BroadcastRules.ResultFieldersChoice));
+    }
+
+    [TsukimiTest]
+    public void ACardIsShownOnlyWithItsShotAndABoardTakesTheScoreBugsPlace()
+    {
+        Assert.AreEqual(GraphicsBatter, BroadcastRules.CardOf(GraphicsBatter, BroadcastRules.ViewCloseUp));
+        Assert.AreEqual(GraphicsBug, BroadcastRules.CardOf(GraphicsBatter, BroadcastRules.ViewPitch));
+        Assert.AreEqual(GraphicsPitcher, BroadcastRules.CardOf(GraphicsPitcher, BroadcastRules.ViewPitch));
+        Assert.AreEqual(GraphicsBug, BroadcastRules.CardOf(GraphicsPitcher, BroadcastRules.ViewCloseUp));
+        Assert.AreEqual(GraphicsHomeRunCard, BroadcastRules.CardOf(GraphicsHomeRunCard, BroadcastRules.ViewCloseUp));
+        Assert.AreEqual(BroadcastBoardsBehaviour.None, BroadcastRules.BoardOf(GraphicsPitcher));
+        Assert.AreEqual(BroadcastBoardsBehaviour.Final, BroadcastRules.BoardOf(GraphicsFinal));
     }
 
     [TsukimiTest]

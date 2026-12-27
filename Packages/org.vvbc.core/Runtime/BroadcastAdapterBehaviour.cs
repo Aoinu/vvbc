@@ -95,6 +95,7 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
     public MatchControllerBehaviour match;
     public RosterManagerBehaviour roster;
     public MatchTeamMetadataBehaviour teamNames;
+    [Tooltip("Today's results; refreshed before the listeners are told.")] public BroadcastStatsSourceBehaviour stats;
 
     private UdonBehaviour[] _listeners = new UdonBehaviour[0];
     private int[] _state;
@@ -125,6 +126,7 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         _listeners = grown;
         if (first) Listen();
         Read();
+        RefreshStats();
     }
 
     // Kept out of RegisterMatchListener: the registrations can run other code.
@@ -133,6 +135,7 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         UdonBehaviour self = (UdonBehaviour)(Component)this;
         if (match != null) match.AddDeferredChangeListener(self, true);
         if (teamNames != null) teamNames.AddChangeListener(self);
+        if (stats != null) stats.Listen();
     }
 
     public override bool IsBallHeld() { return ball != null && ball.IsHeld(); }
@@ -162,6 +165,7 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
 #endif
     {
         Read();
+        RefreshStats();
         Notify();
     }
 
@@ -174,6 +178,13 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
     {
         Read();
         Notify();
+    }
+
+    // After Read, before the listeners: what they show includes this change. Nothing is recorded
+    // while the match state is unknown, and nothing is forgotten then.
+    public void RefreshStats()
+    {
+        if (stats != null && matchReady) stats.Refresh(_state);
     }
 
     public void Notify()
@@ -207,6 +218,7 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         strikes = m[MatchRules.Strikes];
         awayRuns = MatchRules.TeamRuns(m, RosterRules.TeamAway);
         homeRuns = MatchRules.TeamRuns(m, RosterRules.TeamHome);
+        for (int b = 0; b < 3; b++) runnerIds[b] = m[MatchRules.Runners + b];
         runnerMask = (m[MatchRules.Runners] != 0 ? 1 : 0) | (m[MatchRules.Runners + 1] != 0 ? 2 : 0) | (m[MatchRules.Runners + 2] != 0 ? 4 : 0);
         plateAppearance = m[MatchRules.PaId];
         batterId = match.GetShownBatterId();
@@ -257,6 +269,7 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         batterOrder = 0;
         batterPosition = "";
         batterName = "";
+        pitcherId = 0;
         pitcherName = "";
         pitchCount = -1;
         if (batterId > 0)
@@ -274,6 +287,7 @@ public partial class BroadcastAdapterBehaviour : BroadcastSourceBehaviour
         }
         int pitcher = roster.GetPlayerAtRole(defense, RosterRules.RoleP);
         if (pitcher <= 0) return;
+        pitcherId = pitcher;
         pitchCount = match.GetPitchCount(pitcher);
         VRCPlayerApi thrower = VRCPlayerApi.GetPlayerById(pitcher);
         if (Utilities.IsValid(thrower)) pitcherName = thrower.displayName;
