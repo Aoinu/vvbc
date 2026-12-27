@@ -32,7 +32,7 @@ public static class BroadcastRules
 
     // The camera each shot (BroadcastDirectorBehaviour.Shot*) belongs to, as the desk lights it
     // (BroadcastDirectorBehaviour.Camera*); 0 (Auto) for no shot.
-    private static readonly int[] ShotCameras = { 1, 2, 2, 2, 1, 10, 3, 3, 3, 3, 4, 4, 5, 5, 5, 6, 7, 8, 11, 12, 9, 13, 14, 15, 1 };
+    private static readonly int[] ShotCameras = { 1, 2, 2, 2, 1, 10, 3, 3, 3, 3, 4, 4, 5, 5, 5, 6, 7, 8, 11, 12, 9, 13, 14, 15, 1, 5, 5, 2, 2, 3 };
 
     public static int CameraOfShot(int shot) { return shot >= 0 && shot < ShotCameras.Length ? ShotCameras[shot] : 0; }
 
@@ -45,12 +45,35 @@ public static class BroadcastRules
     public const int ViewOther = 3;
 
     // The view of each shot between plays, in the order of ShotCameras.
-    private static readonly int[] ShotViews = { 1, 3, 3, 3, 0, 1, 0, 0, 3, 3, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0 };
+    private static readonly int[] ShotViews = { 1, 3, 3, 3, 0, 1, 0, 0, 3, 3, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 3, 3, 3, 3, 3 };
 
     public static int GraphicsView(int shot, bool play)
     {
         int view = shot >= 0 && shot < ShotViews.Length ? ShotViews[shot] : ViewOther;
         return play && view != ViewCloseUp ? ViewPlay : view;
+    }
+
+    // The board of a graphics mode (BroadcastDirectorBehaviour.Graphics*), None = a mode without one.
+    public static int BoardOf(int mode)
+    {
+        if (mode == BroadcastDirectorBehaviour.GraphicsHomeRun) return BroadcastBoardsBehaviour.HomeRun;
+        if (mode == BroadcastDirectorBehaviour.GraphicsScore) return BroadcastBoardsBehaviour.Score;
+        if (mode == BroadcastDirectorBehaviour.GraphicsBreak) return BroadcastBoardsBehaviour.Break;
+        if (mode == BroadcastDirectorBehaviour.GraphicsDueUp) return BroadcastBoardsBehaviour.DueUp;
+        if (mode == BroadcastDirectorBehaviour.GraphicsLineups) return BroadcastBoardsBehaviour.Lineups;
+        if (mode == BroadcastDirectorBehaviour.GraphicsFinal) return BroadcastBoardsBehaviour.Final;
+        return BroadcastBoardsBehaviour.None;
+    }
+
+    // The card of a mode, as far as the shot on air allows it: the batters' belong to their close-ups,
+    // the pitcher's to the center camera; GraphicsBug = none.
+    public static int CardOf(int graphicsMode, int shotView)
+    {
+        bool close = shotView == BroadcastRules.ViewCloseUp;
+        if (graphicsMode == BroadcastDirectorBehaviour.GraphicsHomeRunCard) return graphicsMode;
+        if (close && (graphicsMode == BroadcastDirectorBehaviour.GraphicsBatter || graphicsMode == BroadcastDirectorBehaviour.GraphicsOut)) return graphicsMode;
+        if (!close && graphicsMode == BroadcastDirectorBehaviour.GraphicsPitcher) return graphicsMode;
+        return BroadcastDirectorBehaviour.GraphicsBug;
     }
 
     // A stored value outside the three settings falls back to the default.
@@ -160,6 +183,13 @@ public static class BroadcastRules
     // the diamond (first base toward -X, third base toward +X).
     public static bool PastSecond(Vector3 runner) { return runner.x > 1f && runner.z < -19.4f; }
 
+    // The middle of 1B (1), 2B (2), 3B (3) and home plate (0 or 4) on the ground: home at the
+    // origin, center field toward -Z.
+    public static Vector3 BasePoint(int at)
+    {
+        return at == 1 ? new Vector3(-19.07f, 0f, -19.4f) : at == 2 ? new Vector3(0f, 0f, -38.79f) : at == 3 ? new Vector3(19.07f, 0f, -19.4f) : new Vector3(0f, 0f, 0f);
+    }
+
     // A point in the local space of the fit volume (a unit cube scaled by its transform) is inside it.
     public static bool InsideUnitBox(Vector3 local)
     {
@@ -182,38 +212,98 @@ public static class BroadcastRules
 
     // ---- Graphics texts ----
 
-    // A team's score-bug label: its name's first three characters, upper case; the default when empty.
-    public static string Abbreviation(string name, string fallback)
-    {
-        if (name == null) return fallback;
-        string trimmed = name.Trim();
-        if (trimmed.Length == 0) return fallback;
-        return (trimmed.Length > 3 ? trimmed.Substring(0, 3) : trimmed).ToUpperInvariant();
-    }
-
     public static string InningText(int inning, int half)
     {
-        return (half == HalfTop ? "TOP " : "BOT ") + inning;
+        return (half == HalfTop ? "TOP " : "BOT ") + Ordinal(inning);
     }
 
-    // The full form's title: FINAL after the game, PLAY BALL before the first pitch, otherwise the
-    // half inning that just ended (the state has already moved on to the next one).
-    public static string FullTitle(int phase, int inning, int half)
+    // The break board's title: the half inning that ended.
+    public static string BreakTitle(int inning, int half)
     {
-        if (phase == MatchEnded) return "FINAL";
-        if (inning <= 1 && half == HalfTop) return "PLAY BALL";
-        if (half == HalfTop) return "END OF " + InningText(inning - 1, 1);
-        return "END OF " + InningText(inning, HalfTop);
+        return (half == HalfTop ? "MIDDLE OF " : "END OF ") + Ordinal(inning);
     }
 
-    // "3  SS  Name": batting order and position when the roster knows them.
-    public static string CaptionText(int order, string position, string name)
+    public static string Ordinal(int number)
     {
-        string head = order > 0 ? order.ToString() : "";
-        if (position != null && position.Length > 0) head = head.Length > 0 ? head + "  " + position : position;
-        if (name == null) name = "";
-        return head.Length > 0 ? head + "   " + name : name;
+        int tens = number % 100;
+        if (tens >= 11 && tens <= 13) return number + "TH";
+        int ones = number % 10;
+        return number + (ones == 1 ? "ST" : ones == 2 ? "ND" : ones == 3 ? "RD" : "TH");
     }
+
+    // A position as the cards write it out, from the roster's short name.
+    public static string PositionName(string position)
+    {
+        switch (position)
+        {
+            case "P": return "PITCHER";
+            case "C": return "CATCHER";
+            case "1B": return "FIRST BASE";
+            case "2B": return "SECOND BASE";
+            case "3B": return "THIRD BASE";
+            case "SS": return "SHORTSTOP";
+            case "LF": return "LEFT FIELD";
+            case "CF": return "CENTER FIELD";
+            case "RF": return "RIGHT FIELD";
+            case "DH": return "DESIGNATED HITTER";
+        }
+        return position;
+    }
+
+    // ---- Results (docs/development/broadcast-camera.md#todays-results) ----
+
+    public const int ResultNone = 0;
+    public const int ResultSingle = 1;
+    public const int ResultDouble = 2;
+    public const int ResultTriple = 3;
+    public const int ResultHomeRun = 4;
+    public const int ResultWalk = 5;
+    public const int ResultHitByPitch = 6;
+    public const int ResultSacrificeFly = 7;
+    public const int ResultStrikeout = 8;
+    public const int ResultGroundOut = 9;
+    public const int ResultFlyOut = 10;
+    public const int ResultFieldersChoice = 11;
+
+    public static bool IsHit(int result) { return result >= ResultSingle && result <= ResultHomeRun; }
+
+    public static bool IsAtBat(int result) { return IsHit(result) || result >= ResultStrikeout; }
+
+    public static string ResultText(int result)
+    {
+        switch (result)
+        {
+            case ResultSingle: return "SINGLE";
+            case ResultDouble: return "DOUBLE";
+            case ResultTriple: return "TRIPLE";
+            case ResultHomeRun: return "HOME RUN";
+            case ResultWalk: return "WALK";
+            case ResultHitByPitch: return "HIT BY PITCH";
+            case ResultSacrificeFly: return "SAC FLY";
+            case ResultStrikeout: return "STRIKEOUT";
+            case ResultGroundOut: return "GROUND OUT";
+            case ResultFlyOut: return "FLY OUT";
+            case ResultFieldersChoice: return "FIELDER'S CHOICE";
+        }
+        return "";
+    }
+
+    // The home run card's line; runs = 0: not known.
+    public static string HomeRunText(int runs)
+    {
+        return runs == 1 ? "SOLO HOME RUN" : runs == 4 ? "GRAND SLAM" : runs > 1 ? runs + "-RUN HOME RUN" : "HOME RUN";
+    }
+
+    public const int StealStolen = 1;
+    public const int StealCaught = 2;
+    public const int StealPickedOff = 3;
+
+    public static string StealTitle(int kind)
+    {
+        return kind == StealStolen ? "STOLEN BASE" : kind == StealCaught ? "CAUGHT STEALING" : "PICKED OFF";
+    }
+
+    public static string BaseText(int at) { return at == 1 ? "AT 1ST" : at == 2 ? "AT 2ND" : at == 3 ? "AT 3RD" : "AT HOME"; }
 
     // Advances of ' '..'~' in BarlowSemiCondensed-Bold per unit of font size (InningScoreboardBehaviour's table).
     private static readonly float[] Advances =

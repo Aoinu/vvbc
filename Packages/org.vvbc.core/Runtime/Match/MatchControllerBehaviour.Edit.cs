@@ -107,6 +107,15 @@ public partial class MatchControllerBehaviour
         return PlayRules.LastBatterOut(_play, playerId);
     }
 
+    // The play going on, or the one committed last while dead (the broadcast's record of the day).
+    public bool CopyLastPlay(int[] into)
+    {
+        if (!_stateKnown || into == null || into.Length != PlayRules.Length) return false;
+        if (!IsLive() && _play[PlayRules.PlayId] != _match[MatchRules.LastCommittedPlayId]) return false;
+        System.Array.Copy(_play, into, PlayRules.Length);
+        return true;
+    }
+
     // ---- Requester ----
 
     // Sends one edit (MatchEditRules.Op*) based on expectedRevision; returns its sequence.

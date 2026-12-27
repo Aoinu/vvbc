@@ -77,15 +77,26 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
-    public void TheFirstBounceLeavesC1Early()
+    public void TheFirstBounceLeavesC1EarlyButNotBeforeTheSwingWasSeen()
     {
         BeginAt(0f);
         Batted(10f, GroundBall, 0);
-        StartFollow(10.4f);
+        Bounced(10.1f);
+        Assert.AreEqual(ShotC1, onAir);
+        // A second bounce does not put it off.
+        Bounced(10.4f);
+        Due(10.7f);
+        Assert.AreEqual(ShotC1, onAir);
+        Due(10.8f);
         Assert.AreEqual(ShotC2Wide, onAir);
         // The 1.5 s check was replaced by the zoom.
-        Due(10.7f);
+        Due(11.1f);
         Assert.AreEqual(ShotC2Follow, onAir);
+        PitchReleased(19f);
+        Batted(20f, GroundBall, 0);
+        Bounced(21f);
+        Assert.AreEqual(ShotC2Wide, onAir);
+        Due(21.3f);
         Due(11.5f);
         Assert.AreEqual(PhaseFollow, _phase);
     }
@@ -203,11 +214,11 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
-    public void APitchCutsToC1AtOnceAndTakesTheCaptionOff()
+    public void APitchCutsToC1AtOnceAndTakesTheCardOff()
     {
         BeginAt(0f);
         FollowGroundBall(0f);
-        _graphicsMode = GraphicsCaption;
+        _graphicsMode = GraphicsBatter;
         PitchReleased(2f);
         Assert.AreEqual(ShotC1, onAir);
         Assert.AreEqual(GraphicsBug, _graphicsMode);
@@ -215,7 +226,7 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
-    public void ANewBatterIsIntroducedAfterThePlayWithTheCaptionUntilHisFirstPitch()
+    public void ANewBatterIsIntroducedAfterThePlayWithHisCardUntilHisFirstPitch()
     {
         BeginAt(0f);
         MatchStep(0f, true, BroadcastRules.MatchInProgress, 1, 0, 5, true);
@@ -228,12 +239,12 @@ public partial class BroadcastDirectorBehaviour
         Due(8f);
         Assert.AreEqual(PhaseIntro, _phase);
         Assert.AreEqual(ShotC3Batter, onAir);
-        Assert.AreEqual(GraphicsCaption, _graphicsMode);
+        Assert.AreEqual(GraphicsBatter, _graphicsMode);
         Due(15.9f);
         Assert.AreEqual(ShotC3Batter, onAir);
         Due(16f);
         Assert.AreEqual(ShotC1, onAir);
-        Assert.AreEqual(GraphicsCaption, _graphicsMode);
+        Assert.AreEqual(GraphicsBatter, _graphicsMode);
         PitchReleased(17f);
         Assert.AreEqual(GraphicsBug, _graphicsMode);
     }
@@ -250,7 +261,7 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
-    public void AHalfInningEndShowsTheWideShotWithTheFullScoreThenTheNextBatter()
+    public void AHalfInningEndShowsTheLineScoreAndTheBattersDueUpThenTheNextBatter()
     {
         BeginAt(0f);
         MatchStep(0f, true, BroadcastRules.MatchInProgress, 1, 0, 1, true);
@@ -258,12 +269,15 @@ public partial class BroadcastDirectorBehaviour
         MatchStep(6f, true, BroadcastRules.MatchInProgress, 1, 1, 2, true);
         Assert.AreEqual(PhaseBreak, _phase);
         Assert.AreEqual(ShotC11, onAir);
-        Assert.AreEqual(GraphicsFull, _graphicsMode);
+        Assert.AreEqual(GraphicsBreak, _graphicsMode);
         _batterReady = true;
         Due(10f);
+        Assert.AreEqual(ShotC11, onAir);
+        Assert.AreEqual(GraphicsDueUp, _graphicsMode);
+        Due(14f);
         Assert.AreEqual(ShotC3Batter, onAir);
-        Assert.AreEqual(GraphicsCaption, _graphicsMode);
-        Due(18f);
+        Assert.AreEqual(GraphicsBatter, _graphicsMode);
+        Due(22f);
         Assert.AreEqual(ShotC1, onAir);
     }
 
@@ -274,15 +288,19 @@ public partial class BroadcastDirectorBehaviour
         MatchStep(0f, true, BroadcastRules.MatchNotStarted, 1, 0, 0, false);
         MatchStep(3f, true, BroadcastRules.MatchInProgress, 1, 0, 1, true);
         Assert.AreEqual(ShotC11, onAir);
-        Assert.AreEqual(GraphicsFull, _graphicsMode);
+        Assert.AreEqual(GraphicsLineups, _graphicsMode);
+        // Nobody in the box yet: the line-ups stay.
+        Due(8f);
+        Assert.AreEqual(ShotC11, onAir);
+        Assert.IsTrue(NeedsTick(), "the box is watched");
         _batterReady = true;
-        Due(7f);
+        Next(9f, false);
         Assert.AreEqual(ShotC3Batter, onAir);
         PitchReleased(10f);
         MatchStep(20f, true, BroadcastRules.MatchEnded, 9, 1, 40, false);
         Assert.AreEqual(PhaseGameEdge, _phase);
         Assert.AreEqual(ShotC11, onAir);
-        Assert.AreEqual(GraphicsFull, _graphicsMode);
+        Assert.AreEqual(GraphicsFinal, _graphicsMode);
     }
 
     [TsukimiTest]
@@ -575,5 +593,79 @@ public partial class BroadcastDirectorBehaviour
         Assert.IsTrue(Near(-24f - 20f * LeadSeconds, _leadPoint.z, 0.05f));
         FrameStep(camera, new Vector3(0f, 1f, 30f), 0.02f);
         Assert.IsTrue(Near(30f, _leadPoint.z, 0.001f));
+    }
+
+    [TsukimiTest]
+    public void RunsAreShownFiveSecondsBeforeWhatIsPending()
+    {
+        BeginAt(-5f);
+        PitchReleased(-1f);
+        FollowGroundBall(0f);
+        _awayRuns = 2;
+        BeginPlayOver(6f);
+        Assert.AreEqual(GraphicsScore, _graphicsMode);
+        Assert.AreEqual(ShotC2Follow, onAir);
+        // One more run is counted while they are shown: three together, five seconds from now.
+        _awayRuns = 3;
+        Assert.IsTrue(ShowRuns(8f));
+        Assert.AreEqual(3, _scorePlus);
+        // The recall does not take the score off.
+        Recalled(9f);
+        Assert.AreEqual(GraphicsScore, _graphicsMode);
+        Due(11f);
+        Assert.AreEqual(GraphicsScore, _graphicsMode);
+        Due(13f);
+        Assert.AreEqual(GraphicsBug, _graphicsMode);
+        Assert.AreEqual(ShotC1, onAir);
+    }
+
+    [TsukimiTest]
+    public void AScoreCorrectedBetweenPlaysIsNotShownAsARun()
+    {
+        BeginAt(0f);
+        MatchStep(0f, true, BroadcastRules.MatchInProgress, 1, 0, 5, false);
+        _homeRuns = 1;
+        MatchStep(5f, true, BroadcastRules.MatchInProgress, 1, 0, 5, false);
+        Assert.IsFalse(RunsToShow());
+        Assert.AreEqual(GraphicsBug, _graphicsMode);
+    }
+
+    [TsukimiTest]
+    public void AHomeRunsRunsAreShownOnceHeIsHomeAlsoWhenTheyWereCountedFirst()
+    {
+        BeginAt(-5f);
+        PitchReleased(-1f);
+        FollowGroundBall(0f);
+        _homeRuns = 2;
+        BeginPlayOver(3f);
+        HomeRun(3.2f);
+        Assert.AreEqual(GraphicsHomeRun, _graphicsMode);
+        _phase = PhaseDolly;
+        _trotStart = 10f;
+        _runnerLeftHome = true;
+        Assert.IsFalse(HomeRunStep(26f, true, new Vector3(0.5f, 0f, 0.5f)));
+        Assert.AreEqual(GraphicsScore, _graphicsMode);
+        Assert.AreEqual(2, _scorePlus);
+        Assert.IsTrue(WantsWipe(false), "the stadium's name after the home run");
+        Due(31f);
+        Assert.AreEqual(ShotC1, onAir);
+        Assert.IsFalse(WantsWipe(false));
+    }
+
+    [TsukimiTest]
+    public void ANewPitcherIsIntroducedOnTheCenterCamera()
+    {
+        BeginAt(0f);
+        MatchStep(0f, true, BroadcastRules.MatchInProgress, 1, 0, 5, false);
+        PitcherStep(0f, 8);
+        Assert.AreEqual(PhaseIdle, _phase);
+        PitcherStep(5f, 9);
+        Assert.AreEqual(PhasePitcher, _phase);
+        Assert.AreEqual(GraphicsPitcher, _graphicsMode);
+        Assert.AreEqual(ShotC1, onAir);
+        Due(10f);
+        Assert.AreEqual(GraphicsBug, _graphicsMode);
+        PitcherStep(11f, 9);
+        Assert.AreEqual(PhaseIdle, _phase);
     }
 }
