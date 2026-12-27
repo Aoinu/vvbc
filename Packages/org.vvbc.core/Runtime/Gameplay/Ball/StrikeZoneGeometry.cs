@@ -44,4 +44,15 @@ public static class StrikeZoneGeometry
         float y = (index == 1 || index == 2) ? top : bottom;
         return origin + Right(forward) * (offset.x + side * width) + Vector3.up * (offset.y + y);
     }
+
+    // One diagonal of a frame of this size: its length, and its angle above the horizontal in degrees.
+    public static float DiagonalLength(float width, float height)
+    {
+        return Mathf.Sqrt(width * width + height * height);
+    }
+
+    public static float DiagonalAngle(float width, float height)
+    {
+        return Mathf.Atan2(height, width) * Mathf.Rad2Deg;
+    }
 }

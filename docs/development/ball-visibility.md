@@ -17,6 +17,7 @@ category:
 | Marker | a camera-facing ring around the ball at a fixed apparent size, through walls | on | shown beyond, 25 m (0-60) |
 | Outline | a black outline of a fixed on-screen thickness | on | shown beyond, 15 m (0-60); width 0.05° (0.01-0.20) |
 | Unlit ball | the ball model drawn without lighting | off | - |
+| Zone frame border | a black line around the strike zone frame ([below](#strike-zone-frame-border)) | off | - |
 
 The speed trail (the short TrailRenderer behind the ball) is not a setting and stays as it is.
 
@@ -103,6 +104,19 @@ The ball keeps private copies of the pushed values (`_showPath`, `_enlarge`, `_s
 The instances that override the Ball's Udon variables do not get the prefab's `flightMarker` and
 `flightOutline` references, so the ball takes `FlightVisual/Marker` and `Visual/BallModel/Outline`
 itself when they are empty.
+
+## Strike zone frame border
+
+ZONE FRAME BORDER on the same page (default **off**) adds a black line around the white strike zone
+frame, for this player only. It applies to every frame the player sees (the main field's, the
+bullpens' and the practice lanes'); the broadcast's frame has its own setting. The white line, the
+zone and the judgment do not change.
+
+- PlayerData key `vvbc.view.zoneBorder` (bool), restored with the others.
+- Every `StrikeZoneFrameBehaviour` registers at its `Start` (`RegisterZoneFrame`), as a ball does,
+  and is pushed the value then and at every change (`ApplyBorder`).
+- Width (5 mm) and colour are set on the `Border` LineRenderer under `StrikeZoneFrame` in
+  `HomePlate.prefab`. The border's inner edge lies on the white line's outer edge at any width.
 
 ## Flight path switch
 

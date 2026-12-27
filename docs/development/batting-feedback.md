@@ -238,14 +238,14 @@ Git and must not become dependencies of package assets.
 
 ## Scene View zone adjustment
 
-The Contact Zone box, Strike Judgment Plane and Ball Phantom Plane are drawn in
-the Scene View. Select the object carrying the Strike Zone UdonBehaviour to drag
+The Contact Zone box and the Strike Judgment Plane (the plate's front edge, also the
+frame's and the ball phantom's plane) are drawn in the Scene View. Select the object carrying the Strike Zone UdonBehaviour to drag
 its center handle left/right and up/down. The handle changes `zoneCenterOffset`;
 `plateDepth` remains the only front/back adjustment. The next pitch snapshots
 these settings, so editing them during a pitch does not change that pitch.
 
 For a manual Editor check, select the zone, drag the square handle in both axes,
-then use Undo and Redo. Confirm both rectangles follow together, the Inspector
+then use Undo and Redo. Confirm the rectangle follows, the Inspector
 values change and restore, and no depth movement occurs. Rotate the plate and
 repeat; compare a pitch at the rectangle edge with its strike result and front
 phantom. Deselect the object to check that all three gizmos remain visible and

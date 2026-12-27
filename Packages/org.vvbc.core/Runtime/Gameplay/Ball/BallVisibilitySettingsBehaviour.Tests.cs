@@ -14,6 +14,7 @@ public partial class BallVisibilitySettingsBehaviour
         Assert.IsTrue(MarkerEnabled());
         Assert.IsTrue(OutlineEnabled());
         Assert.IsFalse(UnlitEnabled());
+        Assert.IsFalse(ZoneBorderEnabled(), "the frame keeps its look until the player adds the border");
         Assert.AreEqual(20f, EnlargeDistance());
         Assert.AreEqual(25f, MarkerDistance());
         Assert.AreEqual(15f, OutlineDistance());
@@ -35,6 +36,9 @@ public partial class BallVisibilitySettingsBehaviour
         Assert.IsFalse(OutlineEnabled());
         SetUnlit(true);
         Assert.IsTrue(UnlitEnabled());
+        Assert.IsFalse(ZoneBorderEnabled());
+        SetZoneBorder(true);
+        Assert.IsTrue(ZoneBorderEnabled() && UnlitEnabled());
         Assert.IsFalse(MarkerEnabled());
         Assert.IsTrue(PathEnabled());
     }

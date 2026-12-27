@@ -5,9 +5,9 @@ using UnityEngine.UI;
 using VRC.SDK3.Persistence;
 using VRC.SDKBase;
 
-// The local player's ball visibility settings (docs/development/ball-visibility.md): the flight
+// The local player's visibility settings (docs/development/ball-visibility.md): the flight
 // path, the distance enlargement, the marker, the outline (each with its distance where it has one,
-// and the outline's width) and the unlit ball. One per scene, on the menu's Logic object named
+// and the outline's width), the unlit ball and the strike zone frame's black border. One per scene, on the menu's Logic object named
 // BallBehaviour.VisibilitySettingsName; local only, nothing synced. It is also the view of the
 // menu's Config / Ball page.
 //
@@ -103,6 +103,7 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     public const bool DefaultMarker = true;
     public const bool DefaultOutline = true;
     public const bool DefaultUnlit = false;
+    public const bool DefaultZoneBorder = false;
     public const float DefaultEnlargeDistance = 20f;
     public const float DefaultMarkerDistance = 25f;
     public const float DefaultOutlineDistance = 15f;
@@ -119,6 +120,7 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     private const string KeyMarker = "vvbc.view.ballMarker";
     private const string KeyOutline = "vvbc.view.ballOutline";
     private const string KeyUnlit = "vvbc.view.ballUnlit";
+    private const string KeyZoneBorder = "vvbc.view.zoneBorder";
     private const string KeyEnlargeDistance = "vvbc.view.ballEnlargeDistance";
     private const string KeyMarkerDistance = "vvbc.view.ballMarkerDistance";
     private const string KeyOutlineDistance = "vvbc.view.ballOutlineDistance";
@@ -147,6 +149,8 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     public Toggle outlineToggle;
     [Tooltip("Unlit ball switch (sends _UnlitToggled).")]
     public Toggle unlitToggle;
+    [Tooltip("Strike zone frame border switch (sends _ZoneBorderToggled).")]
+    public Toggle zoneBorderToggle;
     [Tooltip("Enlargement start distance slider (sends _EnlargeDistanceChanged).")]
     public Slider enlargeDistanceSlider;
     [Tooltip("Marker distance slider (sends _MarkerDistanceChanged).")]
@@ -165,6 +169,7 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     private bool _marker = DefaultMarker;
     private bool _outline = DefaultOutline;
     private bool _unlit = DefaultUnlit;
+    private bool _zoneBorder = DefaultZoneBorder;
     private float _enlargeDistance = DefaultEnlargeDistance;
     private float _markerDistance = DefaultMarkerDistance;
     private float _outlineDistance = DefaultOutlineDistance;
@@ -173,6 +178,8 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     private bool _started;
     private BallBehaviour[] _balls = new BallBehaviour[8];
     private int _ballCount;
+    private StrikeZoneFrameBehaviour[] _zoneFrames = new StrikeZoneFrameBehaviour[8];
+    private int _zoneFrameCount;
     private bool _applying;
     private int _markerDistanceId;
     private int _outlineDistanceId;
@@ -202,6 +209,7 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     public bool MarkerEnabled() { return _marker; }
     public bool OutlineEnabled() { return _outline; }
     public bool UnlitEnabled() { return _unlit; }
+    public bool ZoneBorderEnabled() { return _zoneBorder; }
     public float EnlargeDistance() { return _enlargeDistance; }
     public float MarkerDistance() { return _markerDistance; }
     public float OutlineDistance() { return _outlineDistance; }
@@ -248,6 +256,16 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         _unlit = value;
         if (_restored) PlayerData.SetBool(KeyUnlit, value);
         Changed();
+    }
+
+    // The black border around the strike zone frames this player sees (not the broadcast's).
+    public void SetZoneBorder(bool value)
+    {
+        if (value == _zoneBorder) return;
+        _zoneBorder = value;
+        if (_restored) PlayerData.SetBool(KeyZoneBorder, value);
+        PushZoneFrames();
+        Refresh();
     }
 
     public void SetEnlargeDistance(float value)
@@ -317,6 +335,7 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         if (PlayerData.TryGetBool(player, KeyMarker, out bool marker)) _marker = marker;
         if (PlayerData.TryGetBool(player, KeyOutline, out bool outline)) _outline = outline;
         if (PlayerData.TryGetBool(player, KeyUnlit, out bool unlit)) _unlit = unlit;
+        if (PlayerData.TryGetBool(player, KeyZoneBorder, out bool zoneBorder)) _zoneBorder = zoneBorder;
         if (PlayerData.TryGetFloat(player, KeyEnlargeDistance, out float enlargeDistance))
             _enlargeDistance = ClampDistance(enlargeDistance, MinEnlargeDistance);
         if (PlayerData.TryGetFloat(player, KeyMarkerDistance, out float markerDistance))
@@ -324,6 +343,7 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         if (PlayerData.TryGetFloat(player, KeyOutlineDistance, out float outlineDistance))
             _outlineDistance = ClampDistance(outlineDistance, MinOutlineDistance);
         if (PlayerData.TryGetFloat(player, KeyOutlineWidth, out float outlineWidth)) _outlineWidth = ClampWidth(outlineWidth);
+        PushZoneFrames();
         Changed();
     }
 
@@ -359,6 +379,33 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     }
 
     public int RegisteredBallCount() { return _ballCount; }
+
+    // ---- Strike zone frames ----
+
+    // A frame registers once, at its Start, like a ball, and gets the current value at once.
+    public void RegisterZoneFrame(StrikeZoneFrameBehaviour frame)
+    {
+        if (frame == null) return;
+        int slot = 0;
+        while (slot < _zoneFrameCount && _zoneFrames[slot] != null && _zoneFrames[slot] != frame) slot++;
+        if (slot == _zoneFrames.Length)
+        {
+            StrikeZoneFrameBehaviour[] grown = new StrikeZoneFrameBehaviour[slot * 2];
+            for (int i = 0; i < slot; i++) grown[i] = _zoneFrames[i];
+            _zoneFrames = grown;
+        }
+        _zoneFrames[slot] = frame;
+        if (slot == _zoneFrameCount) _zoneFrameCount++;
+        frame.ApplyBorder(_zoneBorder);
+    }
+
+    public int RegisteredZoneFrameCount() { return _zoneFrameCount; }
+
+    private void PushZoneFrames()
+    {
+        for (int i = 0; i < _zoneFrameCount; i++)
+            if (_zoneFrames[i] != null) _zoneFrames[i].ApplyBorder(_zoneBorder);
+    }
 
     private void Changed()
     {
@@ -479,6 +526,21 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
+    public void _ZoneBorderToggled()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_ZoneBorderToggled();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_ZoneBorderToggled()
+#else
+    public void _ZoneBorderToggled()
+#endif
+    {
+        if (!_applying && zoneBorderToggle != null) SetZoneBorder(zoneBorderToggle.isOn);
+    }
+
+#if VVBC_PROFILING
     public void _EnlargeDistanceChanged()
     {
         double vvbcStart = VvbcBegin(false);
@@ -547,6 +609,7 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
         SetOn(markerToggle, _marker);
         SetOn(outlineToggle, _outline);
         SetOn(unlitToggle, _unlit);
+        SetOn(zoneBorderToggle, _zoneBorder);
         SetValue(enlargeDistanceSlider, enlargeDistanceText, _enlargeDistance);
         SetValue(markerDistanceSlider, markerDistanceText, _markerDistance);
         SetValue(outlineDistanceSlider, outlineDistanceText, _outlineDistance);

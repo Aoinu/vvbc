@@ -88,13 +88,13 @@ way. This wait is also capped at release plus 4.5 seconds on the server clock. T
 its physical timestamp. `pitch.report` carries the live flag and batter this client saw. See
 [diagnostics](diagnostic-logging.md) for missing lineages, cancellations and collector refusals.
 
-**A pitch in the dirt.** A ground contact before the zone makes the pitch bounced (the displayed
+**A pitch in the dirt.** A ground contact before the plate's front edge makes the pitch bounced (the displayed
 result, the phantom and the batting pitcher's zone display are unchanged), but it does not end the
 pitch for the batter: with a listener attached, `PitchCrossingBehaviour` keeps watching the flight
 after the bounce and tells the listener once more (`_OnPitchPlateReached`) when the ball crosses the
-plate's middle (`plateReached`, `plateTime`, `platePoint`) or a bat contact ends it first
+plate's front edge, the judgment plane (`plateReached`, `plateTime`, `platePoint`) or a bat contact ends it first
 (`contactEnded`). The watch starts at the contact itself, with the velocity the bounce left the ball
-with (`body.velocity` in the collision callback), so a ball that bounces just before the middle and
+with (`body.velocity` in the collision callback), so a ball that bounces just before the plate and
 passes it within the next physics step still reaches the plate. The first bounce opens the opportunity even if the flight never reaches the
 plate. A miss counts as a swinging strike. The existing uncaught-third-strike rules still apply.
 A second listener (`observerListener`, the [broadcast's pitch panel](broadcast-camera.md#pitch-panel)) is told

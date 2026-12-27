@@ -765,7 +765,7 @@ namespace VVBC.Simulation
             var origin = (Vector3)crossing.GetProgramVariable("_origin");
             var forward = (Vector3)crossing.GetProgramVariable("_forward");
             float depth = (float)crossing.GetProgramVariable("_depth");
-            return Vector3.Dot(position - (origin + forward * depth * 0.5f), forward);
+            return Vector3.Dot(position - (origin + forward * depth), forward);
         }
 
         // The interpolated history sample where the ball's centre was 'ahead' metres before the plane.

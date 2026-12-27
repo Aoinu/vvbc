@@ -328,7 +328,7 @@ namespace VVBC.Editor
 
         // ---- Config pages ----
 
-        // The local player's ball visibility settings (docs/development/ball-visibility.md): one row
+        // The local player's visibility settings (docs/development/ball-visibility.md): one row
         // per setting with a switch, and a distance slider under the aids that have a distance.
         private static GameObject BuildBallVisibilityPage(RectTransform host, UdonBehaviour visibility)
         {
@@ -340,7 +340,7 @@ namespace VVBC.Editor
             explain.alignment = TextAlignmentOptions.TopLeft;
             explain.enableWordWrapping = true;
             // Row heights: a switch only, one slider line, two slider lines.
-            const float top = 104f, plainH = 110f, rowH = 158f, outlineH = 206f, gap = 10f;
+            const float top = 104f, plainH = 96f, rowH = 146f, outlineH = 190f, gap = 10f;
             float y = top;
             var path = VisibilityRow(page, "Path", y, plainH, "FLIGHT PATH", "A line along the whole flight of the ball (not for a pitch).",
                 visibility, "_PathToggled");
@@ -364,11 +364,15 @@ namespace VVBC.Editor
             y += outlineH + gap;
             var unlit = VisibilityRow(page, "Unlit", y, plainH, "UNLIT BALL",
                 "Every ball is drawn without lighting, at the same brightness under any roof or sky.", visibility, "_UnlitToggled");
+            y += plainH + gap;
+            var zoneBorder = VisibilityRow(page, "ZoneBorder", y, plainH, "ZONE FRAME BORDER",
+                "A black line around the white strike zone frame. The zone and the white line stay as they are.", visibility, "_ZoneBorderToggled");
             Set(visibility, "pathToggle", path);
             Set(visibility, "enlargeToggle", enlarge);
             Set(visibility, "markerToggle", marker);
             Set(visibility, "outlineToggle", outline);
             Set(visibility, "unlitToggle", unlit);
+            Set(visibility, "zoneBorderToggle", zoneBorder);
             Set(visibility, "enlargeDistanceSlider", enlargeSlider);
             Set(visibility, "markerDistanceSlider", markerSlider);
             Set(visibility, "outlineDistanceSlider", outlineSlider);
