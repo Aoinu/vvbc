@@ -150,9 +150,10 @@ namespace VVBC.Simulation
         bool WallShown(string team, int id)
         {
             var panel = WallPanel(team, id);
-            bool canvas = panel.GetComponentInChildren<Canvas>(true).enabled;
-            Assert.AreEqual(canvas, ((Collider)panel.GetProgramVariable("panelCollider")).enabled, $"P{id}'s {team} panel: drawn and pressed together");
-            return canvas;
+            bool pressed = ((Collider)panel.GetProgramVariable("panelCollider")).enabled;
+            // ClientSim Net switches off the canvases of the clients not on screen.
+            if (id == LocalId) Assert.AreEqual(pressed, ((Canvas)panel.GetProgramVariable("panelCanvas")).enabled, $"P{id}'s {team} panel: drawn and pressed together");
+            return pressed;
         }
 
         string WallLines() => string.Join(" | ", PlayerIds.Select(c => $"P{c}: Away={WallShown("Away", c)} Home={WallShown("Home", c)}"));
@@ -162,10 +163,12 @@ namespace VVBC.Simulation
             () => PlayerIds.All(c => new[] { "Away", "Home" }.All(team =>
                 WallShown(team, c) == (expected.TryGetValue(c, out string shown) && shown == team))), WallLines, Settle(net));
 
-        // The label is TextMeshPro, which this assembly does not reference.
-        string WallName(string team, int id, int role)
+        string WallName(string team, int id, int role) => WallText(team, id, "roleNameTexts", role);
+
+        // The labels are TextMeshPro, which this assembly does not reference.
+        string WallText(string team, int id, string labels, int index)
         {
-            var label = ((System.Array)WallPanel(team, id).GetProgramVariable("roleNameTexts")).GetValue(role);
+            var label = ((System.Array)WallPanel(team, id).GetProgramVariable(labels)).GetValue(index);
             return (string)label.GetType().GetProperty("text").GetValue(label);
         }
 
@@ -186,6 +189,10 @@ namespace VVBC.Simulation
             VoiceTeleport(LocalId, homeDugout);
             VoiceTeleport(RemoteId, awayDugout);
             yield return ExpectWalls("one player in each dugout", net, new Dictionary<int, string> { { LocalId, "Home" }, { RemoteId, "Away" } });
+
+            foreach (int client in PlayerIds)
+                foreach (string team in new[] { "Away", "Home" })
+                    StringAssert.StartsWith(team.ToUpperInvariant(), WallText(team, client, "teamHeaderTexts", 0), $"P{client}'s {team} panel's heading");
 
             // The passage behind the rear wall: through the streaming room's exit, by its own interaction.
             var exit = At("VVBCBroadcast/Room/Exit", "TeleportGateBehaviour", RemoteId);

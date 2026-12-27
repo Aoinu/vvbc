@@ -35,8 +35,7 @@ changes on these events only:
 | A player joined (for a late joiner: every player already here) | position looked up once, `joinCheckSeconds` (3 s) later |
 | A player left | forgotten |
 
-When the local player's own zone changes, and once the voices are set, the behaviour also tells that
-zone's wall panel (`zonePanels`, in the zones' order): `_OnPageHidden` to the one left and
+One frame after the local player's own zone changed, the behaviour also tells that zone's wall panel (`zonePanels`, in the zones' order): `_OnPageHidden` to the one left and
 `_OnPageShown` to the one entered ([dugout roster panel](dugout-roster-panel.md)).
 
 `DugoutVoiceZoneBehaviour` sits on each trigger box and passes its player triggers on; Udon delivers
@@ -64,7 +63,7 @@ the position is its centre. Keep the zones' scale at 1 and the boxes apart from 
 
 `DugoutVoice` (the behaviour) has the children `FirstBase` (zone 1) and `ThirdBase` (zone 2): trigger
 boxes on `Ignore Raycast` (it collides with players and does not block interaction rays), turned with
-the dugout, 5.55 × 2.8 × 17.6 m (planned; the scene still has 3.35 × 2.8 × 17.6 m, without the corridor): from the inside of the padded rail to the far wall of the
+the dugout, 5.55 × 2.8 × 17.6 m: from the inside of the padded rail to the far wall of the
 corridor behind the dugout, from 0.25 m below the floor to the ceiling, and between the end walls. The
 corridor belongs to its dugout since 2026-12-27: whoever stands there talks with the dugout and is no
 longer heard on the field. The bullpen and the field side of the rail are outside. The four gates of

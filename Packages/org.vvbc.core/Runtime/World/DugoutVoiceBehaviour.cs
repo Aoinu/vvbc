@@ -124,6 +124,8 @@ namespace VVBC.World
         private int[] _zoneOf = new int[8];
         private int _count;
         private int _localZone;
+        // The zone whose panel is shown.
+        private int _panelZone;
 
         // Players whose position is still to be looked up after their join, oldest first.
         private VRCPlayerApi[] _joined = new VRCPlayerApi[8];
@@ -339,7 +341,6 @@ namespace VVBC.World
         private bool SetZoneOf(VRCPlayerApi player, int id, bool local, int zone, string source)
         {
             if (!Record(player, id, zone)) return false;
-            int left = _localZone;
             if (local)
             {
                 _localZone = zone;
@@ -348,16 +349,29 @@ namespace VVBC.World
             }
             else ApplyVoice(player, zone);
             if (eventLogging) LogZone(id, zone, source);
-            if (local) SwitchPanels(left, zone);
+            if (local && zonePanels.Length > 0) SendCustomEventDelayedFrames(nameof(_SwitchPanels), 1);
             return true;
         }
 
-        // The local player went from one zone to another (NoZone: outside). Public so that it stays a
-        // small method of its own: the panels run on the spot.
-        public void SwitchPanels(int from, int to)
+        // Hides the panel of the zone the local player left and shows the one of the zone they are in now.
+        // An event of the next frame, because the panels run on the spot: called from the record's own
+        // methods, T# would save their whole frames around it, for remote players too.
+#if VVBC_PROFILING
+        public void _SwitchPanels()
         {
-            int left = PanelIndex(from, zonePanels.Length);
-            int entered = PanelIndex(to, zonePanels.Length);
+            double vvbcStart = VvbcBegin(false);
+            VvbcBodyU_SwitchPanels();
+            VvbcEnd(vvbcStart);
+        }
+        private void VvbcBodyU_SwitchPanels()
+#else
+        public void _SwitchPanels()
+#endif
+        {
+            int left = PanelIndex(_panelZone, zonePanels.Length);
+            int entered = PanelIndex(_localZone, zonePanels.Length);
+            if (left == entered) return;
+            _panelZone = _localZone;
             if (left >= 0 && zonePanels[left] != null) zonePanels[left].SendCustomEvent("_OnPageHidden");
             if (entered >= 0 && zonePanels[entered] != null) zonePanels[entered].SendCustomEvent("_OnPageShown");
         }

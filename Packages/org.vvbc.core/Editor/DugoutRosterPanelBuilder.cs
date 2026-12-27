@@ -145,8 +145,9 @@ namespace VVBC.Editor
             Debug.Log("[VVBC] " + panels.Length + " dugout roster panels connected in " + scene.name);
         }
 
-        // From the zone object's position (the dugout's middle) to the rear wall's face, and the panel's
-        // centre above it.
-        private const float WallDistance = 1.6f, CentreAboveZone = 0.5f;
+        // From the zone object's position (the dugout's middle, 1.15 m above its floor) to just in front
+        // of the rear wall (its face is 1.68 m away), and up to the panel's centre: the panel's lower
+        // edge is above the bench backs (1.1 m from the floor).
+        private const float WallDistance = 1.66f, CentreAboveZone = 0.6f;
     }
 }
