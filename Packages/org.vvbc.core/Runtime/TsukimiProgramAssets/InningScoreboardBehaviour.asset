@@ -853,12 +853,12 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PlaceCurrent__UnityEngineRectTransform_SystemInt32_SystemInt32_SystemSingle_SystemSingle_intnl_6:
     %UnityEngineVector2, null\n    __CurrentInningText_intnl_0: %SystemBoolean, null\n   
     __const_90: %SystemString, \"shown\"\n    __CurrentInningText_intnl_1: %SystemObject,
-    null\n    __CurrentInningText_intnl_2: %UnityEngineColorArray, null\n    __const_91:
-    %SystemInt32, 14\n    __CurrentInningText_intnl_3: %UnityEngineColor, null\n   
-    __Accent__SystemInt32_UnityEngineColor_intnl_0: %SystemBoolean, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_1:
-    %SystemObject, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_2: %UnityEngineColorArray,
-    null\n    __Accent__SystemInt32_UnityEngineColor_intnl_3: %SystemInt32, 0\n   
-    __const_92: %SystemInt32, 6\n    __Accent__SystemInt32_UnityEngineColor_intnl_4:
+    null\n    __CurrentInningText_intnl_2: %UnityEngineColorArray, null\n    __CurrentInningText_intnl_3:
+    %UnityEngineColor, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_0:
+    %SystemBoolean, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_1: %SystemObject,
+    null\n    __Accent__SystemInt32_UnityEngineColor_intnl_2: %UnityEngineColorArray,
+    null\n    __const_91: %SystemInt32, 16\n    __Accent__SystemInt32_UnityEngineColor_intnl_3:
+    %SystemInt32, 0\n    __const_92: %SystemInt32, 6\n    __Accent__SystemInt32_UnityEngineColor_intnl_4:
     %SystemInt32, 0\n    __Accent__SystemInt32_UnityEngineColor_intnl_5: %UnityEngineColor,
     null\n    __ApplyTeamColors_intnl_0: %SystemInt32, 0\n    __ApplyTeamColors_intnl_1:
     %SystemBoolean, null\n    __ApplyTeamColors_intnl_2: %TMProTextMeshProUGUI, null\n   
@@ -878,30 +878,31 @@ MonoBehaviour:
     %UnityEngineColor, null\n    __ApplyTeamColors_intnl_20: %SystemBoolean, null\n   
     __ApplyTeamColors_intnl_21: %SystemBoolean, null\n    __ApplyTeamColors_intnl_22:
     %SystemObject, null\n    __ApplyTeamColors_intnl_23: %UnityEngineColorArray,
-    null\n    __ApplyTeamColors_intnl_24: %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_0:
-    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_1: %SystemBoolean,
-    null\n    __ShowOffense__SystemInt32_intnl_2: %SystemBoolean, null\n    __retaddr_87:
-    %SystemUInt32, 0x0001A50C\n    __ShowOffense__SystemInt32_intnl_3: %UnityEngineColor,
-    null\n    __ShowOffense__SystemInt32_intnl_4: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_5:
-    %SystemBoolean, null\n    __retaddr_88: %SystemUInt32, 0x0001A620\n    __ShowOffense__SystemInt32_intnl_6:
-    %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_7: %SystemBoolean,
-    null\n    __ShowOffense__SystemInt32_intnl_8: %UnityEngineGameObject, null\n   
-    __ShowOffense__SystemInt32_intnl_9: %SystemBoolean, null\n    __retaddr_89: %SystemUInt32,
-    0x0001A750\n    __ShowOffense__SystemInt32_intnl_10: %SystemBoolean, null\n   
-    __ShowOffense__SystemInt32_intnl_11: %UnityEngineGameObject, null\n    __ShowOffense__SystemInt32_intnl_12:
-    %SystemBoolean, null\n    __retaddr_90: %SystemUInt32, 0x0001B05C\n    __retaddr_91:
-    %SystemUInt32, 0x0001BA60\n    __LayoutColumns__SystemInt32_intnl_0: %SystemSingle,
-    0\n    __LayoutColumns__SystemInt32_intnl_1: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_2:
-    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_3: %SystemInt32, 0\n   
-    __LayoutColumns__SystemInt32_intnl_4: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_5:
-    %UnityEngineRectTransform, null\n    __LayoutColumns__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __LayoutColumns__SystemInt32_intnl_7: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_8:
-    %UnityEngineGameObject, null\n    __retaddr_92: %SystemUInt32, 0x0001BCA0\n   
-    __LayoutColumns__SystemInt32_intnl_9: %UnityEngineRectTransform, null\n    __retaddr_93:
-    %SystemUInt32, 0x0001C8D0\n    __LayoutColumns__SystemInt32_intnl_10: %SystemSingle,
-    0\n    __LayoutColumns__SystemInt32_intnl_11: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_12:
-    %UnityEngineVector2, null\n    __LayoutColumns__SystemInt32_intnl_13: %UnityEngineVector2,
-    null\n    __LayoutColumns__SystemInt32_intnl_14: %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_15:
+    null\n    __const_93: %SystemInt32, 20\n    __ApplyTeamColors_intnl_24: %UnityEngineColor,
+    null\n    __ShowOffense__SystemInt32_intnl_0: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_1:
+    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_2: %SystemBoolean,
+    null\n    __retaddr_87: %SystemUInt32, 0x0001A50C\n    __ShowOffense__SystemInt32_intnl_3:
+    %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_4: %SystemBoolean,
+    null\n    __ShowOffense__SystemInt32_intnl_5: %SystemBoolean, null\n    __retaddr_88:
+    %SystemUInt32, 0x0001A620\n    __ShowOffense__SystemInt32_intnl_6: %UnityEngineColor,
+    null\n    __ShowOffense__SystemInt32_intnl_7: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_8:
+    %UnityEngineGameObject, null\n    __ShowOffense__SystemInt32_intnl_9: %SystemBoolean,
+    null\n    __retaddr_89: %SystemUInt32, 0x0001A750\n    __ShowOffense__SystemInt32_intnl_10:
+    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_11: %UnityEngineGameObject,
+    null\n    __ShowOffense__SystemInt32_intnl_12: %SystemBoolean, null\n    __retaddr_90:
+    %SystemUInt32, 0x0001B05C\n    __retaddr_91: %SystemUInt32, 0x0001BA60\n    __LayoutColumns__SystemInt32_intnl_0:
+    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_1: %SystemSingle, 0\n   
+    __LayoutColumns__SystemInt32_intnl_2: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_3:
+    %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_4: %SystemBoolean, null\n   
+    __LayoutColumns__SystemInt32_intnl_5: %UnityEngineRectTransform, null\n    __LayoutColumns__SystemInt32_intnl_6:
+    %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_7: %SystemBoolean,
+    null\n    __LayoutColumns__SystemInt32_intnl_8: %UnityEngineGameObject, null\n   
+    __retaddr_92: %SystemUInt32, 0x0001BCA0\n    __LayoutColumns__SystemInt32_intnl_9:
+    %UnityEngineRectTransform, null\n    __retaddr_93: %SystemUInt32, 0x0001C8D0\n   
+    __LayoutColumns__SystemInt32_intnl_10: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_11:
+    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_12: %UnityEngineVector2,
+    null\n    __LayoutColumns__SystemInt32_intnl_13: %UnityEngineVector2, null\n   
+    __LayoutColumns__SystemInt32_intnl_14: %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_15:
     %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_16: %SystemInt32,
     0\n    __LayoutColumns__SystemInt32_intnl_17: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_18:
     %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_19: %SystemBoolean, null\n   
@@ -928,7 +929,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ApplyLayout_intnl_12: %SystemSingle, 0\n    __retaddr_100:
     %SystemUInt32, 0x0001E584\n    __ApplyLayout_intnl_13: %SystemSingle, 0\n   
     __ApplyLayout_intnl_14: %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x0001E680\n   
-    __ApplyLayout_intnl_15: %SystemBoolean, null\n    __const_93: %TMProTextAlignmentOptions,
+    __ApplyLayout_intnl_15: %SystemBoolean, null\n    __const_94: %TMProTextAlignmentOptions,
     null\n    __ApplyLayout_intnl_16: %SystemBoolean, null\n    __retaddr_102: %SystemUInt32,
     0x0001E764\n    __ApplyLayout_intnl_17: %SystemSingle, 0\n    __ApplyLayout_intnl_18:
     %SystemSingle, 0\n    __ApplyLayout_intnl_19: %SystemSingle, 0\n    __ApplyLayout_intnl_20:
@@ -977,17 +978,17 @@ MonoBehaviour:
     __ApplyLayout_intnl_78: %SystemSingle, 0\n    __ApplyLayout_intnl_79: %SystemSingle,
     0\n    __ApplyLayout_intnl_80: %SystemSingle, 0\n    __ApplyLayout_intnl_81:
     %SystemSingle, 0\n    __retaddr_120: %SystemUInt32, 0x0001FA34\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __const_94: %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __const_95: %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
     %UnityEngineVector2, null\n    __PlaceImage__UnityEngineUIImage_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_0:
     %SystemBoolean, null\n    __PlaceImage__UnityEngineUIImage_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_1:
     %UnityEngineRectTransform, null\n    __retaddr_121: %SystemUInt32, 0x0001FCA4\n   
-    __retaddr_122: %SystemUInt32, 0x0001FCE8\n    __const_95: %TMProTextOverflowModes,
-    null\n    __const_96: %TMProTextAlignmentOptions, null\n    __const_97: %TMProTextAlignmentOptions,
+    __retaddr_122: %SystemUInt32, 0x0001FCE8\n    __const_96: %TMProTextOverflowModes,
+    null\n    __const_97: %TMProTextAlignmentOptions, null\n    __const_98: %TMProTextAlignmentOptions,
     null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_1:
-    %UnityEngineTransform, null\n    __const_98: %SystemType, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2:
+    %UnityEngineTransform, null\n    __const_99: %SystemType, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_4:
     %SystemObject, null\n    __retaddr_123: %SystemUInt32, 0x0001FF88\n    __retaddr_124:
@@ -996,7 +997,7 @@ MonoBehaviour:
     %UnityEngineTransform, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2:
     %SystemBoolean, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_3:
     %SystemBoolean, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_4:
-    %SystemObject, null\n    __const_99: %UnityEngineVector2, null\n    __const_100:
+    %SystemObject, null\n    __const_100: %UnityEngineVector2, null\n    __const_101:
     %UnityEngineVector2, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_5:
     %SystemSingle, 0\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_6:
     %UnityEngineVector2, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_7:
@@ -1019,13 +1020,13 @@ MonoBehaviour:
     %SystemInt32Array, null\n    __retaddr_130: %SystemUInt32, 0x000207DC\n    __X10zMatchRules__m__TeamRuns_intnl_4:
     %SystemInt32, 0\n    __X10zMatchRules__m__TeamRuns_intnl_5: %SystemInt32, 0\n   
     __X10zMatchRules__m__TeamRuns_intnl_6: %SystemInt32, 0\n    __X10zMatchRules__m__TeamRuns_intnl_7:
-    %SystemInt32, 0\n    __const_101: %SystemInt32, 24\n    __X10zMatchRules__m__InningRunsIndex_intnl_0:
+    %SystemInt32, 0\n    __const_102: %SystemInt32, 24\n    __X10zMatchRules__m__InningRunsIndex_intnl_0:
     %SystemInt32, 0\n    __X10zMatchRules__m__InningRunsIndex_intnl_1: %SystemInt32,
     0\n    __X10zMatchRules__m__InningRunsIndex_intnl_2: %SystemInt32, 0\n    __X10zMatchRules__m__InningRunsIndex_intnl_3:
     %SystemInt32, 0\n    __X10zMatchRules__m__ValidInning_intnl_0: %SystemBoolean,
     null\n    __X10zMatchRules__m__ValidInning_intnl_1: %SystemBoolean, null\n   
     __X11zRosterRules__m__ValidTeam_intnl_0: %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1:
-    %SystemBoolean, null\n    __const_102: %SystemInt32, 10000\n    __const_103:
+    %SystemBoolean, null\n    __const_103: %SystemInt32, 10000\n    __const_104:
     %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
     PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
@@ -7271,7 +7272,7 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __CurrentInningText_intnl_1\n        PUSH, __CurrentInningText_intnl_2\n       
     COPY\n        PUSH, __CurrentInningText_intnl_2\n        PUSH, __CurrentInningText___t2\n       
-    COPY\n        PUSH, __CurrentInningText___t2\n        PUSH, __const_91\n       
+    COPY\n        PUSH, __CurrentInningText___t2\n        PUSH, __const_80\n       
     PUSH, __CurrentInningText_intnl_3\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __CurrentInningText_intnl_3\n        PUSH, __CurrentInningText___t0\n       
     COPY\n        JUMP, __CurrentInningText_L1\n    __CurrentInningText_L0:\n       
@@ -7289,7 +7290,7 @@ MonoBehaviour:
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_1\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_2\n       
     COPY\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_2\n        PUSH,
     __Accent__SystemInt32_UnityEngineColor___t2\n        COPY\n        PUSH, __Accent__SystemInt32_UnityEngineColor_p_0\n       
-    PUSH, __const_8\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n       
+    PUSH, __const_91\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n        PUSH, __const_92\n       
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_4\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -7377,7 +7378,7 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_22\n        PUSH, __ApplyTeamColors_intnl_23\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_23\n        PUSH, __ApplyTeamColors___t9\n       
-    COPY\n        PUSH, __ApplyTeamColors___t9\n        PUSH, __const_4\n       
+    COPY\n        PUSH, __ApplyTeamColors___t9\n        PUSH, __const_93\n       
     PUSH, __ApplyTeamColors_intnl_24\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __ApplyTeamColors_intnl_24\n        PUSH, __ApplyTeamColors___t7\n       
     COPY\n        JUMP, __ApplyTeamColors_L15\n    __ApplyTeamColors_L14:\n       
@@ -8358,12 +8359,12 @@ MonoBehaviour:
     PUSH, __const_48\n        PUSH, __ApplyLayout_intnl_15\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyLayout_intnl_15\n        JUMP_IF_FALSE, __ApplyLayout_L7\n       
     PUSH, awayName\n        PUSH, __ApplyLayout___t1\n        COPY\n        PUSH,
-    __ApplyLayout___t1\n        PUSH, __const_93\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
+    __ApplyLayout___t1\n        PUSH, __const_94\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
     __ApplyLayout_L7:\n        PUSH, homeName\n        PUSH, __const_48\n       
     PUSH, __ApplyLayout_intnl_16\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyLayout_intnl_16\n        JUMP_IF_FALSE, __ApplyLayout_L9\n       
     PUSH, homeName\n        PUSH, __ApplyLayout___t2\n        COPY\n        PUSH,
-    __ApplyLayout___t2\n        PUSH, __const_93\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
+    __ApplyLayout___t2\n        PUSH, __const_94\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
     __ApplyLayout_L9:\n        PUSH, __retaddr_102\n        PUSH, __OffenseBarX_retjump\n       
     COPY\n        JUMP, __OffenseBarX_body\n        PUSH, __OffenseBarX_ret\n       
     PUSH, __ApplyLayout_intnl_17\n        COPY\n        PUSH, __ApplyLayout_intnl_17\n       
@@ -8659,11 +8660,11 @@ MonoBehaviour:
     JUMP_INDIRECT, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
     __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_2\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
@@ -8728,13 +8729,13 @@ MonoBehaviour:
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
     PUSH, __const_47\n        EXTERN, \"TMProTMP_Text.__set_enableWordWrapping__SystemBoolean__SystemVoid\"\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
-    PUSH, __const_95\n        EXTERN, \"TMProTMP_Text.__set_overflowMode__TMProTextOverflowModes__SystemVoid\"\n       
+    PUSH, __const_96\n        EXTERN, \"TMProTMP_Text.__set_overflowMode__TMProTextOverflowModes__SystemVoid\"\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_3\n       
     JUMP_IF_FALSE, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L0\n       
-    PUSH, __const_96\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    PUSH, __const_97\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     COPY\n        JUMP, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L1\n   
     __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L0:\n       
-    PUSH, __const_97\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    PUSH, __const_98\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     COPY\n    __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L1:\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
@@ -8755,7 +8756,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineComponent.__get_transform__UnityEngineTransform\"\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_1\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
-    COPY\n        PUSH, __const_98\n        PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    COPY\n        PUSH, __const_99\n        PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2\n       
     EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2\n       
@@ -8812,7 +8813,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineComponent.__get_transform__UnityEngineTransform\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_1\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
-    COPY\n        PUSH, __const_98\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
+    COPY\n        PUSH, __const_99\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2\n       
     EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2\n       
@@ -8836,11 +8837,11 @@ MonoBehaviour:
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
     COPY\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_99\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_100\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_100\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_101\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_p_1\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_5\n       
     EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
@@ -8974,7 +8975,7 @@ MonoBehaviour:
     __X10zMatchRules__m__TeamRuns_retjump\n    X10zMatchRules__m__InningRunsIndex:\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_p_0\n        PUSH, __const_79\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_101\n        PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n       
+    PUSH, __const_102\n        PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_1\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_1\n        PUSH, __X10zMatchRules__m__InningRunsIndex_p_1\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_2\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -9010,7 +9011,7 @@ MonoBehaviour:
     PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_102\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_103\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -9047,17 +9048,17 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowBase\n        PUSH, __const_103\n        PUSH, __recGrowCond\n       
+    __recGrowBase\n        PUSH, __const_104\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_103\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_104\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 344adb1a3e41a2242802c619ef469c41, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: c8bdd04542fc169248bd2fbc3bb1e2d20087d8de93f852bd3490fc77ca92b2b5
+  sourceFingerprint: 72f7dc6589e2ffbf76424f1417ee9cbf646926cc6852407ece4f18aa6c138530
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -10284,12 +10285,12 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PlaceCurrent__UnityEngineRectTransform_SystemInt32_SystemInt32_SystemSingle_SystemSingle_intnl_6:
     %UnityEngineVector2, null\n    __CurrentInningText_intnl_0: %SystemBoolean, null\n   
     __const_90: %SystemString, \"shown\"\n    __CurrentInningText_intnl_1: %SystemObject,
-    null\n    __CurrentInningText_intnl_2: %UnityEngineColorArray, null\n    __const_91:
-    %SystemInt32, 14\n    __CurrentInningText_intnl_3: %UnityEngineColor, null\n   
-    __Accent__SystemInt32_UnityEngineColor_intnl_0: %SystemBoolean, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_1:
-    %SystemObject, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_2: %UnityEngineColorArray,
-    null\n    __Accent__SystemInt32_UnityEngineColor_intnl_3: %SystemInt32, 0\n   
-    __const_92: %SystemInt32, 6\n    __Accent__SystemInt32_UnityEngineColor_intnl_4:
+    null\n    __CurrentInningText_intnl_2: %UnityEngineColorArray, null\n    __CurrentInningText_intnl_3:
+    %UnityEngineColor, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_0:
+    %SystemBoolean, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_1: %SystemObject,
+    null\n    __Accent__SystemInt32_UnityEngineColor_intnl_2: %UnityEngineColorArray,
+    null\n    __const_91: %SystemInt32, 16\n    __Accent__SystemInt32_UnityEngineColor_intnl_3:
+    %SystemInt32, 0\n    __const_92: %SystemInt32, 6\n    __Accent__SystemInt32_UnityEngineColor_intnl_4:
     %SystemInt32, 0\n    __Accent__SystemInt32_UnityEngineColor_intnl_5: %UnityEngineColor,
     null\n    __ApplyTeamColors_intnl_0: %SystemInt32, 0\n    __ApplyTeamColors_intnl_1:
     %SystemBoolean, null\n    __ApplyTeamColors_intnl_2: %TMProTextMeshProUGUI, null\n   
@@ -10309,30 +10310,31 @@ MonoBehaviour:
     %UnityEngineColor, null\n    __ApplyTeamColors_intnl_20: %SystemBoolean, null\n   
     __ApplyTeamColors_intnl_21: %SystemBoolean, null\n    __ApplyTeamColors_intnl_22:
     %SystemObject, null\n    __ApplyTeamColors_intnl_23: %UnityEngineColorArray,
-    null\n    __ApplyTeamColors_intnl_24: %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_0:
-    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_1: %SystemBoolean,
-    null\n    __ShowOffense__SystemInt32_intnl_2: %SystemBoolean, null\n    __retaddr_87:
-    %SystemUInt32, 0x0001A50C\n    __ShowOffense__SystemInt32_intnl_3: %UnityEngineColor,
-    null\n    __ShowOffense__SystemInt32_intnl_4: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_5:
-    %SystemBoolean, null\n    __retaddr_88: %SystemUInt32, 0x0001A620\n    __ShowOffense__SystemInt32_intnl_6:
-    %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_7: %SystemBoolean,
-    null\n    __ShowOffense__SystemInt32_intnl_8: %UnityEngineGameObject, null\n   
-    __ShowOffense__SystemInt32_intnl_9: %SystemBoolean, null\n    __retaddr_89: %SystemUInt32,
-    0x0001A750\n    __ShowOffense__SystemInt32_intnl_10: %SystemBoolean, null\n   
-    __ShowOffense__SystemInt32_intnl_11: %UnityEngineGameObject, null\n    __ShowOffense__SystemInt32_intnl_12:
-    %SystemBoolean, null\n    __retaddr_90: %SystemUInt32, 0x0001B05C\n    __retaddr_91:
-    %SystemUInt32, 0x0001BA60\n    __LayoutColumns__SystemInt32_intnl_0: %SystemSingle,
-    0\n    __LayoutColumns__SystemInt32_intnl_1: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_2:
-    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_3: %SystemInt32, 0\n   
-    __LayoutColumns__SystemInt32_intnl_4: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_5:
-    %UnityEngineRectTransform, null\n    __LayoutColumns__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __LayoutColumns__SystemInt32_intnl_7: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_8:
-    %UnityEngineGameObject, null\n    __retaddr_92: %SystemUInt32, 0x0001BCA0\n   
-    __LayoutColumns__SystemInt32_intnl_9: %UnityEngineRectTransform, null\n    __retaddr_93:
-    %SystemUInt32, 0x0001C8D0\n    __LayoutColumns__SystemInt32_intnl_10: %SystemSingle,
-    0\n    __LayoutColumns__SystemInt32_intnl_11: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_12:
-    %UnityEngineVector2, null\n    __LayoutColumns__SystemInt32_intnl_13: %UnityEngineVector2,
-    null\n    __LayoutColumns__SystemInt32_intnl_14: %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_15:
+    null\n    __const_93: %SystemInt32, 20\n    __ApplyTeamColors_intnl_24: %UnityEngineColor,
+    null\n    __ShowOffense__SystemInt32_intnl_0: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_1:
+    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_2: %SystemBoolean,
+    null\n    __retaddr_87: %SystemUInt32, 0x0001A50C\n    __ShowOffense__SystemInt32_intnl_3:
+    %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_4: %SystemBoolean,
+    null\n    __ShowOffense__SystemInt32_intnl_5: %SystemBoolean, null\n    __retaddr_88:
+    %SystemUInt32, 0x0001A620\n    __ShowOffense__SystemInt32_intnl_6: %UnityEngineColor,
+    null\n    __ShowOffense__SystemInt32_intnl_7: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_8:
+    %UnityEngineGameObject, null\n    __ShowOffense__SystemInt32_intnl_9: %SystemBoolean,
+    null\n    __retaddr_89: %SystemUInt32, 0x0001A750\n    __ShowOffense__SystemInt32_intnl_10:
+    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_11: %UnityEngineGameObject,
+    null\n    __ShowOffense__SystemInt32_intnl_12: %SystemBoolean, null\n    __retaddr_90:
+    %SystemUInt32, 0x0001B05C\n    __retaddr_91: %SystemUInt32, 0x0001BA60\n    __LayoutColumns__SystemInt32_intnl_0:
+    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_1: %SystemSingle, 0\n   
+    __LayoutColumns__SystemInt32_intnl_2: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_3:
+    %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_4: %SystemBoolean, null\n   
+    __LayoutColumns__SystemInt32_intnl_5: %UnityEngineRectTransform, null\n    __LayoutColumns__SystemInt32_intnl_6:
+    %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_7: %SystemBoolean,
+    null\n    __LayoutColumns__SystemInt32_intnl_8: %UnityEngineGameObject, null\n   
+    __retaddr_92: %SystemUInt32, 0x0001BCA0\n    __LayoutColumns__SystemInt32_intnl_9:
+    %UnityEngineRectTransform, null\n    __retaddr_93: %SystemUInt32, 0x0001C8D0\n   
+    __LayoutColumns__SystemInt32_intnl_10: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_11:
+    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_12: %UnityEngineVector2,
+    null\n    __LayoutColumns__SystemInt32_intnl_13: %UnityEngineVector2, null\n   
+    __LayoutColumns__SystemInt32_intnl_14: %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_15:
     %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_16: %SystemInt32,
     0\n    __LayoutColumns__SystemInt32_intnl_17: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_18:
     %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_19: %SystemBoolean, null\n   
@@ -10359,7 +10361,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ApplyLayout_intnl_12: %SystemSingle, 0\n    __retaddr_100:
     %SystemUInt32, 0x0001E584\n    __ApplyLayout_intnl_13: %SystemSingle, 0\n   
     __ApplyLayout_intnl_14: %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x0001E680\n   
-    __ApplyLayout_intnl_15: %SystemBoolean, null\n    __const_93: %TMProTextAlignmentOptions,
+    __ApplyLayout_intnl_15: %SystemBoolean, null\n    __const_94: %TMProTextAlignmentOptions,
     null\n    __ApplyLayout_intnl_16: %SystemBoolean, null\n    __retaddr_102: %SystemUInt32,
     0x0001E764\n    __ApplyLayout_intnl_17: %SystemSingle, 0\n    __ApplyLayout_intnl_18:
     %SystemSingle, 0\n    __ApplyLayout_intnl_19: %SystemSingle, 0\n    __ApplyLayout_intnl_20:
@@ -10408,17 +10410,17 @@ MonoBehaviour:
     __ApplyLayout_intnl_78: %SystemSingle, 0\n    __ApplyLayout_intnl_79: %SystemSingle,
     0\n    __ApplyLayout_intnl_80: %SystemSingle, 0\n    __ApplyLayout_intnl_81:
     %SystemSingle, 0\n    __retaddr_120: %SystemUInt32, 0x0001FA34\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __const_94: %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __const_95: %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
     %UnityEngineVector2, null\n    __PlaceImage__UnityEngineUIImage_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_0:
     %SystemBoolean, null\n    __PlaceImage__UnityEngineUIImage_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_1:
     %UnityEngineRectTransform, null\n    __retaddr_121: %SystemUInt32, 0x0001FCA4\n   
-    __retaddr_122: %SystemUInt32, 0x0001FCE8\n    __const_95: %TMProTextOverflowModes,
-    null\n    __const_96: %TMProTextAlignmentOptions, null\n    __const_97: %TMProTextAlignmentOptions,
+    __retaddr_122: %SystemUInt32, 0x0001FCE8\n    __const_96: %TMProTextOverflowModes,
+    null\n    __const_97: %TMProTextAlignmentOptions, null\n    __const_98: %TMProTextAlignmentOptions,
     null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_1:
-    %UnityEngineTransform, null\n    __const_98: %SystemType, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2:
+    %UnityEngineTransform, null\n    __const_99: %SystemType, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_4:
     %SystemObject, null\n    __retaddr_123: %SystemUInt32, 0x0001FF88\n    __retaddr_124:
@@ -10427,7 +10429,7 @@ MonoBehaviour:
     %UnityEngineTransform, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2:
     %SystemBoolean, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_3:
     %SystemBoolean, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_4:
-    %SystemObject, null\n    __const_99: %UnityEngineVector2, null\n    __const_100:
+    %SystemObject, null\n    __const_100: %UnityEngineVector2, null\n    __const_101:
     %UnityEngineVector2, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_5:
     %SystemSingle, 0\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_6:
     %UnityEngineVector2, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_7:
@@ -10450,13 +10452,13 @@ MonoBehaviour:
     %SystemInt32Array, null\n    __retaddr_130: %SystemUInt32, 0x000207DC\n    __X10zMatchRules__m__TeamRuns_intnl_4:
     %SystemInt32, 0\n    __X10zMatchRules__m__TeamRuns_intnl_5: %SystemInt32, 0\n   
     __X10zMatchRules__m__TeamRuns_intnl_6: %SystemInt32, 0\n    __X10zMatchRules__m__TeamRuns_intnl_7:
-    %SystemInt32, 0\n    __const_101: %SystemInt32, 24\n    __X10zMatchRules__m__InningRunsIndex_intnl_0:
+    %SystemInt32, 0\n    __const_102: %SystemInt32, 24\n    __X10zMatchRules__m__InningRunsIndex_intnl_0:
     %SystemInt32, 0\n    __X10zMatchRules__m__InningRunsIndex_intnl_1: %SystemInt32,
     0\n    __X10zMatchRules__m__InningRunsIndex_intnl_2: %SystemInt32, 0\n    __X10zMatchRules__m__InningRunsIndex_intnl_3:
     %SystemInt32, 0\n    __X10zMatchRules__m__ValidInning_intnl_0: %SystemBoolean,
     null\n    __X10zMatchRules__m__ValidInning_intnl_1: %SystemBoolean, null\n   
     __X11zRosterRules__m__ValidTeam_intnl_0: %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1:
-    %SystemBoolean, null\n    __const_102: %SystemInt32, 10000\n    __const_103:
+    %SystemBoolean, null\n    __const_103: %SystemInt32, 10000\n    __const_104:
     %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
     PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
@@ -16702,7 +16704,7 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __CurrentInningText_intnl_1\n        PUSH, __CurrentInningText_intnl_2\n       
     COPY\n        PUSH, __CurrentInningText_intnl_2\n        PUSH, __CurrentInningText___t2\n       
-    COPY\n        PUSH, __CurrentInningText___t2\n        PUSH, __const_91\n       
+    COPY\n        PUSH, __CurrentInningText___t2\n        PUSH, __const_80\n       
     PUSH, __CurrentInningText_intnl_3\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __CurrentInningText_intnl_3\n        PUSH, __CurrentInningText___t0\n       
     COPY\n        JUMP, __CurrentInningText_L1\n    __CurrentInningText_L0:\n       
@@ -16720,7 +16722,7 @@ MonoBehaviour:
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_1\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_2\n       
     COPY\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_2\n        PUSH,
     __Accent__SystemInt32_UnityEngineColor___t2\n        COPY\n        PUSH, __Accent__SystemInt32_UnityEngineColor_p_0\n       
-    PUSH, __const_8\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n       
+    PUSH, __const_91\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n        PUSH, __const_92\n       
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_4\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -16808,7 +16810,7 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_22\n        PUSH, __ApplyTeamColors_intnl_23\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_23\n        PUSH, __ApplyTeamColors___t9\n       
-    COPY\n        PUSH, __ApplyTeamColors___t9\n        PUSH, __const_4\n       
+    COPY\n        PUSH, __ApplyTeamColors___t9\n        PUSH, __const_93\n       
     PUSH, __ApplyTeamColors_intnl_24\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __ApplyTeamColors_intnl_24\n        PUSH, __ApplyTeamColors___t7\n       
     COPY\n        JUMP, __ApplyTeamColors_L15\n    __ApplyTeamColors_L14:\n       
@@ -17789,12 +17791,12 @@ MonoBehaviour:
     PUSH, __const_48\n        PUSH, __ApplyLayout_intnl_15\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyLayout_intnl_15\n        JUMP_IF_FALSE, __ApplyLayout_L7\n       
     PUSH, awayName\n        PUSH, __ApplyLayout___t1\n        COPY\n        PUSH,
-    __ApplyLayout___t1\n        PUSH, __const_93\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
+    __ApplyLayout___t1\n        PUSH, __const_94\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
     __ApplyLayout_L7:\n        PUSH, homeName\n        PUSH, __const_48\n       
     PUSH, __ApplyLayout_intnl_16\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyLayout_intnl_16\n        JUMP_IF_FALSE, __ApplyLayout_L9\n       
     PUSH, homeName\n        PUSH, __ApplyLayout___t2\n        COPY\n        PUSH,
-    __ApplyLayout___t2\n        PUSH, __const_93\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
+    __ApplyLayout___t2\n        PUSH, __const_94\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
     __ApplyLayout_L9:\n        PUSH, __retaddr_102\n        PUSH, __OffenseBarX_retjump\n       
     COPY\n        JUMP, __OffenseBarX_body\n        PUSH, __OffenseBarX_ret\n       
     PUSH, __ApplyLayout_intnl_17\n        COPY\n        PUSH, __ApplyLayout_intnl_17\n       
@@ -18090,11 +18092,11 @@ MonoBehaviour:
     JUMP_INDIRECT, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
     __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_2\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
@@ -18159,13 +18161,13 @@ MonoBehaviour:
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
     PUSH, __const_47\n        EXTERN, \"TMProTMP_Text.__set_enableWordWrapping__SystemBoolean__SystemVoid\"\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
-    PUSH, __const_95\n        EXTERN, \"TMProTMP_Text.__set_overflowMode__TMProTextOverflowModes__SystemVoid\"\n       
+    PUSH, __const_96\n        EXTERN, \"TMProTMP_Text.__set_overflowMode__TMProTextOverflowModes__SystemVoid\"\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_3\n       
     JUMP_IF_FALSE, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L0\n       
-    PUSH, __const_96\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    PUSH, __const_97\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     COPY\n        JUMP, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L1\n   
     __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L0:\n       
-    PUSH, __const_97\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    PUSH, __const_98\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     COPY\n    __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L1:\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
@@ -18186,7 +18188,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineComponent.__get_transform__UnityEngineTransform\"\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_1\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
-    COPY\n        PUSH, __const_98\n        PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    COPY\n        PUSH, __const_99\n        PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2\n       
     EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2\n       
@@ -18243,7 +18245,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineComponent.__get_transform__UnityEngineTransform\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_1\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
-    COPY\n        PUSH, __const_98\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
+    COPY\n        PUSH, __const_99\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2\n       
     EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2\n       
@@ -18267,11 +18269,11 @@ MonoBehaviour:
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
     COPY\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_99\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_100\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_100\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_101\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_p_1\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_5\n       
     EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
@@ -18405,7 +18407,7 @@ MonoBehaviour:
     __X10zMatchRules__m__TeamRuns_retjump\n    X10zMatchRules__m__InningRunsIndex:\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_p_0\n        PUSH, __const_79\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_101\n        PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n       
+    PUSH, __const_102\n        PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_1\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_1\n        PUSH, __X10zMatchRules__m__InningRunsIndex_p_1\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_2\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -18441,7 +18443,7 @@ MonoBehaviour:
     PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_102\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_103\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -18478,10 +18480,10 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowBase\n        PUSH, __const_103\n        PUSH, __recGrowCond\n       
+    __recGrowBase\n        PUSH, __const_104\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_103\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_104\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
@@ -19324,12 +19326,12 @@ MonoBehaviour:
     %SystemSingle, 0\n    __PlaceCurrent__UnityEngineRectTransform_SystemInt32_SystemInt32_SystemSingle_SystemSingle_intnl_6:
     %UnityEngineVector2, null\n    __CurrentInningText_intnl_0: %SystemBoolean, null\n   
     __const_90: %SystemString, \"shown\"\n    __CurrentInningText_intnl_1: %SystemObject,
-    null\n    __CurrentInningText_intnl_2: %UnityEngineColorArray, null\n    __const_91:
-    %SystemInt32, 14\n    __CurrentInningText_intnl_3: %UnityEngineColor, null\n   
-    __Accent__SystemInt32_UnityEngineColor_intnl_0: %SystemBoolean, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_1:
-    %SystemObject, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_2: %UnityEngineColorArray,
-    null\n    __Accent__SystemInt32_UnityEngineColor_intnl_3: %SystemInt32, 0\n   
-    __const_92: %SystemInt32, 6\n    __Accent__SystemInt32_UnityEngineColor_intnl_4:
+    null\n    __CurrentInningText_intnl_2: %UnityEngineColorArray, null\n    __CurrentInningText_intnl_3:
+    %UnityEngineColor, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_0:
+    %SystemBoolean, null\n    __Accent__SystemInt32_UnityEngineColor_intnl_1: %SystemObject,
+    null\n    __Accent__SystemInt32_UnityEngineColor_intnl_2: %UnityEngineColorArray,
+    null\n    __const_91: %SystemInt32, 16\n    __Accent__SystemInt32_UnityEngineColor_intnl_3:
+    %SystemInt32, 0\n    __const_92: %SystemInt32, 6\n    __Accent__SystemInt32_UnityEngineColor_intnl_4:
     %SystemInt32, 0\n    __Accent__SystemInt32_UnityEngineColor_intnl_5: %UnityEngineColor,
     null\n    __ApplyTeamColors_intnl_0: %SystemInt32, 0\n    __ApplyTeamColors_intnl_1:
     %SystemBoolean, null\n    __ApplyTeamColors_intnl_2: %TMProTextMeshProUGUI, null\n   
@@ -19349,30 +19351,31 @@ MonoBehaviour:
     %UnityEngineColor, null\n    __ApplyTeamColors_intnl_20: %SystemBoolean, null\n   
     __ApplyTeamColors_intnl_21: %SystemBoolean, null\n    __ApplyTeamColors_intnl_22:
     %SystemObject, null\n    __ApplyTeamColors_intnl_23: %UnityEngineColorArray,
-    null\n    __ApplyTeamColors_intnl_24: %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_0:
-    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_1: %SystemBoolean,
-    null\n    __ShowOffense__SystemInt32_intnl_2: %SystemBoolean, null\n    __retaddr_87:
-    %SystemUInt32, 0x0001A50C\n    __ShowOffense__SystemInt32_intnl_3: %UnityEngineColor,
-    null\n    __ShowOffense__SystemInt32_intnl_4: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_5:
-    %SystemBoolean, null\n    __retaddr_88: %SystemUInt32, 0x0001A620\n    __ShowOffense__SystemInt32_intnl_6:
-    %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_7: %SystemBoolean,
-    null\n    __ShowOffense__SystemInt32_intnl_8: %UnityEngineGameObject, null\n   
-    __ShowOffense__SystemInt32_intnl_9: %SystemBoolean, null\n    __retaddr_89: %SystemUInt32,
-    0x0001A750\n    __ShowOffense__SystemInt32_intnl_10: %SystemBoolean, null\n   
-    __ShowOffense__SystemInt32_intnl_11: %UnityEngineGameObject, null\n    __ShowOffense__SystemInt32_intnl_12:
-    %SystemBoolean, null\n    __retaddr_90: %SystemUInt32, 0x0001B05C\n    __retaddr_91:
-    %SystemUInt32, 0x0001BA60\n    __LayoutColumns__SystemInt32_intnl_0: %SystemSingle,
-    0\n    __LayoutColumns__SystemInt32_intnl_1: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_2:
-    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_3: %SystemInt32, 0\n   
-    __LayoutColumns__SystemInt32_intnl_4: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_5:
-    %UnityEngineRectTransform, null\n    __LayoutColumns__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __LayoutColumns__SystemInt32_intnl_7: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_8:
-    %UnityEngineGameObject, null\n    __retaddr_92: %SystemUInt32, 0x0001BCA0\n   
-    __LayoutColumns__SystemInt32_intnl_9: %UnityEngineRectTransform, null\n    __retaddr_93:
-    %SystemUInt32, 0x0001C8D0\n    __LayoutColumns__SystemInt32_intnl_10: %SystemSingle,
-    0\n    __LayoutColumns__SystemInt32_intnl_11: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_12:
-    %UnityEngineVector2, null\n    __LayoutColumns__SystemInt32_intnl_13: %UnityEngineVector2,
-    null\n    __LayoutColumns__SystemInt32_intnl_14: %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_15:
+    null\n    __const_93: %SystemInt32, 20\n    __ApplyTeamColors_intnl_24: %UnityEngineColor,
+    null\n    __ShowOffense__SystemInt32_intnl_0: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_1:
+    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_2: %SystemBoolean,
+    null\n    __retaddr_87: %SystemUInt32, 0x0001A50C\n    __ShowOffense__SystemInt32_intnl_3:
+    %UnityEngineColor, null\n    __ShowOffense__SystemInt32_intnl_4: %SystemBoolean,
+    null\n    __ShowOffense__SystemInt32_intnl_5: %SystemBoolean, null\n    __retaddr_88:
+    %SystemUInt32, 0x0001A620\n    __ShowOffense__SystemInt32_intnl_6: %UnityEngineColor,
+    null\n    __ShowOffense__SystemInt32_intnl_7: %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_8:
+    %UnityEngineGameObject, null\n    __ShowOffense__SystemInt32_intnl_9: %SystemBoolean,
+    null\n    __retaddr_89: %SystemUInt32, 0x0001A750\n    __ShowOffense__SystemInt32_intnl_10:
+    %SystemBoolean, null\n    __ShowOffense__SystemInt32_intnl_11: %UnityEngineGameObject,
+    null\n    __ShowOffense__SystemInt32_intnl_12: %SystemBoolean, null\n    __retaddr_90:
+    %SystemUInt32, 0x0001B05C\n    __retaddr_91: %SystemUInt32, 0x0001BA60\n    __LayoutColumns__SystemInt32_intnl_0:
+    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_1: %SystemSingle, 0\n   
+    __LayoutColumns__SystemInt32_intnl_2: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_3:
+    %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_4: %SystemBoolean, null\n   
+    __LayoutColumns__SystemInt32_intnl_5: %UnityEngineRectTransform, null\n    __LayoutColumns__SystemInt32_intnl_6:
+    %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_7: %SystemBoolean,
+    null\n    __LayoutColumns__SystemInt32_intnl_8: %UnityEngineGameObject, null\n   
+    __retaddr_92: %SystemUInt32, 0x0001BCA0\n    __LayoutColumns__SystemInt32_intnl_9:
+    %UnityEngineRectTransform, null\n    __retaddr_93: %SystemUInt32, 0x0001C8D0\n   
+    __LayoutColumns__SystemInt32_intnl_10: %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_11:
+    %SystemSingle, 0\n    __LayoutColumns__SystemInt32_intnl_12: %UnityEngineVector2,
+    null\n    __LayoutColumns__SystemInt32_intnl_13: %UnityEngineVector2, null\n   
+    __LayoutColumns__SystemInt32_intnl_14: %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_15:
     %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_16: %SystemInt32,
     0\n    __LayoutColumns__SystemInt32_intnl_17: %SystemBoolean, null\n    __LayoutColumns__SystemInt32_intnl_18:
     %SystemInt32, 0\n    __LayoutColumns__SystemInt32_intnl_19: %SystemBoolean, null\n   
@@ -19399,7 +19402,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __ApplyLayout_intnl_12: %SystemSingle, 0\n    __retaddr_100:
     %SystemUInt32, 0x0001E584\n    __ApplyLayout_intnl_13: %SystemSingle, 0\n   
     __ApplyLayout_intnl_14: %SystemSingle, 0\n    __retaddr_101: %SystemUInt32, 0x0001E680\n   
-    __ApplyLayout_intnl_15: %SystemBoolean, null\n    __const_93: %TMProTextAlignmentOptions,
+    __ApplyLayout_intnl_15: %SystemBoolean, null\n    __const_94: %TMProTextAlignmentOptions,
     null\n    __ApplyLayout_intnl_16: %SystemBoolean, null\n    __retaddr_102: %SystemUInt32,
     0x0001E764\n    __ApplyLayout_intnl_17: %SystemSingle, 0\n    __ApplyLayout_intnl_18:
     %SystemSingle, 0\n    __ApplyLayout_intnl_19: %SystemSingle, 0\n    __ApplyLayout_intnl_20:
@@ -19448,17 +19451,17 @@ MonoBehaviour:
     __ApplyLayout_intnl_78: %SystemSingle, 0\n    __ApplyLayout_intnl_79: %SystemSingle,
     0\n    __ApplyLayout_intnl_80: %SystemSingle, 0\n    __ApplyLayout_intnl_81:
     %SystemSingle, 0\n    __retaddr_120: %SystemUInt32, 0x0001FA34\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __const_94: %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __const_95: %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %UnityEngineVector2, null\n    __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
     %UnityEngineVector2, null\n    __PlaceImage__UnityEngineUIImage_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_0:
     %SystemBoolean, null\n    __PlaceImage__UnityEngineUIImage_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_1:
     %UnityEngineRectTransform, null\n    __retaddr_121: %SystemUInt32, 0x0001FCA4\n   
-    __retaddr_122: %SystemUInt32, 0x0001FCE8\n    __const_95: %TMProTextOverflowModes,
-    null\n    __const_96: %TMProTextAlignmentOptions, null\n    __const_97: %TMProTextAlignmentOptions,
+    __retaddr_122: %SystemUInt32, 0x0001FCE8\n    __const_96: %TMProTextOverflowModes,
+    null\n    __const_97: %TMProTextAlignmentOptions, null\n    __const_98: %TMProTextAlignmentOptions,
     null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_0:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_1:
-    %UnityEngineTransform, null\n    __const_98: %SystemType, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2:
+    %UnityEngineTransform, null\n    __const_99: %SystemType, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_4:
     %SystemObject, null\n    __retaddr_123: %SystemUInt32, 0x0001FF88\n    __retaddr_124:
@@ -19467,7 +19470,7 @@ MonoBehaviour:
     %UnityEngineTransform, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2:
     %SystemBoolean, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_3:
     %SystemBoolean, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_4:
-    %SystemObject, null\n    __const_99: %UnityEngineVector2, null\n    __const_100:
+    %SystemObject, null\n    __const_100: %UnityEngineVector2, null\n    __const_101:
     %UnityEngineVector2, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_5:
     %SystemSingle, 0\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_6:
     %UnityEngineVector2, null\n    __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_7:
@@ -19490,13 +19493,13 @@ MonoBehaviour:
     %SystemInt32Array, null\n    __retaddr_130: %SystemUInt32, 0x000207DC\n    __X10zMatchRules__m__TeamRuns_intnl_4:
     %SystemInt32, 0\n    __X10zMatchRules__m__TeamRuns_intnl_5: %SystemInt32, 0\n   
     __X10zMatchRules__m__TeamRuns_intnl_6: %SystemInt32, 0\n    __X10zMatchRules__m__TeamRuns_intnl_7:
-    %SystemInt32, 0\n    __const_101: %SystemInt32, 24\n    __X10zMatchRules__m__InningRunsIndex_intnl_0:
+    %SystemInt32, 0\n    __const_102: %SystemInt32, 24\n    __X10zMatchRules__m__InningRunsIndex_intnl_0:
     %SystemInt32, 0\n    __X10zMatchRules__m__InningRunsIndex_intnl_1: %SystemInt32,
     0\n    __X10zMatchRules__m__InningRunsIndex_intnl_2: %SystemInt32, 0\n    __X10zMatchRules__m__InningRunsIndex_intnl_3:
     %SystemInt32, 0\n    __X10zMatchRules__m__ValidInning_intnl_0: %SystemBoolean,
     null\n    __X10zMatchRules__m__ValidInning_intnl_1: %SystemBoolean, null\n   
     __X11zRosterRules__m__ValidTeam_intnl_0: %SystemBoolean, null\n    __X11zRosterRules__m__ValidTeam_intnl_1:
-    %SystemBoolean, null\n    __const_102: %SystemInt32, 10000\n    __const_103:
+    %SystemBoolean, null\n    __const_103: %SystemInt32, 10000\n    __const_104:
     %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
     PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
@@ -25742,7 +25745,7 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __CurrentInningText_intnl_1\n        PUSH, __CurrentInningText_intnl_2\n       
     COPY\n        PUSH, __CurrentInningText_intnl_2\n        PUSH, __CurrentInningText___t2\n       
-    COPY\n        PUSH, __CurrentInningText___t2\n        PUSH, __const_91\n       
+    COPY\n        PUSH, __CurrentInningText___t2\n        PUSH, __const_80\n       
     PUSH, __CurrentInningText_intnl_3\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __CurrentInningText_intnl_3\n        PUSH, __CurrentInningText___t0\n       
     COPY\n        JUMP, __CurrentInningText_L1\n    __CurrentInningText_L0:\n       
@@ -25760,7 +25763,7 @@ MonoBehaviour:
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_1\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_2\n       
     COPY\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_2\n        PUSH,
     __Accent__SystemInt32_UnityEngineColor___t2\n        COPY\n        PUSH, __Accent__SystemInt32_UnityEngineColor_p_0\n       
-    PUSH, __const_8\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n       
+    PUSH, __const_91\n        PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_3\n        PUSH, __const_92\n       
     PUSH, __Accent__SystemInt32_UnityEngineColor_intnl_4\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -25848,7 +25851,7 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_22\n        PUSH, __ApplyTeamColors_intnl_23\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_23\n        PUSH, __ApplyTeamColors___t9\n       
-    COPY\n        PUSH, __ApplyTeamColors___t9\n        PUSH, __const_4\n       
+    COPY\n        PUSH, __ApplyTeamColors___t9\n        PUSH, __const_93\n       
     PUSH, __ApplyTeamColors_intnl_24\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __ApplyTeamColors_intnl_24\n        PUSH, __ApplyTeamColors___t7\n       
     COPY\n        JUMP, __ApplyTeamColors_L15\n    __ApplyTeamColors_L14:\n       
@@ -26829,12 +26832,12 @@ MonoBehaviour:
     PUSH, __const_48\n        PUSH, __ApplyLayout_intnl_15\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyLayout_intnl_15\n        JUMP_IF_FALSE, __ApplyLayout_L7\n       
     PUSH, awayName\n        PUSH, __ApplyLayout___t1\n        COPY\n        PUSH,
-    __ApplyLayout___t1\n        PUSH, __const_93\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
+    __ApplyLayout___t1\n        PUSH, __const_94\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
     __ApplyLayout_L7:\n        PUSH, homeName\n        PUSH, __const_48\n       
     PUSH, __ApplyLayout_intnl_16\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyLayout_intnl_16\n        JUMP_IF_FALSE, __ApplyLayout_L9\n       
     PUSH, homeName\n        PUSH, __ApplyLayout___t2\n        COPY\n        PUSH,
-    __ApplyLayout___t2\n        PUSH, __const_93\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
+    __ApplyLayout___t2\n        PUSH, __const_94\n        EXTERN, \"TMProTMP_Text.__set_alignment__TMProTextAlignmentOptions__SystemVoid\"\n   
     __ApplyLayout_L9:\n        PUSH, __retaddr_102\n        PUSH, __OffenseBarX_retjump\n       
     COPY\n        JUMP, __OffenseBarX_body\n        PUSH, __OffenseBarX_ret\n       
     PUSH, __ApplyLayout_intnl_17\n        COPY\n        PUSH, __ApplyLayout_intnl_17\n       
@@ -27130,11 +27133,11 @@ MonoBehaviour:
     JUMP_INDIRECT, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
     __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_2\n       
     PUSH, __Place__UnityEngineRectTransform_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
@@ -27199,13 +27202,13 @@ MonoBehaviour:
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
     PUSH, __const_47\n        EXTERN, \"TMProTMP_Text.__set_enableWordWrapping__SystemBoolean__SystemVoid\"\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
-    PUSH, __const_95\n        EXTERN, \"TMProTMP_Text.__set_overflowMode__TMProTextOverflowModes__SystemVoid\"\n       
+    PUSH, __const_96\n        EXTERN, \"TMProTMP_Text.__set_overflowMode__TMProTextOverflowModes__SystemVoid\"\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_3\n       
     JUMP_IF_FALSE, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L0\n       
-    PUSH, __const_96\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    PUSH, __const_97\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     COPY\n        JUMP, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L1\n   
     __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L0:\n       
-    PUSH, __const_97\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    PUSH, __const_98\n        PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     COPY\n    __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_L1:\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean_p_0\n       
     PUSH, __StyleText__TMProTextMeshProUGUI_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
@@ -27226,7 +27229,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineComponent.__get_transform__UnityEngineTransform\"\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_1\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
-    COPY\n        PUSH, __const_98\n        PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
+    COPY\n        PUSH, __const_99\n        PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean___t0\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2\n       
     EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
     PUSH, __PlaceText__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_SystemBoolean_intnl_2\n       
@@ -27283,7 +27286,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineComponent.__get_transform__UnityEngineTransform\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_1\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
-    COPY\n        PUSH, __const_98\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
+    COPY\n        PUSH, __const_99\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2\n       
     EXTERN, \"SystemType.__IsInstanceOfType__SystemObject__SystemBoolean\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_2\n       
@@ -27307,11 +27310,11 @@ MonoBehaviour:
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor___t0\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
     COPY\n        PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_94\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_95\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMin__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_99\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_100\n        EXTERN, \"UnityEngineRectTransform.__set_anchorMax__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_r\n       
-    PUSH, __const_100\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
+    PUSH, __const_101\n        EXTERN, \"UnityEngineRectTransform.__set_pivot__UnityEngineVector2__SystemVoid\"\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_p_1\n       
     PUSH, __PlaceInColumn__TMProTextMeshProUGUI_SystemSingle_SystemSingle_SystemSingle_UnityEngineColor_intnl_5\n       
     EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
@@ -27445,7 +27448,7 @@ MonoBehaviour:
     __X10zMatchRules__m__TeamRuns_retjump\n    X10zMatchRules__m__InningRunsIndex:\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_p_0\n        PUSH, __const_79\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __const_101\n        PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n       
+    PUSH, __const_102\n        PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_0\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_1\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_1\n        PUSH, __X10zMatchRules__m__InningRunsIndex_p_1\n       
     PUSH, __X10zMatchRules__m__InningRunsIndex_intnl_2\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -27481,7 +27484,7 @@ MonoBehaviour:
     PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_102\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_103\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -27518,10 +27521,10 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowBase\n        PUSH, __const_103\n        PUSH, __recGrowCond\n       
+    __recGrowBase\n        PUSH, __const_104\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_103\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_104\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
@@ -27585,14 +27588,14 @@ MonoBehaviour:
   - "=__const_49\tTypeConst\t=VRCUdonUdonBehaviour\t0\t\t\t\t\t"
   - "=__const_53\tBoolTrue\t\t0\t\t\t\t\t"
   - "=__TextWidth__SystemString_SystemSingle_intnl_5\tPrimConst\t=SystemChar\t0\tChar:="
-  - "=__const_93\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=513\t\t\t"
-  - "=__const_94\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=0\x01Single:=1\t"
-  - "=__const_95\tEnumConst\t=TMProTextOverflowModes\t0\t\tInt32:=0\t\t\t"
-  - "=__const_96\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=4098\t\t\t"
-  - "=__const_97\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=514\t\t\t"
-  - "=__const_98\tTypeConst\t=UnityEngineRectTransform\t0\t\t\t\t\t"
-  - "=__const_99\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=1\x01Single:=1\t"
-  - "=__const_100\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=0.5\x01Single:=1\t"
+  - "=__const_94\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=513\t\t\t"
+  - "=__const_95\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=0\x01Single:=1\t"
+  - "=__const_96\tEnumConst\t=TMProTextOverflowModes\t0\t\tInt32:=0\t\t\t"
+  - "=__const_97\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=4098\t\t\t"
+  - "=__const_98\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=514\t\t\t"
+  - "=__const_99\tTypeConst\t=UnityEngineRectTransform\t0\t\t\t\t\t"
+  - "=__const_100\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=1\x01Single:=1\t"
+  - "=__const_101\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=0.5\x01Single:=1\t"
   optAfterInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=InningScoreboardBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
@@ -27653,14 +27656,14 @@ MonoBehaviour:
   - "=__const_49\tTypeConst\t=VRCUdonUdonBehaviour\t0\t\t\t\t\t"
   - "=__const_53\tBoolTrue\t\t0\t\t\t\t\t"
   - "=__TextWidth__SystemString_SystemSingle_intnl_5\tPrimConst\t=SystemChar\t0\tChar:="
-  - "=__const_93\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=513\t\t\t"
-  - "=__const_94\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=0\x01Single:=1\t"
-  - "=__const_95\tEnumConst\t=TMProTextOverflowModes\t0\t\tInt32:=0\t\t\t"
-  - "=__const_96\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=4098\t\t\t"
-  - "=__const_97\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=514\t\t\t"
-  - "=__const_98\tTypeConst\t=UnityEngineRectTransform\t0\t\t\t\t\t"
-  - "=__const_99\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=1\x01Single:=1\t"
-  - "=__const_100\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=0.5\x01Single:=1\t"
+  - "=__const_94\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=513\t\t\t"
+  - "=__const_95\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=0\x01Single:=1\t"
+  - "=__const_96\tEnumConst\t=TMProTextOverflowModes\t0\t\tInt32:=0\t\t\t"
+  - "=__const_97\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=4098\t\t\t"
+  - "=__const_98\tEnumConst\t=TMProTextAlignmentOptions\t0\t\tInt32:=514\t\t\t"
+  - "=__const_99\tTypeConst\t=UnityEngineRectTransform\t0\t\t\t\t\t"
+  - "=__const_100\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=1\x01Single:=1\t"
+  - "=__const_101\tCtorConst\t\t0\t\t\t=UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\t=Single:=0.5\x01Single:=1\t"
   networkCallableSlots: []
   optExternBefore: 3456
   optExternAfter: 3456

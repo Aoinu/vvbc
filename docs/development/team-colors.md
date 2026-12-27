@@ -1,8 +1,8 @@
 # Team colors
 
-Status: **stage 1 implemented 2026-12-28** ([issue #119](https://github.com/Aoinu/vvbc/issues/119)): the patterns,
-their sync, the umpire's controls, the back screen movies and the boards. LED bands (stage 2), the crowd (stage 3)
-and the broadcast graphics (stage 4) still have their fixed colours. Device check pending.
+Status: **stages 1 and 2 implemented 2026-12-28** ([issue #119](https://github.com/Aoinu/vvbc/issues/119)): the patterns,
+their sync, the umpire's controls, the back screen movies, the boards and the LED bands. The crowd (stage 3) and the
+broadcast graphics (stage 4) still have their fixed colours. Device check pending.
 
 The umpire gives each team one of 18 colour patterns. Only the colour's name is shown in the world.
 
@@ -34,7 +34,7 @@ The umpire gives each team one of 18 colour patterns. Only the colour's name is 
   (`TeamColorRules.CanMeet`).
 - The number is what is synced. Add a pattern at the end; never renumber.
 
-From these colours (some patterns also name their dark end) nine **roles** are worked out, so that whatever stands on
+From these colours (some patterns also name their dark end) 16 **roles** are worked out, so that whatever stands on
 a surface can be read on it (contrast 3 or more, tested for every pattern):
 
 | Role | Use |
@@ -44,6 +44,9 @@ a surface can be read on it (contrast 3 or more, tested for every pattern):
 | Side, OnSide | smaller area beside dark ones, letters on it (change of sides, current inning) |
 | Accent | words, numbers and marks on dark; the lit batter row, under dark letters |
 | Row, RowQuiet | the pitcher's row, lit and not lit |
+| BandDark, BandPeak, BandWord | LED bands: the ends of the glow and the words on it |
+| Cloth, OnCloth | the crowd's clothes in the main colour, letters and lines on them |
+| DarkCloth, OnDarkCloth | the crowd's dark clothes, letters and lines on them |
 
 The roles are worked out once, outside the world: `node Tools/VVBC.TeamColors/team_colors.js` writes the table in
 `StadiumColorsBehaviour.cs`; with `--check` it only compares and lists the lowest contrasts.
@@ -70,7 +73,7 @@ The roles are worked out once, outside the world: `node Tools/VVBC.TeamColors/te
 
 ## What changes colour
 
-`_UdonTeamColors` is a global array of 18 vectors (team * 9 + role, colours as they are seen, w = 1). While it was never
+`_UdonTeamColors` is a global array of 32 vectors (team * 16 + role, colours as they are seen, w = 1). While it was never
 written (w = 0), as in the Editor, the movies keep the colours of their drawing.
 
 | Where | Colour |
@@ -84,6 +87,7 @@ written (w = 0), as in the Editor, the movies keep the colours of their drawing.
 | Inning boards | runs and the team at bat in each team's accent, the current inning in Home's side colour |
 | Line-ups | the lit batter in the team's accent, the pitcher's row in its row colours |
 | The stadium's name (both screens) | on Home's panel |
+| LED bands | see [LED bands](#led-bands) |
 
 The picture behind the centre boards (`TX_Scoreboard`) still has its green strip; a surface in the canvas
 (`BackScreenCanvas/Surfaces/Name`) stands over it, with the name texture of the screen behind home plate.
@@ -91,6 +95,30 @@ The picture behind the centre boards (`TX_Scoreboard`) still has its green strip
 A shape or text of a movie takes a team's colour through its row of the motion table (column 10, w):
 `Element.Team(side, role)` in `BackScreenMovieBuilder`. The movie's own team is in
 `_UdonBackScreenMovieStart` (z lower, w centre screen). A change of colours while a movie runs shows at once.
+
+## LED bands
+
+`VVBC/Stadium/Led Band` (`org.vvbc.assets`) draws the band under the upper stands (`MT_LedRibbon`), the outfield fence
+(`MT_LedFence`) and the board behind home plate (`MT_LedBackstop`). The world gives it only two globals: the colours, and
+`_UdonStadiumEvent` (x event, y its start in level time, z the team), which `BackScreenMovieBehaviour` writes together with
+the movie on the centre screen. The motion is worked out in the shader; nothing runs in Udon between events.
+
+| Event (`BackScreenMovieBehaviour.Band*`) | On the bands |
+|---|---|
+| None | stands: the words in Home's glow; fence: the sponsors, moving; behind home plate: the sponsors, still |
+| Play ball | `PLAY BALL!!` dark on ivory with the ball, the same for every pair of colours |
+| Home run, run | the scoring team's colours and the word |
+| Strikeout | the play's own red, for every pair of colours; stands only |
+| Change of sides | the team that bats next |
+| Final | the winner's colours |
+| Draw | Home's colours |
+
+- The bands belong to a movie on the centre screen. One that starts on the lower screen alone, hits and walks leave
+  them as they are.
+- Behind home plate the picture stands still, and only what stops the game is shown (home run, final, draw): the
+  pitcher and the center camera look at that board.
+- `_UdonStadiumEvent.w` above 0 holds the event still at w - 1 seconds, for the Editor's stills.
+- Words and marks are masks (`TX_LedWords`, `TX_LedRibbon`), so another colour needs no other texture.
 
 ## The umpire's controls
 

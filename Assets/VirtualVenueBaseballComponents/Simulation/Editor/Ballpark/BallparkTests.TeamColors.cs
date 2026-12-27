@@ -11,7 +11,7 @@ namespace VVBC.Simulation
     // passes through two equal teams, nobody else can change them, and a late joiner sees them.
     public partial class BallparkTests
     {
-        const int RolesPerPattern = 9, RolePanel = 3, RoleSide = 4, RoleAccent = 6;    // TeamColorRules.Role*
+        const int RolesPerPattern = 16, RolePanel = 3, RoleSide = 4, RoleAccent = 6;    // TeamColorRules.Role*
         const int FirstAway = 6, FirstHome = 0;                                       // TeamColorRules.Default*
 
         [Category("TeamColors")] public IEnumerator F9_S1_TeamColors_SameOnEveryScreen() => TeamColors(Net.Agreement);

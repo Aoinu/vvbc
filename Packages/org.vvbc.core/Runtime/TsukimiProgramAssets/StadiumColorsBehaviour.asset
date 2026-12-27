@@ -266,38 +266,39 @@ MonoBehaviour:
     null\n    ___OnTeamNamesChanged_intnl_8: %SystemInt32, 0\n    __retaddr_19: %SystemUInt32,
     0x0000409C\n    ___OnTeamNamesChanged_intnl_9: %SystemBoolean, null\n    __retaddr_20:
     %SystemUInt32, 0x0000412C\n    __retaddr_21: %SystemUInt32, 0x000045C8\n    __retaddr_22:
-    %SystemUInt32, 0x00004D78\n    __const_56: %SystemInt32, 18\n    __Take__SystemInt32_SystemInt32_intnl_8:
-    %SystemBoolean, null\n    __Take__SystemInt32_SystemInt32_intnl_9: %SystemInt32,
-    0\n    __Take__SystemInt32_SystemInt32_intnl_10: %SystemInt32, 0\n    __retaddr_23:
-    %SystemUInt32, 0x0000505C\n    __Take__SystemInt32_SystemInt32_intnl_12: %UnityEngineColor,
-    null\n    __Take__SystemInt32_SystemInt32_intnl_13: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_14:
-    %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_15: %SystemSingle,
-    0\n    __const_57: %SystemSingle, 1\n    __Take__SystemInt32_SystemInt32_intnl_16:
+    %SystemUInt32, 0x00004D78\n    __const_56: %SystemInt32, 18\n    __const_57:
+    %SystemInt32, 16\n    __Take__SystemInt32_SystemInt32_intnl_8: %SystemBoolean,
+    null\n    __Take__SystemInt32_SystemInt32_intnl_9: %SystemInt32, 0\n    __Take__SystemInt32_SystemInt32_intnl_10:
+    %SystemInt32, 0\n    __retaddr_23: %SystemUInt32, 0x0000505C\n    __Take__SystemInt32_SystemInt32_intnl_12:
+    %UnityEngineColor, null\n    __Take__SystemInt32_SystemInt32_intnl_13: %SystemSingle,
+    0\n    __Take__SystemInt32_SystemInt32_intnl_14: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_15:
+    %SystemSingle, 0\n    __const_58: %SystemSingle, 1\n    __Take__SystemInt32_SystemInt32_intnl_16:
     %UnityEngineVector4, null\n    __Take__SystemInt32_SystemInt32_intnl_17: %SystemInt32,
     0\n    __Take__SystemInt32_SystemInt32_intnl_18: %SystemInt32, 0\n    __retaddr_24:
     %SystemUInt32, 0x000051A4\n    __Take__SystemInt32_SystemInt32_intnl_20: %UnityEngineColor,
     null\n    __Take__SystemInt32_SystemInt32_intnl_22: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_23:
     %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_24: %SystemSingle,
     0\n    __Take__SystemInt32_SystemInt32_intnl_25: %UnityEngineVector4, null\n   
-    __const_58: %SystemInt32, 16\n    __ColorOf__SystemInt32_intnl_0: %SystemInt32,
-    0\n    __const_59: %SystemInt32, 255\n    __ColorOf__SystemInt32_intnl_1: %SystemInt32,
-    0\n    __ColorOf__SystemInt32_intnl_2: %SystemSingle, 0\n    __const_60: %SystemSingle,
-    255\n    __ColorOf__SystemInt32_intnl_3: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_4:
-    %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_5: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_6:
-    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_7: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_8:
-    %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_9: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_10:
-    %SystemSingle, 0\n    __const_61: %SystemString, \"_UdonTeamColors\"\n    __Publish_intnl_0:
-    %SystemInt32, 0\n    __Publish_intnl_1: %SystemInt32, 0\n    __Publish_intnl_2:
-    %SystemBoolean, null\n    __Publish_intnl_3: %UnityEngineUIImage, null\n    __Publish_intnl_4:
-    %SystemBoolean, null\n    __Publish_intnl_5: %UnityEngineUIImage, null\n    __Publish_intnl_6:
-    %UnityEngineColor, null\n    __Publish_intnl_7: %SystemInt32, 0\n    __Publish_intnl_8:
-    %SystemInt32, 0\n    __Publish_intnl_9: %SystemBoolean, null\n    __Publish_intnl_10:
-    %VRCUdonUdonBehaviour, null\n    __Publish_intnl_11: %SystemBoolean, null\n   
-    __Publish_intnl_12: %VRCUdonUdonBehaviour, null\n    __const_62: %SystemString,
-    \"_OnTeamColorsChanged\"\n    __retaddr_25: %SystemUInt32, 0x000057C4\n    __const_63:
-    %SystemInt32, 10000\n    __const_64: %SystemInt32, 9999\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
-    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    __ColorOf__SystemInt32_intnl_0: %SystemInt32, 0\n    __const_59: %SystemInt32,
+    255\n    __ColorOf__SystemInt32_intnl_1: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_2:
+    %SystemSingle, 0\n    __const_60: %SystemSingle, 255\n    __ColorOf__SystemInt32_intnl_3:
+    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_4: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_5:
+    %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_6: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_7:
+    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_8: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_9:
+    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_10: %SystemSingle, 0\n   
+    __const_61: %SystemString, \"_UdonTeamColors\"\n    __Publish_intnl_0: %SystemInt32,
+    0\n    __Publish_intnl_1: %SystemInt32, 0\n    __Publish_intnl_2: %SystemBoolean,
+    null\n    __Publish_intnl_3: %UnityEngineUIImage, null\n    __Publish_intnl_4:
+    %SystemBoolean, null\n    __Publish_intnl_5: %UnityEngineUIImage, null\n    __const_62:
+    %SystemInt32, 19\n    __Publish_intnl_6: %UnityEngineColor, null\n    __Publish_intnl_7:
+    %SystemInt32, 0\n    __Publish_intnl_8: %SystemInt32, 0\n    __Publish_intnl_9:
+    %SystemBoolean, null\n    __Publish_intnl_10: %VRCUdonUdonBehaviour, null\n   
+    __Publish_intnl_11: %SystemBoolean, null\n    __Publish_intnl_12: %VRCUdonUdonBehaviour,
+    null\n    __const_63: %SystemString, \"_OnTeamColorsChanged\"\n    __retaddr_25:
+    %SystemUInt32, 0x000057C4\n    __const_64: %SystemInt32, 10000\n    __const_65:
+    %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -1494,11 +1495,11 @@ MonoBehaviour:
     PUSH, _away\n        COPY\n        PUSH, __Take__SystemInt32_SystemInt32_p_1\n       
     PUSH, _home\n        COPY\n        PUSH, __const_12\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
     COPY\n    __Take__SystemInt32_SystemInt32_L12:\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
-    PUSH, __const_8\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n       
+    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n        JUMP_IF_FALSE, __Take__SystemInt32_SystemInt32_L13\n       
-    PUSH, __Take__SystemInt32_SystemInt32_p_0\n        PUSH, __const_8\n        PUSH,
-    __Take__SystemInt32_SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Take__SystemInt32_SystemInt32_p_0\n        PUSH, __const_57\n       
+    PUSH, __Take__SystemInt32_SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_9\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_10\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, table\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_10\n       
@@ -1514,19 +1515,19 @@ MonoBehaviour:
     PUSH, __Take__SystemInt32_SystemInt32_seen\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_15\n       
     EXTERN, \"UnityEngineColor.__get_b__SystemSingle\"\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_13\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_14\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_15\n       
-    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_16\n       
+    PUSH, __const_58\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_16\n       
     EXTERN, \"UnityEngineVector4.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineVector4\"\n       
     PUSH, _global\n        PUSH, __Take__SystemInt32_SystemInt32_i\n        PUSH,
     __Take__SystemInt32_SystemInt32_intnl_16\n        EXTERN, \"UnityEngineVector4Array.__Set__SystemInt32_UnityEngineVector4__SystemVoid\"\n       
-    PUSH, __Take__SystemInt32_SystemInt32_p_1\n        PUSH, __const_8\n        PUSH,
-    __Take__SystemInt32_SystemInt32_intnl_17\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Take__SystemInt32_SystemInt32_p_1\n        PUSH, __const_57\n       
+    PUSH, __Take__SystemInt32_SystemInt32_intnl_17\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_17\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_18\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, table\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_18\n       
     PUSH, __ColorOf__SystemInt32_p_0\n        EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_24\n        PUSH, __ColorOf__SystemInt32_retjump\n        COPY\n       
     JUMP, __ColorOf__SystemInt32_body\n        PUSH, __ColorOf__SystemInt32_ret\n       
-    PUSH, __Take__SystemInt32_SystemInt32_seen\n        COPY\n        PUSH, __const_8\n       
+    PUSH, __Take__SystemInt32_SystemInt32_seen\n        COPY\n        PUSH, __const_57\n       
     PUSH, __Take__SystemInt32_SystemInt32_i\n        PUSH, __Take__SystemInt32_SystemInt32___cse_0\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, shown\n        PUSH, __Take__SystemInt32_SystemInt32___cse_0\n        PUSH,
@@ -1537,7 +1538,7 @@ MonoBehaviour:
     PUSH, __Take__SystemInt32_SystemInt32_seen\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_24\n       
     EXTERN, \"UnityEngineColor.__get_b__SystemSingle\"\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_22\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_23\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_24\n       
-    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n       
+    PUSH, __const_58\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n       
     EXTERN, \"UnityEngineVector4.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineVector4\"\n       
     PUSH, _global\n        PUSH, __Take__SystemInt32_SystemInt32___cse_0\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n        EXTERN, \"UnityEngineVector4Array.__Set__SystemInt32_UnityEngineVector4__SystemVoid\"\n       
@@ -1550,7 +1551,7 @@ MonoBehaviour:
     __Take__SystemInt32_SystemInt32_retjump\n    .export ColorOf__SystemInt32\n   
     ColorOf__SystemInt32:\n        PUSH, __retaddr_end\n        PUSH, __ColorOf__SystemInt32_retjump\n       
     COPY\n    __ColorOf__SystemInt32_body:\n        PUSH, __ColorOf__SystemInt32_p_0\n       
-    PUSH, __const_58\n        PUSH, __ColorOf__SystemInt32_intnl_0\n        EXTERN,
+    PUSH, __const_57\n        PUSH, __ColorOf__SystemInt32_intnl_0\n        EXTERN,
     \"SystemInt32.__op_RightShift__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ColorOf__SystemInt32_intnl_0\n        PUSH, __const_59\n        PUSH,
     __ColorOf__SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -1573,7 +1574,7 @@ MonoBehaviour:
     __ColorOf__SystemInt32_intnl_9\n        PUSH, __const_60\n        PUSH, __ColorOf__SystemInt32_intnl_10\n       
     EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __ColorOf__SystemInt32_intnl_3\n        PUSH, __ColorOf__SystemInt32_intnl_7\n       
-    PUSH, __ColorOf__SystemInt32_intnl_10\n        PUSH, __const_57\n        PUSH,
+    PUSH, __ColorOf__SystemInt32_intnl_10\n        PUSH, __const_58\n        PUSH,
     __ColorOf__SystemInt32_ret\n        EXTERN, \"UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\"\n       
     PUSH, __ColorOf__SystemInt32_ret\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __ColorOf__SystemInt32_retjump\n        JUMP_INDIRECT, __ColorOf__SystemInt32_retjump\n   
@@ -1596,7 +1597,7 @@ MonoBehaviour:
     PUSH, __Publish_intnl_4\n        JUMP_IF_FALSE, __Publish_L5\n        PUSH, homePanels\n       
     PUSH, __Publish_i\n        PUSH, __Publish_intnl_5\n        EXTERN, \"UnityEngineUIImageArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __Publish_intnl_5\n        PUSH, __Publish___t0\n        COPY\n       
-    PUSH, shown\n        PUSH, __const_11\n        PUSH, __Publish_intnl_6\n       
+    PUSH, shown\n        PUSH, __const_62\n        PUSH, __Publish_intnl_6\n       
     EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __Publish_intnl_5\n        PUSH, __Publish_intnl_6\n        EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
     __Publish_L5:\n        PUSH, __Publish_i\n        PUSH, __const_0\n        PUSH,
@@ -1691,7 +1692,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Publish_intnl_12\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Publish_intnl_12\n        PUSH, __const_63\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -1756,7 +1757,7 @@ MonoBehaviour:
     PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_63\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_64\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -1788,17 +1789,17 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowEdge\n        PUSH, __const_64\n        PUSH, __recGrowCond\n       
+    __recGrowEdge\n        PUSH, __const_65\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_64\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_65\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 2be32a20311c8eb4099205360f199d26, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 5c899f76699a8e16ddf8fac3d53860a618c2a3b1455351fb796105cf1804ccc5
+  sourceFingerprint: bd79bdc839114094d94c827b5662e24f7c2a00999a03d932cc9b69b79ddf093d
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -2116,13 +2117,13 @@ MonoBehaviour:
     __Take__SystemInt32_SystemInt32_intnl_4: %SystemBoolean, null\n    __Take__SystemInt32_SystemInt32_intnl_5:
     %SystemBoolean, null\n    __Take__SystemInt32_SystemInt32_intnl_6: %SystemBoolean,
     null\n    __Take__SystemInt32_SystemInt32_intnl_7: %SystemBoolean, null\n   
-    __Take__SystemInt32_SystemInt32_intnl_8: %SystemBoolean, null\n    __Take__SystemInt32_SystemInt32_intnl_9:
-    %SystemInt32, 0\n    __Take__SystemInt32_SystemInt32_intnl_10: %SystemInt32,
-    0\n    __Take__SystemInt32_SystemInt32_intnl_11: %SystemInt32, 0\n    __retaddr_23:
-    %SystemUInt32, 0x0000554C\n    __Take__SystemInt32_SystemInt32_intnl_12: %UnityEngineColor,
-    null\n    __Take__SystemInt32_SystemInt32_intnl_13: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_14:
-    %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_15: %SystemSingle,
-    0\n    __const_57: %SystemSingle, 1\n    __Take__SystemInt32_SystemInt32_intnl_16:
+    __const_57: %SystemInt32, 16\n    __Take__SystemInt32_SystemInt32_intnl_8: %SystemBoolean,
+    null\n    __Take__SystemInt32_SystemInt32_intnl_9: %SystemInt32, 0\n    __Take__SystemInt32_SystemInt32_intnl_10:
+    %SystemInt32, 0\n    __Take__SystemInt32_SystemInt32_intnl_11: %SystemInt32,
+    0\n    __retaddr_23: %SystemUInt32, 0x0000554C\n    __Take__SystemInt32_SystemInt32_intnl_12:
+    %UnityEngineColor, null\n    __Take__SystemInt32_SystemInt32_intnl_13: %SystemSingle,
+    0\n    __Take__SystemInt32_SystemInt32_intnl_14: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_15:
+    %SystemSingle, 0\n    __const_58: %SystemSingle, 1\n    __Take__SystemInt32_SystemInt32_intnl_16:
     %UnityEngineVector4, null\n    __Take__SystemInt32_SystemInt32_intnl_17: %SystemInt32,
     0\n    __Take__SystemInt32_SystemInt32_intnl_18: %SystemInt32, 0\n    __Take__SystemInt32_SystemInt32_intnl_19:
     %SystemInt32, 0\n    __retaddr_24: %SystemUInt32, 0x0000570C\n    __Take__SystemInt32_SystemInt32_intnl_20:
@@ -2130,11 +2131,11 @@ MonoBehaviour:
     0\n    __Take__SystemInt32_SystemInt32_intnl_22: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_23:
     %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_24: %SystemSingle,
     0\n    __Take__SystemInt32_SystemInt32_intnl_25: %UnityEngineVector4, null\n   
-    __Take__SystemInt32_SystemInt32_intnl_26: %SystemInt32, 0\n    __const_58: %SystemInt32,
-    16\n    __ColorOf__SystemInt32_intnl_0: %SystemInt32, 0\n    __const_59: %SystemInt32,
-    255\n    __ColorOf__SystemInt32_intnl_1: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_2:
-    %SystemSingle, 0\n    __const_60: %SystemSingle, 255\n    __ColorOf__SystemInt32_intnl_3:
-    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_4: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_5:
+    __Take__SystemInt32_SystemInt32_intnl_26: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_0:
+    %SystemInt32, 0\n    __const_59: %SystemInt32, 255\n    __ColorOf__SystemInt32_intnl_1:
+    %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_2: %SystemSingle, 0\n    __const_60:
+    %SystemSingle, 255\n    __ColorOf__SystemInt32_intnl_3: %SystemSingle, 0\n   
+    __ColorOf__SystemInt32_intnl_4: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_5:
     %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_6: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_7:
     %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_8: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_9:
     %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_10: %SystemSingle, 0\n   
@@ -2142,16 +2143,17 @@ MonoBehaviour:
     \"_UdonTeamColors\"\n    __Publish_intnl_0: %SystemInt32, 0\n    __Publish_intnl_1:
     %SystemInt32, 0\n    __Publish_intnl_2: %SystemBoolean, null\n    __Publish_intnl_3:
     %UnityEngineUIImage, null\n    __Publish_intnl_4: %SystemBoolean, null\n    __Publish_intnl_5:
-    %UnityEngineUIImage, null\n    __Publish_intnl_6: %UnityEngineColor, null\n   
-    __Publish_intnl_7: %SystemInt32, 0\n    __Publish_intnl_8: %SystemInt32, 0\n   
-    __Publish_intnl_9: %SystemBoolean, null\n    __Publish_intnl_10: %VRCUdonUdonBehaviour,
-    null\n    __Publish_intnl_11: %SystemBoolean, null\n    __Publish_intnl_12: %VRCUdonUdonBehaviour,
-    null\n    __const_62: %SystemString, \"_OnTeamColorsChanged\"\n    __retaddr_25:
-    %SystemUInt32, 0x00005DEC\n    __Publish_intnl_13: %SystemInt32, 0\n    __const_63:
-    %SystemInt32, 10000\n    __const_64: %SystemInt32, 9999\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
-    COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
-    PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %UnityEngineUIImage, null\n    __const_62: %SystemInt32, 19\n    __Publish_intnl_6:
+    %UnityEngineColor, null\n    __Publish_intnl_7: %SystemInt32, 0\n    __Publish_intnl_8:
+    %SystemInt32, 0\n    __Publish_intnl_9: %SystemBoolean, null\n    __Publish_intnl_10:
+    %VRCUdonUdonBehaviour, null\n    __Publish_intnl_11: %SystemBoolean, null\n   
+    __Publish_intnl_12: %VRCUdonUdonBehaviour, null\n    __const_63: %SystemString,
+    \"_OnTeamColorsChanged\"\n    __retaddr_25: %SystemUInt32, 0x00005DEC\n    __Publish_intnl_13:
+    %SystemInt32, 0\n    __const_64: %SystemInt32, 10000\n    __const_65: %SystemInt32,
+    9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
+    PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
+    PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -3416,13 +3418,13 @@ MonoBehaviour:
     __Take__SystemInt32_SystemInt32_L11:\n        PUSH, __Take__SystemInt32_SystemInt32_p_0\n       
     PUSH, _away\n        COPY\n        PUSH, __Take__SystemInt32_SystemInt32_p_1\n       
     PUSH, _home\n        COPY\n        PUSH, __const_12\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
-    COPY\n        ANNOTATION, \"@tsukimi loop trip=const:9 no-computed-jump\"\n   
+    COPY\n        ANNOTATION, \"@tsukimi loop trip=const:16 no-computed-jump\"\n   
     __Take__SystemInt32_SystemInt32_L12:\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
-    PUSH, __const_8\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n       
+    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n        JUMP_IF_FALSE, __Take__SystemInt32_SystemInt32_L13\n       
-    PUSH, __Take__SystemInt32_SystemInt32_p_0\n        PUSH, __const_8\n        PUSH,
-    __Take__SystemInt32_SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Take__SystemInt32_SystemInt32_p_0\n        PUSH, __const_57\n       
+    PUSH, __Take__SystemInt32_SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_9\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_10\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, table\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_10\n       
@@ -3444,12 +3446,12 @@ MonoBehaviour:
     PUSH, __Take__SystemInt32_SystemInt32_seen\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_15\n       
     EXTERN, \"UnityEngineColor.__get_b__SystemSingle\"\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_13\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_14\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_15\n       
-    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_16\n       
+    PUSH, __const_58\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_16\n       
     EXTERN, \"UnityEngineVector4.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineVector4\"\n       
     PUSH, __Take__SystemInt32_SystemInt32___t4\n        PUSH, __Take__SystemInt32_SystemInt32___t5\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_16\n        EXTERN, \"UnityEngineVector4Array.__Set__SystemInt32_UnityEngineVector4__SystemVoid\"\n       
-    PUSH, __Take__SystemInt32_SystemInt32_p_1\n        PUSH, __const_8\n        PUSH,
-    __Take__SystemInt32_SystemInt32_intnl_17\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Take__SystemInt32_SystemInt32_p_1\n        PUSH, __const_57\n       
+    PUSH, __Take__SystemInt32_SystemInt32_intnl_17\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_17\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_18\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, table\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_18\n       
@@ -3459,7 +3461,7 @@ MonoBehaviour:
     COPY\n        JUMP, __ColorOf__SystemInt32_body\n        PUSH, __ColorOf__SystemInt32_ret\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_20\n        COPY\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_20\n       
     PUSH, __Take__SystemInt32_SystemInt32_seen\n        COPY\n        PUSH, shown\n       
-    PUSH, __Take__SystemInt32_SystemInt32___t6\n        COPY\n        PUSH, __const_8\n       
+    PUSH, __Take__SystemInt32_SystemInt32___t6\n        COPY\n        PUSH, __const_57\n       
     PUSH, __Take__SystemInt32_SystemInt32_i\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_21\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_21\n        PUSH, __Take__SystemInt32_SystemInt32___cse_0\n       
@@ -3474,7 +3476,7 @@ MonoBehaviour:
     PUSH, __Take__SystemInt32_SystemInt32_seen\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_24\n       
     EXTERN, \"UnityEngineColor.__get_b__SystemSingle\"\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_22\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_23\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_24\n       
-    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n       
+    PUSH, __const_58\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n       
     EXTERN, \"UnityEngineVector4.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineVector4\"\n       
     PUSH, __Take__SystemInt32_SystemInt32___t8\n        PUSH, __Take__SystemInt32_SystemInt32___t9\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n        EXTERN, \"UnityEngineVector4Array.__Set__SystemInt32_UnityEngineVector4__SystemVoid\"\n       
@@ -3488,7 +3490,7 @@ MonoBehaviour:
     JUMP_INDIRECT, __Take__SystemInt32_SystemInt32_retjump\n    .export ColorOf__SystemInt32\n   
     ColorOf__SystemInt32:\n        PUSH, __retaddr_end\n        PUSH, __ColorOf__SystemInt32_retjump\n       
     COPY\n        JUMP, __ColorOf__SystemInt32_body\n    __ColorOf__SystemInt32_body:\n       
-    PUSH, __ColorOf__SystemInt32_p_0\n        PUSH, __const_58\n        PUSH, __ColorOf__SystemInt32_intnl_0\n       
+    PUSH, __ColorOf__SystemInt32_p_0\n        PUSH, __const_57\n        PUSH, __ColorOf__SystemInt32_intnl_0\n       
     EXTERN, \"SystemInt32.__op_RightShift__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ColorOf__SystemInt32_intnl_0\n        PUSH, __const_59\n        PUSH,
     __ColorOf__SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -3511,7 +3513,7 @@ MonoBehaviour:
     __ColorOf__SystemInt32_intnl_9\n        PUSH, __const_60\n        PUSH, __ColorOf__SystemInt32_intnl_10\n       
     EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __ColorOf__SystemInt32_intnl_3\n        PUSH, __ColorOf__SystemInt32_intnl_7\n       
-    PUSH, __ColorOf__SystemInt32_intnl_10\n        PUSH, __const_57\n        PUSH,
+    PUSH, __ColorOf__SystemInt32_intnl_10\n        PUSH, __const_58\n        PUSH,
     __ColorOf__SystemInt32_intnl_11\n        EXTERN, \"UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\"\n       
     PUSH, __ColorOf__SystemInt32_intnl_11\n        PUSH, __ColorOf__SystemInt32_ret\n       
     COPY\n        PUSH, __ColorOf__SystemInt32_ret\n        PUSH, __returnValue\n       
@@ -3537,7 +3539,7 @@ MonoBehaviour:
     PUSH, __Publish_intnl_4\n        JUMP_IF_FALSE, __Publish_L5\n        PUSH, homePanels\n       
     PUSH, __Publish_i\n        PUSH, __Publish_intnl_5\n        EXTERN, \"UnityEngineUIImageArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __Publish_intnl_5\n        PUSH, __Publish___t0\n        COPY\n       
-    PUSH, shown\n        PUSH, __const_11\n        PUSH, __Publish_intnl_6\n       
+    PUSH, shown\n        PUSH, __const_62\n        PUSH, __Publish_intnl_6\n       
     EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __Publish___t0\n        PUSH, __Publish_intnl_6\n        EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
     __Publish_L5:\n        PUSH, __Publish_i\n        PUSH, __const_0\n        PUSH,
@@ -3633,7 +3635,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Publish_intnl_12\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Publish_intnl_12\n        PUSH, __const_63\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -3699,7 +3701,7 @@ MonoBehaviour:
     PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_63\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_64\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -3731,10 +3733,10 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowBase\n        PUSH, __const_64\n        PUSH, __recGrowCond\n       
+    __recGrowBase\n        PUSH, __const_65\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_64\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_65\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
@@ -3990,38 +3992,39 @@ MonoBehaviour:
     null\n    ___OnTeamNamesChanged_intnl_8: %SystemInt32, 0\n    __retaddr_19: %SystemUInt32,
     0x0000409C\n    ___OnTeamNamesChanged_intnl_9: %SystemBoolean, null\n    __retaddr_20:
     %SystemUInt32, 0x0000412C\n    __retaddr_21: %SystemUInt32, 0x000045C8\n    __retaddr_22:
-    %SystemUInt32, 0x00004D78\n    __const_56: %SystemInt32, 18\n    __Take__SystemInt32_SystemInt32_intnl_8:
-    %SystemBoolean, null\n    __Take__SystemInt32_SystemInt32_intnl_9: %SystemInt32,
-    0\n    __Take__SystemInt32_SystemInt32_intnl_10: %SystemInt32, 0\n    __retaddr_23:
-    %SystemUInt32, 0x0000505C\n    __Take__SystemInt32_SystemInt32_intnl_12: %UnityEngineColor,
-    null\n    __Take__SystemInt32_SystemInt32_intnl_13: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_14:
-    %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_15: %SystemSingle,
-    0\n    __const_57: %SystemSingle, 1\n    __Take__SystemInt32_SystemInt32_intnl_16:
+    %SystemUInt32, 0x00004D78\n    __const_56: %SystemInt32, 18\n    __const_57:
+    %SystemInt32, 16\n    __Take__SystemInt32_SystemInt32_intnl_8: %SystemBoolean,
+    null\n    __Take__SystemInt32_SystemInt32_intnl_9: %SystemInt32, 0\n    __Take__SystemInt32_SystemInt32_intnl_10:
+    %SystemInt32, 0\n    __retaddr_23: %SystemUInt32, 0x0000505C\n    __Take__SystemInt32_SystemInt32_intnl_12:
+    %UnityEngineColor, null\n    __Take__SystemInt32_SystemInt32_intnl_13: %SystemSingle,
+    0\n    __Take__SystemInt32_SystemInt32_intnl_14: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_15:
+    %SystemSingle, 0\n    __const_58: %SystemSingle, 1\n    __Take__SystemInt32_SystemInt32_intnl_16:
     %UnityEngineVector4, null\n    __Take__SystemInt32_SystemInt32_intnl_17: %SystemInt32,
     0\n    __Take__SystemInt32_SystemInt32_intnl_18: %SystemInt32, 0\n    __retaddr_24:
     %SystemUInt32, 0x000051A4\n    __Take__SystemInt32_SystemInt32_intnl_20: %UnityEngineColor,
     null\n    __Take__SystemInt32_SystemInt32_intnl_22: %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_23:
     %SystemSingle, 0\n    __Take__SystemInt32_SystemInt32_intnl_24: %SystemSingle,
     0\n    __Take__SystemInt32_SystemInt32_intnl_25: %UnityEngineVector4, null\n   
-    __const_58: %SystemInt32, 16\n    __ColorOf__SystemInt32_intnl_0: %SystemInt32,
-    0\n    __const_59: %SystemInt32, 255\n    __ColorOf__SystemInt32_intnl_1: %SystemInt32,
-    0\n    __ColorOf__SystemInt32_intnl_2: %SystemSingle, 0\n    __const_60: %SystemSingle,
-    255\n    __ColorOf__SystemInt32_intnl_3: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_4:
-    %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_5: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_6:
-    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_7: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_8:
-    %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_9: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_10:
-    %SystemSingle, 0\n    __const_61: %SystemString, \"_UdonTeamColors\"\n    __Publish_intnl_0:
-    %SystemInt32, 0\n    __Publish_intnl_1: %SystemInt32, 0\n    __Publish_intnl_2:
-    %SystemBoolean, null\n    __Publish_intnl_3: %UnityEngineUIImage, null\n    __Publish_intnl_4:
-    %SystemBoolean, null\n    __Publish_intnl_5: %UnityEngineUIImage, null\n    __Publish_intnl_6:
-    %UnityEngineColor, null\n    __Publish_intnl_7: %SystemInt32, 0\n    __Publish_intnl_8:
-    %SystemInt32, 0\n    __Publish_intnl_9: %SystemBoolean, null\n    __Publish_intnl_10:
-    %VRCUdonUdonBehaviour, null\n    __Publish_intnl_11: %SystemBoolean, null\n   
-    __Publish_intnl_12: %VRCUdonUdonBehaviour, null\n    __const_62: %SystemString,
-    \"_OnTeamColorsChanged\"\n    __retaddr_25: %SystemUInt32, 0x000057C4\n    __const_63:
-    %SystemInt32, 10000\n    __const_64: %SystemInt32, 9999\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
-    PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    __ColorOf__SystemInt32_intnl_0: %SystemInt32, 0\n    __const_59: %SystemInt32,
+    255\n    __ColorOf__SystemInt32_intnl_1: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_2:
+    %SystemSingle, 0\n    __const_60: %SystemSingle, 255\n    __ColorOf__SystemInt32_intnl_3:
+    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_4: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_5:
+    %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_6: %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_7:
+    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_8: %SystemInt32, 0\n    __ColorOf__SystemInt32_intnl_9:
+    %SystemSingle, 0\n    __ColorOf__SystemInt32_intnl_10: %SystemSingle, 0\n   
+    __const_61: %SystemString, \"_UdonTeamColors\"\n    __Publish_intnl_0: %SystemInt32,
+    0\n    __Publish_intnl_1: %SystemInt32, 0\n    __Publish_intnl_2: %SystemBoolean,
+    null\n    __Publish_intnl_3: %UnityEngineUIImage, null\n    __Publish_intnl_4:
+    %SystemBoolean, null\n    __Publish_intnl_5: %UnityEngineUIImage, null\n    __const_62:
+    %SystemInt32, 19\n    __Publish_intnl_6: %UnityEngineColor, null\n    __Publish_intnl_7:
+    %SystemInt32, 0\n    __Publish_intnl_8: %SystemInt32, 0\n    __Publish_intnl_9:
+    %SystemBoolean, null\n    __Publish_intnl_10: %VRCUdonUdonBehaviour, null\n   
+    __Publish_intnl_11: %SystemBoolean, null\n    __Publish_intnl_12: %VRCUdonUdonBehaviour,
+    null\n    __const_63: %SystemString, \"_OnTeamColorsChanged\"\n    __retaddr_25:
+    %SystemUInt32, 0x000057C4\n    __const_64: %SystemInt32, 10000\n    __const_65:
+    %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
+    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -5218,11 +5221,11 @@ MonoBehaviour:
     PUSH, _away\n        COPY\n        PUSH, __Take__SystemInt32_SystemInt32_p_1\n       
     PUSH, _home\n        COPY\n        PUSH, __const_12\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
     COPY\n    __Take__SystemInt32_SystemInt32_L12:\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
-    PUSH, __const_8\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n       
+    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_8\n        JUMP_IF_FALSE, __Take__SystemInt32_SystemInt32_L13\n       
-    PUSH, __Take__SystemInt32_SystemInt32_p_0\n        PUSH, __const_8\n        PUSH,
-    __Take__SystemInt32_SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Take__SystemInt32_SystemInt32_p_0\n        PUSH, __const_57\n       
+    PUSH, __Take__SystemInt32_SystemInt32_intnl_9\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_9\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_10\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, table\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_10\n       
@@ -5238,19 +5241,19 @@ MonoBehaviour:
     PUSH, __Take__SystemInt32_SystemInt32_seen\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_15\n       
     EXTERN, \"UnityEngineColor.__get_b__SystemSingle\"\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_13\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_14\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_15\n       
-    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_16\n       
+    PUSH, __const_58\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_16\n       
     EXTERN, \"UnityEngineVector4.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineVector4\"\n       
     PUSH, _global\n        PUSH, __Take__SystemInt32_SystemInt32_i\n        PUSH,
     __Take__SystemInt32_SystemInt32_intnl_16\n        EXTERN, \"UnityEngineVector4Array.__Set__SystemInt32_UnityEngineVector4__SystemVoid\"\n       
-    PUSH, __Take__SystemInt32_SystemInt32_p_1\n        PUSH, __const_8\n        PUSH,
-    __Take__SystemInt32_SystemInt32_intnl_17\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __Take__SystemInt32_SystemInt32_p_1\n        PUSH, __const_57\n       
+    PUSH, __Take__SystemInt32_SystemInt32_intnl_17\n        EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_17\n        PUSH, __Take__SystemInt32_SystemInt32_i\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_18\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, table\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_18\n       
     PUSH, __ColorOf__SystemInt32_p_0\n        EXTERN, \"SystemInt32Array.__Get__SystemInt32__SystemInt32\"\n       
     PUSH, __retaddr_24\n        PUSH, __ColorOf__SystemInt32_retjump\n        COPY\n       
     JUMP, __ColorOf__SystemInt32_body\n        PUSH, __ColorOf__SystemInt32_ret\n       
-    PUSH, __Take__SystemInt32_SystemInt32_seen\n        COPY\n        PUSH, __const_8\n       
+    PUSH, __Take__SystemInt32_SystemInt32_seen\n        COPY\n        PUSH, __const_57\n       
     PUSH, __Take__SystemInt32_SystemInt32_i\n        PUSH, __Take__SystemInt32_SystemInt32___cse_0\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, shown\n        PUSH, __Take__SystemInt32_SystemInt32___cse_0\n        PUSH,
@@ -5261,7 +5264,7 @@ MonoBehaviour:
     PUSH, __Take__SystemInt32_SystemInt32_seen\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_24\n       
     EXTERN, \"UnityEngineColor.__get_b__SystemSingle\"\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_22\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_23\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_24\n       
-    PUSH, __const_57\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n       
+    PUSH, __const_58\n        PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n       
     EXTERN, \"UnityEngineVector4.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineVector4\"\n       
     PUSH, _global\n        PUSH, __Take__SystemInt32_SystemInt32___cse_0\n       
     PUSH, __Take__SystemInt32_SystemInt32_intnl_25\n        EXTERN, \"UnityEngineVector4Array.__Set__SystemInt32_UnityEngineVector4__SystemVoid\"\n       
@@ -5274,7 +5277,7 @@ MonoBehaviour:
     __Take__SystemInt32_SystemInt32_retjump\n    .export ColorOf__SystemInt32\n   
     ColorOf__SystemInt32:\n        PUSH, __retaddr_end\n        PUSH, __ColorOf__SystemInt32_retjump\n       
     COPY\n    __ColorOf__SystemInt32_body:\n        PUSH, __ColorOf__SystemInt32_p_0\n       
-    PUSH, __const_58\n        PUSH, __ColorOf__SystemInt32_intnl_0\n        EXTERN,
+    PUSH, __const_57\n        PUSH, __ColorOf__SystemInt32_intnl_0\n        EXTERN,
     \"SystemInt32.__op_RightShift__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ColorOf__SystemInt32_intnl_0\n        PUSH, __const_59\n        PUSH,
     __ColorOf__SystemInt32_intnl_1\n        EXTERN, \"SystemInt32.__op_LogicalAnd__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -5297,7 +5300,7 @@ MonoBehaviour:
     __ColorOf__SystemInt32_intnl_9\n        PUSH, __const_60\n        PUSH, __ColorOf__SystemInt32_intnl_10\n       
     EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __ColorOf__SystemInt32_intnl_3\n        PUSH, __ColorOf__SystemInt32_intnl_7\n       
-    PUSH, __ColorOf__SystemInt32_intnl_10\n        PUSH, __const_57\n        PUSH,
+    PUSH, __ColorOf__SystemInt32_intnl_10\n        PUSH, __const_58\n        PUSH,
     __ColorOf__SystemInt32_ret\n        EXTERN, \"UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\"\n       
     PUSH, __ColorOf__SystemInt32_ret\n        PUSH, __returnValue\n        COPY\n       
     JUMP_INDIRECT, __ColorOf__SystemInt32_retjump\n        JUMP_INDIRECT, __ColorOf__SystemInt32_retjump\n   
@@ -5320,7 +5323,7 @@ MonoBehaviour:
     PUSH, __Publish_intnl_4\n        JUMP_IF_FALSE, __Publish_L5\n        PUSH, homePanels\n       
     PUSH, __Publish_i\n        PUSH, __Publish_intnl_5\n        EXTERN, \"UnityEngineUIImageArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __Publish_intnl_5\n        PUSH, __Publish___t0\n        COPY\n       
-    PUSH, shown\n        PUSH, __const_11\n        PUSH, __Publish_intnl_6\n       
+    PUSH, shown\n        PUSH, __const_62\n        PUSH, __Publish_intnl_6\n       
     EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __Publish_intnl_5\n        PUSH, __Publish_intnl_6\n        EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
     __Publish_L5:\n        PUSH, __Publish_i\n        PUSH, __const_0\n        PUSH,
@@ -5415,7 +5418,7 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Publish_intnl_12\n        PUSH, __const_62\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
+    PUSH, __Publish_intnl_12\n        PUSH, __const_63\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -5480,7 +5483,7 @@ MonoBehaviour:
     PUSH, __recGrowZeros\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_63\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_64\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -5512,10 +5515,10 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowEdge\n        PUSH, __const_64\n        PUSH, __recGrowCond\n       
+    __recGrowEdge\n        PUSH, __const_65\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_64\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_65\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
@@ -5523,9 +5526,9 @@ MonoBehaviour:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=StadiumColorsBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=homePanels\tArrayAlloc\t=UnityEngineUIImageArray\t0\t\t\t\t\t"
-  - "=table\tArrayConst\t=SystemInt32Array\t162\t\t\t\t\t=Int32:=16348937\x01Int32:=16420144\x01Int32:=923160\x01Int32:=7549698\x01Int32:=12146181\x01Int32:=16777215\x01Int32:=16765471\x01Int32:=12146181\x01Int32:=7156483\x01Int32:=16573184\x01Int32:=16574249\x01Int32:=923160\x01Int32:=2038789\x01Int32:=16573184\x01Int32:=923160\x01Int32:=16573184\x01Int32:=9399808\x01Int32:=5521664\x01Int32:=15138834\x01Int32:=15411512\x01Int32:=16777215\x01Int32:=9502727\x01Int32:=15138834\x01Int32:=16777215\x01Int32:=16777215\x01Int32:=15138834\x01Int32:=8912907\x01Int32:=8257562\x01Int32:=9644351\x01Int32:=16777215\x01Int32:=8192026\x01Int32:=9437215\x01Int32:=16777215\x01Int32:=16299264\x01Int32:=9437215\x01Int32:=5570578\x01Int32:=13041742\x01Int32:=13642090\x01Int32:=16777215\x01Int32:=9306165\x01Int32:=13041742\x01Int32:=16777215\x01Int32:=16761560\x01Int32:=13041742\x01Int32:=7667758\x01Int32:=6235551\x01Int32:=7948462\x01Int32:=16777215\x01Int32:=6104220\x01Int32:=6235551\x01Int32:=16777215\x01Int32:=12898004\x01Int32:=6235551\x01Int32:=3675742\x01Int32:=14722\x01Int32:=2709910\x01Int32:=16777215\x01Int32:=13175\x01Int32:=17045\x01Int32:=16777215\x01Int32:=9287935\x01Int32:=17045\x01Int32:=10072\x01Int32:=17795\x01Int32:=2712471\x01Int32:=16777215\x01Int32:=17795\x01Int32:=18052\x01Int32:=16777215\x01Int32:=15513625\x01Int32:=18052\x01Int32:=10574\x01Int32:=211579\x01Int32:=2841232\x01Int32:=16777215\x01Int32:=143206\x01Int32:=279436\x01Int32:=16777215\x01Int32:=16740194\x01Int32:=279436\x01Int32:=141395\x01Int32:=90777\x01Int32:=2784169\x01Int32:=16777215\x01Int32:=84340\x01Int32:=90777\x01Int32:=16777215\x01Int32:=8376575\x01Int32:=90777\x01Int32:=80474\x01Int32:=7122148\x01Int32:=8698344\x01Int32:=923160\x01Int32:=1454416\x01Int32:=7122148\x01Int32:=923160\x01Int32:=16109872\x01Int32:=4814751\x01Int32:=2836062\x01Int32:=33929\x01Int32:=2726044\x01Int32:=16777215\x01Int32:=20049\x01Int32:=32900\x01Int32:=16777215\x01Int32:=3198680\x01Int32:=32900\x01Int32:=19534\x01Int32:=41041\x01Int32:=1550689\x01Int32:=16777215\x01Int32:=20774\x01Int32:=33858\x01Int32:=16777215\x01Int32:=16773376\x01Int32:=33858\x01Int32:=20007\x01Int32:=17468\x01Int32:=2712155\x01Int32:=16777215\x01Int32:=14385\x01Int32:=20294\x01Int32:=16777215\x01Int32:=15708702\x01Int32:=20294\x01Int32:=12073\x01Int32:=10648330\x01Int32:=11570991\x01Int32:=16777215\x01Int32:=6438403\x01Int32:=10381065\x01Int32:=16777215\x01Int32:=15123290\x01Int32:=10381065\x01Int32:=6110469\x01Int32:=4798762\x01Int32:=6707532\x01Int32:=16777215\x01Int32:=4667177\x01Int32:=5521970\x01Int32:=16777215\x01Int32:=16761893\x01Int32:=5521970\x01Int32:=3286813\x01Int32:=1776413\x01Int32:=4144961\x01Int32:=16777215\x01Int32:=1776413\x01Int32:=3158067\x01Int32:=16777215\x01Int32:=16730693\x01Int32:=4539721\x01Int32:=2697515\x01Int32:=15065574\x01Int32:=15329002\x01Int32:=923160\x01Int32:=2436148\x01Int32:=15065574\x01Int32:=923160\x01Int32:=16777215\x01Int32:=7631477\x01Int32:=4473669"
-  - "=shown\tArrayAlloc\t=UnityEngineColorArray\t18\t\t\t\t\t"
-  - "=_global\tArrayAlloc\t=UnityEngineVector4Array\t18\t\t\t\t\t"
+  - "=table\tArrayConst\t=SystemInt32Array\t288\t\t\t\t\t=Int32:=16348937\x01Int32:=16420144\x01Int32:=923160\x01Int32:=7549698\x01Int32:=12146181\x01Int32:=16777215\x01Int32:=16765471\x01Int32:=12146181\x01Int32:=7156483\x01Int32:=788486\x01Int32:=11621124\x01Int32:=16765471\x01Int32:=16348937\x01Int32:=1973017\x01Int32:=1973017\x01Int32:=16348937\x01Int32:=16573184\x01Int32:=16574249\x01Int32:=923160\x01Int32:=2038789\x01Int32:=16573184\x01Int32:=923160\x01Int32:=16573184\x01Int32:=9399808\x01Int32:=5521664\x01Int32:=394758\x01Int32:=6441472\x01Int32:=16573184\x01Int32:=16573184\x01Int32:=1842204\x01Int32:=1842204\x01Int32:=16573184\x01Int32:=15138834\x01Int32:=15411512\x01Int32:=16777215\x01Int32:=9502727\x01Int32:=15138834\x01Int32:=16777215\x01Int32:=16777215\x01Int32:=15138834\x01Int32:=8912907\x01Int32:=2424832\x01Int32:=14549009\x01Int32:=16777215\x01Int32:=15138834\x01Int32:=16777215\x01Int32:=3346705\x01Int32:=16777215\x01Int32:=8257562\x01Int32:=9644351\x01Int32:=16777215\x01Int32:=8192026\x01Int32:=9437215\x01Int32:=16777215\x01Int32:=16299264\x01Int32:=9437215\x01Int32:=5570578\x01Int32:=2424835\x01Int32:=8257562\x01Int32:=16299264\x01Int32:=8192026\x01Int32:=16777215\x01Int32:=3346707\x01Int32:=16299264\x01Int32:=13041742\x01Int32:=13642090\x01Int32:=16777215\x01Int32:=9306165\x01Int32:=13041742\x01Int32:=16777215\x01Int32:=16761560\x01Int32:=13041742\x01Int32:=7667758\x01Int32:=1442569\x01Int32:=13041742\x01Int32:=16761560\x01Int32:=13041742\x01Int32:=16777215\x01Int32:=2692893\x01Int32:=16761560\x01Int32:=6235551\x01Int32:=7948462\x01Int32:=16777215\x01Int32:=6104220\x01Int32:=6235551\x01Int32:=16777215\x01Int32:=12898004\x01Int32:=6235551\x01Int32:=3675742\x01Int32:=1377321\x01Int32:=6235551\x01Int32:=12898004\x01Int32:=6235551\x01Int32:=16777215\x01Int32:=2364471\x01Int32:=12898004\x01Int32:=14722\x01Int32:=2709910\x01Int32:=16777215\x01Int32:=13175\x01Int32:=17045\x01Int32:=16777215\x01Int32:=9287935\x01Int32:=17045\x01Int32:=10072\x01Int32:=3111\x01Int32:=14722\x01Int32:=9287935\x01Int32:=13691\x01Int32:=16777215\x01Int32:=990004\x01Int32:=9287935\x01Int32:=17795\x01Int32:=2712471\x01Int32:=16777215\x01Int32:=17795\x01Int32:=18052\x01Int32:=16777215\x01Int32:=15513625\x01Int32:=18052\x01Int32:=10574\x01Int32:=3361\x01Int32:=17795\x01Int32:=15513625\x01Int32:=17795\x01Int32:=16777215\x01Int32:=990254\x01Int32:=15513625\x01Int32:=211579\x01Int32:=2841232\x01Int32:=16777215\x01Int32:=143206\x01Int32:=279436\x01Int32:=16777215\x01Int32:=16740194\x01Int32:=279436\x01Int32:=141395\x01Int32:=3108\x01Int32:=211579\x01Int32:=16740194\x01Int32:=145268\x01Int32:=16777215\x01Int32:=990001\x01Int32:=16740194\x01Int32:=90777\x01Int32:=2784169\x01Int32:=16777215\x01Int32:=84340\x01Int32:=90777\x01Int32:=16777215\x01Int32:=8376575\x01Int32:=90777\x01Int32:=80474\x01Int32:=3612\x01Int32:=90777\x01Int32:=8376575\x01Int32:=90777\x01Int32:=16777215\x01Int32:=1121835\x01Int32:=8376575\x01Int32:=7122148\x01Int32:=8698344\x01Int32:=923160\x01Int32:=1454416\x01Int32:=7122148\x01Int32:=923160\x01Int32:=16109872\x01Int32:=4814751\x01Int32:=2836062\x01Int32:=795456\x01Int32:=3166317\x01Int32:=16109872\x01Int32:=7122148\x01Int32:=795456\x01Int32:=795456\x01Int32:=7122148\x01Int32:=33929\x01Int32:=2726044\x01Int32:=16777215\x01Int32:=20049\x01Int32:=32900\x01Int32:=16777215\x01Int32:=3198680\x01Int32:=32900\x01Int32:=19534\x01Int32:=4113\x01Int32:=31359\x01Int32:=16777215\x01Int32:=33929\x01Int32:=16777215\x01Int32:=990751\x01Int32:=3198680\x01Int32:=41041\x01Int32:=1550689\x01Int32:=16777215\x01Int32:=20774\x01Int32:=33858\x01Int32:=16777215\x01Int32:=16773376\x01Int32:=33858\x01Int32:=20007\x01Int32:=987984\x01Int32:=32575\x01Int32:=16773376\x01Int32:=41041\x01Int32:=16777215\x01Int32:=987984\x01Int32:=41041\x01Int32:=17468\x01Int32:=2712155\x01Int32:=16777215\x01Int32:=14385\x01Int32:=20294\x01Int32:=16777215\x01Int32:=15708702\x01Int32:=20294\x01Int32:=12073\x01Int32:=4109\x01Int32:=17468\x01Int32:=15708702\x01Int32:=16441\x01Int32:=16777215\x01Int32:=990748\x01Int32:=15708702\x01Int32:=10648330\x01Int32:=11570991\x01Int32:=16777215\x01Int32:=6438403\x01Int32:=10381065\x01Int32:=16777215\x01Int32:=15123290\x01Int32:=10381065\x01Int32:=6110469\x01Int32:=25\x01Int32:=9986825\x01Int32:=16777215\x01Int32:=10648330\x01Int32:=16777215\x01Int32:=1710640\x01Int32:=15123290\x01Int32:=4798762\x01Int32:=6707532\x01Int32:=16777215\x01Int32:=4667177\x01Int32:=5521970\x01Int32:=16777215\x01Int32:=16761893\x01Int32:=5521970\x01Int32:=3286813\x01Int32:=1511693\x01Int32:=4798762\x01Int32:=16761893\x01Int32:=4667177\x01Int32:=16777215\x01Int32:=2104087\x01Int32:=16761893\x01Int32:=1776413\x01Int32:=4144961\x01Int32:=16777215\x01Int32:=1776413\x01Int32:=3158067\x01Int32:=16777215\x01Int32:=16730693\x01Int32:=4539721\x01Int32:=2697515\x01Int32:=328965\x01Int32:=2697515\x01Int32:=16730693\x01Int32:=2500138\x01Int32:=16777215\x01Int32:=1842204\x01Int32:=16730693\x01Int32:=15065574\x01Int32:=15329002\x01Int32:=923160\x01Int32:=2436148\x01Int32:=15065574\x01Int32:=923160\x01Int32:=16777215\x01Int32:=7631477\x01Int32:=4473669\x01Int32:=1054752\x01Int32:=5131599\x01Int32:=16777215\x01Int32:=15065574\x01Int32:=1383716\x01Int32:=1383716\x01Int32:=15065574"
+  - "=shown\tArrayAlloc\t=UnityEngineColorArray\t32\t\t\t\t\t"
+  - "=_global\tArrayAlloc\t=UnityEngineVector4Array\t32\t\t\t\t\t"
   - "=_listeners\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=__castStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=683887615718687995\t\t\t\t"
@@ -5560,9 +5563,9 @@ MonoBehaviour:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=StadiumColorsBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=homePanels\tArrayAlloc\t=UnityEngineUIImageArray\t0\t\t\t\t\t"
-  - "=table\tArrayConst\t=SystemInt32Array\t162\t\t\t\t\t=Int32:=16348937\x01Int32:=16420144\x01Int32:=923160\x01Int32:=7549698\x01Int32:=12146181\x01Int32:=16777215\x01Int32:=16765471\x01Int32:=12146181\x01Int32:=7156483\x01Int32:=16573184\x01Int32:=16574249\x01Int32:=923160\x01Int32:=2038789\x01Int32:=16573184\x01Int32:=923160\x01Int32:=16573184\x01Int32:=9399808\x01Int32:=5521664\x01Int32:=15138834\x01Int32:=15411512\x01Int32:=16777215\x01Int32:=9502727\x01Int32:=15138834\x01Int32:=16777215\x01Int32:=16777215\x01Int32:=15138834\x01Int32:=8912907\x01Int32:=8257562\x01Int32:=9644351\x01Int32:=16777215\x01Int32:=8192026\x01Int32:=9437215\x01Int32:=16777215\x01Int32:=16299264\x01Int32:=9437215\x01Int32:=5570578\x01Int32:=13041742\x01Int32:=13642090\x01Int32:=16777215\x01Int32:=9306165\x01Int32:=13041742\x01Int32:=16777215\x01Int32:=16761560\x01Int32:=13041742\x01Int32:=7667758\x01Int32:=6235551\x01Int32:=7948462\x01Int32:=16777215\x01Int32:=6104220\x01Int32:=6235551\x01Int32:=16777215\x01Int32:=12898004\x01Int32:=6235551\x01Int32:=3675742\x01Int32:=14722\x01Int32:=2709910\x01Int32:=16777215\x01Int32:=13175\x01Int32:=17045\x01Int32:=16777215\x01Int32:=9287935\x01Int32:=17045\x01Int32:=10072\x01Int32:=17795\x01Int32:=2712471\x01Int32:=16777215\x01Int32:=17795\x01Int32:=18052\x01Int32:=16777215\x01Int32:=15513625\x01Int32:=18052\x01Int32:=10574\x01Int32:=211579\x01Int32:=2841232\x01Int32:=16777215\x01Int32:=143206\x01Int32:=279436\x01Int32:=16777215\x01Int32:=16740194\x01Int32:=279436\x01Int32:=141395\x01Int32:=90777\x01Int32:=2784169\x01Int32:=16777215\x01Int32:=84340\x01Int32:=90777\x01Int32:=16777215\x01Int32:=8376575\x01Int32:=90777\x01Int32:=80474\x01Int32:=7122148\x01Int32:=8698344\x01Int32:=923160\x01Int32:=1454416\x01Int32:=7122148\x01Int32:=923160\x01Int32:=16109872\x01Int32:=4814751\x01Int32:=2836062\x01Int32:=33929\x01Int32:=2726044\x01Int32:=16777215\x01Int32:=20049\x01Int32:=32900\x01Int32:=16777215\x01Int32:=3198680\x01Int32:=32900\x01Int32:=19534\x01Int32:=41041\x01Int32:=1550689\x01Int32:=16777215\x01Int32:=20774\x01Int32:=33858\x01Int32:=16777215\x01Int32:=16773376\x01Int32:=33858\x01Int32:=20007\x01Int32:=17468\x01Int32:=2712155\x01Int32:=16777215\x01Int32:=14385\x01Int32:=20294\x01Int32:=16777215\x01Int32:=15708702\x01Int32:=20294\x01Int32:=12073\x01Int32:=10648330\x01Int32:=11570991\x01Int32:=16777215\x01Int32:=6438403\x01Int32:=10381065\x01Int32:=16777215\x01Int32:=15123290\x01Int32:=10381065\x01Int32:=6110469\x01Int32:=4798762\x01Int32:=6707532\x01Int32:=16777215\x01Int32:=4667177\x01Int32:=5521970\x01Int32:=16777215\x01Int32:=16761893\x01Int32:=5521970\x01Int32:=3286813\x01Int32:=1776413\x01Int32:=4144961\x01Int32:=16777215\x01Int32:=1776413\x01Int32:=3158067\x01Int32:=16777215\x01Int32:=16730693\x01Int32:=4539721\x01Int32:=2697515\x01Int32:=15065574\x01Int32:=15329002\x01Int32:=923160\x01Int32:=2436148\x01Int32:=15065574\x01Int32:=923160\x01Int32:=16777215\x01Int32:=7631477\x01Int32:=4473669"
-  - "=shown\tArrayAlloc\t=UnityEngineColorArray\t18\t\t\t\t\t"
-  - "=_global\tArrayAlloc\t=UnityEngineVector4Array\t18\t\t\t\t\t"
+  - "=table\tArrayConst\t=SystemInt32Array\t288\t\t\t\t\t=Int32:=16348937\x01Int32:=16420144\x01Int32:=923160\x01Int32:=7549698\x01Int32:=12146181\x01Int32:=16777215\x01Int32:=16765471\x01Int32:=12146181\x01Int32:=7156483\x01Int32:=788486\x01Int32:=11621124\x01Int32:=16765471\x01Int32:=16348937\x01Int32:=1973017\x01Int32:=1973017\x01Int32:=16348937\x01Int32:=16573184\x01Int32:=16574249\x01Int32:=923160\x01Int32:=2038789\x01Int32:=16573184\x01Int32:=923160\x01Int32:=16573184\x01Int32:=9399808\x01Int32:=5521664\x01Int32:=394758\x01Int32:=6441472\x01Int32:=16573184\x01Int32:=16573184\x01Int32:=1842204\x01Int32:=1842204\x01Int32:=16573184\x01Int32:=15138834\x01Int32:=15411512\x01Int32:=16777215\x01Int32:=9502727\x01Int32:=15138834\x01Int32:=16777215\x01Int32:=16777215\x01Int32:=15138834\x01Int32:=8912907\x01Int32:=2424832\x01Int32:=14549009\x01Int32:=16777215\x01Int32:=15138834\x01Int32:=16777215\x01Int32:=3346705\x01Int32:=16777215\x01Int32:=8257562\x01Int32:=9644351\x01Int32:=16777215\x01Int32:=8192026\x01Int32:=9437215\x01Int32:=16777215\x01Int32:=16299264\x01Int32:=9437215\x01Int32:=5570578\x01Int32:=2424835\x01Int32:=8257562\x01Int32:=16299264\x01Int32:=8192026\x01Int32:=16777215\x01Int32:=3346707\x01Int32:=16299264\x01Int32:=13041742\x01Int32:=13642090\x01Int32:=16777215\x01Int32:=9306165\x01Int32:=13041742\x01Int32:=16777215\x01Int32:=16761560\x01Int32:=13041742\x01Int32:=7667758\x01Int32:=1442569\x01Int32:=13041742\x01Int32:=16761560\x01Int32:=13041742\x01Int32:=16777215\x01Int32:=2692893\x01Int32:=16761560\x01Int32:=6235551\x01Int32:=7948462\x01Int32:=16777215\x01Int32:=6104220\x01Int32:=6235551\x01Int32:=16777215\x01Int32:=12898004\x01Int32:=6235551\x01Int32:=3675742\x01Int32:=1377321\x01Int32:=6235551\x01Int32:=12898004\x01Int32:=6235551\x01Int32:=16777215\x01Int32:=2364471\x01Int32:=12898004\x01Int32:=14722\x01Int32:=2709910\x01Int32:=16777215\x01Int32:=13175\x01Int32:=17045\x01Int32:=16777215\x01Int32:=9287935\x01Int32:=17045\x01Int32:=10072\x01Int32:=3111\x01Int32:=14722\x01Int32:=9287935\x01Int32:=13691\x01Int32:=16777215\x01Int32:=990004\x01Int32:=9287935\x01Int32:=17795\x01Int32:=2712471\x01Int32:=16777215\x01Int32:=17795\x01Int32:=18052\x01Int32:=16777215\x01Int32:=15513625\x01Int32:=18052\x01Int32:=10574\x01Int32:=3361\x01Int32:=17795\x01Int32:=15513625\x01Int32:=17795\x01Int32:=16777215\x01Int32:=990254\x01Int32:=15513625\x01Int32:=211579\x01Int32:=2841232\x01Int32:=16777215\x01Int32:=143206\x01Int32:=279436\x01Int32:=16777215\x01Int32:=16740194\x01Int32:=279436\x01Int32:=141395\x01Int32:=3108\x01Int32:=211579\x01Int32:=16740194\x01Int32:=145268\x01Int32:=16777215\x01Int32:=990001\x01Int32:=16740194\x01Int32:=90777\x01Int32:=2784169\x01Int32:=16777215\x01Int32:=84340\x01Int32:=90777\x01Int32:=16777215\x01Int32:=8376575\x01Int32:=90777\x01Int32:=80474\x01Int32:=3612\x01Int32:=90777\x01Int32:=8376575\x01Int32:=90777\x01Int32:=16777215\x01Int32:=1121835\x01Int32:=8376575\x01Int32:=7122148\x01Int32:=8698344\x01Int32:=923160\x01Int32:=1454416\x01Int32:=7122148\x01Int32:=923160\x01Int32:=16109872\x01Int32:=4814751\x01Int32:=2836062\x01Int32:=795456\x01Int32:=3166317\x01Int32:=16109872\x01Int32:=7122148\x01Int32:=795456\x01Int32:=795456\x01Int32:=7122148\x01Int32:=33929\x01Int32:=2726044\x01Int32:=16777215\x01Int32:=20049\x01Int32:=32900\x01Int32:=16777215\x01Int32:=3198680\x01Int32:=32900\x01Int32:=19534\x01Int32:=4113\x01Int32:=31359\x01Int32:=16777215\x01Int32:=33929\x01Int32:=16777215\x01Int32:=990751\x01Int32:=3198680\x01Int32:=41041\x01Int32:=1550689\x01Int32:=16777215\x01Int32:=20774\x01Int32:=33858\x01Int32:=16777215\x01Int32:=16773376\x01Int32:=33858\x01Int32:=20007\x01Int32:=987984\x01Int32:=32575\x01Int32:=16773376\x01Int32:=41041\x01Int32:=16777215\x01Int32:=987984\x01Int32:=41041\x01Int32:=17468\x01Int32:=2712155\x01Int32:=16777215\x01Int32:=14385\x01Int32:=20294\x01Int32:=16777215\x01Int32:=15708702\x01Int32:=20294\x01Int32:=12073\x01Int32:=4109\x01Int32:=17468\x01Int32:=15708702\x01Int32:=16441\x01Int32:=16777215\x01Int32:=990748\x01Int32:=15708702\x01Int32:=10648330\x01Int32:=11570991\x01Int32:=16777215\x01Int32:=6438403\x01Int32:=10381065\x01Int32:=16777215\x01Int32:=15123290\x01Int32:=10381065\x01Int32:=6110469\x01Int32:=25\x01Int32:=9986825\x01Int32:=16777215\x01Int32:=10648330\x01Int32:=16777215\x01Int32:=1710640\x01Int32:=15123290\x01Int32:=4798762\x01Int32:=6707532\x01Int32:=16777215\x01Int32:=4667177\x01Int32:=5521970\x01Int32:=16777215\x01Int32:=16761893\x01Int32:=5521970\x01Int32:=3286813\x01Int32:=1511693\x01Int32:=4798762\x01Int32:=16761893\x01Int32:=4667177\x01Int32:=16777215\x01Int32:=2104087\x01Int32:=16761893\x01Int32:=1776413\x01Int32:=4144961\x01Int32:=16777215\x01Int32:=1776413\x01Int32:=3158067\x01Int32:=16777215\x01Int32:=16730693\x01Int32:=4539721\x01Int32:=2697515\x01Int32:=328965\x01Int32:=2697515\x01Int32:=16730693\x01Int32:=2500138\x01Int32:=16777215\x01Int32:=1842204\x01Int32:=16730693\x01Int32:=15065574\x01Int32:=15329002\x01Int32:=923160\x01Int32:=2436148\x01Int32:=15065574\x01Int32:=923160\x01Int32:=16777215\x01Int32:=7631477\x01Int32:=4473669\x01Int32:=1054752\x01Int32:=5131599\x01Int32:=16777215\x01Int32:=15065574\x01Int32:=1383716\x01Int32:=1383716\x01Int32:=15065574"
+  - "=shown\tArrayAlloc\t=UnityEngineColorArray\t32\t\t\t\t\t"
+  - "=_global\tArrayAlloc\t=UnityEngineVector4Array\t32\t\t\t\t\t"
   - "=_listeners\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=__castStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=683887615718687995\t\t\t\t"

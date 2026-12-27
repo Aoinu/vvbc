@@ -239601,6 +239601,12 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 219577201048289631, guid: d023c51b6303df945a45fb0c65795b8b,
+        type: 3}
+      propertyPath: serializedProgramAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 00488b60488de91488ca2bdf4423e7aa,
+        type: 2}
     - target: {fileID: 298465256424342421, guid: d023c51b6303df945a45fb0c65795b8b,
         type: 3}
       propertyPath: _syncMethod
