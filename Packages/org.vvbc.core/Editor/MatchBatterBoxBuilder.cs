@@ -28,6 +28,12 @@ namespace VVBC.Editor
         private const string RootName = "MatchBatterBox";
         private const int UiLayer = 5;
 
+        // Metres from the plate's rear tip toward the pitcher (past the boxes' front line, about 1.13 m)
+        // and the widest a text may be before it is drawn smaller (clear of the foul lines).
+        private const float NameZ = 1.45f, NameWidth = 2.2f, WarningZ = 1.80f, WarningWidth = 3f;
+        // Between the strike zone frame's top edge and the letters of TIME / STANDBY.
+        private const float TextGap = 0.05f;
+
         private static readonly Color Red = new Color(0.95f, 0.15f, 0.12f, 1f);
         private static readonly Color Yellow = new Color(1f, 0.85f, 0.1f, 1f);
 
@@ -65,19 +71,29 @@ namespace VVBC.Editor
             // Plate space: +Z toward the pitcher. The ground texts read from the catcher's side.
             Quaternion flat = Quaternion.Euler(90f, 0f, 0f);
             Quaternion facePitcher = Quaternion.Euler(0f, 180f, 0f);
-            TextMeshPro name = Text(root.transform, "OccupantName", new Vector3(0f, 0.02f, 0.95f), flat, 2.5f, Color.white, "");
-            TextMeshPro warning = Text(root.transform, "Warning", new Vector3(0f, 0.02f, 1.35f), flat, 2f, Red, "");
+            TextMeshPro name = Text(root.transform, "OccupantName", new Vector3(0f, 0.02f, NameZ), flat, 2.5f, Color.white, "", NameWidth);
+            TextMeshPro warning = Text(root.transform, "Warning", new Vector3(0f, 0.02f, WarningZ), flat, 2f, Red, "", WarningWidth);
             GameObject ground = Quad(root.transform, "WrongGround", new Vector3(0f, 0.01f, 0.22f), flat, new Vector3(3.2f, 2f, 1f), Material(GroundMaterialPath, new Color(1f, 0.1f, 0.08f, 0.35f)));
 
-            var time = new GameObject("TimeMark").transform;
-            time.SetParent(root.transform, false);
-            time.localRotation = facePitcher;
-            SetLayer(time.gameObject);
+            // Both marks stand at the middle of the frame's top edge, where MatchBatterBoxBehaviour keeps
+            // them; here on the frame of a batter of the default height.
+            float depth = UdonFields.Read(zone, "plateDepth", 0.4318f);
+            float width = UdonFields.Read(zone, "width", 0.4318f);
+            Vector2 offset = UdonFields.Read(zone, "zoneCenterOffset", Vector2.zero);
+            float height = UdonFields.Read(zone, "defaultBatterHeight", 1.8f);
+            float bottom = height * UdonFields.Read(zone, "bottomHeightRatio", 0.27f);
+            float top = height * UdonFields.Read(zone, "topHeightRatio", 0.535f);
+            var markPosition = new Vector3(offset.x, offset.y + top, depth);
+            Transform time = Mark(root.transform, "TimeMark", markPosition, facePitcher);
+            Transform standby = Mark(root.transform, "StandbyMark", markPosition, facePitcher);
             Material cross = Material(CrossMaterialPath, Red);
-            Quad(time, "CrossA", new Vector3(0f, 0.8f, 0f), Quaternion.Euler(0f, 0f, 45f), new Vector3(0.75f, 0.06f, 1f), cross);
-            Quad(time, "CrossB", new Vector3(0f, 0.8f, 0f), Quaternion.Euler(0f, 0f, -45f), new Vector3(0.75f, 0.06f, 1f), cross);
-            Text(time, "TimeText", new Vector3(0f, 1.4f, 0f), Quaternion.identity, 4f, Red, "TIME");
-            TextMeshPro standby = Text(root.transform, "StandbyMark", new Vector3(0f, 1.4f, 0f), facePitcher, 3.5f, Yellow, "STANDBY");
+            float angle = StrikeZoneGeometry.DiagonalAngle(width, top - bottom);
+            var bar = new Vector3(StrikeZoneGeometry.DiagonalLength(width, top - bottom), 0.06f, 1f);
+            var middle = new Vector3(0f, (bottom - top) * 0.5f, 0f);
+            GameObject crossA = Quad(time, "CrossA", middle, Quaternion.Euler(0f, 0f, angle), bar, cross);
+            GameObject crossB = Quad(time, "CrossB", middle, Quaternion.Euler(0f, 0f, -angle), bar, cross);
+            StandAbove(Text(time, "TimeText", Vector3.zero, Quaternion.identity, 4f, Red, "TIME", 4f));
+            StandAbove(Text(standby, "StandbyText", Vector3.zero, Quaternion.identity, 3.5f, Yellow, "STANDBY", 4f));
 
             name.gameObject.SetActive(false);
             warning.gameObject.SetActive(false);
@@ -102,6 +118,8 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.Set(udon, "wrongGround", ground);
             UmpireConsoleBuilder.Set(udon, "timeMark", time.gameObject);
             UmpireConsoleBuilder.Set(udon, "standbyMark", standby.gameObject);
+            UmpireConsoleBuilder.Set(udon, "crossA", crossA.transform);
+            UmpireConsoleBuilder.Set(udon, "crossB", crossB.transform);
             UdonFields.MarkChanged(udon);
             UmpireConsoleBuilder.Set(zone, "occupantListener", udon);
             UdonFields.MarkChanged(zone);
@@ -113,7 +131,24 @@ namespace VVBC.Editor
 
         private static void SetLayer(GameObject go) { go.layer = UiLayer; }
 
-        private static TextMeshPro Text(Transform parent, string name, Vector3 position, Quaternion rotation, float size, Color color, string text)
+        private static Transform Mark(Transform parent, string name, Vector3 position, Quaternion rotation)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = rotation;
+            SetLayer(go);
+            return go.transform;
+        }
+
+        // Moves a text up so that its letters stand TextGap above its parent's origin.
+        private static void StandAbove(TextMeshPro text)
+        {
+            text.ForceMeshUpdate(true, true);
+            text.transform.localPosition = new Vector3(0f, TextGap - text.textInfo.lineInfo[0].baseline, 0f);
+        }
+
+        private static TextMeshPro Text(Transform parent, string name, Vector3 position, Quaternion rotation, float size, Color color, string text, float width)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -128,7 +163,11 @@ namespace VVBC.Editor
             tmp.color = color;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.enableWordWrapping = false;
-            tmp.rectTransform.sizeDelta = new Vector2(4f, 0.6f);
+            // A text wider than this is drawn smaller; the standard size otherwise.
+            tmp.rectTransform.sizeDelta = new Vector2(width, 0.6f);
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 0.1f;
+            tmp.fontSizeMax = size;
             var renderer = go.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
