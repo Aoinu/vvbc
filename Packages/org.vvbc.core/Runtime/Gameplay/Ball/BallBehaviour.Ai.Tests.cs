@@ -133,7 +133,6 @@ public partial class BallBehaviour
     // Home's AI catcher (slot 11) 1.6 m behind the plate, offered a ball in play.
     private void CatcherForTest()
     {
-        Mimic.Join();
         throwAim = null;
         _throwAimSearches = MaxThrowAimSearches;
         _aiFeet = new Vector3[AiPlanRules.SlotCount];
@@ -151,6 +150,7 @@ public partial class BallBehaviour
     [TsukimiTest]
     public void AHitLeavingTheAiCatchersReachIsNotCaughtBeforeItLeftIt()
     {
+        Mimic.Join();
         CatcherForTest();
         Vector3 contact = new Vector3(0.3f, 0.8f, -0.9f);
         MarkLeavingAi(contact, new Vector3(20f, 5f, 8f));
@@ -166,6 +166,7 @@ public partial class BallBehaviour
     [TsukimiTest]
     public void AFoulTipIntoTheAiCatcherIsCaught()
     {
+        Mimic.Join();
         CatcherForTest();
         Vector3 contact = new Vector3(0.1f, 0.8f, -0.9f);
         MarkLeavingAi(contact, new Vector3(0f, 1f, -30f));
@@ -176,6 +177,7 @@ public partial class BallBehaviour
     [TsukimiTest]
     public void AHitThatDropsWithinTheAiCatchersReachIsFieldedOffTheGround()
     {
+        Mimic.Join();
         CatcherForTest();
         MarkLeavingAi(new Vector3(0.3f, 0.8f, -0.9f), new Vector3(1f, -4f, 0f));
         CheckAiCatch(new Vector3(0.4f, 0.4f, -0.9f));
@@ -189,6 +191,7 @@ public partial class BallBehaviour
     [TsukimiTest]
     public void TheMarkEndsWithItsFlight()
     {
+        Mimic.Join();
         CatcherForTest();
         Vector3 contact = new Vector3(0.3f, 0.8f, -0.9f);
         MarkLeavingAi(contact, new Vector3(20f, 5f, 8f));
