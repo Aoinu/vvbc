@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7afd11a42d14b72b998b0778cf2c3e6, type: 3}
   m_Name: BroadcastBoardsBehaviour
   m_EditorClassIdentifier: 
-  serializedUdonProgramAsset: {fileID: 11400000, guid: 7aa75c7360638fc4595dad91bd616863,
+  serializedUdonProgramAsset: {fileID: 11400000, guid: d0c329e555245ee499fa768ca1ea95af,
     type: 2}
   udonAssembly: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
