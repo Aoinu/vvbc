@@ -204,6 +204,8 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
     [Tooltip("A player this close to a base receives a throw there, in metres. Default 2.5.")] public float receiverRadius = 2.5f;
     [Tooltip("How often a loose ball is planned again, in seconds. Default 0.3.")] public float replanSeconds = 0.3f;
     [Tooltip("An infielder steps toward a batted ball that passes at most this far beyond where it can get in time, in metres. 0 = never. Default 3.")] public float attemptRange = 3f;
+    [Tooltip("A fly is left to a player who gets under it at least this long before it comes down, in seconds. Default 0.7.")] public float yieldSeconds = 0.7f;
+    [Tooltip("How often a fly left to a player is checked again, in seconds; an AI goes for it once the player would be too late. Default 0.5.")] public float yieldCheckSeconds = 0.5f;
 
     [Header("Tags, relays, back-ups")]
     [Tooltip("A runner this close to the feet of the AI that holds the ball is tagged, in metres. Default 0.9.")] public float tagReach = 0.9f;
@@ -285,6 +287,7 @@ public partial class AiDirectorBehaviour : TsukimiBehaviour
 #endif
     {
         _started = true;
+        _evtOn = true;
         _fenceMask = fenceLayers.value;
         LoadField();
         if (bodies != null)

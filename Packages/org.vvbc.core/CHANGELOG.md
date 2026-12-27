@@ -19,6 +19,8 @@
 
 - A batter's pitch results could stop arriving at the umpire; the pitches were then ruled as not swung at (#98).
 - AI fielders caught a hit that was leaving their reach, such as a late foul beside home plate (#69).
+- AI outfielders stood short of a fly and let it pass over their heads, or left it to a player who could not get
+  there and did not move; they now also stand behind a player who goes for a fly (#113).
 - Practice: a hit from another player's pitching machine could get no ruling when the delay was long (#115).
 - A ruling that waited for a runner ahead got no call and no crowd reaction once it was applied (#116).
 

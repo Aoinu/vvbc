@@ -214,7 +214,7 @@ public partial class BallBehaviour
         state.position = new Vector3(0f, 1f, 0f);
         state.velocity = new Vector3(0f, 6f, 20f);
         state.spin = Vector3.zero;
-        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.5f, 0.5f, 0.35f, 0.23f, 0.8f, false);
+        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.5f, 0.5f, 0.35f, 0.23f, 0.8f, false, 0.02f);
         Assert.IsTrue(count > 40, "it goes on after landing");
         Assert.IsTrue((points[0] - state.position).magnitude < 0.0001f, "it starts where the ball is");
         // Without drag the first arc is a parabola: after 0.5 s, 10 m on and 1 + 3 - 1.226 m high.
@@ -236,7 +236,7 @@ public partial class BallBehaviour
         // A ball already rolling keeps its line, slows and ends once it has all but stopped.
         state.position = new Vector3(2f, 0.0366f, 5f);
         state.velocity = new Vector3(3f, 0f, 0f);
-        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.5f, 0.5f, 0.35f, 2f, 0.8f, true);
+        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.5f, 0.5f, 0.35f, 2f, 0.8f, true, 0.02f);
         Assert.IsTrue(count > 10 && count < 200, "it stops");
         Assert.IsTrue(Mathf.Abs(points[count - 1].z - 5f) < 0.0001f && points[count - 1].x > 3f && points[count - 1].x < 3.6f, "3 m/s decaying at 2 /s rolls about 1.5 m");
         Assert.IsTrue(points[2].x - points[1].x < points[1].x - points[0].x, "slowing");
@@ -255,7 +255,7 @@ public partial class BallBehaviour
         // A long hit coming down: 25 m/s forward, 20 m/s down (20.49 at the ground).
         state.velocity = new Vector3(0f, -20f, 25f);
         state.spin = Vector3.zero;
-        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false);
+        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false, 0.02f);
         Assert.AreEqual(8, count);
         Assert.IsTrue(points[1].y <= 0.0366f + 0.0001f, "the first step lands");
         float forward = (points[2].z - points[1].z) / 0.05f;
@@ -264,8 +264,64 @@ public partial class BallBehaviour
         Assert.IsTrue(rise > 0.27f && rise < 0.30f, "restitution 0.3: 6.15 m/s up");
         // A liner: 30 m/s forward, 8 m/s down (8.49 at the ground). The friction limit is reached first.
         state.velocity = new Vector3(0f, -8f, 30f);
-        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false);
+        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false, 0.02f);
         forward = (points[2].z - points[1].z) / 0.05f;
         Assert.IsTrue(Mathf.Abs(forward - (30f - 0.35f * 1.3f * 8.4905f)) < 0.02f, "sliding: the friction limit");
+    }
+
+    // Issue #113: the prediction's longer steps put a high fly 0.4 to 0.6 m too low where it comes
+    // down. The ball itself flies here as its Rigidbody does, 90 steps a second; a fielder waits
+    // where the AI director sends it, whatever moment of the flight it decides at.
+    [TsukimiTest(maxSteps: 60000000)]
+    public void AFielderWaitingUnderAPredictedFlyReachesItWheneverItWasPredicted()
+    {
+        Vector3[] points = new Vector3[200];
+        Vector3 gravity = new Vector3(0f, -9.81f, 0f);
+        float dt = 1f / 90f;
+        float[] speeds = { 30f, 38f, 48f };
+        float[] angles = { 42f, 40f, 54f };
+        float shortest = 9f;
+        float longest = 0f;
+        for (int fly = 0; fly < 3; fly++)
+        {
+            BallFlightState start = new BallFlightState();
+            start.position = new Vector3(0f, 1f, 0f);
+            float a = angles[fly] * Mathf.Deg2Rad;
+            start.velocity = new Vector3(0f, Mathf.Sin(a), Mathf.Cos(a)) * speeds[fly];
+            start.spin = new Vector3(-150f, 0f, 0f);
+            // The flight until it is on the ground.
+            Vector3[] flown = new Vector3[800];
+            BallFlightState[] states = new BallFlightState[9];
+            BallFlightState state = start;
+            int landed = 0;
+            for (int i = 0; i < 800 && state.position.y > 0.0366f; i++)
+            {
+                if (i < 9) states[i] = state;
+                flown[i] = state.position;
+                landed = i;
+                state = BallFlightModel.AdvanceDecayingSpin(state, state.spin, gravity, 0.00622f, 0.00055f, dt, dt, 5f);
+            }
+            shortest = Mathf.Min(shortest, landed * dt);
+            longest = Mathf.Max(longest, landed * dt);
+            for (int first = 0; first < 9; first++)
+            {
+                int count = BallPathPrediction.Fill(points, 0.05f, gravity, states[first], 0.0366f, 0.00622f, 0.00055f, 5f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false, dt);
+                int index = 40;
+                while (points[index].y > 2.5f) index += 2;
+                // A sample is 4.5 steps of the ball: the height between two of its steps.
+                float at = first + index * 4.5f;
+                int whole = (int)at;
+                float actual = Mathf.Lerp(flown[whole].y, flown[whole + 1].y, at - whole);
+                if (points[index].y > 0.1f && whole + 1 <= landed)
+                    Assert.IsTrue(Mathf.Abs(actual - points[index].y) < 0.03f, "the height it is predicted at");
+                int drop = AiPlanRules.DropIndex(points, index, count, 1.5f, 2.5f);
+                Vector3 feet = AiPlanRules.PointAtHeight(points, drop, 1.5f);
+                feet.y = 0f;
+                bool caught = false;
+                for (int i = first; i <= landed && !caught; i++) caught = AiPlanRules.InReach(flown[i] - feet, 1f, 1.5f);
+                Assert.IsTrue(caught, "within reach");
+            }
+        }
+        Assert.IsTrue(shortest > 4f && shortest < 4.5f && longest > 6.5f && longest < 7f, "flies of 4 to 7 s");
     }
 }
