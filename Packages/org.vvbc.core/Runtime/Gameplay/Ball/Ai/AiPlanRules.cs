@@ -180,8 +180,9 @@ public static class AiPlanRules
     public static bool LeavingReach(Vector3 fromFeet, Vector3 velocity, float radius, float shoulder)
     {
         if (!InReach(fromFeet, radius, shoulder)) return false;
-        fromFeet.y = Mathf.Max(0f, fromFeet.y - shoulder);
-        return Vector3.Dot(fromFeet, velocity) >= 0f;
+        // Not "fromFeet.y = ...fromFeet.y...": T# 0.11.0 writes that into a copy and loses it.
+        float up = Mathf.Max(0f, fromFeet.y - shoulder);
+        return fromFeet.x * velocity.x + up * velocity.y + fromFeet.z * velocity.z >= 0f;
     }
 
     // ---- Places ----

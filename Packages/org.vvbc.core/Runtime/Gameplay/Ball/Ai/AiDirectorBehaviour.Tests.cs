@@ -311,6 +311,7 @@ public partial class AiDirectorBehaviour
         Assert.IsFalse(AiPlanRules.InReach(new Vector3(0.8f, 2.2f, 0f), 1f, 1.5f), "outside the hemisphere");
         Assert.IsFalse(AiPlanRules.InReach(new Vector3(0f, -0.5f, 0f), 1f, 1.5f), "below the ground");
         Assert.IsTrue(AiPlanRules.LeavingReach(new Vector3(0.3f, 0.8f, 0.7f), new Vector3(20f, 0f, 5f), 1f, 1.5f));
+        Assert.IsTrue(AiPlanRules.LeavingReach(new Vector3(0.3f, 0.8f, 0.7f), new Vector3(1f, -4f, 0f), 1f, 1.5f), "down and out, below the shoulder");
         Assert.IsFalse(AiPlanRules.LeavingReach(new Vector3(0.3f, 0.8f, 0.7f), new Vector3(0f, 2f, -30f), 1f, 1.5f), "into the body, below the shoulder");
         Assert.IsTrue(AiPlanRules.LeavingReach(new Vector3(0f, 2f, 0.1f), new Vector3(0f, 10f, -1f), 1f, 1.5f), "up from above the shoulder");
         Assert.IsFalse(AiPlanRules.LeavingReach(new Vector3(1.2f, 0.8f, 0f), new Vector3(20f, 0f, 0f), 1f, 1.5f), "out of reach from the start");
