@@ -84,6 +84,68 @@ public partial class UmpirePitchReporterBehaviour
         Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
     }
 
+    // The same stroke with the hands `back` metres farther from the pitcher than in SampleSwing.
+    private bool SampleSwingFrom(double time, float yaw, float back)
+    {
+        float radians = yaw * Mathf.Deg2Rad;
+        Vector3 axis = new Vector3(Mathf.Cos(radians), 0f, Mathf.Sin(radians));
+        float z = 0.2159f - back;
+        return _stroke.Observe(time, new Vector3(-0.54f, 1f, z), axis, z + 0.68f * axis.z,
+            0.855f, new Vector2(0.4275f, 0.855f), 0.4318f, 0.4318f);
+    }
+
+    // D needs the sweet spot no farther than SwingRules.DeepBehind behind the plate's rear tip: a bat waggled in
+    // the stance turns past 45° too (device logs 2026-12-27). The attempt goes on and is deep once it gets there.
+    [TsukimiTest]
+    public void DeepPoseNeedsTheBatNearThePlate()
+    {
+        SampleSwingFrom(0, -60f, 1.1f);
+        SampleSwingFrom(0.03, 0f, 1.1f);
+        SampleSwingFrom(0.06, 50f, 1.1f);
+        Assert.AreEqual(SwingStroke.Started, _stroke.phase, "sweet spot 0.36 m behind the rear tip");
+        SampleSwingFrom(0.09, 55f, 0.8f);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase, "0.03 m behind it");
+        Assert.AreEqual(0.09, _stroke.deepAt);
+    }
+
+    // A steep pose has no yaw: before D the first one is held, and the stroke goes on from the last measured pose.
+    [TsukimiTest]
+    public void OneSteepObservationIsHeld()
+    {
+        SampleSwing(0, -60f, -0.54f);
+        Assert.IsFalse(SampleUpright(0.05));
+        Assert.AreEqual(SwingStroke.Normal, _stroke.reason);
+        Assert.AreEqual(SwingStroke.Ready, _stroke.phase);
+        SampleSwing(0.1, 10f, -0.54f);
+        Assert.AreEqual(SwingStroke.Started, _stroke.phase);
+        Assert.IsFalse(SampleUpright(0.15));
+        Assert.AreEqual(SwingStroke.Started, _stroke.phase);
+        SampleSwing(0.2, 50f, -0.54f);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase);
+    }
+
+    // Steep for 30 ms or more: the attempt ends, and only a new ready pose starts another.
+    [TsukimiTest]
+    public void SteepObservationsThatLastEndTheAttempt()
+    {
+        SampleSwing(0, -60f, -0.54f);
+        SampleSwing(0.03, 0f, -0.54f);
+        SampleUpright(0.04);
+        SampleUpright(0.06);
+        Assert.AreEqual(SwingStroke.Started, _stroke.phase, "20 ms");
+        SampleUpright(0.08);
+        Assert.AreEqual(SwingStroke.Check, _stroke.reason, "40 ms");
+        Assert.AreEqual(SwingStroke.Idle, _stroke.phase);
+        SampleSwing(0.1, 50f, -0.54f);
+        Assert.AreEqual(SwingStroke.Idle, _stroke.phase);
+        // From a ready pose, a stance: no swing, and not a check.
+        SampleSwing(0.2, -60f, -0.54f);
+        SampleUpright(0.22);
+        SampleUpright(0.26);
+        Assert.AreEqual(SwingStroke.Upright, _stroke.reason);
+        Assert.AreEqual(SwingStroke.Idle, _stroke.phase);
+    }
+
     [TsukimiTest]
     public void BrokenTrackingAndUnprovenCrossings()
     {
@@ -122,7 +184,10 @@ public partial class UmpirePitchReporterBehaviour
         SampleSwing(0.3, -60f, -0.54f);
         SampleSwing(0.33, 0f, -0.54f);
         Assert.AreEqual(SwingStroke.Started, _stroke.phase);
+        // After the start the first one is held; a later one that is still upright checks the attempt.
         Assert.IsFalse(SampleUpright(0.36));
+        Assert.AreEqual(SwingStroke.Started, _stroke.phase);
+        Assert.IsFalse(SampleUpright(0.4));
         Assert.AreEqual(SwingStroke.Check, _stroke.reason);
         Assert.AreEqual(1, _stroke.serial);
     }

@@ -21,6 +21,8 @@
 - AI fielders caught a hit that was leaving their reach, such as a late foul beside home plate (#69).
 - Practice: a hit from another player's pitching machine could get no ruling when the delay was long (#115).
 - A ruling that waited for a runner ahead got no call and no crowd reaction once it was applied (#116).
+- A bat waggled in the stance was ruled as a swing (#105).
+- A full swing was ruled as no swing when the bat pointed steeply down or up for a frame (#67).
 
 ## [0.1.0]
 
