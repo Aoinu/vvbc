@@ -96,12 +96,13 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ReceiveTeleport_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     onPlayerJoinedPlayer: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerJoined_vvbcStart:
     %SystemDouble, 0\n    __OnPlayerJoined___inl10__player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnPlayerJoined___inl10__longer: %VRCSDKBaseVRCPlayerApiArray, null\n   
-    __OnPlayerJoined___inl10____t0: %VRCSDKBaseVRCPlayerApiArray, null\n    __OnPlayerJoined___inl10____t1:
-    %SystemInt32, 0\n    __OnPlayerJoined___inl10____t2: %SystemInt32, 0\n    __OnPlayerJoined_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___CheckJoined_vvbcStart: %SystemDouble, 0\n   
-    ___CheckJoined___inl11__player: %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined___inl11____t0:
-    %SystemInt32, 0\n    ___CheckJoined___inl11__i: %SystemInt32, 0\n    ___CheckJoined___inl11____t1:
+    null\n    __OnPlayerJoined___inl10____t0: %SystemBoolean, null\n    __OnPlayerJoined___inl10__longer:
+    %VRCSDKBaseVRCPlayerApiArray, null\n    __OnPlayerJoined___inl10____t1: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __OnPlayerJoined___inl10____t2: %SystemInt32, 0\n    __OnPlayerJoined___inl10____t3:
+    %SystemInt32, 0\n    __OnPlayerJoined_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    ___CheckJoined_vvbcStart: %SystemDouble, 0\n    ___CheckJoined___inl11__player:
+    %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined___inl11____t0: %SystemInt32,
+    0\n    ___CheckJoined___inl11__i: %SystemInt32, 0\n    ___CheckJoined___inl11____t1:
     %VRCSDKBaseVRCPlayerApiArray, null\n    ___CheckJoined___inl11____t2: %SystemInt32,
     0\n    ___CheckJoined___inl11____t3: %VRCSDKBaseVRCPlayerApiArray, null\n   
     ___CheckJoined___inl11____t4: %SystemInt32, 0\n    ___CheckJoined___inl11__zone:
@@ -309,30 +310,30 @@ MonoBehaviour:
     %SystemUInt32, 0x00001BC4\n    __ReceiveTeleport_intnl_8: %SystemBoolean, null\n   
     __retaddr_23: %SystemUInt32, 0x00001BF4\n    __retaddr_24: %SystemUInt32, 0x00001C2C\n   
     __OnPlayerJoined_intnl_0: %SystemDouble, 0\n    __OnPlayerJoined_intnl_1: %SystemBoolean,
-    null\n    __OnPlayerJoined_intnl_2: %SystemInt32, 0\n    __OnPlayerJoined_intnl_3:
-    %SystemBoolean, null\n    __OnPlayerJoined_intnl_4: %SystemInt32, 0\n    __const_54:
-    %SystemString, \"_CheckJoined\"\n    __retaddr_25: %SystemUInt32, 0x00001DC8\n   
-    __retaddr_26: %SystemUInt32, 0x00001E00\n    ___CheckJoined_intnl_0: %SystemDouble,
-    0\n    ___CheckJoined_intnl_1: %SystemBoolean, null\n    ___CheckJoined_intnl_4:
+    null\n    __OnPlayerJoined_intnl_3: %SystemInt32, 0\n    __OnPlayerJoined_intnl_5:
+    %SystemInt32, 0\n    __OnPlayerJoined_intnl_6: %SystemBoolean, null\n    __OnPlayerJoined_intnl_7:
+    %SystemInt32, 0\n    __const_54: %SystemString, \"_CheckJoined\"\n    __retaddr_25:
+    %SystemUInt32, 0x00001E38\n    __retaddr_26: %SystemUInt32, 0x00001E70\n    ___CheckJoined_intnl_0:
+    %SystemDouble, 0\n    ___CheckJoined_intnl_1: %SystemBoolean, null\n    ___CheckJoined_intnl_4:
     %SystemBoolean, null\n    ___CheckJoined_intnl_6: %VRCSDKBaseVRCPlayerApi, null\n   
     __const_55: %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined_intnl_7: %SystemBoolean,
     null\n    ___CheckJoined_intnl_8: %UnityEngineVector3, null\n    __retaddr_27:
-    %SystemUInt32, 0x00001FE0\n    ___CheckJoined_intnl_10: %SystemInt32, 0\n   
-    __retaddr_28: %SystemUInt32, 0x00002024\n    ___CheckJoined_intnl_11: %SystemInt32,
+    %SystemUInt32, 0x00002050\n    ___CheckJoined_intnl_10: %SystemInt32, 0\n   
+    __retaddr_28: %SystemUInt32, 0x00002094\n    ___CheckJoined_intnl_11: %SystemInt32,
     0\n    __const_56: %SystemString, \"join\"\n    ___CheckJoined_intnl_12: %SystemInt32,
     0\n    ___CheckJoined_intnl_13: %SystemBoolean, null\n    __retaddr_29: %SystemUInt32,
-    0x000020E8\n    ___CheckJoined_intnl_14: %SystemBoolean, null\n    ___CheckJoined_intnl_17:
-    %SystemBoolean, null\n    __retaddr_30: %SystemUInt32, 0x000021D8\n    __retaddr_31:
-    %SystemUInt32, 0x00002208\n    __retaddr_32: %SystemUInt32, 0x00002240\n    __OnPlayerLeft_intnl_0:
+    0x00002158\n    ___CheckJoined_intnl_14: %SystemBoolean, null\n    ___CheckJoined_intnl_17:
+    %SystemBoolean, null\n    __retaddr_30: %SystemUInt32, 0x00002248\n    __retaddr_31:
+    %SystemUInt32, 0x00002278\n    __retaddr_32: %SystemUInt32, 0x000022B0\n    __OnPlayerLeft_intnl_0:
     %SystemDouble, 0\n    __OnPlayerLeft_intnl_2: %SystemBoolean, null\n    __OnPlayerLeft_intnl_3:
     %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_4: %SystemBoolean, null\n   
     __OnPlayerLeft_intnl_6: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_9:
     %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_10: %SystemInt32, 0\n   
-    __OnPlayerLeft_intnl_11: %SystemInt32, 0\n    __retaddr_33: %SystemUInt32, 0x000024C8\n   
+    __OnPlayerLeft_intnl_11: %SystemInt32, 0\n    __retaddr_33: %SystemUInt32, 0x00002538\n   
     __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_0: %SystemInt32,
     0\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_1: %SystemBoolean,
-    null\n    __retaddr_34: %SystemUInt32, 0x00002580\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_2:
-    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x000025FC\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_0:
+    null\n    __retaddr_34: %SystemUInt32, 0x000025F0\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_2:
+    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000266C\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_0:
     %SystemInt32, 0\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_1:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_2:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_3:
@@ -352,8 +353,8 @@ MonoBehaviour:
     %VRCSDKBaseVRCPlayerApi, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_23:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_25:
     %VRCSDKBaseVRCPlayerApi, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_26:
-    %SystemInt32, 0\n    __retaddr_36: %SystemUInt32, 0x00002C14\n    __retaddr_37:
-    %SystemUInt32, 0x00002C88\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_29:
+    %SystemInt32, 0\n    __retaddr_36: %SystemUInt32, 0x00002C84\n    __retaddr_37:
+    %SystemUInt32, 0x00002CF8\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_29:
     %SystemBoolean, null\n    __const_57: %SystemString, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_31:
     %SystemSingle, 0\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_32:
     %SystemDouble, 0\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_33:
@@ -373,7 +374,7 @@ MonoBehaviour:
     %SystemString, null\n    __IndexOf__SystemInt32_intnl_0: %SystemBoolean, null\n   
     __IndexOf__SystemInt32_intnl_1: %SystemInt32, 0\n    __IndexOf__SystemInt32_intnl_2:
     %SystemBoolean, null\n    __const_64: %SystemInt32, -1\n    __retaddr_38: %SystemUInt32,
-    0x00003078\n    __ZoneOf__SystemInt32_intnl_0: %SystemInt32, 0\n    __ZoneOf__SystemInt32_intnl_1:
+    0x000030E8\n    __ZoneOf__SystemInt32_intnl_0: %SystemInt32, 0\n    __ZoneOf__SystemInt32_intnl_1:
     %SystemBoolean, null\n    __const_65: %SystemSingle, 0\n    __const_66: %SystemSingle,
     25\n    __const_67: %UnityEngineObject, null\n    __const_68: %SystemString,
     \"voiceDistanceNear\"\n    __ApplyVoice__VRCSDKBaseVRCPlayerApi_SystemInt32_intnl_3:
@@ -387,7 +388,7 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_6:
     %UnityEngineVector3, null\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_9:
     %SystemInt32, 0\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_10: %SystemBoolean,
-    null\n    __retaddr_39: %SystemUInt32, 0x0000357C\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_11:
+    null\n    __retaddr_39: %SystemUInt32, 0x000035EC\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_11:
     %SystemBoolean, null\n    __InsideBox__UnityEngineVector3_UnityEngineVector3_SystemSingle_intnl_0:
     %SystemSingle, 0\n    __InsideBox__UnityEngineVector3_UnityEngineVector3_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __InsideBox__UnityEngineVector3_UnityEngineVector3_SystemSingle_intnl_2:
@@ -891,25 +892,33 @@ MonoBehaviour:
     PUSH, __OnPlayerJoined_vvbcStart\n        COPY\n        PUSH, onPlayerJoinedPlayer\n       
     PUSH, __OnPlayerJoined___inl10__player\n        COPY\n        PUSH, onPlayerJoinedPlayer\n       
     PUSH, __OnPlayerJoined_intnl_1\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerJoined_intnl_1\n        JUMP_IF_FALSE, __OnPlayerJoined_L0\n       
-    PUSH, _joined\n        PUSH, __OnPlayerJoined_intnl_2\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, _joinedCount\n        PUSH, __OnPlayerJoined_intnl_2\n        PUSH, __OnPlayerJoined_intnl_3\n       
+    PUSH, __OnPlayerJoined_intnl_1\n        PUSH, __OnPlayerJoined___inl10____t0\n       
+    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __OnPlayerJoined___inl10____t0\n        JUMP_IF_FALSE, __OnPlayerJoined_L0\n       
+    JUMP, __OnPlayerJoined_L1\n    __OnPlayerJoined_L0:\n        PUSH, zones\n       
+    PUSH, __OnPlayerJoined_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __OnPlayerJoined_intnl_3\n        PUSH, __const_12\n        PUSH, __OnPlayerJoined___inl10____t0\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n   
+    __OnPlayerJoined_L1:\n        PUSH, __OnPlayerJoined___inl10____t0\n        JUMP_IF_FALSE,
+    __OnPlayerJoined_L2\n        JUMP, __OnPlayerJoined_L3\n    __OnPlayerJoined_L2:\n       
+    PUSH, _joined\n        PUSH, __OnPlayerJoined_intnl_5\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, _joinedCount\n        PUSH, __OnPlayerJoined_intnl_5\n        PUSH, __OnPlayerJoined_intnl_6\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerJoined_intnl_3\n        JUMP_IF_FALSE, __OnPlayerJoined_L3\n       
-    PUSH, _joinedCount\n        PUSH, __const_36\n        PUSH, __OnPlayerJoined_intnl_4\n       
+    PUSH, __OnPlayerJoined_intnl_6\n        JUMP_IF_FALSE, __OnPlayerJoined_L5\n       
+    PUSH, _joinedCount\n        PUSH, __const_36\n        PUSH, __OnPlayerJoined_intnl_7\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnPlayerJoined_intnl_4\n        PUSH, __OnPlayerJoined___inl10__longer\n       
+    PUSH, __OnPlayerJoined_intnl_7\n        PUSH, __OnPlayerJoined___inl10__longer\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__ctor__SystemInt32__VRCSDKBaseVRCPlayerApiArray\"\n       
     PUSH, _joined\n        PUSH, __OnPlayerJoined___inl10__longer\n        PUSH,
     _joinedCount\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
     PUSH, __OnPlayerJoined___inl10__longer\n        PUSH, _joined\n        COPY\n   
-    __OnPlayerJoined_L3:\n        PUSH, _joined\n        PUSH, _joinedCount\n       
+    __OnPlayerJoined_L5:\n        PUSH, _joined\n        PUSH, _joinedCount\n       
     PUSH, __OnPlayerJoined___inl10__player\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, _joinedCount\n        PUSH, __const_0\n        PUSH, _joinedCount\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __const_15\n        PUSH, __const_54\n        PUSH, joinCheckSeconds\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __OnPlayerJoined_L0:\n        PUSH, __OnPlayerJoined_vvbcStart\n        PUSH,
+    __OnPlayerJoined_L3:\n        PUSH, __OnPlayerJoined_vvbcStart\n        PUSH,
     __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_25\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
     JUMP_INDIRECT, __OnPlayerJoined_retjump\n    .export _CheckJoined\n    _CheckJoined:\n       
@@ -1495,7 +1504,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: c4b06e03f8d526d46a65c8ca998a5aa4, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 6326a314a7e3c3844a78df5ec8b2aa66a4d3d0da17c08a700f2ed25f86dba70b
+  sourceFingerprint: a41b66034b2e43499e6c947603a15b690446e87c4de26bbbaa5febb943ce9282
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -1651,12 +1660,13 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ReceiveTeleport_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     onPlayerJoinedPlayer: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerJoined_vvbcStart:
     %SystemDouble, 0\n    __OnPlayerJoined___inl10__player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnPlayerJoined___inl10__longer: %VRCSDKBaseVRCPlayerApiArray, null\n   
-    __OnPlayerJoined___inl10____t0: %VRCSDKBaseVRCPlayerApiArray, null\n    __OnPlayerJoined___inl10____t1:
-    %SystemInt32, 0\n    __OnPlayerJoined___inl10____t2: %SystemInt32, 0\n    __OnPlayerJoined_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___CheckJoined_vvbcStart: %SystemDouble, 0\n   
-    ___CheckJoined___inl11__player: %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined___inl11____t0:
-    %SystemInt32, 0\n    ___CheckJoined___inl11__i: %SystemInt32, 0\n    ___CheckJoined___inl11____t1:
+    null\n    __OnPlayerJoined___inl10____t0: %SystemBoolean, null\n    __OnPlayerJoined___inl10__longer:
+    %VRCSDKBaseVRCPlayerApiArray, null\n    __OnPlayerJoined___inl10____t1: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __OnPlayerJoined___inl10____t2: %SystemInt32, 0\n    __OnPlayerJoined___inl10____t3:
+    %SystemInt32, 0\n    __OnPlayerJoined_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    ___CheckJoined_vvbcStart: %SystemDouble, 0\n    ___CheckJoined___inl11__player:
+    %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined___inl11____t0: %SystemInt32,
+    0\n    ___CheckJoined___inl11__i: %SystemInt32, 0\n    ___CheckJoined___inl11____t1:
     %VRCSDKBaseVRCPlayerApiArray, null\n    ___CheckJoined___inl11____t2: %SystemInt32,
     0\n    ___CheckJoined___inl11____t3: %VRCSDKBaseVRCPlayerApiArray, null\n   
     ___CheckJoined___inl11____t4: %SystemInt32, 0\n    ___CheckJoined___inl11__zone:
@@ -1894,37 +1904,38 @@ MonoBehaviour:
     %SystemBoolean, null\n    __retaddr_23: %SystemUInt32, 0x00002238\n    __retaddr_24:
     %SystemUInt32, 0x00002270\n    __OnPlayerJoined_intnl_0: %SystemDouble, 0\n   
     __OnPlayerJoined_intnl_1: %SystemBoolean, null\n    __OnPlayerJoined_intnl_2:
-    %SystemInt32, 0\n    __OnPlayerJoined_intnl_3: %SystemBoolean, null\n    __OnPlayerJoined_intnl_4:
-    %SystemInt32, 0\n    __OnPlayerJoined_intnl_5: %VRCSDKBaseVRCPlayerApiArray,
-    null\n    __OnPlayerJoined_intnl_6: %SystemInt32, 0\n    __const_54: %SystemString,
-    \"_CheckJoined\"\n    __retaddr_25: %SystemUInt32, 0x0000248C\n    __retaddr_26:
-    %SystemUInt32, 0x000024C4\n    ___CheckJoined_intnl_0: %SystemDouble, 0\n   
-    ___CheckJoined_intnl_1: %SystemBoolean, null\n    ___CheckJoined_intnl_2: %VRCSDKBaseVRCPlayerApi,
-    null\n    ___CheckJoined_intnl_3: %SystemInt32, 0\n    ___CheckJoined_intnl_4:
-    %SystemBoolean, null\n    ___CheckJoined_intnl_5: %SystemInt32, 0\n    ___CheckJoined_intnl_6:
-    %VRCSDKBaseVRCPlayerApi, null\n    __const_55: %VRCSDKBaseVRCPlayerApi, null\n   
-    ___CheckJoined_intnl_7: %SystemBoolean, null\n    ___CheckJoined_intnl_8: %UnityEngineVector3,
-    null\n    ___CheckJoined_intnl_9: %SystemInt32, 0\n    __retaddr_27: %SystemUInt32,
-    0x00002774\n    ___CheckJoined_intnl_10: %SystemInt32, 0\n    __retaddr_28: %SystemUInt32,
-    0x000027CC\n    ___CheckJoined_intnl_11: %SystemInt32, 0\n    __const_56: %SystemString,
-    \"join\"\n    ___CheckJoined_intnl_12: %SystemInt32, 0\n    ___CheckJoined_intnl_13:
-    %SystemBoolean, null\n    __retaddr_29: %SystemUInt32, 0x000028E0\n    ___CheckJoined_intnl_14:
-    %SystemBoolean, null\n    ___CheckJoined_intnl_15: %SystemBoolean, null\n   
-    ___CheckJoined_intnl_16: %SystemBoolean, null\n    ___CheckJoined_intnl_17: %SystemBoolean,
-    null\n    ___CheckJoined_intnl_18: %SystemBoolean, null\n    __retaddr_30: %SystemUInt32,
-    0x00002A34\n    __retaddr_31: %SystemUInt32, 0x00002A6C\n    __retaddr_32: %SystemUInt32,
-    0x00002AA4\n    __OnPlayerLeft_intnl_0: %SystemDouble, 0\n    __OnPlayerLeft_intnl_1:
-    %SystemInt32, 0\n    __OnPlayerLeft_intnl_2: %SystemBoolean, null\n    __OnPlayerLeft_intnl_3:
-    %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_4: %SystemBoolean, null\n   
-    __OnPlayerLeft_intnl_5: %SystemBoolean, null\n    __OnPlayerLeft_intnl_6: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnPlayerLeft_intnl_7: %SystemBoolean, null\n    __OnPlayerLeft_intnl_8:
-    %SystemInt32, 0\n    __OnPlayerLeft_intnl_9: %VRCSDKBaseVRCPlayerApi, null\n   
-    __OnPlayerLeft_intnl_10: %SystemInt32, 0\n    __OnPlayerLeft_intnl_11: %SystemInt32,
-    0\n    __OnPlayerLeft_intnl_12: %SystemInt32, 0\n    __retaddr_33: %SystemUInt32,
-    0x00002E74\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_0:
+    %SystemBoolean, null\n    __OnPlayerJoined_intnl_3: %SystemInt32, 0\n    __OnPlayerJoined_intnl_4:
+    %SystemBoolean, null\n    __OnPlayerJoined_intnl_5: %SystemInt32, 0\n    __OnPlayerJoined_intnl_6:
+    %SystemBoolean, null\n    __OnPlayerJoined_intnl_7: %SystemInt32, 0\n    __OnPlayerJoined_intnl_8:
+    %VRCSDKBaseVRCPlayerApiArray, null\n    __OnPlayerJoined_intnl_9: %SystemInt32,
+    0\n    __const_54: %SystemString, \"_CheckJoined\"\n    __retaddr_25: %SystemUInt32,
+    0x0000251C\n    __retaddr_26: %SystemUInt32, 0x00002554\n    ___CheckJoined_intnl_0:
+    %SystemDouble, 0\n    ___CheckJoined_intnl_1: %SystemBoolean, null\n    ___CheckJoined_intnl_2:
+    %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined_intnl_3: %SystemInt32, 0\n   
+    ___CheckJoined_intnl_4: %SystemBoolean, null\n    ___CheckJoined_intnl_5: %SystemInt32,
+    0\n    ___CheckJoined_intnl_6: %VRCSDKBaseVRCPlayerApi, null\n    __const_55:
+    %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined_intnl_7: %SystemBoolean, null\n   
+    ___CheckJoined_intnl_8: %UnityEngineVector3, null\n    ___CheckJoined_intnl_9:
+    %SystemInt32, 0\n    __retaddr_27: %SystemUInt32, 0x00002804\n    ___CheckJoined_intnl_10:
+    %SystemInt32, 0\n    __retaddr_28: %SystemUInt32, 0x0000285C\n    ___CheckJoined_intnl_11:
+    %SystemInt32, 0\n    __const_56: %SystemString, \"join\"\n    ___CheckJoined_intnl_12:
+    %SystemInt32, 0\n    ___CheckJoined_intnl_13: %SystemBoolean, null\n    __retaddr_29:
+    %SystemUInt32, 0x00002970\n    ___CheckJoined_intnl_14: %SystemBoolean, null\n   
+    ___CheckJoined_intnl_15: %SystemBoolean, null\n    ___CheckJoined_intnl_16: %SystemBoolean,
+    null\n    ___CheckJoined_intnl_17: %SystemBoolean, null\n    ___CheckJoined_intnl_18:
+    %SystemBoolean, null\n    __retaddr_30: %SystemUInt32, 0x00002AC4\n    __retaddr_31:
+    %SystemUInt32, 0x00002AFC\n    __retaddr_32: %SystemUInt32, 0x00002B34\n    __OnPlayerLeft_intnl_0:
+    %SystemDouble, 0\n    __OnPlayerLeft_intnl_1: %SystemInt32, 0\n    __OnPlayerLeft_intnl_2:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_3: %VRCSDKBaseVRCPlayerApi, null\n   
+    __OnPlayerLeft_intnl_4: %SystemBoolean, null\n    __OnPlayerLeft_intnl_5: %SystemBoolean,
+    null\n    __OnPlayerLeft_intnl_6: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_7:
+    %SystemBoolean, null\n    __OnPlayerLeft_intnl_8: %SystemInt32, 0\n    __OnPlayerLeft_intnl_9:
+    %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_10: %SystemInt32, 0\n   
+    __OnPlayerLeft_intnl_11: %SystemInt32, 0\n    __OnPlayerLeft_intnl_12: %SystemInt32,
+    0\n    __retaddr_33: %SystemUInt32, 0x00002F04\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_0:
     %SystemInt32, 0\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_1:
-    %SystemBoolean, null\n    __retaddr_34: %SystemUInt32, 0x00002F2C\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_2:
-    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x00002FD0\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_0:
+    %SystemBoolean, null\n    __retaddr_34: %SystemUInt32, 0x00002FBC\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_2:
+    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x00003060\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_0:
     %SystemInt32, 0\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_1:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_2:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_3:
@@ -1951,8 +1962,8 @@ MonoBehaviour:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_24:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_25:
     %VRCSDKBaseVRCPlayerApi, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_26:
-    %SystemInt32, 0\n    __retaddr_36: %SystemUInt32, 0x0000384C\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_27:
-    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x000038D4\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_28:
+    %SystemInt32, 0\n    __retaddr_36: %SystemUInt32, 0x000038DC\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_27:
+    %SystemInt32, 0\n    __retaddr_37: %SystemUInt32, 0x00003964\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_28:
     %VRCSDKBaseVRCPlayerApi, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_29:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_30:
     %SystemInt32, 0\n    __const_57: %SystemString, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_31:
@@ -1974,7 +1985,7 @@ MonoBehaviour:
     %SystemString, null\n    __IndexOf__SystemInt32_intnl_0: %SystemBoolean, null\n   
     __IndexOf__SystemInt32_intnl_1: %SystemInt32, 0\n    __IndexOf__SystemInt32_intnl_2:
     %SystemBoolean, null\n    __IndexOf__SystemInt32_intnl_3: %SystemInt32, 0\n   
-    __const_64: %SystemInt32, -1\n    __retaddr_38: %SystemUInt32, 0x00003D1C\n   
+    __const_64: %SystemInt32, -1\n    __retaddr_38: %SystemUInt32, 0x00003DAC\n   
     __ZoneOf__SystemInt32_intnl_0: %SystemInt32, 0\n    __ZoneOf__SystemInt32_intnl_1:
     %SystemBoolean, null\n    __ZoneOf__SystemInt32_intnl_2: %SystemInt32, 0\n   
     __ApplyVoice__VRCSDKBaseVRCPlayerApi_SystemInt32_intnl_0: %SystemBoolean, null\n   
@@ -1996,7 +2007,7 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_8:
     %UnityEngineVector3, null\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_9:
     %SystemInt32, 0\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_10: %SystemBoolean,
-    null\n    __retaddr_39: %SystemUInt32, 0x00004318\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_11:
+    null\n    __retaddr_39: %SystemUInt32, 0x000043A8\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_11:
     %SystemBoolean, null\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_12:
     %SystemInt32, 0\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_13: %SystemInt32,
     0\n    __InsideBox__UnityEngineVector3_UnityEngineVector3_SystemSingle_intnl_0:
@@ -2602,31 +2613,41 @@ MonoBehaviour:
     COPY\n        PUSH, onPlayerJoinedPlayer\n        PUSH, __OnPlayerJoined___inl10__player\n       
     COPY\n        PUSH, __OnPlayerJoined___inl10__player\n        PUSH, __OnPlayerJoined_intnl_1\n       
     EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerJoined_intnl_1\n        JUMP_IF_FALSE, __OnPlayerJoined_L0\n       
-    PUSH, _joined\n        PUSH, __OnPlayerJoined_intnl_2\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, _joinedCount\n        PUSH, __OnPlayerJoined_intnl_2\n        PUSH, __OnPlayerJoined_intnl_3\n       
+    PUSH, __OnPlayerJoined_intnl_1\n        PUSH, __OnPlayerJoined_intnl_2\n       
+    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __OnPlayerJoined_intnl_2\n        PUSH, __OnPlayerJoined___inl10____t0\n       
+    COPY\n        PUSH, __OnPlayerJoined___inl10____t0\n        JUMP_IF_FALSE, __OnPlayerJoined_L0\n       
+    JUMP, __OnPlayerJoined_L1\n    __OnPlayerJoined_L0:\n        PUSH, zones\n       
+    PUSH, __OnPlayerJoined_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __OnPlayerJoined_intnl_3\n        PUSH, __const_12\n        PUSH, __OnPlayerJoined_intnl_4\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerJoined_intnl_3\n        JUMP_IF_FALSE, __OnPlayerJoined_L3\n       
-    PUSH, _joinedCount\n        PUSH, __const_36\n        PUSH, __OnPlayerJoined_intnl_4\n       
+    PUSH, __OnPlayerJoined_intnl_4\n        PUSH, __OnPlayerJoined___inl10____t0\n       
+    COPY\n    __OnPlayerJoined_L1:\n        PUSH, __OnPlayerJoined___inl10____t0\n       
+    JUMP_IF_FALSE, __OnPlayerJoined_L2\n        JUMP, __OnPlayerJoined_L3\n    __OnPlayerJoined_L2:\n       
+    PUSH, _joined\n        PUSH, __OnPlayerJoined_intnl_5\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, _joinedCount\n        PUSH, __OnPlayerJoined_intnl_5\n        PUSH, __OnPlayerJoined_intnl_6\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __OnPlayerJoined_intnl_6\n        JUMP_IF_FALSE, __OnPlayerJoined_L5\n       
+    PUSH, _joinedCount\n        PUSH, __const_36\n        PUSH, __OnPlayerJoined_intnl_7\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnPlayerJoined_intnl_4\n        PUSH, __OnPlayerJoined_intnl_5\n       
+    PUSH, __OnPlayerJoined_intnl_7\n        PUSH, __OnPlayerJoined_intnl_8\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__ctor__SystemInt32__VRCSDKBaseVRCPlayerApiArray\"\n       
-    PUSH, __OnPlayerJoined_intnl_5\n        PUSH, __OnPlayerJoined___inl10__longer\n       
+    PUSH, __OnPlayerJoined_intnl_8\n        PUSH, __OnPlayerJoined___inl10__longer\n       
     COPY\n        PUSH, _joined\n        PUSH, __OnPlayerJoined___inl10__longer\n       
     PUSH, _joinedCount\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
     PUSH, __OnPlayerJoined___inl10__longer\n        PUSH, _joined\n        COPY\n   
-    __OnPlayerJoined_L3:\n        PUSH, _joined\n        PUSH, __OnPlayerJoined___inl10____t0\n       
-    COPY\n        PUSH, _joinedCount\n        PUSH, __OnPlayerJoined___inl10____t1\n       
-    COPY\n        PUSH, __OnPlayerJoined___inl10____t0\n        PUSH, __OnPlayerJoined___inl10____t1\n       
+    __OnPlayerJoined_L5:\n        PUSH, _joined\n        PUSH, __OnPlayerJoined___inl10____t1\n       
+    COPY\n        PUSH, _joinedCount\n        PUSH, __OnPlayerJoined___inl10____t2\n       
+    COPY\n        PUSH, __OnPlayerJoined___inl10____t1\n        PUSH, __OnPlayerJoined___inl10____t2\n       
     PUSH, __OnPlayerJoined___inl10__player\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
-    PUSH, _joinedCount\n        PUSH, __OnPlayerJoined___inl10____t2\n        COPY\n       
-    PUSH, __OnPlayerJoined___inl10____t2\n        PUSH, __const_0\n        PUSH,
-    __OnPlayerJoined_intnl_6\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnPlayerJoined_intnl_6\n        PUSH, _joinedCount\n        COPY\n       
+    PUSH, _joinedCount\n        PUSH, __OnPlayerJoined___inl10____t3\n        COPY\n       
+    PUSH, __OnPlayerJoined___inl10____t3\n        PUSH, __const_0\n        PUSH,
+    __OnPlayerJoined_intnl_9\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __OnPlayerJoined_intnl_9\n        PUSH, _joinedCount\n        COPY\n       
     PUSH, __const_15\n        PUSH, __const_54\n        PUSH, joinCheckSeconds\n       
-    PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n       
-    JUMP, __OnPlayerJoined_L0\n    __OnPlayerJoined_L0:\n        PUSH, __OnPlayerJoined_vvbcStart\n       
-    PUSH, __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_25\n       
+    PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
+    __OnPlayerJoined_L3:\n        PUSH, __OnPlayerJoined_vvbcStart\n        PUSH,
+    __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_25\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
     JUMP_INDIRECT, __OnPlayerJoined_retjump\n    .export _CheckJoined\n    _CheckJoined:\n       
     PUSH, __const_45\n        PUSH, __VvbcBegin__SystemBoolean_p_0\n        COPY\n       
@@ -3427,12 +3448,13 @@ MonoBehaviour:
     %SystemBoolean, null\n    __ReceiveTeleport_retjump: %SystemUInt32, 0xFFFFFFFC\n   
     onPlayerJoinedPlayer: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerJoined_vvbcStart:
     %SystemDouble, 0\n    __OnPlayerJoined___inl10__player: %VRCSDKBaseVRCPlayerApi,
-    null\n    __OnPlayerJoined___inl10__longer: %VRCSDKBaseVRCPlayerApiArray, null\n   
-    __OnPlayerJoined___inl10____t0: %VRCSDKBaseVRCPlayerApiArray, null\n    __OnPlayerJoined___inl10____t1:
-    %SystemInt32, 0\n    __OnPlayerJoined___inl10____t2: %SystemInt32, 0\n    __OnPlayerJoined_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    ___CheckJoined_vvbcStart: %SystemDouble, 0\n   
-    ___CheckJoined___inl11__player: %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined___inl11____t0:
-    %SystemInt32, 0\n    ___CheckJoined___inl11__i: %SystemInt32, 0\n    ___CheckJoined___inl11____t1:
+    null\n    __OnPlayerJoined___inl10____t0: %SystemBoolean, null\n    __OnPlayerJoined___inl10__longer:
+    %VRCSDKBaseVRCPlayerApiArray, null\n    __OnPlayerJoined___inl10____t1: %VRCSDKBaseVRCPlayerApiArray,
+    null\n    __OnPlayerJoined___inl10____t2: %SystemInt32, 0\n    __OnPlayerJoined___inl10____t3:
+    %SystemInt32, 0\n    __OnPlayerJoined_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    ___CheckJoined_vvbcStart: %SystemDouble, 0\n    ___CheckJoined___inl11__player:
+    %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined___inl11____t0: %SystemInt32,
+    0\n    ___CheckJoined___inl11__i: %SystemInt32, 0\n    ___CheckJoined___inl11____t1:
     %VRCSDKBaseVRCPlayerApiArray, null\n    ___CheckJoined___inl11____t2: %SystemInt32,
     0\n    ___CheckJoined___inl11____t3: %VRCSDKBaseVRCPlayerApiArray, null\n   
     ___CheckJoined___inl11____t4: %SystemInt32, 0\n    ___CheckJoined___inl11__zone:
@@ -3640,30 +3662,30 @@ MonoBehaviour:
     %SystemUInt32, 0x00001BC4\n    __ReceiveTeleport_intnl_8: %SystemBoolean, null\n   
     __retaddr_23: %SystemUInt32, 0x00001BF4\n    __retaddr_24: %SystemUInt32, 0x00001C2C\n   
     __OnPlayerJoined_intnl_0: %SystemDouble, 0\n    __OnPlayerJoined_intnl_1: %SystemBoolean,
-    null\n    __OnPlayerJoined_intnl_2: %SystemInt32, 0\n    __OnPlayerJoined_intnl_3:
-    %SystemBoolean, null\n    __OnPlayerJoined_intnl_4: %SystemInt32, 0\n    __const_54:
-    %SystemString, \"_CheckJoined\"\n    __retaddr_25: %SystemUInt32, 0x00001DC8\n   
-    __retaddr_26: %SystemUInt32, 0x00001E00\n    ___CheckJoined_intnl_0: %SystemDouble,
-    0\n    ___CheckJoined_intnl_1: %SystemBoolean, null\n    ___CheckJoined_intnl_4:
+    null\n    __OnPlayerJoined_intnl_3: %SystemInt32, 0\n    __OnPlayerJoined_intnl_5:
+    %SystemInt32, 0\n    __OnPlayerJoined_intnl_6: %SystemBoolean, null\n    __OnPlayerJoined_intnl_7:
+    %SystemInt32, 0\n    __const_54: %SystemString, \"_CheckJoined\"\n    __retaddr_25:
+    %SystemUInt32, 0x00001E38\n    __retaddr_26: %SystemUInt32, 0x00001E70\n    ___CheckJoined_intnl_0:
+    %SystemDouble, 0\n    ___CheckJoined_intnl_1: %SystemBoolean, null\n    ___CheckJoined_intnl_4:
     %SystemBoolean, null\n    ___CheckJoined_intnl_6: %VRCSDKBaseVRCPlayerApi, null\n   
     __const_55: %VRCSDKBaseVRCPlayerApi, null\n    ___CheckJoined_intnl_7: %SystemBoolean,
     null\n    ___CheckJoined_intnl_8: %UnityEngineVector3, null\n    __retaddr_27:
-    %SystemUInt32, 0x00001FE0\n    ___CheckJoined_intnl_10: %SystemInt32, 0\n   
-    __retaddr_28: %SystemUInt32, 0x00002024\n    ___CheckJoined_intnl_11: %SystemInt32,
+    %SystemUInt32, 0x00002050\n    ___CheckJoined_intnl_10: %SystemInt32, 0\n   
+    __retaddr_28: %SystemUInt32, 0x00002094\n    ___CheckJoined_intnl_11: %SystemInt32,
     0\n    __const_56: %SystemString, \"join\"\n    ___CheckJoined_intnl_12: %SystemInt32,
     0\n    ___CheckJoined_intnl_13: %SystemBoolean, null\n    __retaddr_29: %SystemUInt32,
-    0x000020E8\n    ___CheckJoined_intnl_14: %SystemBoolean, null\n    ___CheckJoined_intnl_17:
-    %SystemBoolean, null\n    __retaddr_30: %SystemUInt32, 0x000021D8\n    __retaddr_31:
-    %SystemUInt32, 0x00002208\n    __retaddr_32: %SystemUInt32, 0x00002240\n    __OnPlayerLeft_intnl_0:
+    0x00002158\n    ___CheckJoined_intnl_14: %SystemBoolean, null\n    ___CheckJoined_intnl_17:
+    %SystemBoolean, null\n    __retaddr_30: %SystemUInt32, 0x00002248\n    __retaddr_31:
+    %SystemUInt32, 0x00002278\n    __retaddr_32: %SystemUInt32, 0x000022B0\n    __OnPlayerLeft_intnl_0:
     %SystemDouble, 0\n    __OnPlayerLeft_intnl_2: %SystemBoolean, null\n    __OnPlayerLeft_intnl_3:
     %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_4: %SystemBoolean, null\n   
     __OnPlayerLeft_intnl_6: %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_9:
     %VRCSDKBaseVRCPlayerApi, null\n    __OnPlayerLeft_intnl_10: %SystemInt32, 0\n   
-    __OnPlayerLeft_intnl_11: %SystemInt32, 0\n    __retaddr_33: %SystemUInt32, 0x000024C8\n   
+    __OnPlayerLeft_intnl_11: %SystemInt32, 0\n    __retaddr_33: %SystemUInt32, 0x00002538\n   
     __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_0: %SystemInt32,
     0\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_1: %SystemBoolean,
-    null\n    __retaddr_34: %SystemUInt32, 0x00002580\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_2:
-    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x000025FC\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_0:
+    null\n    __retaddr_34: %SystemUInt32, 0x000025F0\n    __SetZone__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemString_intnl_2:
+    %SystemBoolean, null\n    __retaddr_35: %SystemUInt32, 0x0000266C\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_0:
     %SystemInt32, 0\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_1:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_2:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_3:
@@ -3683,8 +3705,8 @@ MonoBehaviour:
     %VRCSDKBaseVRCPlayerApi, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_23:
     %SystemBoolean, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_25:
     %VRCSDKBaseVRCPlayerApi, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_26:
-    %SystemInt32, 0\n    __retaddr_36: %SystemUInt32, 0x00002C14\n    __retaddr_37:
-    %SystemUInt32, 0x00002C88\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_29:
+    %SystemInt32, 0\n    __retaddr_36: %SystemUInt32, 0x00002C84\n    __retaddr_37:
+    %SystemUInt32, 0x00002CF8\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_29:
     %SystemBoolean, null\n    __const_57: %SystemString, null\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_31:
     %SystemSingle, 0\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_32:
     %SystemDouble, 0\n    __SetZoneOf__VRCSDKBaseVRCPlayerApi_SystemInt32_SystemBoolean_SystemInt32_SystemString_intnl_33:
@@ -3704,7 +3726,7 @@ MonoBehaviour:
     %SystemString, null\n    __IndexOf__SystemInt32_intnl_0: %SystemBoolean, null\n   
     __IndexOf__SystemInt32_intnl_1: %SystemInt32, 0\n    __IndexOf__SystemInt32_intnl_2:
     %SystemBoolean, null\n    __const_64: %SystemInt32, -1\n    __retaddr_38: %SystemUInt32,
-    0x00003078\n    __ZoneOf__SystemInt32_intnl_0: %SystemInt32, 0\n    __ZoneOf__SystemInt32_intnl_1:
+    0x000030E8\n    __ZoneOf__SystemInt32_intnl_0: %SystemInt32, 0\n    __ZoneOf__SystemInt32_intnl_1:
     %SystemBoolean, null\n    __const_65: %SystemSingle, 0\n    __const_66: %SystemSingle,
     25\n    __const_67: %UnityEngineObject, null\n    __const_68: %SystemString,
     \"voiceDistanceNear\"\n    __ApplyVoice__VRCSDKBaseVRCPlayerApi_SystemInt32_intnl_3:
@@ -3718,7 +3740,7 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_6:
     %UnityEngineVector3, null\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_9:
     %SystemInt32, 0\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_10: %SystemBoolean,
-    null\n    __retaddr_39: %SystemUInt32, 0x0000357C\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_11:
+    null\n    __retaddr_39: %SystemUInt32, 0x000035EC\n    __ZoneAt__UnityEngineVector3_SystemInt32_intnl_11:
     %SystemBoolean, null\n    __InsideBox__UnityEngineVector3_UnityEngineVector3_SystemSingle_intnl_0:
     %SystemSingle, 0\n    __InsideBox__UnityEngineVector3_UnityEngineVector3_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __InsideBox__UnityEngineVector3_UnityEngineVector3_SystemSingle_intnl_2:
@@ -4222,25 +4244,33 @@ MonoBehaviour:
     PUSH, __OnPlayerJoined_vvbcStart\n        COPY\n        PUSH, onPlayerJoinedPlayer\n       
     PUSH, __OnPlayerJoined___inl10__player\n        COPY\n        PUSH, onPlayerJoinedPlayer\n       
     PUSH, __OnPlayerJoined_intnl_1\n        EXTERN, \"VRCSDKBaseUtilities.__IsValid__SystemObject__SystemBoolean\"\n       
-    PUSH, __OnPlayerJoined_intnl_1\n        JUMP_IF_FALSE, __OnPlayerJoined_L0\n       
-    PUSH, _joined\n        PUSH, __OnPlayerJoined_intnl_2\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, _joinedCount\n        PUSH, __OnPlayerJoined_intnl_2\n        PUSH, __OnPlayerJoined_intnl_3\n       
+    PUSH, __OnPlayerJoined_intnl_1\n        PUSH, __OnPlayerJoined___inl10____t0\n       
+    EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
+    PUSH, __OnPlayerJoined___inl10____t0\n        JUMP_IF_FALSE, __OnPlayerJoined_L0\n       
+    JUMP, __OnPlayerJoined_L1\n    __OnPlayerJoined_L0:\n        PUSH, zones\n       
+    PUSH, __OnPlayerJoined_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __OnPlayerJoined_intnl_3\n        PUSH, __const_12\n        PUSH, __OnPlayerJoined___inl10____t0\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n   
+    __OnPlayerJoined_L1:\n        PUSH, __OnPlayerJoined___inl10____t0\n        JUMP_IF_FALSE,
+    __OnPlayerJoined_L2\n        JUMP, __OnPlayerJoined_L3\n    __OnPlayerJoined_L2:\n       
+    PUSH, _joined\n        PUSH, __OnPlayerJoined_intnl_5\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, _joinedCount\n        PUSH, __OnPlayerJoined_intnl_5\n        PUSH, __OnPlayerJoined_intnl_6\n       
     EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __OnPlayerJoined_intnl_3\n        JUMP_IF_FALSE, __OnPlayerJoined_L3\n       
-    PUSH, _joinedCount\n        PUSH, __const_36\n        PUSH, __OnPlayerJoined_intnl_4\n       
+    PUSH, __OnPlayerJoined_intnl_6\n        JUMP_IF_FALSE, __OnPlayerJoined_L5\n       
+    PUSH, _joinedCount\n        PUSH, __const_36\n        PUSH, __OnPlayerJoined_intnl_7\n       
     EXTERN, \"SystemInt32.__op_Multiplication__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __OnPlayerJoined_intnl_4\n        PUSH, __OnPlayerJoined___inl10__longer\n       
+    PUSH, __OnPlayerJoined_intnl_7\n        PUSH, __OnPlayerJoined___inl10__longer\n       
     EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__ctor__SystemInt32__VRCSDKBaseVRCPlayerApiArray\"\n       
     PUSH, _joined\n        PUSH, __OnPlayerJoined___inl10__longer\n        PUSH,
     _joinedCount\n        EXTERN, \"SystemArray.__Copy__SystemArray_SystemArray_SystemInt32__SystemVoid\"\n       
     PUSH, __OnPlayerJoined___inl10__longer\n        PUSH, _joined\n        COPY\n   
-    __OnPlayerJoined_L3:\n        PUSH, _joined\n        PUSH, _joinedCount\n       
+    __OnPlayerJoined_L5:\n        PUSH, _joined\n        PUSH, _joinedCount\n       
     PUSH, __OnPlayerJoined___inl10__player\n        EXTERN, \"VRCSDKBaseVRCPlayerApiArray.__Set__SystemInt32_VRCSDKBaseVRCPlayerApi__SystemVoid\"\n       
     PUSH, _joinedCount\n        PUSH, __const_0\n        PUSH, _joinedCount\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __const_15\n        PUSH, __const_54\n        PUSH, joinCheckSeconds\n       
     PUSH, __const_17\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEventDelayedSeconds__SystemString_SystemSingle_VRCUdonCommonEnumsEventTiming__SystemVoid\"\n   
-    __OnPlayerJoined_L0:\n        PUSH, __OnPlayerJoined_vvbcStart\n        PUSH,
+    __OnPlayerJoined_L3:\n        PUSH, __OnPlayerJoined_vvbcStart\n        PUSH,
     __VvbcEnd__SystemDouble_p_0\n        COPY\n        PUSH, __retaddr_25\n       
     PUSH, __VvbcEnd__SystemDouble_retjump\n        COPY\n        JUMP, VvbcEnd__SystemDouble\n       
     JUMP_INDIRECT, __OnPlayerJoined_retjump\n    .export _CheckJoined\n    _CheckJoined:\n       
@@ -4903,10 +4933,10 @@ MonoBehaviour:
   - "=__const_63\tPrimConst\t=SystemString\t0\tString:=\"}\t\t\t\t"
   networkCallableSlots:
   - "ReceiveTeleport\t__ReceiveTeleport_p_0"
-  optExternBefore: 290
-  optExternAfter: 288
-  optInsnBefore: 2437
-  optInsnAfter: 1900
-  optBytesBefore: 18020
-  optBytesAfter: 14416
+  optExternBefore: 293
+  optExternAfter: 291
+  optInsnBefore: 2456
+  optInsnAfter: 1914
+  optBytesBefore: 18164
+  optBytesAfter: 14528
   optStage: ran

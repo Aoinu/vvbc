@@ -303,7 +303,9 @@ namespace VVBC.Editor
                 var bar = (RectTransform)Named("DebugTabs");
                 T[] With<T>(string symbol, T value)
                 {
-                    navigation.publicVariables.TryGetVariableValue(symbol, out T[] old);
+                    // Untyped: Udon keeps an array of UdonBehaviours as Components.
+                    navigation.publicVariables.TryGetVariableValue(symbol, out object stored);
+                    var old = (Array)stored;
                     var next = new T[VVBC.Menu.UnifiedMenuNavigationBehaviour.PageCount];
                     Array.Copy(old, next, Mathf.Min(old.Length, next.Length));
                     next[id] = value;
