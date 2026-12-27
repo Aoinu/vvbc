@@ -120,6 +120,70 @@ public partial class BallBehaviour
         Assert.AreEqual(101.0, HistoryTimeForTest(2), "the release time");
     }
 
+    private void HitForReleaseTest(int pitcher, int number)
+    {
+        PitchLineage lineage = new PitchLineage();
+        lineage.pitcher = pitcher;
+        lineage.number = number;
+        _acceptedLineage = lineage;
+        _acceptedBatterId = 11;
+        AcceptForHistoryTest(11, 11, HitState, HoldFree, 0, 101.45);
+    }
+
+    // #115: the batter's contact is accepted before the machine's Pitch state arrived.
+    [TsukimiTest]
+    public void AHitBeforeItsPitchStateBringsTheReleaseWithIt()
+    {
+        localOnly = false;
+        int machine = PitchLineage.MachineBase + 2;
+        releasedPitchPitcher = machine;
+        releasedPitchNumber = 4;
+        releasedPitchServerTime = 101.0;
+        releasedPitchPosition = new UnityEngine.Vector3(0f, 1.8f, 17f);
+        int revision = GetPossessionHistoryRevision();
+        HitForReleaseTest(machine, 4);
+        Assert.AreEqual(2, GetPossessionHistoryCount());
+        Assert.IsTrue(GetPossessionHistoryRevision() != revision);
+        Assert.AreEqual(HistoryKindHit, HistoryFieldForTest(0, HistoryKind), "the hit is the newest");
+        Assert.AreEqual(HistoryKindPitch, HistoryFieldForTest(1, HistoryKind));
+        Assert.AreEqual(machine, HistoryFieldForTest(1, HistoryPitcher));
+        Assert.AreEqual(4, HistoryFieldForTest(1, HistoryPitchNumber));
+        Assert.AreEqual(0, HistoryFieldForTest(1, HistoryBatter));
+        Assert.AreEqual(101.0, HistoryTimeForTest(1), "the release time of the schedule");
+        Assert.IsTrue((HistoryPositionForTest(1) - new UnityEngine.Vector3(0f, 1.8f, 17f)).sqrMagnitude < 1e-6f);
+        AcceptForHistoryTest(11, 11, HitState, HoldFree, 0, 101.45);
+        Assert.AreEqual(2, GetPossessionHistoryCount(), "received again");
+        AcceptForHistoryTest(12, 21, HitState, HoldFree, 0, 101.45);
+        Assert.AreEqual(3, GetPossessionHistoryCount(), "republished by a new owner: the release is there once");
+    }
+
+    [TsukimiTest]
+    public void AHitAfterItsPitchStateAddsNoRelease()
+    {
+        localOnly = false;
+        releasedPitchPitcher = 21;
+        releasedPitchNumber = 4;
+        releasedPitchServerTime = 101.0;
+        PitchLineage lineage = new PitchLineage();
+        lineage.pitcher = 21;
+        lineage.number = 4;
+        _acceptedLineage = lineage;
+        AcceptForHistoryTest(10, 21, HandPitchState, HoldFree, 0, 101.0);
+        HitForReleaseTest(21, 4);
+        Assert.AreEqual(2, GetPossessionHistoryCount(), "the pitch as it was accepted, and the hit");
+        Assert.AreEqual(10, HistoryFieldForTest(1, HistorySequence));
+    }
+
+    [TsukimiTest]
+    public void AHitOfAPitchNeverShownHereAddsNoRelease()
+    {
+        localOnly = false;
+        releasedPitchPitcher = PitchLineage.MachineBase + 2;
+        releasedPitchNumber = 3;
+        HitForReleaseTest(PitchLineage.MachineBase + 2, 4);
+        Assert.AreEqual(1, GetPossessionHistoryCount(), "its release time is not known");
+    }
+
     // Issue #68: whether the ball had touched the ground is what the holder's own flight showed;
     // it follows the ball into the throw and never outlives the ball it was read from.
     [TsukimiTest]
