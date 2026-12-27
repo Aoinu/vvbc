@@ -16,7 +16,7 @@ namespace VVBC.Editor
     // VVBC > Broadcast > Build In Open Scene; an existing VVBCBroadcast root is replaced.
     //
     // VVBCBroadcast
-    // ├── Logic            Controller, Director, Adapter, PitchAdapter (local only)
+    // ├── Logic            Controller, Director, Adapter, PitchAdapter, StatsAdapter (local only)
     // ├── Rig              inactive until START: the brain camera, the virtual cameras, the follow
     // │                    target group and its focus, the desktop key reader
     // ├── Graphics         the overlay's canvas (BroadcastGraphicsBuilder)
@@ -25,7 +25,7 @@ namespace VVBC.Editor
     //
     // The desk is made of black.kit.vrcui parts (nested, never copied), laid out in design units of
     // a 2060 x 1143 canvas like the Main Menu (UnifiedMenuBuilder's helpers).
-    internal static class BroadcastBuilder
+    internal static partial class BroadcastBuilder
     {
         internal const string BroadcastFolder = "Packages/org.vvbc.core/Runtime/Broadcast/";
         internal const string RootFolder = "Packages/org.vvbc.core/Runtime/";
@@ -92,9 +92,11 @@ namespace VVBC.Editor
         // Drawn by the player's own camera, not by the broadcast cameras.
         private const int PlayerLocalLayer = 10;
         private const float NearClip = 0.5f, FarClip = 2000f;
-        // Never drawn by the broadcast: UI (aids), PlayerLocal, UiMenu, MirrorReflection, InternalUI.
+        // What the players see and the broadcast does not: the backstop net (Unity's Water layer).
+        private const int UnseenLayer = 4;
+        // Never drawn by the broadcast: the net, UI (aids), PlayerLocal, UiMenu, InternalUI.
         // MirrorReflection (18) stays in: it carries the local player's full avatar (PlayerLocal is headless).
-        private const int CullingMask = ~((1 << 5) | (1 << 10) | (1 << 12) | (1 << 19));
+        private const int CullingMask = ~((1 << UnseenLayer) | (1 << 5) | (1 << 10) | (1 << 12) | (1 << 19));
 
         // Desk layout (design units).
         private const float W = 2060f, H = 1143f, DeskWidthMetres = 1.55f;
@@ -189,7 +191,7 @@ namespace VVBC.Editor
 
             // The shots, in the order of BroadcastDirectorBehaviour's Shot constants.
             var shotRoot = Child(rig, "Shots");
-            var shots = new CinemachineVirtualCamera[25];
+            var shots = new CinemachineVirtualCamera[BroadcastDirectorBehaviour.ShotCount];
             shots[0] = Vcam(shotRoot, "C1", C1Position, C1Aim, C1Fov);
             shots[1] = Vcam(shotRoot, "C2", C2Position, C2Aim, C2Fov);
             shots[2] = Aimed(Vcam(shotRoot, "C2Wide", C2Position, C2Aim, C2WideFov), ball.transform, false);
@@ -218,6 +220,7 @@ namespace VVBC.Editor
             var skyCart = SkyCam(shotRoot, skyAim, out shots[22]);
             shots[23] = InfieldDolly(shotRoot, runnerTarget, runnerGroup);
             shots[24] = Framed(Vcam(shotRoot, "C1Runner", C1Position, new Vector3(0f, 1.3f, 0f), 2f), runnerGroup, 0.65f, 1f, 6f, false);
+            AddBaseShots(targets, shotRoot, shots, director);
             foreach (var shot in shots) shot.m_StandbyUpdate = CinemachineVirtualCameraBase.StandbyUpdateMode.Never;
 
             // Graphics: drawn over the program picture into the same RenderTexture.
@@ -258,16 +261,17 @@ namespace VVBC.Editor
             screenObject.gameObject.layer = PlayerLocalLayer;
             var screen = QuadRenderer(screenObject.gameObject, Material(ScreenMaterialPath, 1f));
 
-            var deskObject = BuildDesk(room, controller, director, out var desk);
-            var graphics = BroadcastGraphicsBuilder.Build(root.transform, adapter, pitchAdapter);
-            BuildGates(root.transform, room);
-
-            // ---- Wiring ----
             Set(adapter, "ball", ball);
-            Set(pitchAdapter, "ball", ball);
             Set(adapter, "match", FindProgram("MatchControllerBehaviour"));
             Set(adapter, "roster", FindProgram("RosterManagerBehaviour"));
             Set(adapter, "teamNames", FindProgram("MatchTeamMetadataBehaviour"));
+            var stats = EnsureStats(logic);
+            var deskObject = BuildDesk(room, controller, director, out var desk);
+            var graphics = BroadcastGraphicsBuilder.Build(root.transform, adapter, pitchAdapter, stats);
+            BuildGates(root.transform, room);
+
+            // ---- Wiring ----
+            Set(pitchAdapter, "ball", ball);
             Set(director, "source", adapter);
             Set(director, "ball", ball.transform);
             Set(director, "shots", shots);
@@ -297,6 +301,7 @@ namespace VVBC.Editor
             fit.enabled = false;
             screen.enabled = false;
             rig.gameObject.SetActive(false);
+            HideBackstopNet();
             UploadReadiness.ApplySuperSampledUi(root);
             Selection.activeGameObject = deskObject;
             EditorSceneManager.MarkSceneDirty(root.scene);
@@ -441,7 +446,8 @@ namespace VVBC.Editor
                 blends = ScriptableObject.CreateInstance<CinemachineBlenderSettings>();
                 AssetDatabase.CreateAsset(blends, BlendsPath);
             }
-            blends.m_CustomBlends = new[] { Ease("C2Wide", "C2Follow"), Ease("C5Wide", "C5Follow"), Ease("C3PlateWide", "C3Plate") };
+            blends.m_CustomBlends = new[] { Ease("C2Wide", "C2Follow"), Ease("C5Wide", "C5Follow"), Ease("C3PlateWide", "C3Plate"),
+                Ease("StealC5Wide", "StealC5"), Ease("StealC2Wide", "StealC2") };
             EditorUtility.SetDirty(blends);
             AssetDatabase.SaveAssets();
             return blends;

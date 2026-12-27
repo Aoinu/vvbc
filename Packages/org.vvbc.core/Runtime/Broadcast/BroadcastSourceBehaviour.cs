@@ -35,6 +35,8 @@ public abstract class BroadcastSourceBehaviour : TsukimiBehaviour
     [HideInInspector] public int homeRuns;
     // Bit 0 = runner on 1B, 1 = 2B, 2 = 3B.
     [HideInInspector] public int runnerMask;
+    // The players on 1B, 2B and 3B (0 = nobody, -1 = a runner who is no player of the instance).
+    [HideInInspector] public int[] runnerIds = new int[3];
     [HideInInspector] public int plateAppearance;
     // VRChat player id of the batter (0 = none), his batting order (1..9, 0 = none) and position.
     [HideInInspector] public int batterId;
@@ -42,6 +44,7 @@ public abstract class BroadcastSourceBehaviour : TsukimiBehaviour
     [HideInInspector] public string batterPosition = "";
     [HideInInspector] public string batterName = "";
     // The defense's pitcher (a player in the P slot) and their pitches; "" and -1 = unknown.
+    [HideInInspector] public int pitcherId;
     [HideInInspector] public string pitcherName = "";
     [HideInInspector] public int pitchCount = -1;
     // The batter who was put out last (0 = none) and his plate appearance, a new id for a new out.

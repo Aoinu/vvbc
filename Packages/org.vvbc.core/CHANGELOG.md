@@ -1,5 +1,25 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Broadcast: steals, pickoffs and runs at home plate have their own shots.
+- Broadcast: cards for the batter (today's results), the out, the home run and the pitcher; boards for the home run,
+  the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.
+- Play record: after an umpire's correction, or by hand on the Debug / Record page, the swing and play data of the
+  last pitch is sent to the umpire's log (#101).
+
+### Changed
+
+- Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
+- Broadcast: close-ups of the batter and the pitcher show 2 m of height, so tall avatars keep their heads (#99).
+
+### Fixed
+
+- A batter's pitch results could stop arriving at the umpire; the pitches were then ruled as not swung at (#98).
+- AI fielders caught a hit that was leaving their reach, such as a late foul beside home plate (#69).
+
 ## [0.1.0]
 
 First release, for the Ballpark world. The package itself is not distributed yet.
@@ -12,8 +32,6 @@ First release, for the Ballpark world. The package itself is not distributed yet
 - AI fielders, including the catcher.
 - Perk builds for batting, pitching, fielding and running.
 - Main menu with configuration, stadium and crowd settings and the Debug / FPS page.
-- Play record: after an umpire's correction, or by hand on the Debug / Record page, the swing and play data of the
-  last pitch is sent to the umpire's log (#101).
 - Broadcast camera with score display and pitch panel; back screen displays and movies.
 - Crowd audio, umpire calls and dugout voice.
 
@@ -24,7 +42,6 @@ First release, for the Ballpark world. The package itself is not distributed yet
   pitches (#68), and a late foul beside home plate ruled as a foul tip and a dropped third strike (#69).
 - Nothing announces a dropped third strike, so umpires overruled some correct rulings by hand.
 - Without a play, runs and bases are confirmed about 5.5 seconds after the touch.
-- The broadcast follow shot can start before the swing is seen.
 - Players other than the one who starts the automatic knock may not see the knocker or hear the hit (#100).
 - Quest is not verified.
 

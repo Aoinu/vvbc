@@ -100,10 +100,12 @@ All state is local. Nothing is synced; no ownership is involved.
 
 Built into the open scene by **VVBC > Broadcast > Build In Open Scene** (`Editor/BroadcastBuilder.cs`;
 an existing `VVBCBroadcast` root is replaced):
-A rebuild replaces the whole object, which clears its entries in the scene descriptor's network ID
+This replaces the whole object, which clears its entries in the scene descriptor's network ID
 list: give the new objects the same IDs again (or use the SDK's Network ID utility) before saving.
 **VVBC > Broadcast > Rebuild Graphics** (`Editor/BroadcastGraphicsBuilder.cs`) replaces only `Graphics`
-(two UdonBehaviours) and keeps everything else.
+(its UdonBehaviours) and keeps everything else, also the network IDs, by the objects' paths. **VVBC > Broadcast > Update In Open Scene** (2026-12-27)
+adds to an existing broadcast what is newer than it (the shots of *Steals and runs*, `StatsAdapter`, the culling
+mask, the net's layer) and rebuilds the graphics.
 
 ```
 VVBCBroadcast (active)
@@ -111,13 +113,15 @@ VVBCBroadcast (active)
 │   ├── Controller   BroadcastControllerBehaviour: START / STOP, RenderTexture, settings, outputs
 │   ├── Director     BroadcastDirectorBehaviour: shot choice, manual hold, 10 Hz follow tick
 │   ├── Adapter      BroadcastAdapterBehaviour (Runtime/ root): ball, match, roster, team names
-│   └── PitchAdapter BroadcastPitchAdapterBehaviour (Runtime/ root): type, speed and place of each pitch
+│   ├── PitchAdapter BroadcastPitchAdapterBehaviour (Runtime/ root): type, speed and place of each pitch
+│   └── StatsAdapter BroadcastStatsAdapterBehaviour (Runtime/ root): results of the players in this match
 ├── Rig (inactive until START)
 │   ├── ProgramCamera   Camera + CinemachineBrain (Late Update; default Cut; EaseInOut 1.2 s for
-│   │                   C2Wide→C2Follow, C5Wide→C5Follow, C3PlateWide→C3Plate)
-│   ├── Targets      Focus, Batter, Pitcher, Fielder, Runner, Plate, SkyAim (moved by the director)
-│   │                + target groups (Follow, Batter, Pitcher, Fielder, Plate, Runner)
-│   ├── Shots        24 virtual cameras in BroadcastDirectorBehaviour.Shot* order
+│   │                   C2Wide→C2Follow, C5Wide→C5Follow, C3PlateWide→C3Plate, StealC5Wide→StealC5,
+│   │                   StealC2Wide→StealC2)
+│   ├── Targets      Focus, Batter, Pitcher, Fielder, Runner, Plate, SkyAim, PlayBase, PlayRunner (moved
+│   │                by the director) + target groups (Follow, Batter, Pitcher, Fielder, Plate, Runner, Play)
+│   ├── Shots        30 virtual cameras in BroadcastDirectorBehaviour.Shot* order
 │   │                (priority 100 = on air, else 0; standby update Never); C13 rides a
 │   │                CinemachineDollyCart on a smooth path, C14 a tracked dolly (auto dolly) on a
 │   │                looped track inside the base paths
@@ -135,8 +139,10 @@ VVBCBroadcast (active)
 └── Graphics         BroadcastGraphicsBehaviour: world-space 1920 × 1080 canvas at (0, −200, 0), UI layer
     ├── ScoreBug     bottom right (Animator: In, InFolded, Fold, Unfold)
     ├── PitchPanel   BroadcastPitchPanelBehaviour, bottom left (Animator: In, First, Pitch, Settle)
-    ├── Caption      the batter, bottom centre
-    └── FullForm     game start, half-inning breaks, game end
+    ├── LowerThird   BroadcastLowerThirdBehaviour, bottom left: batter, out, home run, pitcher; the steal
+    │                tag it fills stands on the score bug's two lines
+    ├── Boards       BroadcastBoardsBehaviour: home-run band, score, break, due up, line-ups, final
+    └── Wipe         the stadium's name over the picture (run by Boards)
 ```
 
 Cinemachine from Udon: `Priority`, `LookAt`, `Follow`, `enabled`, path and dolly-cart members are
@@ -147,9 +153,8 @@ the zoom-in is a brain blend from the wide shot.
 Desk: 15 camera buttons (5 × 3, labelled with the desktop key; K = keypad), AUTO, resolution,
 GRAPHICS (on by default, saved as `vvbc.broadcast.graphics`) and the desktop full-screen hint.
 
-Graphics: the score bug and the pitch panel ([Graphics](#graphics), new since 2026-12-24), the batter
-caption (order, position, name) and the full form (PLAY BALL / END OF … / FINAL with the score). Shown
-in a match only; drawn on match changes, pitches and the director's calls, never per frame.
+Graphics ([Graphics](#graphics)): shown in a match only; drawn on match changes, pitches and the
+director's calls, never per frame.
 
 Streaming room (R7, D4): reached only by the Entry plate in the 1B dugout's back passage (Exit in
 the room returns there). The passage is in the 1B dugout's [voice zone](dugout-voice.md) and the room is
@@ -172,9 +177,8 @@ teleport; the aids are gone from the feed while the player camera still draws th
 
 Deviations from the draft (2026-12-16):
 
-- The caption has no "today's results": play history keeps only the last play.
 - Play over = the pitcher holds the ball at the pitching plate for 1 s, then the shot is held 2 s.
-- C6 stays at its catalogue position (behind the 3B-side net); moving it needs a measured spot.
+- C6 stays at its catalogue position (behind the 3B-side net, which the broadcast does not draw).
 - The ball's distance enlargement scales the ball model itself (for every camera), so it is
   **suspended on the streamer's client while the broadcast runs** (decided 2026-12-16): the
   director's start / stop calls `SuspendBallEnlargement` on the source, the adapter forwards it to
@@ -250,14 +254,17 @@ default positions (previews: `broadcast_shots_1.png`, `broadcast_shots_2.png`, n
 | 18 C12 Dirt cam | (0, 0.12, −2.3) | (0.6, 1.0, 0.2) | 40° | ≈33 mm | batter walk-in, slides at home |
 | 19 C13 Sky cam | start (0, 28, 12), dolly over the infield | (0, 0, −35) | 50° | ≈26 mm | long fly balls, inning breaks |
 | 25 C1 Center: batter-runner | same as 01 | batter-runner's chest (dynamic) | 1–6° (dynamic) | — | home run: from the stands shot until he rounds 2B |
+| 26 C5 High home: steal | same as 11 | wide: rotation x 18°, y 184.5°; then the base and its runner (dynamic) | 16°, then 5–11° | ≈85 mm | steal of 2B, pickoffs: catcher, 1B, runner and 2B in one picture, then the play |
+| 27 C2 High 1B: steal | same as 04 | wide: (9, 0.5, −21.5); then 3B and the runner (dynamic) | 17°, then 6.5–12° | ≈80 mm | steal of 3B |
+| 28 C3 Low 1B: run at home | same as 06 | home plate and the runner (dynamic) | 10–20° | ≈100 mm | a run coming in, steal of home |
 | 20 C14 Infield dolly | on a track inside the diamond, 1.6 m high (see *Home run*) | batter-runner's chest | ≈12–14° (dynamic 8–30°) | ≈100 mm | home-run trot, side to front |
 
 Notes from the previews:
 
 - The low cameras stand just in front of the existing camera wells, past their front wall and
   roof edge (moved out on 2026-12-17: inside the well the wall entered the frame), lens at **1.6 m**.
-- C6 (high 3B) looks through the 3B-side net; it moves in front of the net when placed
-  (C2 on the 1B side is clear).
+- C2, C5, C6, C11 and the low cameras look through the backstop net or its supports, which the
+  broadcast does not draw since 2026-12-27 (see [Layers and exclusion](#layers-and-exclusion-r8)).
 - C7 / C8 see the fielder from behind with only grass around at 7°; whether they stay as
   close-ups or widen to show the fence is tuned with a real home-run play.
 - Dynamic shots (05, 12, 13, 14, runner tracking on C3 / C4) keep the camera body fixed and
@@ -323,19 +330,25 @@ smoothly. A shot lasts at least **1.2 s**, except the forced cuts marked ★, wh
 | 3 | **Pitcher set**: the pitcher holds the ball within 1.5 m of the pitching plate for 1.0 s | 01 C1 standard (caption off at the first pitch of the appearance) | release |
 | 4 | ★ **Pitch released**, whatever is on air | 01 C1 | 5 or 6 |
 | 5 | **Pitch not hit** (caught by the catcher, or dead ball without contact) | stay on 01 for 1.5 s, then batter close-up 2.5 s, then pitcher close-up until rule 3 | 3 |
-| 6 | **Batted ball** | stay on 01 until **1.5 s after contact or the ball's first bounce (`_OnBallGroundContact`), whichever comes first**. A fence or stands hit before any bounce (`_OnBallObstacleContact`) does not count: the cut then waits for 1.5 s (decided 2026-12-16); then the class's follow shot, opening wide and zooming in (see *Entry zoom*). A batted ball is never cut away from before that | 7–10 |
+| 6 | **Batted ball** | stay on 01 until **1.5 s after contact or the ball's first bounce (`_OnBallGroundContact`), whichever comes first, but not before 0.8 s after contact** (2026-12-27: a bounce at once took the swing out of the picture). A fence or stands hit before any bounce (`_OnBallObstacleContact`) does not count: the cut then waits for 1.5 s (decided 2026-12-16); then the class's follow shot, opening wide and zooming in (see *Entry zoom*). A batted ball is never cut away from before that | 7–10 |
 | 7 | **Fly to the outfield**: class fly / line drive, `D ≥ 60 m`, ball descending, 1.5 s before the predicted landing | fielder close-up from the side camera: 13 C7 (`φ < −15°`), 14 C8 (`φ > 15°`), else stay on 05 | catch → 9 |
 | 8 | **Home run** (`_OnHomeRun`) | the stands for 3 s, then the batter-runner from center (25 C1) until he rounds 2B, then on 20 C14 infield dolly to home (see *Home run*); full profile adds the batting-team dugout and the pitcher after he touches home | 1 |
 | 9 | **Caught or fielded, play continues** (a runner is still advancing) | follow shot framing the holder and the base the runners head to | throw → 10 |
 | 10 | **Throw** (ball leaves a fielder's hand) | follow the ball with its target base in frame; ★ when the target is home and the ball is within 25 m of home or a runner within 10 m of home: 08 C3 play at the plate | play ends → 11 |
 | 11 | **Play over** (dead ball, or the pitcher holds the ball on the mound) | hold the last shot 1.5 s; if runs scored: 15 / 16 batting-team dugout 2.5 s | new appearance → 1, same batter → 5 |
-| 12 | **Steal / throw to 2B** (the catcher throws toward 2B after a pitch) | 03 C1W center wide | play over → 11 |
-| 13 | **Pickoff** (the pitcher throws to a base) | 11 C5 High home framing pitcher and that base | play over → 11 |
-| 14 | **Third out / half inning ends** | hold 1.5 s, then 17 C11 wide 4 s (score bug in full form), then 19 C13 sky cam drift 6 s | next appearance → 1 |
+| 12 | **Steal** (see *Steals and runs*) | 26 C5 (2B), 27 C2 (3B), 28 C3 (home) | 2 s after the ruling → 1 or 3 |
+| 13 | **Pickoff** (the pitcher or the catcher throws to an occupied base) | 26 C5 on that base | as 12 |
+| 14 | **Third out / half inning ends** | hold 2 s, then 17 C11 wide 8 s with the two pages of the break, then 19 C13 sky cam drift 6 s | next appearance → 1 |
+| 19 | **A run comes in** (see *Steals and runs*) | 28 C3 with home plate and the runner | 1 s after the touch → the ball, or 11 |
+| 20 | **Runs scored** at the end of a play | the last shot 5 s longer, with the score | what is next |
+| 21 | **New pitcher** (start of a half inning, change) | 01 C1 with the pitcher's card, 5 s | first pitch, or 3 |
 | 17 | **Batter out** (see *Batter who is out*) | his close-up, 3–6 s | next batter in the box, or 14 |
 | 18 | ★ **Recall** during a play (not during a home run) | whatever is next, normally 01 C1 | — |
-| 15 | **Game start / game end** | 17 C11 wide | — |
+| 15 | **Game start / game end** | 17 C11 wide with the line-ups (until the first batter is in the box) / the final score | — |
 | 16 | **Cutaway** (variety) | 15 / 16 dugout or 12 C6 on a fielder, only during rule 5 when the ball is not with the pitcher on the mound | rule 3 always wins |
+
+The stadium's name wipes over the cut into and out of a break and after a home run (`WantsWipe`,
+0.95 s; the cut is made after 0.4 s, when it covers the picture).
 
 Practice mode (no match): rules 3–10 on ball events only; no captions.
 
@@ -400,6 +413,28 @@ members every frame while the ball is followed (`_Frame`):
 The close-up (06 / 10, from the side he is on) lasts at least 3 s, until the next batter stands
 in the box, 6 s at most. It ends at once when he left or moved over 10 m within a tick
 (teleported). He is followed every frame, because he usually walks off. With runners on base the play first has to end (rule 11). A pitch always cuts to C1.
+
+#### Steals and runs
+
+Decided 2026-12-27. Judged on the streamer's client from where the runners and the ball are
+(`BroadcastDirectorBehaviour.Bases.cs`), not from the catcher's throw: a steal he does not throw at is
+shown too. The runners are looked at 10 times a second only with runners on base, between pitches of a
+live play, while a pitch flies and during the shots below.
+
+| Case | Condition | Shots |
+|---|---|---|
+| Steal | he is 6 m on his way to the next base, or 4.5 m and at least 4 m/s fast; and the pitch reached the catcher (or is over) 0.15 s ago | 2B: 26 C5 wide, 0.6 s later zoomed in on 2B; 3B: the same from 27 C2; home: 28 C3 |
+| Pickoff | the ball leaves the mound or the catcher at 10 m/s or more, within 12° of an occupied base, and comes nearer to it than the mound is | 26 C5 wide, 0.25 s later zoomed in on that base |
+| Two runners at once, a runner who goes on after the ruling, nothing settled after 5 s | — | the ball from C5 (11, follow) |
+| A run | a runner who was on base at the pitch, or the batter, is 11 m from home plate on the third-base side and comes nearer | 28 C3, home plate and the runner, until 1 s after his touch (the winning run 3 s) |
+
+- **During the pitch C1 stays** (rule 4). If the pitch is hit, the batted-ball rules win. A new pitch cuts to C1.
+- A steal is over with the ruling in the match state (on the base, or out): 2 s more, then on. A runner
+  who is back on his base with the ball there: 1 s, then 1 s more.
+- **Home comes first**: a run coming in takes the picture from a play at another base. After it the ball is
+  followed again if the play goes on. Another runner close behind stays in the same shot. Not during a home run.
+- These cuts wait for the shot before them only 1 s (not the 2 s of the low profile).
+- An advance on a passed ball looks like a steal and is shown like one.
 
 #### Home run (decided 2026-12-16, sequence changed 2026-12-23)
 
@@ -480,13 +515,14 @@ are the full set; the low profile is the default and every extra cut is a direct
 | 1 New plate appearance | once he is in the batter's box: batter close-up 8.0 s with caption, then **straight to C1** (no pitcher close-up) | batter → pitcher → C1 |
 | 2 / 3 Pitcher close-up, pitcher set | skipped; C1 stays on air between pitches | as above |
 | 5 Pitch not hit | **stay on C1** | C1 1.5 s → batter → pitcher → C1 |
-| 6 Batted ball | C1 until 1.5 s or the first bounce, then the follow shot with the entry zoom | same |
+| 6 Batted ball | C1 until 1.5 s or the first bounce (0.8 s at least), then the follow shot with the entry zoom | same |
 | 7 Fielder close-up on outfield flies | **off**: stay on the follow shot | on |
 | 8 Home run | stands 3 s → batter-runner from center (C1) → from 2B on **C14 dolly** → C1 1.5 s after he touches home | + dugout, pitcher |
-| 9 / 10 Throws | **stay on the follow shot** (ball + target base); no cut to the play at the plate | cut to 08 near home |
+| 9 / 10 Throws | **stay on the follow shot** (ball + target base) | cut to 08 near home |
 | 11 Play over | hold 2.0 s, then C1 (no dugout on runs) | dugout on runs |
-| 12 / 13 Steal, pickoff | **stay on C1** (zooming out is not a cut) | C1W / C5 |
-| 14 Half inning ends | C11 wide 4 s with the full score bug, then C1 (no sky cam) | C11 → C13 |
+| 12 / 13 Steal, pickoff | on (2026-12-27) | same |
+| 14 Half inning ends | C11 wide 8 s with the two pages of the break, then C1 (no sky cam) | C11 → C13 |
+| 19 / 20 / 21 Runs, new pitcher | on (2026-12-27) | same |
 | 15 Game start / end | C11 | same |
 | 17 Batter out | close-up 3–6 s (after a strikeout C1 1 s first) | same |
 | 18 Recall | cut to what is next at once | same |
@@ -600,16 +636,18 @@ Created **dynamically** by the controller; **no RenderTexture exists while the b
 ## Graphics
 
 On a world-space canvas on the UI layer in an isolated spot (see layers), rendered by the graphics camera into
-the feed only. The design was agreed on 2026-12-24 after a study of NPB and MLB telecasts; the score bug and the
-pitch panel are built, the other forms (batter introduction with today's results, results of a play, score and
-home-run bands, the boards between half innings) are a second stage and still have their first look.
+the feed only. The design was agreed on 2026-12-24 after a study of NPB and MLB telecasts, the additions to its
+second stage (cards with the day's results, two pages of a break, steal tag, wipe) on 2026-12-27. Team names are
+never abbreviated.
 
 | Form | Where | Shown |
 |---|---|---|
-| Score bug | bottom right, 460 × 172 | whenever a match runs, except in a close-up and under the full form |
-| Pitch panel | bottom left, 444 × 288 | with the center camera (C1, C1W), outside a play |
-| Batter caption | bottom centre | in the batter's close-up |
-| Full form | centre | game start, half-inning breaks, game end (director) |
+| Score bug | bottom right, 460 × 172 | whenever a match runs, except in a close-up and with a board (it stands on the home-run band) |
+| Pitch panel | bottom left, 444 × 288 | with the center camera (C1, C1W), outside a play and without the pitcher's card |
+| [Cards](#cards) | bottom left, 980 wide | batter and out batter in their close-ups, home run during the trot, pitcher on C1 |
+| Steal tag | on the score bug | 4 s after a steal or a pickoff was ruled |
+| [Boards](#boards) | whole width, bottom | home run, runs, break, line-ups, final score (director) |
+| Wipe | whole picture | into and out of a break, after a home run (director) |
 
 What is shown follows **the shot on air**, also one held by hand: the director tells the graphics the view of the
 shot (`BroadcastRules.GraphicsView`: close-up, pitch, play, other) at every cut and every phase of a play.
@@ -645,8 +683,55 @@ the plate appearance stays until then or until the camera leaves.
   in the middle of a plate appearance sees the rest of it.
 - 12 marks are kept; from the 13th pitch on the oldest mark is replaced.
 
+### Today's results
+
+`BroadcastStatsAdapterBehaviour` keeps what each player did in this match, on the streamer's client only: nothing
+is synced, and it is known only when the broadcast was started before the match (`complete`). Otherwise the cards
+show name, order and position, and the break shows what the match state itself has.
+
+- **Plate appearances** come from `MatchControllerBehaviour.CopyLastPlay`, by the plate appearance's id, so an umpire's
+  correction replaces the result instead of adding one. Players are kept by display name: a rejoin goes on.
+- **Runs** belong to the pitcher on the mound when the runner's plate appearance began. **RBI** are the runs of the
+  batter's play; the match state does not know errors, so a run on an error counts as one.
+- **Steals**: a runner who is on the next base, or out, without a plate appearance's end between. An advance on a
+  passed ball or a wild pitch counts as a steal.
+- **Home run**: distance, exit speed and launch angle from the ball's flight as it left the bat, continued without fence
+  and stands to the ground.
+
+### Cards
+
+`BroadcastLowerThirdBehaviour`: the team's tab, the name's line and one part under it.
+
+| Card | Under the name |
+|---|---|
+| Batter | his day (hits and at-bats, up to two of home runs, RBI, steals) and a tile for each plate appearance, hits on gold; `FIRST AT-BAT` |
+| Out | the result on red; after a strikeout type and speed of the pitch |
+| Home run | `SOLO` … `GRAND SLAM` on gold, distance, exit speed, launch angle |
+| Pitcher | pitches, strikeouts, walks, hits, runs, top speed; 5 s on C1 at the start of a half inning and after a change |
+
+The steal tag: `STOLEN BASE` on gold with his steals today, `CAUGHT STEALING` / `PICKED OFF` on red with the base. It hangs
+on the bug's two lines and moves with them when they fold.
+
+### Boards
+
+`BroadcastBoardsBehaviour`, one at a time.
+
+| Board | Content | Shown |
+|---|---|---|
+| Home run | the band in the team's colours | from the home run until the batter's card |
+| Score | both teams; the old score, after 1.2 s the new one and the runs added | 5 s after a play with runs (after a home run once he is home); further runs meanwhile are added |
+| Break | page 1 (4 s): `MIDDLE OF` / `END OF`, runs, hits, left on base of the half inning, line score; page 2 (4 s): `DUE UP`, three batters with their day | half inning ends |
+| Line-ups | both teams' orders and pitchers | from the match's start until the first batter is in the box, 5 s at least |
+| Final | score, winner, line score | the match's end |
+
+The line score shows nine innings, in extra innings the last nine. `3 OUT` covers the lamps of the score bug until 2 s
+after the third out.
+
 ### Drawing
 
+- The cards and boards are plain plates of any size: their colours are the strips of `BroadcastBoards.png` (512², no
+  mipmaps, uncompressed: BC7 lets the picture shine through gradients), stretched by Unity. `export.js` writes both
+  images; with a sheet's name only that one.
 - Plates, gradients, shadows and marks are sprites of `Runtime/Textures/BroadcastGraphics.png` (2048², twice the
   design's size), written with `BroadcastGraphics.json` from the design by
   `node Tools/VVBC.BroadcastGraphics/export.js` (needs Chrome). Change `parts.js`, export, then **Rebuild Graphics**.
@@ -780,7 +865,11 @@ Rules for the move:
   nested Canvas on UI; whether the UI pointer still reaches graphics in a nested canvas on UI is
   the first device check below.
 - Prefab-owned aids (VVBC prefabs) are changed in the prefabs, not as scene overrides.
-- Brain camera culling mask: everything except UI, UiMenu, InternalUI and PlayerLocal. MirrorReflection
+- **Backstop net** (2026-12-27): the net and its supports are on the built-in **Water layer (4)**, which nothing else in
+  Ballpark uses; the brain camera leaves it out, every other camera draws it. The nets keep their baked light;
+  their colliders moved to children on Default, so what the net stops does not change. To check on device: the net is
+  still there in the VRChat camera and in mirrors.
+- Brain camera culling mask: everything except Water, UI, UiMenu, InternalUI and PlayerLocal. MirrorReflection
   stays in (2026-12-17): the streamer's own avatar is drawn there in full (PlayerLocal is the
   headless first-person copy), so excluding it left the streamer out of the feed. Ballpark has no
   other renderers on it.
@@ -834,6 +923,9 @@ VR and desktop with the menu closed. If the UI-layer approach fails, the fallbac
 - **D7** `Runtime/Broadcast/`, reading Ball and Match through root adapters.
 - **D8** (2026-12-23) Desktop full screen follows the player standing in the fit volume; the
   VRChat camera keeps priority; the switch and keypad `.` are removed.
+- **D9** (2026-12-27) A steal of 2B is shown from high home (C5), not from the center camera, also when the catcher
+  does not throw. Runs are shown at home plate. The backstop net is not in the feed. All displays of the second stage
+  with the five additions (batter's day, two pages of a break, pitcher's card, steal tag, wipe) are adopted.
 
 ## Open items
 

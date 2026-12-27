@@ -129,21 +129,29 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
     public TextMeshProUGUI batterText;
     public TextMeshProUGUI positionText;
 
-    [Header("Caption")]
-    public GameObject caption;
-    public TextMeshProUGUI captionText;
+    [Tooltip("3 OUT over the inning, the count and the bases.")] public GameObject threeOuts;
 
-    [Header("Full form")]
-    public GameObject full;
-    public TextMeshProUGUI fullTitle;
-    public TextMeshProUGUI fullScore;
+    [Header("Cards and boards")]
+    public BroadcastLowerThirdBehaviour lowerThird;
+    public BroadcastBoardsBehaviour boards;
 
     [HideInInspector] public bool running;
     [HideInInspector] public int mode;
     [HideInInspector] public int view = BroadcastRules.ViewOther;
 
+    // Set by the director before the mode that shows them: the team and the runs of the score display,
+    // the batter of the home-run card.
+    [HideInInspector] public bool scoredHome;
+    [HideInInspector] public int scoredRuns;
+    [HideInInspector] public int homeRunBatter;
+
+    // 3 OUT stays this long after the half inning was over in the match state.
+    public const float ThreeOutsSeconds = 2f;
+
     private bool _listening;
     private int _bug;
+    private int _half;
+    private float _threeOutsUntil;
     private float _motionUntil;
 
 #if VVBC_PROFILING
@@ -154,7 +162,6 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
 #endif
     {
         ShowBug(BugHidden);
-        ShowForms(false, false);
     }
 
     public void Begin()
@@ -166,6 +173,9 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
             source.RegisterMatchListener(self);
         }
         running = true;
+        _half = 0;
+        _threeOutsUntil = 0f;
+        if (lowerThird != null) lowerThird.Begin();
         if (pitchPanel != null) pitchPanel.Begin();
         Draw();
     }
@@ -175,14 +185,30 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
         running = false;
         if (pitchPanel != null) pitchPanel.End();
         ShowBug(BugHidden);
-        ShowForms(false, false);
+        if (lowerThird != null) lowerThird.Hide();
+        if (boards != null) boards.Hide();
     }
 
-    // From the director: BroadcastDirectorBehaviour.GraphicsBug / GraphicsCaption / GraphicsFull.
+    // From the director: BroadcastDirectorBehaviour.Graphics*.
     public void SetMode(int value)
     {
         mode = value;
-        if (running) Draw();
+        if (!running) return;
+        if (value == BroadcastDirectorBehaviour.GraphicsScore && boards != null && InMatch()) boards.ShowScore(scoredHome, scoredRuns);
+        Draw();
+    }
+
+    // The stadium's name over the picture; false when it cannot be shown (the cut is then made at once).
+    public bool StartWipe()
+    {
+        if (!running || boards == null || !InMatch()) return false;
+        boards.StartWipe();
+        return true;
+    }
+
+    public void StopWipe()
+    {
+        if (boards != null) boards.StopWipe();
     }
 
     // From the director: what the shot on air allows (BroadcastRules.View*).
@@ -202,22 +228,22 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
         if (running) Draw();
     }
 
+    private bool InMatch() { return source != null && source.matchReady && source.phase != BroadcastRules.MatchNotStarted; }
+
     public void Draw()
     {
-        if (source == null || !source.matchReady || source.phase == BroadcastRules.MatchNotStarted)
+        if (!InMatch())
         {
-            Present(false, false, false);
+            Present(false, BroadcastBoardsBehaviour.None, BroadcastDirectorBehaviour.GraphicsBug, 0);
             return;
         }
-        DrawBug();
-        string name = source.batterName;
-        // The caption belongs to the batter's close-up, the full form replaces the score bug.
-        bool showCaption = mode == BroadcastDirectorBehaviour.GraphicsCaption && view == BroadcastRules.ViewCloseUp
-            && name != null && name.Length > 0;
-        if (showCaption && captionText != null) captionText.text = BroadcastRules.CaptionText(source.batterOrder, source.batterPosition, name);
-        bool showFull = mode == BroadcastDirectorBehaviour.GraphicsFull;
-        if (showFull) DrawFull();
-        Present(!showFull && view != BroadcastRules.ViewCloseUp, showCaption, showFull);
+        // A board takes the place of the score bug; it stands on the home-run band.
+        int board = BroadcastRules.BoardOf(mode);
+        bool showBug = (board == BroadcastBoardsBehaviour.None || board == BroadcastBoardsBehaviour.HomeRun) && view != BroadcastRules.ViewCloseUp;
+        if (showBug) DrawBug();
+        Present(showBug, board, BroadcastRules.CardOf(mode, view), mode == BroadcastDirectorBehaviour.GraphicsHomeRunCard ? homeRunBatter
+            : mode == BroadcastDirectorBehaviour.GraphicsOut ? source.outBatterId
+            : mode == BroadcastDirectorBehaviour.GraphicsPitcher ? source.pitcherId : source.batterId);
     }
 
     private void DrawBug()
@@ -225,33 +251,51 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
         int half = source.half == BroadcastRules.HalfTop ? 0 : 1;
         if (core != null) core.sprite = coreSprites[half];
         if (strips != null) strips.sprite = stripsSprites[half];
-        Fit(awayLabel, source.awayName, 176f, 29f);
-        Fit(homeLabel, source.homeName, 176f, 29f);
-        Fit(awayRuns, source.awayRuns.ToString(), 66f, 50f);
-        Fit(homeRuns, source.homeRuns.ToString(), 66f, 50f);
-        Fit(inningText, source.inning.ToString(), 34f, 36f);
+        BroadcastText.Fit(awayLabel, source.awayName, 176f, 29f);
+        BroadcastText.Fit(homeLabel, source.homeName, 176f, 29f);
+        BroadcastText.Fit(awayRuns, source.awayRuns.ToString(), 66f, 50f);
+        BroadcastText.Fit(homeRuns, source.homeRuns.ToString(), 66f, 50f);
+        BroadcastText.Fit(inningText, source.inning.ToString(), 34f, 36f);
         Light(ballLamps, source.balls);
         Light(strikeLamps, source.strikes);
         Light(outLamps, source.outs);
         int runners = source.runnerMask;
         for (int i = 0; i < bases.Length; i++) if (bases[i] != null) bases[i].color = (runners & (1 << i)) != 0 ? Color.white : Clear;
         int count = source.pitchCount;
-        Fit(pitcherText, source.pitcherName, 284f, 25f);
+        BroadcastText.Fit(pitcherText, source.pitcherName, 284f, 25f);
         if (pitchCountText != null) pitchCountText.text = count >= 0 ? BroadcastRules.Digits(count) : "";
         if (pitchesLabel != null) pitchesLabel.text = count >= 0 ? "PITCHES" : "";
         int order = source.batterOrder;
         if (orderText != null) orderText.text = order > 0 ? order.ToString() : "";
-        Fit(batterText, source.batterName, 284f, 25f);
+        BroadcastText.Fit(batterText, source.batterName, 284f, 25f);
         if (positionText != null) positionText.text = source.batterPosition;
+        DrawThreeOuts(source.inning * 2 + source.half, source.outs, Time.time);
     }
 
-    private void DrawFull()
+    // The third out, until the match state is in the next half inning and a moment longer.
+    private void DrawThreeOuts(int halfNow, int outs, float now)
     {
-        int phase = source.phase;
-        if (fullTitle != null) fullTitle.text = BroadcastRules.FullTitle(phase, source.inning, source.half);
-        if (fullScore != null)
-            fullScore.text = BroadcastRules.Abbreviation(source.awayName, "AWY") + "   " + source.awayRuns + "  -  " + source.homeRuns
-                + "   " + BroadcastRules.Abbreviation(source.homeName, "HOM");
+        if (outs >= 3) _threeOutsUntil = now + ThreeOutsSeconds;
+        else if (halfNow > _half && _half > 0) _threeOutsUntil = now + ThreeOutsSeconds;
+        _half = halfNow;
+        bool shown = now < _threeOutsUntil - Early;
+        ShowThreeOuts(shown);
+        if (shown) SendCustomEventDelayedSeconds(nameof(_ThreeOutsOver), ThreeOutsSeconds);
+    }
+
+    public void ShowThreeOuts(bool shown)
+    {
+        if (threeOuts != null && threeOuts.activeSelf != shown) threeOuts.SetActive(shown);
+    }
+
+#if VVBC_PROFILING
+    public void _ThreeOutsOver() { double vvbcStart = VvbcBegin(false); VvbcBodyU_ThreeOutsOver(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_ThreeOutsOver()
+#else
+    public void _ThreeOutsOver()
+#endif
+    {
+        if (Time.time >= _threeOutsUntil - Early) ShowThreeOuts(running && source != null && source.outs >= 3 && source.matchReady);
     }
 
     private static void Light(Image[] lamps, int count)
@@ -259,22 +303,17 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
         for (int i = 0; i < lamps.Length; i++) if (lamps[i] != null) lamps[i].color = i < count ? Color.white : Clear;
     }
 
-    // One line in a box of `box` design pixels: condensed, then made smaller (BroadcastRules).
-    private static void Fit(TextMeshProUGUI label, string line, float box, float size)
-    {
-        if (label == null || label.text == line) return;
-        float needed = BroadcastRules.TextWidth(line) * size;
-        label.fontSize = size * BroadcastRules.FitSize(needed, box);
-        // Through Component: TextMeshPro's own rectTransform is another one to T# than to Unity (TUKI0309).
-        ((Component)label).transform.localScale = new Vector3(BroadcastRules.FitScale(needed, box), 1f, 1f);
-        label.text = line;
-    }
-
-    private void Present(bool showBug, bool showCaption, bool showFull)
+    private void Present(bool showBug, int board, int card, int person)
     {
         ShowBug(!showBug ? BugHidden : view == BroadcastRules.ViewPlay ? BugFolded : BugOpen);
-        ShowForms(showCaption, showFull);
-        if (pitchPanel != null) pitchPanel.SetShown(showBug && view == BroadcastRules.ViewPitch);
+        if (boards != null) boards.Show(board);
+        if (lowerThird != null)
+        {
+            lowerThird.Show(card, person);
+            lowerThird.ShowSteal(showBug);
+        }
+        // The pitcher's card stands where the pitches are.
+        if (pitchPanel != null) pitchPanel.SetShown(showBug && view == BroadcastRules.ViewPitch && card == BroadcastDirectorBehaviour.GraphicsBug);
     }
 
     // A hidden bug slides in; on air its two upper lines slide behind the score and back.
@@ -302,12 +341,5 @@ public partial class BroadcastGraphicsBehaviour : TsukimiBehaviour
 #endif
     {
         if (bugMotion != null && Time.time >= _motionUntil - Early) bugMotion.enabled = false;
-    }
-
-    // Kept out of Draw: SetActive can run other code.
-    public void ShowForms(bool showCaption, bool showFull)
-    {
-        if (caption != null && caption.activeSelf != showCaption) caption.SetActive(showCaption);
-        if (full != null && full.activeSelf != showFull) full.SetActive(showFull);
     }
 }

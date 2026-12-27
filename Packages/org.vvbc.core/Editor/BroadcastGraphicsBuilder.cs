@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -14,19 +15,21 @@ using Object = UnityEngine.Object;
 namespace VVBC.Editor
 {
     // Builds the broadcast's overlay (docs/development/broadcast-camera.md#graphics): the score bug, the
-    // pitch panel, the batter caption and the full form, on a world-space canvas alone under the field.
+    // pitch panel, the cards and the boards (the .Cards and .Boards files), on a world-space canvas alone
+    // under the field.
     // Part of VVBC > Broadcast > Build In Open Scene; VVBC > Broadcast > Rebuild Graphics replaces only
     // the overlay of a built broadcast.
     //
-    // The plates and marks are sprites of Runtime/Textures/BroadcastGraphics.png, written from the design
-    // by Tools/VVBC.BroadcastGraphics; the motions are baked into the Animator Controllers in
+    // The plates and marks are sprites of Runtime/Textures/BroadcastGraphics.png and the colours of the
+    // cards and boards those of BroadcastBoards.png, written from the design by Tools/VVBC.BroadcastGraphics; the motions are baked into the Animator Controllers in
     // Runtime/Animations/Broadcast. Positions are design pixels (1920 x 1080) from the top left, y down.
-    internal static class BroadcastGraphicsBuilder
+    internal static partial class BroadcastGraphicsBuilder
     {
         internal const string PitchAdapterName = "PitchAdapter";
         private const string GraphicsName = "Graphics";
-        private const string AtlasPath = "Packages/org.vvbc.core/Runtime/Textures/BroadcastGraphics.png";
-        private const string TablePath = "Packages/org.vvbc.core/Runtime/Textures/BroadcastGraphics.json";
+        // Each an image (.png) with its table (.json).
+        private const string BugAtlas = "Packages/org.vvbc.core/Runtime/Textures/BroadcastGraphics";
+        private const string BoardsAtlas = "Packages/org.vvbc.core/Runtime/Textures/BroadcastBoards";
         private const string FontPath = "Packages/org.vvbc.core/Runtime/Fonts/BarlowSemiCondensed/BarlowSemiCondensed-Bold SDF.asset";
         private const string NamesMaterialPath = "Packages/org.vvbc.core/Runtime/Fonts/BarlowSemiCondensed/BarlowSemiCondensed-Bold SDF Names.mat";
         private const string AnimationsFolder = "Packages/org.vvbc.core/Runtime/Animations";
@@ -37,7 +40,6 @@ namespace VVBC.Editor
         private static readonly Color Text = new Color32(0xF4, 0xF8, 0xFA, 0xFF);
         private static readonly Color Mute = new Color32(0xAF, 0xC1, 0xCD, 0xFF);
         private static readonly Color Gold = new Color32(0xFF, 0xD3, 0x6E, 0xFF);
-        private static readonly Color PanelColor = new Color(0.04f, 0.07f, 0.10f, 0.82f);
 
         private const float BugX = 1412f, BugWidth = 460f, StripsHeight = 68f, CoreHeight = 104f;
         private const float PanelX = 48f, Bottom = 1044f, ZoneWidth = 240f, ZoneHeight = 288f, ListWidth = 204f, RowHeight = 34f, TileHeight = 88f;
@@ -68,16 +70,24 @@ namespace VVBC.Editor
 
             var old = root.transform.Find(GraphicsName);
             int place = old != null ? old.GetSiblingIndex() : root.transform.childCount;
-            // The scene's network IDs are kept by object: the new one takes over the old one's.
+            // The scene's network IDs are kept by object: the new ones take over those of the old ones.
             var descriptor = Object.FindObjectOfType<VRC_SceneDescriptor>();
-            var id = descriptor != null && old != null ? descriptor.NetworkIDCollection.Find(pair => pair.gameObject == old.gameObject) : null;
-            if (id != null) Undo.RecordObject(descriptor, "Rebuild VVBC broadcast graphics");
+            var ids = descriptor != null && old != null
+                ? descriptor.NetworkIDCollection.Where(pair => pair.gameObject != null && pair.gameObject.transform.IsChildOf(old))
+                    .Select(pair => (pair, path: AnimationUtility.CalculateTransformPath(pair.gameObject.transform, old))).ToArray()
+                : null;
+            if (ids != null) Undo.RecordObject(descriptor, "Rebuild VVBC broadcast graphics");
             if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
-            var graphics = Build(root.transform, logic.Find("Adapter").GetComponent<UdonBehaviour>(), pitchAdapter);
+            var graphics = Build(root.transform, logic.Find("Adapter").GetComponent<UdonBehaviour>(), pitchAdapter, BroadcastBuilder.EnsureStats(logic));
             graphics.transform.SetSiblingIndex(place);
-            if (id != null)
+            if (ids != null)
             {
-                id.gameObject = graphics.gameObject;
+                foreach (var (pair, path) in ids)
+                {
+                    var taker = graphics.transform.Find(path);
+                    if (taker != null) pair.gameObject = taker.gameObject;
+                    else descriptor.NetworkIDCollection.Remove(pair);
+                }
                 EditorUtility.SetDirty(descriptor);
             }
             Undo.RegisterCreatedObjectUndo(graphics.gameObject, "Rebuild VVBC broadcast graphics");
@@ -93,9 +103,11 @@ namespace VVBC.Editor
         }
 
         // On the UI layer, which only the graphics camera draws at that spot (into the program feed).
-        internal static UdonBehaviour Build(Transform root, UdonBehaviour source, UdonBehaviour pitches)
+        internal static UdonBehaviour Build(Transform root, UdonBehaviour source, UdonBehaviour pitches, UdonBehaviour stats)
         {
-            _sprites = ImportSprites();
+            _sprites = new Dictionary<string, Sprite>();
+            ImportSprites(BugAtlas, true);
+            ImportSprites(BoardsAtlas, false);
             _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             if (_font == null) throw new InvalidOperationException("No font " + FontPath);
 
@@ -112,17 +124,23 @@ namespace VVBC.Editor
 
             var graphics = BroadcastBuilder.AddUdon(go, "BroadcastGraphicsBehaviour", BroadcastBuilder.BroadcastFolder);
             Set(graphics, "source", source);
-            BuildScoreBug(rect, graphics);
+            // From the back to the front: the score bug stands on the home-run band, the wipe covers everything.
+            var boards = BuildBoards(rect, source, stats);
+            var lines = BuildScoreBug(rect, graphics);
             Set(graphics, "pitchPanel", BuildPitchPanel(rect, source, pitches));
-            BuildForms(rect, graphics);
+            var lowerThird = BuildLowerThird(rect, source, pitches, stats);
+            BuildTag(lines, lowerThird);
+            BuildWipe(rect, boards);
+            Set(graphics, "boards", boards);
+            Set(graphics, "lowerThird", lowerThird);
             return graphics;
         }
 
         // ---- Score bug ----
 
         // Shadow, the pitcher's and the batter's line, and the score over them: folded, the two lines
-        // stand behind the score.
-        private static void BuildScoreBug(RectTransform canvas, UdonBehaviour graphics)
+        // stand behind the score. Returns the two lines.
+        private static RectTransform BuildScoreBug(RectTransform canvas, UdonBehaviour graphics)
         {
             var bug = Box(canvas, "ScoreBug", BugX, Bottom - CoreHeight - StripsHeight, BugWidth, StripsHeight + CoreHeight);
             var slide = Box(bug, "Slide", 0f, 0f, BugWidth, StripsHeight + CoreHeight);
@@ -153,11 +171,17 @@ namespace VVBC.Editor
             Set(graphics, "outLamps", Lamps(core, "Out", "O", 2, 2));
             float reach = (22f + 4f) * Mathf.Sqrt(0.5f);
             Set(graphics, "bases", new[] { Base(core, "First", 314f + reach, 21f + reach), Base(core, "Second", 314f, 21f), Base(core, "Third", 314f - reach, 21f + reach) });
+            // Over the inning, the bases and the lamps.
+            var threeOuts = Plate(core, "ThreeOuts", 272f, 0f, 188f, CoreHeight, "V_red");
+            Label(threeOuts, "Text", 8f, -1f, 172f, CoreHeight, 56f, Text, Centre, "3 OUT");
+            Set(graphics, "threeOuts", threeOuts.gameObject);
+            threeOuts.gameObject.SetActive(false);
             Plate(slide, "FoldedEdge", 0f, StripsHeight, BugWidth, 3f, "GoldLine");
 
             Set(graphics, "bug", bug.gameObject);
             Set(graphics, "bugMotion", AddAnimator(bug, BugMotion()));
             bug.gameObject.SetActive(false);
+            return strips;
         }
 
         private static Image[] Lamps(RectTransform core, string name, string letter, int row, int count)
@@ -378,32 +402,6 @@ namespace VVBC.Editor
             return Bake("PitchPanel", new[] { "In", "First", "Pitch", "Settle" }, new[] { 0.6f, 0.76f, 0.76f, 0.3f }, channels);
         }
 
-        // ---- Caption and full form ----
-
-        private static void BuildForms(RectTransform canvas, UdonBehaviour graphics)
-        {
-            // Caption: the batter at the bottom centre, in the close-ups.
-            var caption = Panel(canvas, "Caption", 240f, 860f, 1440f, 110f);
-            Set(graphics, "caption", caption.gameObject);
-            Set(graphics, "captionText", Label(caption, "Text", 40f, 0f, 1360f, 110f, 56f, Text, Left, ""));
-            caption.gameObject.SetActive(false);
-            // Full form: game start, half-inning breaks and the game end.
-            var full = Panel(canvas, "FullForm", 460f, 340f, 1000f, 400f);
-            Set(graphics, "full", full.gameObject);
-            Set(graphics, "fullTitle", Label(full, "Title", 0f, 40f, 1000f, 120f, 72f, Text, Centre, ""));
-            Set(graphics, "fullScore", Label(full, "Score", 0f, 200f, 1000f, 140f, 80f, Text, Centre, ""));
-            full.gameObject.SetActive(false);
-        }
-
-        private static RectTransform Panel(RectTransform parent, string name, float x, float y, float w, float h)
-        {
-            var rect = Box(parent, name, x, y, w, h);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = PanelColor;
-            image.raycastTarget = false;
-            return rect;
-        }
-
         // ---- Parts ----
 
         // Every box hangs on its parent's top left corner by its own.
@@ -491,25 +489,27 @@ namespace VVBC.Editor
 
         private static Sprite Sprite(string name)
         {
-            if (!_sprites.TryGetValue(name, out var sprite)) throw new InvalidOperationException("No sprite " + name + " in " + AtlasPath);
+            if (!_sprites.TryGetValue(name, out var sprite)) throw new InvalidOperationException("No broadcast sprite " + name);
             return sprite;
         }
 
         private static Sprite[] Sprites(params string[] names) => Array.ConvertAll(names, Sprite);
 
-        // Cuts the image as the table next to it says; imported again only when something changed.
-        private static Dictionary<string, Sprite> ImportSprites()
+        // Cuts the image as the table next to it says; imported again only when something changed. The
+        // stretched colours of the boards have no smaller versions: those would mix them with each other.
+        private static void ImportSprites(string atlas, bool mipmaps)
         {
-            var table = JsonUtility.FromJson<SpriteTable>(File.ReadAllText(TablePath));
-            var importer = (TextureImporter)AssetImporter.GetAtPath(AtlasPath);
+            string image = atlas + ".png";
+            var table = JsonUtility.FromJson<SpriteTable>(File.ReadAllText(atlas + ".json"));
+            var importer = (TextureImporter)AssetImporter.GetAtPath(image);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.spritePixelsPerUnit = 100f * table.scale;
             importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = true;
-            importer.streamingMipmaps = true;
+            importer.mipmapEnabled = mipmaps;
+            importer.streamingMipmaps = mipmaps;
             importer.wrapMode = TextureWrapMode.Clamp;
-            importer.filterMode = FilterMode.Trilinear;
+            importer.filterMode = mipmaps ? FilterMode.Trilinear : FilterMode.Bilinear;
             importer.maxTextureSize = table.size;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
@@ -519,7 +519,8 @@ namespace VVBC.Editor
             var platform = importer.GetPlatformTextureSettings("Standalone");
             platform.overridden = true;
             platform.maxTextureSize = table.size;
-            platform.format = TextureImporterFormat.BC7;
+            // BC7 leaves the gradients of the boards a little transparent; their sheet is small.
+            platform.format = mipmaps ? TextureImporterFormat.BC7 : TextureImporterFormat.RGBA32;
             importer.SetPlatformTextureSettings(platform);
             importer.spritesheet = Array.ConvertAll(table.sprites, s => new SpriteMetaData
             {
@@ -530,10 +531,8 @@ namespace VVBC.Editor
                 border = Vector4.one * s.border,
             });
             if (EditorUtility.IsDirty(importer)) importer.SaveAndReimport();
-            var found = new Dictionary<string, Sprite>();
-            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(AtlasPath))
-                if (asset is Sprite sprite) found[sprite.name] = sprite;
-            return found;
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(image))
+                if (asset is Sprite sprite) _sprites[sprite.name] = sprite;
         }
 
         // ---- Motions ----
