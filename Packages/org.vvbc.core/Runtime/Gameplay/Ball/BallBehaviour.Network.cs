@@ -307,6 +307,7 @@ public partial class BallBehaviour
         StartFlight(state.position, state.velocity, state.spin, false, battedSpinHalfLife);
         _flightOrigin = HitState;
         MarkLeavingGlove(state.position, state.velocity);
+        MarkLeavingAi(state.position, state.velocity);
         NotifyBattedFlightListeners();
         if (_catchUpBeforeGround) ExpectGroundBounce();
         return true;
@@ -1932,7 +1933,11 @@ public partial class BallBehaviour
             _flightOrigin = _acceptedKind;
             _flightFromPitch = _acceptedKind == ThrowState && _acceptedFromPitch;
             _flightCarriedGround = _acceptedKind == ThrowState && _acceptedGrounded;
-            if (_acceptedKind == HitState && !_catchUpCaught) MarkLeavingGlove(state.position, state.velocity);
+            if (_acceptedKind == HitState && !_catchUpCaught)
+            {
+                MarkLeavingGlove(state.position, state.velocity);
+                MarkLeavingAi(state.position, state.velocity);
+            }
             // StartFlight notifies before the origin is known; a batted flight is announced here.
             if (_acceptedKind == HitState) NotifyBattedFlightListeners();
             int local = LocalId();

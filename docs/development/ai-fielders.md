@@ -790,6 +790,9 @@ From rest a fielder covers about 2.1 m, 7.6 m and 14.0 m in 1 s, 2 s and 3 s aft
   `catcherCoverSeconds` (1.5 s) after the hit. Otherwise the catcher stays at its station.
 - **A batted ball.** The catcher goes for one it reaches first like any fielder, but starts
   `catcherReactionSeconds` (0.6 s) after the hit instead of `reactionSeconds`.
+  A hit that starts within an AI fielder's reach and heads out of it is not caught before it has
+  left that reach once or touched the ground (#69,
+  [fielding](fielding-system.md#a-hit-that-starts-inside-a-glove)); a foul tip into it is.
 - **A runner off a base while the catcher holds the ball.** The catcher runs at a runner only
   within `chaseDistance` (4 m) of the plate. A runner coming home is waited for on the plate.
   A runner heading for another base is thrown behind when somebody receives there and the

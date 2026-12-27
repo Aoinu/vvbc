@@ -130,6 +130,74 @@ public partial class BallBehaviour
         Assert.IsTrue(HeldLocally());
     }
 
+    // Home's AI catcher (slot 11) 1.6 m behind the plate, offered a ball in play.
+    private void CatcherForTest()
+    {
+        Mimic.Join();
+        throwAim = null;
+        _throwAimSearches = MaxThrowAimSearches;
+        _aiFeet = new Vector3[AiPlanRules.SlotCount];
+        for (int i = 0; i < _aiFeet.Length; i++) _aiFeet[i] = new Vector3(0f, 0f, 100f + 10f * i);
+        _aiFeet[11] = new Vector3(0f, 0f, -1.6f);
+        _aiCatchSlots = new int[] { 11 };
+        _aiCatchRadius = 1f;
+        _aiCatchShoulder = 1.5f;
+        aiDirector.catchCount = 1;
+        _flightOrigin = HitState;
+        _flightGrounded = false;
+    }
+
+    // Issue #69: a late swing meets the ball behind the plate, within the AI catcher's reach.
+    [TsukimiTest]
+    public void AHitLeavingTheAiCatchersReachIsNotCaughtBeforeItLeftIt()
+    {
+        CatcherForTest();
+        Vector3 contact = new Vector3(0.3f, 0.8f, -0.9f);
+        MarkLeavingAi(contact, new Vector3(20f, 5f, 8f));
+        CheckAiCatch(contact);
+        CheckAiCatch(new Vector3(0.7f, 0.9f, -1f));
+        Assert.AreEqual(0, aiCatchCount, "never caught on the way out");
+        CheckAiCatch(new Vector3(2f, 1.2f, -0.4f));
+        Assert.AreEqual(0, aiCatchCount, "out of reach");
+        CheckAiCatch(new Vector3(0.5f, 1.2f, -1.4f));
+        Assert.AreEqual(1, aiCatchCount, "a pop-up that comes back is caught");
+    }
+
+    [TsukimiTest]
+    public void AFoulTipIntoTheAiCatcherIsCaught()
+    {
+        CatcherForTest();
+        Vector3 contact = new Vector3(0.1f, 0.8f, -0.9f);
+        MarkLeavingAi(contact, new Vector3(0f, 1f, -30f));
+        CheckAiCatch(contact);
+        Assert.AreEqual(1, aiCatchCount);
+    }
+
+    [TsukimiTest]
+    public void AHitThatDropsWithinTheAiCatchersReachIsFieldedOffTheGround()
+    {
+        CatcherForTest();
+        MarkLeavingAi(new Vector3(0.3f, 0.8f, -0.9f), new Vector3(1f, -4f, 0f));
+        CheckAiCatch(new Vector3(0.4f, 0.4f, -0.9f));
+        Assert.AreEqual(0, aiCatchCount);
+        _flightGrounded = true;
+        CheckAiCatch(new Vector3(0.5f, 0.05f, -0.9f));
+        Assert.AreEqual(1, aiCatchCount);
+    }
+
+    // The mark is of one flight: the AI's own throw starts within its reach too.
+    [TsukimiTest]
+    public void TheMarkEndsWithItsFlight()
+    {
+        CatcherForTest();
+        Vector3 contact = new Vector3(0.3f, 0.8f, -0.9f);
+        MarkLeavingAi(contact, new Vector3(20f, 5f, 8f));
+        flightSequence++;
+        _flightOrigin = ThrowState;
+        CheckAiCatch(contact);
+        Assert.AreEqual(1, aiCatchCount);
+    }
+
     [TsukimiTest]
     public void APitchIsCaughtWhereItCrossesTheCatchPlane()
     {

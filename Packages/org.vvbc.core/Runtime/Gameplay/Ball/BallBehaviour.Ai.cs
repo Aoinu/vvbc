@@ -23,6 +23,13 @@ public partial class BallBehaviour
     private float _aiCatchRadius;
     private float _aiCatchShoulder;
 
+    // The Hit flight that started within the reach of AI actors and heads out of it, and those
+    // actors' slots as bits (issue #69, as _leavingFlight for a glove): none of them catches it
+    // before it has left that reach once. On the ground the ball is theirs to field at once: it
+    // may never leave the reach.
+    private int _aiLeavingFlight = -1;
+    private int _aiLeaving;
+
     // The body of an AI holder presents the ball; a client without that body keeps the ball
     // where the snapshot put it.
     private void AttachAiHolder(int holderId)
@@ -70,16 +77,41 @@ public partial class BallBehaviour
             CatchByAi(catcher, crossing, body.velocity.magnitude, Networking.GetServerTimeInSeconds());
             return;
         }
+        if (_aiLeaving != 0) FollowLeavingAi(ballPosition);
         int count = aiDirector.catchCount;
         if (count <= 0) return;
         LoadAiTables();
         for (int i = 0; i < count; i++)
         {
             int slot = _aiCatchSlots[i];
+            if ((_aiLeaving & (1 << slot)) != 0) continue;
             if (!AiPlanRules.InReach(ballPosition - _aiFeet[slot], _aiCatchRadius, _aiCatchShoulder)) continue;
             CatchByAi(slot, ballPosition, body.velocity.magnitude, Networking.GetServerTimeInSeconds());
             return;
         }
+    }
+
+    // Called when a batted flight starts here, with the state it starts from.
+    private void MarkLeavingAi(Vector3 position, Vector3 velocity)
+    {
+        _aiLeaving = 0;
+        if (aiDirector == null) return;
+        LoadAiTables();
+        _aiLeavingFlight = flightSequence;
+        for (int slot = 0; slot < _aiFeet.Length; slot++)
+            if (AiPlanRules.LeavingReach(position - _aiFeet[slot], velocity, _aiCatchRadius, _aiCatchShoulder)) _aiLeaving |= 1 << slot;
+    }
+
+    private void FollowLeavingAi(Vector3 ballPosition)
+    {
+        if (_aiLeavingFlight != flightSequence || _flightGrounded)
+        {
+            _aiLeaving = 0;
+            return;
+        }
+        for (int slot = 0; slot < _aiFeet.Length; slot++)
+            if ((_aiLeaving & (1 << slot)) != 0 && !AiPlanRules.InReach(ballPosition - _aiFeet[slot], _aiCatchRadius, _aiCatchShoulder))
+                _aiLeaving &= ~(1 << slot);
     }
 
     // The director's arrays are its own from Start on; the reach is scene configuration.
