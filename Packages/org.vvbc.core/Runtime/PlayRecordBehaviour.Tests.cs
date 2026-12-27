@@ -35,7 +35,7 @@ public partial class PlayRecordBehaviour
         if (Mathf.Abs(back.x - p.x) > 0.00011f || Mathf.Abs(back.y - p.y) > 0.00011f || Mathf.Abs(back.z - p.z) > 0.00011f) return "position off by over 0.1 mm";
         Quaternion r = PoseRotation(words, 1);
         // The angle between them: 2 * |the vector part of r * conjugate(q)|, to 0.01 degrees.
-        float sign = Quaternion.Dot(r, q) < 0f ? -1f : 1f;
+        float sign = r.x * q.x + r.y * q.y + r.z * q.z + r.w * q.w < 0f ? -1f : 1f;
         float dx = r.x - q.x * sign, dy = r.y - q.y * sign, dz = r.z - q.z * sign, dw = r.w - q.w * sign;
         if (2f * Mathf.Sqrt(dx * dx + dy * dy + dz * dz + dw * dw) >= 0.000175f) return "rotation off by over 0.01 degrees";
         return words[0] == 0 && words[4] == 0 ? "" : "written outside its place";
