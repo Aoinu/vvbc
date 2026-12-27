@@ -631,6 +631,15 @@ namespace VVBC.Simulation
         // One pitch of the machine: its Owner presses START, and STOP once the batter's client released it.
         IEnumerator MachinePitch(int number)
         {
+            yield return ReleaseMachinePitch(number);
+            yield return MachineStopped(number);
+        }
+
+        // The same without the wait for the STOP to reach every client, which takes longer than the
+        // pitch under S2 (issue #86). A contact is registered in 'released' (the batter's client just
+        // released the pitch), and MachineStopped follows the contact.
+        IEnumerator ReleaseMachinePitch(int number, Action released = null)
+        {
             double before = View(batterId).releasedStart;
             yield return Click(PitcherStartStop, ownerId);
             yield return Await($"pitch {number}: machine released on the batter's client", () =>
@@ -638,9 +647,12 @@ namespace VVBC.Simulation
                 double start = View(batterId).releasedStart;
                 return start != 0 && !SameTime(start, before);
             }, () => $"released {View(batterId).releasedStart:0.000}, running {View(ownerId).pitcherRunning}", Settle(condition) + 15);
+            released?.Invoke();
             yield return Click(PitcherStartStop, ownerId);
-            yield return Await($"pitch {number}: machine stopped", () => Clients.All(id => !View(id).pitcherRunning), null, Settle(condition));
         }
+
+        IEnumerator MachineStopped(int number) =>
+            Await($"pitch {number}: machine stopped", () => Clients.All(id => !View(id).pitcherRunning), null, Settle(condition));
 
         // A hand pitch by the other player, from its own client: outside the zone for a ball.
         // distance and speed: where in front of the plate it leaves and how fast; a longer flight
@@ -662,9 +674,6 @@ namespace VVBC.Simulation
             Record($"pitch {number}: hand pitch by player {otherId}", outside ? "outside" : "inside", releaseTime.ToString("0.000"));
         }
 
-        // The batter's contact where the ball's centre is 'lead' seconds before (+) or after (-) the
-        // judging plane on the batter's client, from the ball's fixed-step history (BatContact's
-        // own inputs). Waits until the ball got there, then applies it at once.
         // The batter's pitch is 'lead' seconds or less before the judging plane on the batter's client.
         bool ReachedContactPoint(double lead) => ContactPointGap(lead) <= 0f;
 
@@ -678,53 +687,77 @@ namespace VVBC.Simulation
             return PlaneDistance(crossing, ball.GetComponent<Rigidbody>().position) - (float)(speed * lead);
         }
 
-        // soft: a rejected contact is the step's finding (F5), not the end of the case. afterSequence:
-        // the batter's flight sequence before the pitch was released (its copy starts later).
-        IEnumerator Contact(int number, Step step, double lead, Vector3? battedVelocity = null, bool soft = false, int afterSequence = -1)
+        // A contact waiting for the ball, and then what became of it.
+        class PlateContact
+        {
+            public int number;
+            public Step step;
+            public double lead, registered, server;
+            public bool bunt, cancelled, applied, crossed, accepted;
+            public Vector3 position, batted;
+        }
+
+        // The batter's contact where the ball's centre is 'lead' seconds before (+) or after (-) the
+        // judging plane on the batter's client, from the ball's fixed-step history (BatContact's
+        // own inputs): registers it, then waits until the ball got there and it was applied.
+        IEnumerator Contact(int number, Step step, double lead, Vector3? battedVelocity = null, bool soft = false, int afterSequence = -1) =>
+            ContactResult(RegisterContact(number, step, lead, battedVelocity, afterSequence), soft);
+
+        // afterSequence: the batter's flight sequence before the pitch was released (its copy starts
+        // later). when: what else the batter's ball has to show for the contact to be made.
+        PlateContact RegisterContact(int number, Step step, double lead, Vector3? battedVelocity = null, int afterSequence = -1, Func<bool> when = null)
         {
             var ball = MainBall(batterId);
             var crossing = MainCrossing(batterId);
-            bool bunt = step == Step.BuntFoulStops || step == Step.BuntFair;
-            bool applied = false, crossed = false, accepted = false;
-            double contactServer = 0;
-            Vector3 position = Vector3.zero, batted = Vector3.zero;
+            var contact = new PlateContact { number = number, step = step, lead = lead,
+                bunt = step == Step.BuntFoulStops || step == Step.BuntFair, registered = Networking.GetServerTimeInSeconds() };
             // The bat meets the ball inside the physics: on the first fixed step that reaches the
             // contact point, before the Ball samples that step (a frame here spans metres of the
             // pitch, and the batter's crossing would be reported first).
             FixedStepHook.Add(() =>
             {
+                if (contact.cancelled) return true;
                 // afterSequence: the batter's flight before this pitch, whose crossing result is not this pitch's.
                 if (afterSequence >= 0 && (int)ball.GetProgramVariable("flightSequence") == afterSequence) return false;
+                if (when != null && !when()) return false;
                 if (!ReachedContactPoint(lead)) return false;
                 var forward = (Vector3)crossing.GetProgramVariable("_forward");
                 float speed = Mathf.Max(1f, -Vector3.Dot(ball.GetComponent<Rigidbody>().velocity, forward));
                 int sequence = (int)ball.GetProgramVariable("flightSequence");
                 var (time, at, velocity, spin) = HistoryAt(ball, crossing, (float)(speed * lead));
-                position = at;
+                contact.position = at;
                 // Set before the batted flight is observed (Tick can run before this coroutine resumes):
                 // the foul check measures from this contact, not the previous pitch's.
                 contactPosition = at;
-                contactServer = Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time);
-                crossed = (bool)crossing.GetProgramVariable("hasResult");
-                batted = battedVelocity ?? BattedVelocity(step, position);
-                accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, position, velocity, spin,
-                    batted, Vector3.zero, batterId, bunt ? 0.2f : 0.8f, bunt);
-                applied = true;
+                contact.server = Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time);
+                contact.crossed = (bool)crossing.GetProgramVariable("hasResult");
+                contact.batted = battedVelocity ?? BattedVelocity(step, at);
+                contact.accepted = (bool)Call(ball, "ApplyContactResult", sequence, time, at, velocity, spin,
+                    contact.batted, Vector3.zero, batterId, contact.bunt ? 0.2f : 0.8f, contact.bunt);
+                contact.applied = true;
                 return true;
             });
-            yield return Await($"pitch {number}: the batter's ball reaches the contact point", () => applied,
-                () => $"{ContactPointGap(lead):0.00} m short of the contact point", 15);
-            contactServerTime = contactServer;
-            contactPosition = position;
-            contactSpeedKmh = batted.magnitude * 3.6f;
-            contactBunt = bunt;
-            Record($"pitch {number} contact on the batter's client", $"{step}, {lead * 1000:0} ms before the plane",
-                $"accepted {accepted} at {contactServer:0.000}, the batter's crossing already reported {crossed}");
-            if (soft && !accepted) stepFindings.Add($"pitch {number}: the batter's contact was rejected on its client");
-            else Assert.That(accepted, $"pitch {number}: the batter's contact was rejected");
+            return contact;
+        }
+
+        // soft: a rejected contact is the step's finding (F5), not the end of the case.
+        IEnumerator ContactResult(PlateContact contact, bool soft = false)
+        {
+            int number = contact.number;
+            yield return Await($"pitch {number}: the batter's ball reaches the contact point", () => contact.applied,
+                () => $"{ContactPointGap(contact.lead):0.00} m short of the contact point", 15);
+            contactServerTime = contact.server;
+            contactPosition = contact.position;
+            contactSpeedKmh = contact.batted.magnitude * 3.6f;
+            contactBunt = contact.bunt;
+            Record($"pitch {number} contact registered before its time", "> 0 s", $"{contact.server - contact.registered:0.000} s");
+            Record($"pitch {number} contact on the batter's client", $"{contact.step}, {contact.lead * 1000:0} ms before the plane",
+                $"accepted {contact.accepted} at {contact.server:0.000}, the batter's crossing already reported {contact.crossed}");
+            if (soft && !contact.accepted) stepFindings.Add($"pitch {number}: the batter's contact was rejected on its client");
+            else Assert.That(contact.accepted, $"pitch {number}: the batter's contact was rejected");
             // A contact at or behind the judging plane (late contacts) sits on or behind home's apex,
             // outside the fair angle: the ruling goes by where the ball goes, so only record it.
-            Record($"pitch {number} contact point", "near home", $"{position}, fair angle {Fair(position)}");
+            Record($"pitch {number} contact point", "near home", $"{contact.position}, fair angle {Fair(contact.position)}");
         }
 
         static float PlaneDistance(UdonBehaviour crossing, Vector3 position)
@@ -886,18 +919,27 @@ namespace VVBC.Simulation
             contactServerTime = 0;
             ResetFlight();
 
-            if (step == Step.Ball || outside) HandPitch(number, true);
-            else yield return MachinePitch(number);
+            bool batted = step != Step.Strike && step != Step.Ball;
+            PlateContact contact = null;
+            void Register() { if (batted) contact = RegisterContact(number, step, lead); }
+            bool byHand = step == Step.Ball || outside;
+            if (byHand)
+            {
+                HandPitch(number, true);
+                Register();
+            }
+            else yield return ReleaseMachinePitch(number, Register);
+            if (batted) yield return ContactResult(contact);
+            if (!byHand) yield return MachineStopped(number);
 
             double earliest, deciding;
-            if (step == Step.Strike || step == Step.Ball)
+            if (!batted)
             {
                 yield return Await($"pitch {number} crossed the plate on the master", () => crossingTime > 0, null, 10);
                 earliest = deciding = crossingTime;
             }
             else
             {
-                yield return Contact(number, step, lead);
                 yield return Events(step, number);
                 (earliest, deciding) = Deciding(step);
             }

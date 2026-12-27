@@ -292,8 +292,11 @@ namespace VVBC.Simulation
             aiThrowEntries.Clear();
             var heardBefore = Clients.ToDictionary(id => id, id => heard[id].Count);
             ResetFlight();
-            yield return MachinePitch(1);
-            yield return Contact(1, Step.FairGrounder, NormalLead, Flat(stations[5].position - home).normalized * 22f + Vector3.down * 3f);
+            PlateContact contact = null;
+            yield return ReleaseMachinePitch(1, () => contact = RegisterContact(1, Step.FairGrounder, NormalLead,
+                Flat(stations[5].position - home).normalized * 22f + Vector3.down * 3f));
+            yield return ContactResult(contact);
+            yield return MachineStopped(1);
             const int aiFirstBaseman = AiActorBase + 12;
             yield return AiHoldsAgree("the fielded hit went to first", 2, IsAiActorId, settle + 60);
             string Calls(int id) => string.Join(" ", heard[id].Skip(heardBefore[id]).Select(c => CallName(c.value)));

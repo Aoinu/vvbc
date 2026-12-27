@@ -121,7 +121,11 @@ namespace VVBC.Simulation
                     // The master's ball on every fixed step: holder changes and the batted flight.
                     var masterBall = MainBall(LocalId);
                     var events = new List<string>();
-                    int lastHolder = (int)Call(masterBall, "ConfirmedHolderId");
+                    // The hold the master itself shows. ConfirmedHolderId alone is 0 from the moment the
+                    // ball's ownership goes to the batter, while the AI catcher still holds the ball (issue #94).
+                    int MasterHolder() => (int)Call(masterBall, (int)Call(masterBall, "LocalHoldState") != 0 ? "LocalHolderId" : "ConfirmedHolderId");
+                    string OwnHold() => $"own hold {Call(masterBall, "LocalHoldState")} by {Call(masterBall, "LocalHolderId")}, confirmed {Call(masterBall, "ConfirmedHolderId")}";
+                    int lastHolder = MasterHolder(), lastOwner = Networking.GetOwner(masterBall.gameObject).playerId;
                     bool hitShown = false, caughtBeforeHit = false, recaught = false;
                     double hitAt = 0;
                     bool observing = true;
@@ -130,11 +134,15 @@ namespace VVBC.Simulation
                     aiRaceDelayed.Clear();
                     aiRaceHeldHit = null;
                     var verdicts0 = new List<string>();
-                    FixedStepHook.Add(() =>
+                    void Observe()
                     {
-                        if (!observing) return true;
                         double now = Networking.GetServerTimeInSeconds();
-                        int holder = (int)Call(masterBall, "ConfirmedHolderId");
+                        int holder = MasterHolder(), masterOwner = Networking.GetOwner(masterBall.gameObject).playerId;
+                        if (masterOwner != lastOwner)
+                        {
+                            events.Add($"owner {lastOwner}->{masterOwner} {now:0.000} ({OwnHold()})");
+                            lastOwner = masterOwner;
+                        }
                         // The pitch reached the master: from now on the batter's messages are late.
                         if (aiRaceDelay == 0 && (int)masterBall.GetProgramVariable("flightSequence") != startFlight && AcceptedKind(masterBall) == KindPitch)
                         {
@@ -158,12 +166,19 @@ namespace VVBC.Simulation
                                 else recaught = true;
                             }
                         }
+                    }
+                    FixedStepHook.Add(() =>
+                    {
+                        if (!observing) return true;
+                        Observe();
                         return false;
                     });
 
                     ResetFlight();
-                    yield return MachinePitch(number);
-                    yield return Contact(number, Step.FairGrounder, NormalLead, Flat(stations[5].position - home).normalized * 22f + Vector3.down * 3f);
+                    PlateContact contact = null;
+                    yield return ReleaseMachinePitch(number, () => contact = RegisterContact(number, Step.FairGrounder, NormalLead,
+                        Flat(stations[5].position - home).normalized * 22f + Vector3.down * 3f));
+                    yield return ContactResult(contact);
                     string Calls(int id) => string.Join(" ", heard[id].Skip(heardBefore[id]).Select(c => CallName(c.value)));
                     // The held Hit event runs at the end of an editor frame: once the master's AI
                     // catcher holds the ball (it was in the glove for at least one Update), or
@@ -177,14 +192,8 @@ namespace VVBC.Simulation
                             // The fixed-step observer runs before each step's FixedUpdate, where the AI
                             // catch happens: a catch on the frame's last step, with the Hit run at the
                             // end of that frame, is applied and undone between two observations.
-                            int holderAtHit = (int)Call(masterBall, "ConfirmedHolderId");
-                            if (holderAtHit == AiHomeCatcher && !hitShown && lastHolder != AiHomeCatcher)
-                            {
-                                caughtBeforeHit = true;
-                                lastHolder = holderAtHit;
-                                events.Add($"holder {holderAtHit} by the end of the frame {Networking.GetServerTimeInSeconds():0.000}");
-                            }
-                            events.Add($"hit event run {Networking.GetServerTimeInSeconds():0.000} (master holder {Call(masterBall, "ConfirmedHolderId")}, ball at {masterBall.transform.position.ToString("F2")})");
+                            Observe();
+                            events.Add($"hit event run {Networking.GetServerTimeInSeconds():0.000} ({OwnHold()}, ball at {masterBall.transform.position.ToString("F2")})");
                             deliver();
                         }
                         return Clients.All(id => heard[id].Count > heardBefore[id]) && hitShown;
@@ -193,6 +202,7 @@ namespace VVBC.Simulation
                     yield return AwaitSeconds(3);
                     aiRaceDelay = 0;
                     observing = false;
+                    yield return MachineStopped(number);
                     if (aiRaceHeldHit != null) verdicts0.Add("the batter's Hit event was never run");
                     aiRaceHeldHit = null;
 
