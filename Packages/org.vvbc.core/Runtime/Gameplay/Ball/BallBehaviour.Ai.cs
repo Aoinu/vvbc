@@ -77,18 +77,24 @@ public partial class BallBehaviour
             CatchByAi(catcher, crossing, body.velocity.magnitude, Networking.GetServerTimeInSeconds());
             return;
         }
+        int slot = AiCatcher(ballPosition);
+        if (slot >= 0) CatchByAi(slot, ballPosition, body.velocity.magnitude, Networking.GetServerTimeInSeconds());
+    }
+
+    // The slot of the AI actor that catches a ball in play at this position, -1 none.
+    private int AiCatcher(Vector3 ballPosition)
+    {
         if (_aiLeaving != 0) FollowLeavingAi(ballPosition);
         int count = aiDirector.catchCount;
-        if (count <= 0) return;
+        if (count <= 0) return -1;
         LoadAiTables();
         for (int i = 0; i < count; i++)
         {
             int slot = _aiCatchSlots[i];
             if ((_aiLeaving & (1 << slot)) != 0) continue;
-            if (!AiPlanRules.InReach(ballPosition - _aiFeet[slot], _aiCatchRadius, _aiCatchShoulder)) continue;
-            CatchByAi(slot, ballPosition, body.velocity.magnitude, Networking.GetServerTimeInSeconds());
-            return;
+            if (AiPlanRules.InReach(ballPosition - _aiFeet[slot], _aiCatchRadius, _aiCatchShoulder)) return slot;
         }
+        return -1;
     }
 
     // Called when a batted flight starts here, with the state it starts from.
