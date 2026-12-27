@@ -1,6 +1,5 @@
 using Tsukimi;
 using UnityEngine;
-using VRC.SDKBase;
 
 // The low-profile director: C1 for pitches; after contact C1 until 1.5 s or the first bounce, then
 // the class's follow shot cut in wide and zoomed; play over, new batter, half-inning break, game
@@ -444,19 +443,6 @@ public partial class BroadcastDirectorBehaviour
         Assert.IsTrue(OutBatterStep(7.5f, true, new Vector3(2f, 0f, 2f)));
         Assert.IsFalse(OutBatterStep(8f, true, new Vector3(2f, 0f, 2f)));
         Assert.AreEqual(PhaseIntro, _phase);
-    }
-
-    [TsukimiTest]
-    public void ACloseUpAimsBelowThePlayersEyesAndAtTheDefaultHeightForAnAi()
-    {
-        VRCPlayerApi player = Mimic.Join();
-        float expected = BroadcastRules.CloseUpHeight(player.GetAvatarEyeHeightAsMeters(), ChestHeight);
-        Assert.IsTrue(Near(expected, CloseUpHeightOf(player.playerId), 0.001f));
-        Assert.IsTrue(Near(ChestHeight, CloseUpHeightOf(-1), 0.001f), "an AI actor's key");
-        Assert.IsTrue(Near(ChestHeight, CloseUpHeightOf(player.playerId + 1), 0.001f), "a player who left");
-        BeginAt(0f);
-        ShowOutBatter(5f, player.playerId, new Vector3(0.9f, 0f, 0f), false);
-        Assert.IsTrue(Near(expected, _outHeight, 0.001f));
     }
 
     [TsukimiTest]

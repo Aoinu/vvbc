@@ -872,14 +872,13 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     }
 
     // The close-up of the batter who is out, from the low camera on his side: the batter's side at
-    // the plate, the side of the field he ran to otherwise.
+    // the plate, the side of the field he ran to otherwise. It aims at _outHeight.
     private void ShowOutBatter(float now, int batter, Vector3 position, bool forced)
     {
         _phase = PhaseOutBatter;
         _outBatter = batter;
         _outStart = now;
         _outPosition = position;
-        _outHeight = CloseUpHeightOf(batter);
         bool fromThird = BroadcastRules.AtPlate(position, homePlate, LeftHomeDistance) ? _batterLeft : position.x > 0f;
         if (batterTarget != null) batterTarget.position = position + new Vector3(0f, _outHeight, 0f);
         Choose(fromThird ? ShotC4Batter : ShotC3Batter, now, forced);
@@ -899,6 +898,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
             _pendingOut = 0;
             if (FindPlayer(batter))
             {
+                _outHeight = CloseUpHeightOf(batter);
                 ShowOutBatter(now, batter, _found, forced);
                 return;
             }
