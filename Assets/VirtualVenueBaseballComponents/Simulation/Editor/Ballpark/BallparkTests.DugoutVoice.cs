@@ -162,8 +162,12 @@ namespace VVBC.Simulation
             () => PlayerIds.All(c => new[] { "Away", "Home" }.All(team =>
                 WallShown(team, c) == (expected.TryGetValue(c, out string shown) && shown == team))), WallLines, Settle(net));
 
-        string WallName(string team, int id, int role) =>
-            ((TMPro.TextMeshProUGUI[])WallPanel(team, id).GetProgramVariable("roleNameTexts"))[role].text;
+        // The label is TextMeshPro, which this assembly does not reference.
+        string WallName(string team, int id, int role)
+        {
+            var label = ((System.Array)WallPanel(team, id).GetProgramVariable("roleNameTexts")).GetValue(role);
+            return (string)label.GetType().GetProperty("text").GetValue(label);
+        }
 
         IEnumerator DugoutPanel(Net net)
         {
