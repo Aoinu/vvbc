@@ -56,9 +56,11 @@ namespace VVBC.Editor
 
         // Umpire page state while building.
         private static UdonBehaviour _console;
+        private static UdonBehaviour _teamColors;
         private static readonly List<Button> DeadButtons = new List<Button>();
         private static readonly List<Button> OrderMoveButtons = new List<Button>();
         private static readonly List<Button> UmpireButtons = new List<Button>();
+        private static readonly Image[] Swatches = new Image[2];
 
         internal static readonly string[] ProgramNames =
         {
@@ -132,6 +134,8 @@ namespace VVBC.Editor
             }
             var navigation = Logic("Navigation", "UnifiedMenuNavigationBehaviour", MenuFolder);
             _console = Logic("UmpireConsole", "UmpireConsoleBehaviour", MatchFolder);
+            _teamColors = Logic("TeamColorPanel", nameof(TeamColorPanelBehaviour), MatchFolder);
+            Set(_console, "teamColors", _teamColors);
             var roster = Logic("RosterPanel", "RosterPanelBehaviour", RosterFolder);
             var pitch = Logic("ManualPitchPanel", "ManualPitchPanelBehaviour", BallFolder);
             var glove = Logic("GloveLocker", "GloveLockerBehaviour", FieldingFolder);
@@ -1339,10 +1343,46 @@ namespace VVBC.Editor
             BuildCentre(page, OrderW + 12f);
             BuildOrders(page, 1, OrderW + 12f + CentreW + 12f);
             BuildLog(page);
+            BuildTeamColors(page);
             Set(_console, "deadButtons", DeadButtons.ToArray());
             Set(_console, "orderMoveButtons", OrderMoveButtons.ToArray());
             Set(_console, "umpireButtons", UmpireButtons.ToArray());
             return page.gameObject;
+        }
+
+        // The list of colour patterns a team's swatch opens (docs/development/team-colors.md), over the orders and
+        // the centre: the scoreboard with the swatches stays in sight.
+        private static void BuildTeamColors(RectTransform parent)
+        {
+            const float pad = 12f, titleH = 48f, gap = 8f;
+            const int perRow = 6, rows = TeamColorRules.PatternCount / perRow;
+            var list = Area(parent, "TeamColors", 0f, OrdersY, UmpireLeftW, OrdersH);
+            // It takes the pointer: nothing under the list can be pressed through it.
+            Part("Atoms/Panels/PanelWithBorder", list, "Background", 0f, 0f, UmpireLeftW, OrdersH).GetComponent<Image>().raycastTarget = true;
+            var title = Label(list, "Title", pad + 8f, pad, UmpireLeftW - 2f * pad - 160f, titleH, "", FontLarge, TextColor);
+            title.alignment = TextAlignmentOptions.MidlineLeft;
+            ConsoleButton(list, "Close", UmpireLeftW - pad - 140f, pad, 140f, titleH, "CLOSE", FontNormal,
+                UmpireConsoleBehaviour.ActTeamColor, -1, out _, UmpireButtons);
+            float w = (UmpireLeftW - 2f * pad - (perRow - 1) * gap) / perRow;
+            float top = pad + titleH + gap, h = Mathf.Min(96f, (OrdersH - top - pad - (rows - 1) * gap) / rows);
+            var choices = new Button[TeamColorRules.PatternCount];
+            var fills = new Image[TeamColorRules.PatternCount];
+            var names = new TextMeshProUGUI[TeamColorRules.PatternCount];
+            for (int i = 0; i < choices.Length; i++)
+            {
+                fills[i] = ColorButton(list, "Pattern" + i, pad + i % perRow * (w + gap), top + i / perRow * (h + gap), w, h,
+                    TeamColorRules.PatternName(i), FontNormal, UmpireConsoleBehaviour.ActPickColor, i, null, out choices[i], out names[i]);
+                fills[i].color = TeamColorBuilder.ColorOf(i, TeamColorRules.RoleSurface);
+            }
+            list.gameObject.SetActive(false);
+            Set(_teamColors, "swatches", (Image[])Swatches.Clone());
+            Set(_teamColors, "list", list.gameObject);
+            Set(_teamColors, "title", title);
+            Set(_teamColors, "choices", choices);
+            Set(_teamColors, "fills", fills);
+            Set(_teamColors, "names", names);
+            for (int team = 0; team < Swatches.Length; team++)
+                Swatches[team].color = fills[team == RosterRules.TeamHome ? TeamColorRules.DefaultHome : TeamColorRules.DefaultAway].color;
         }
 
         private static void BuildScoreboard(RectTransform parent)
@@ -1426,7 +1466,7 @@ namespace VVBC.Editor
                         UmpireConsoleBehaviour.ActStatMinus, at);
                 }
             }
-            // The bases (diamond: 2B top, 3B left, 1B right), the status line and the reset.
+            // The bases (diamond: 2B top, 3B left, 1B right), the status line, the team colours and the reset.
             float by = pad + headerH + 2 * rowH + 6f;
             var baseIcons = new Image[3];
             Vector2[] at3 = { new Vector2(72f, 30f), new Vector2(42f, 2f), new Vector2(12f, 30f) };
@@ -1437,7 +1477,14 @@ namespace VVBC.Editor
                 button.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
                 baseIcons[b] = Indicator(button, "Fill");
             }
-            var status = Label(area, "Status", 130f, by, UmpireLeftW - 130f - 150f - 8f, BoardH - by - pad, "", FontSmall, MutedText);
+            const float colorW = 92f, colorGap = 4f, colorsW = 3f * colorW + 2f * colorGap;
+            float colorsX = UmpireLeftW - 140f - 2f * pad - colorsW, colorsH = BoardH - by - pad;
+            for (int team = 0; team < 2; team++)
+                Swatches[team] = ColorButton(area, "TeamColor" + team, colorsX + team * 2f * (colorW + colorGap), by, colorW, colorsH,
+                    team == RosterRules.TeamHome ? "HOME" : "AWAY", FontSmall, UmpireConsoleBehaviour.ActTeamColor, team, UmpireButtons, out _, out _);
+            ConsoleButton(area, "SwapColors", colorsX + colorW + colorGap, by, colorW, colorsH, "SWAP\nCOLORS", FontSmall,
+                UmpireConsoleBehaviour.ActSwapColors, 0, out _, UmpireButtons);
+            var status = Label(area, "Status", 130f, by, colorsX - 130f - pad, BoardH - by - pad, "", FontSmall, MutedText);
             status.alignment = TextAlignmentOptions.MidlineLeft;
             status.enableWordWrapping = true;
             var reset = ConsoleButton(area, "Reset", UmpireLeftW - 140f - pad, by + 6f, 140f, 52f, "RESET", FontNormal,
@@ -2475,13 +2522,14 @@ namespace VVBC.Editor
             var visibility = InMenu("BallVisibilitySettingsBehaviour");
             var stadium = InMenu("StadiumSettingsBehaviour");
             var summon = InMenu("MainMenuSummonBehaviour");
+            var teamColors = InMenu(nameof(TeamColorPanelBehaviour));
             Transform[] keptPoints = null, keptSpawns = null;
             if (roster != null)
             {
                 roster.publicVariables.TryGetVariableValue("teamTeleportPoints", out keptPoints);
                 roster.publicVariables.TryGetVariableValue("teamRespawnPoints", out keptSpawns);
             }
-            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage, visibility, stadium, summon })
+            foreach (var udon in new[] { console, roster, pitch, fieldMode, equipment, knockPanel, locationRoute, pitcherSettings, pitchPage, visibility, stadium, summon, teamColors })
                 if (udon != null && PrefabUtility.IsPartOfPrefabInstance(udon))
                     PrefabUtility.RevertObjectOverride(udon, InteractionMode.UserAction);
 
@@ -2489,6 +2537,7 @@ namespace VVBC.Editor
             Link(console, "authority", "ProductionMatchOperatorAuthorityBehaviour");
             Link(console, "roster", "RosterManagerBehaviour");
             Link(console, "teamNames", "MatchTeamMetadataBehaviour");
+            Link(teamColors, "teamNames", "MatchTeamMetadataBehaviour");
             Link(console, "eventLog", "PlayEventLogSyncBehaviour");
             Link(console, "presentation", "MatchPresentationBehaviour");
             Link(console, "engine", "UmpireEngineBehaviour");
@@ -2802,6 +2851,17 @@ namespace VVBC.Editor
             OnClick(button, relay, "_Press");
             if (group != null) group.Add(button);
             return button;
+        }
+
+        // A button that shows a team colour: the colour above, the name on the button's own ground below it.
+        private static Image ColorButton(Transform parent, string name, float x, float y, float w, float h, string label, float size,
+            int action, int index, List<Button> group, out Button button, out TextMeshProUGUI text)
+        {
+            button = ConsoleButton(parent, name, x, y, w, h, label, size, action, index, out text, group);
+            text.alignment = TextAlignmentOptions.Bottom;
+            var fill = Indicator(button, "Fill");
+            fill.rectTransform.anchorMin = new Vector2(0f, 0.42f);
+            return fill;
         }
 
         // A colour fill inside a button (a vrcui Panel under the label), for the states the

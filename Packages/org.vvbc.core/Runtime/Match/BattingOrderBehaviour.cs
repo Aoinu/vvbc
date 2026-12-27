@@ -101,6 +101,8 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
     public string teamName = "";
     [Tooltip("Synced team names (MatchTeamMetadataBehaviour on the MatchManager), shown while Team Name is blank.")]
     public MatchTeamMetadataBehaviour teamNames;
+    [Tooltip("The team colours: the lit batter row and the pitcher's row. Unset = the colours below.")]
+    public StadiumColorsBehaviour colors;
 
     [Header("Appearance")]
     public Color backgroundColor = new Color(10f / 255f, 19f / 255f, 27f / 255f);
@@ -159,8 +161,9 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
-        ApplyStyle();
         UdonBehaviour self = (UdonBehaviour)(Component)this;
+        if (colors != null) colors.AddChangeListener(self);
+        ApplyStyle();
         if (match != null) match.AddDeferredChangeListener(self, true);
         if (roster != null) roster.AddChangeListener(self);
         if (teamNames != null) teamNames.AddChangeListener(self);
@@ -181,6 +184,22 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
 #endif
     {
         ShowTitle();
+    }
+
+    // The team colours changed (StadiumColorsBehaviour).
+#if VVBC_PROFILING
+    public void _OnTeamColorsChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnTeamColorsChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnTeamColorsChanged()
+#else
+    public void _OnTeamColorsChanged()
+#endif
+    {
+        ApplyTeamColors();
     }
 
 #if VVBC_PROFILING
@@ -300,13 +319,11 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         for (int row = 0; row < RosterRules.OrderCount; row++)
         {
             if (rowBackgrounds[row] != null) rowBackgrounds[row].color = row % 2 == 0 ? rowColor : alternateRowColor;
-            if (indicators[row] != null) indicators[row].color = batterColor;
             if (orderNumbers[row] != null) orderNumbers[row].fontSize = numberFontSize;
             if (playerNames[row] != null) playerNames[row].fontSizeMax = playerFontSize;
             if (positions[row] != null) positions[row].fontSize = positionFontSize;
         }
-        if (pitcherBackground != null) pitcherBackground.color = alternateRowColor;
-        if (pitcherIndicator != null) pitcherIndicator.color = pitcherColor;
+        ApplyTeamColors();
         if (pitcherLabel != null)
         {
             pitcherLabel.color = pitcherTextColor;
@@ -314,6 +331,15 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         }
         if (pitcherName != null) pitcherName.fontSizeMax = playerFontSize;
         if (pitcherPitches != null) pitcherPitches.fontSize = positionFontSize;
+    }
+
+    private void ApplyTeamColors()
+    {
+        int at = (int)team * TeamColorRules.RoleCount;
+        Color batter = colors != null ? colors.shown[at + TeamColorRules.RoleAccent] : batterColor;
+        for (int row = 0; row < indicators.Length; row++) if (indicators[row] != null) indicators[row].color = batter;
+        if (pitcherBackground != null) pitcherBackground.color = colors != null ? colors.shown[at + TeamColorRules.RoleRowQuiet] : alternateRowColor;
+        if (pitcherIndicator != null) pitcherIndicator.color = colors != null ? colors.shown[at + TeamColorRules.RoleRow] : pitcherColor;
     }
 
     private void ShowTitle()

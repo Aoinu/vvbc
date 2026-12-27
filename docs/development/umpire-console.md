@@ -23,7 +23,7 @@ drawn once). A scene has one console, so a press is sent once.
 | `MatchEditRules.cs` | Pure single-field corrections of a MatchState copy, the runner estimate, the lamp rule |
 | `PitchCountRules.cs` | Pure pitch-count table (per pitcher id, once per PitchLineage number) |
 | `MatchControllerBehaviour.Edit.cs` | Owner: decides console requests (umpire, generation, revision, dead, range, duplicate), the pitch counts, the ball to the pitcher |
-| `MatchTeamMetadataBehaviour.cs` | Synced team names (Manual, MatchManager root, recovery like the authority) |
+| `MatchTeamMetadataBehaviour.cs` | Synced team names and [team colours](team-colors.md) (Manual, MatchManager root, recovery like the authority) |
 | `PlayEventLogSyncBehaviour.cs` | Synced event log of the play (Manual, `MatchManager/EventLog`, deferred dirty sends) |
 | `MatchPresentationBehaviour.cs` | Cheer / groan / applause (2D, one channel) and the fireworks interface |
 | `Editor/UmpireConsoleBuilder.cs` | Creates the Program Assets and adds the components to `MatchManager.prefab` (root and its `EventLog` / `PracticeState` children) |
@@ -308,7 +308,7 @@ instances keep their object indices); the menu's Connect (`UnifiedMenuBuilder`) 
 
 `ResetMatch` (console, two presses within 3 s; also the panel's Initialize): inning, half, count,
 outs, runs, H / E / BB, bases, cursors, attention and the pitch counts start over; the match serial
-moves on (the old event log is not shown). Team names, the roster, the batting order and the world
+moves on (the old event log is not shown). Team names and colours, the roster, the batting order and the world
 settings are kept. Play ids keep increasing (`LastCommittedPlayId` is kept), so a late ruling or pitch
 of an earlier match is a late event of a committed play and never applied.
 

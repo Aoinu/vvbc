@@ -4,6 +4,8 @@
 
 ### Added
 
+- Team colours: the umpire gives each team one of 18 colours; the back screen movies, the scoreboards and the
+  line-ups follow (#119).
 - Broadcast: steals, pickoffs and runs at home plate have their own shots.
 - Broadcast: cards for the batter (today's results), the out, the home run and the pitcher; boards for the home run,
   the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.

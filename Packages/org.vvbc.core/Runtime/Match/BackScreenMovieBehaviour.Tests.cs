@@ -208,4 +208,30 @@ public partial class BackScreenMovieBehaviour
         Assert.AreEqual(0f, CountPart(2f));
         Assert.AreEqual(1f, CountPart(3.2f));
     }
+
+    [TsukimiTest]
+    public void AMovieIsInTheColorsOfItsTeam()
+    {
+        MatchForTest();
+        _runs[RosterRules.TeamAway] = 0;
+        _runs[RosterRules.TeamHome] = 0;
+        _team = RosterRules.TeamAway;
+        Take(MovieRun, 2f, 4f);
+        _team = RosterRules.TeamHome;
+        Take(MovieFinal, 2f, 8f);
+        Assert.AreEqual(RosterRules.TeamAway, GetMovieTeam(ScreenLower), "each screen keeps its own");
+        Assert.AreEqual(RosterRules.TeamHome, GetMovieTeam(ScreenCentre));
+
+        Assert.AreEqual(RosterRules.TeamAway, TeamOf(MovieHomeRun, false), "the top half: the away team bats");
+        Assert.AreEqual(RosterRules.TeamHome, TeamOf(MovieHomeRun, true), "practice has no teams");
+        Assert.AreEqual(RosterRules.TeamAway, TeamOf(MovieChange, false));
+        _state[MatchRules.Half] = MatchRules.HalfBottom;
+        Assert.AreEqual(RosterRules.TeamHome, TeamOf(MovieHomeRun, false));
+        _state[MatchRules.Result] = MatchRules.ResultAwayWin;
+        Assert.AreEqual(RosterRules.TeamAway, TeamOf(MovieFinal, false), "the winner");
+        _state[MatchRules.Result] = MatchRules.ResultHomeWin;
+        Assert.AreEqual(RosterRules.TeamHome, TeamOf(MovieFinal, false));
+        _state[MatchRules.Result] = MatchRules.ResultTie;
+        Assert.AreEqual(RosterRules.TeamHome, TeamOf(MovieDraw, false), "nobody won");
+    }
 }

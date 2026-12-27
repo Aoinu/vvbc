@@ -63,6 +63,12 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 表示されること（裏通路、壁の TP、配信室の出入りを含む）、壁とメニューの登録がどちらの表示にも出ること、審判だけが
 他人のボタンを押せることを確認する。
 
+#### チームの色（TeamColors）
+
+`F9_S1/S2_TeamColors_SameOnEveryScreen`（カテゴリ `TeamColors`）：審判が選んだ [2 チームの色](team-colors.md)と入れ替えが、
+全クライアントの得点板とスタジアム名の色に出ること、選べない組み合わせと審判以外の要求では何も変わらないこと、
+途中参加の人にも同じ色が見えることを確認する。
+
 #### 球場の描画設定（Stadium）
 
 `F6_S1_Stadium_EachPlayerChoosesTheirOwnView`（カテゴリ `Stadium`）：リモートとマスターが順にメニューの Config / Stadium を
