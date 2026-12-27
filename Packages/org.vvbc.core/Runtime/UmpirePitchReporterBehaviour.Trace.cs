@@ -62,7 +62,13 @@ public partial class UmpirePitchReporterBehaviour
         _zoneSize = new Vector3(strikeZone.snapshotWidth, strikeZone.snapshotBottom, strikeZone.snapshotTop);
     }
 
-    private int Offset(double time) { return time < 0 ? -1 : (int)((time - _release) * 1000000.0 + 0.5); }
+    // Microseconds since the release, -1 for a time not observed. A cast past the int range (35 minutes)
+    // stops the Behaviour, so a time that cannot belong to this pitch is not observed either.
+    private int Offset(double time)
+    {
+        double offset = (time - _release) * 1000000.0 + 0.5;
+        return time < 0 || offset <= int.MinValue || offset >= int.MaxValue ? -1 : (int)offset;
+    }
 
     // Called from Update (or the release event), filled in PostLateUpdate. A
     // failed solve, an idle Bat or a missing hand still has a row, never a fake pose.

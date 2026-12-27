@@ -279,4 +279,64 @@ public partial class UmpirePitchReporterBehaviour
         Assert.IsFalse(SampleSwing(2.2, 115f, -0.54f));
         Assert.AreEqual(1, _stroke.serial);
     }
+
+    // One pose of a bat whose root is x to the right of the plate's centre, on a plate at the origin.
+    private void PoseAt(double time, float yaw, float x)
+    {
+        float radians = yaw * Mathf.Deg2Rad;
+        Vector3 axis = new Vector3(Mathf.Cos(radians), 0f, Mathf.Sin(radians));
+        Vector3 root = new Vector3(x, 1f, 0.2159f);
+        ObservePose(time, root, root + axis * 0.68f, axis);
+    }
+
+    // Issue #98: more than 2147 s into the session, a stroke that is deep before it has passed the plate.
+    [TsukimiTest]
+    public void ADeepStrokeThatNeverPassedHasNoPassTime()
+    {
+        _origin = Vector3.zero;
+        _right = Vector3.right;
+        _forward = Vector3.forward;
+        _depth = 0.4318f;
+        _length = 0.855f;
+        _barrel = new Vector2(0.4275f, 0.855f);
+        _side = 1;
+        _waiting = true;
+        _plate = _ground = _caught = _passAt = -1;
+        _release = 5410.9;
+        PoseAt(5411.0, -60f, -3f);
+        PoseAt(5411.05, 0f, -3f);
+        PoseAt(5411.1, 50f, -3f);
+        Assert.IsTrue(_deepAt == 5411.1, "the deep pose is recorded");
+        Assert.AreEqual(0, _proof);
+        Assert.IsTrue(_passAt == -1, "no pass");
+        int missed = Offset(_passAt);
+        Assert.AreEqual(-1, missed);
+
+        // The next stroke passes the plate, and a later one that does not is not given its time.
+        PoseAt(5411.4, -60f, -0.54f);
+        PoseAt(5411.45, 0f, -0.54f);
+        PoseAt(5411.5, 50f, -0.54f);
+        Assert.IsTrue(_passAt == 5411.45);
+        int passed = Offset(_passAt);
+        Assert.IsTrue(passed > 549990 && passed < 550010);
+        PoseAt(5411.8, -60f, -3f);
+        PoseAt(5411.85, 0f, -3f);
+        PoseAt(5411.9, 50f, -3f);
+        Assert.IsTrue(_deepAt == 5411.9);
+        Assert.IsTrue(_passAt == -1, "the pass of the stroke before");
+    }
+
+    [TsukimiTest]
+    public void ATimeOutsideTheIntRangeIsNotObserved()
+    {
+        _release = 5410.6;
+        int before = Offset(0.0);
+        Assert.AreEqual(-1, before);
+        int after = Offset(5410.6 + 2148.0);
+        Assert.AreEqual(-1, after);
+        int unset = Offset(-1);
+        Assert.AreEqual(-1, unset);
+        int near = Offset(5411.6);
+        Assert.IsTrue(near > 999990 && near < 1000010);
+    }
 }

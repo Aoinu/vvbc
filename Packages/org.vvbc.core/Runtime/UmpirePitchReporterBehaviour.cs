@@ -306,7 +306,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
                 ((_plate < 0 && _ground < 0 && _caught < 0) || !IsSwing()))
             {
                 _ready = _stroke.readyAt;
-                _passAt = _stroke.passAt;
+                // passAt belongs to an earlier stroke, or was never set, while this one has not passed.
+                _passAt = _stroke.pass != 0 ? _stroke.passAt : -1;
                 _deepAt = time;
                 _finish = time;
                 _onset = _stroke.motionAt;
