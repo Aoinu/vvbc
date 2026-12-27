@@ -63,6 +63,60 @@ public partial class RosterPanelBehaviour
     }
 
     [TsukimiTest]
+    public void AWallPanelsButtonsAreItsTeamsAlone()
+    {
+        Assert.AreEqual(RosterRules.TeamAway, TeamOfSlot(-1, 9, RosterRules.RoleCount));
+        Assert.AreEqual(RosterRules.TeamHome, TeamOfSlot(-1, 10, RosterRules.RoleCount), "the menu page holds both teams");
+        Assert.AreEqual(RosterRules.TeamHome, TeamOfSlot(RosterRules.TeamHome, 0, RosterRules.RoleCount));
+        Assert.AreEqual(RosterRules.TeamAway, TeamOfSlot(RosterRules.TeamAway, 9, RosterRules.RoleCount));
+        Assert.AreEqual(RosterRules.RoleSlot(RosterRules.TeamHome, 3), SlotOf(-1, RosterRules.TeamHome, 3, RosterRules.RoleCount));
+        Assert.AreEqual(RosterRules.OrderSlot(RosterRules.TeamHome, 3), SlotOf(-1, RosterRules.TeamHome, 3, RosterRules.OrderCount));
+        Assert.AreEqual(3, SlotOf(RosterRules.TeamHome, RosterRules.TeamHome, 3, RosterRules.OrderCount));
+    }
+
+    [TsukimiTest]
+    public void AWallPanelStartsHiddenUnlessItWasShownBefore()
+    {
+        manager = null;
+        fixedTeam = RosterRules.TeamHome;
+        Start();
+        Assert.IsFalse(IsVisible(), "nobody is in the dugout yet");
+        _OnPageShown();
+        Assert.IsTrue(IsVisible());
+        _OnPageHidden();
+        Assert.IsFalse(IsVisible());
+        _OnPageShown();
+        Start();
+        Assert.IsTrue(IsVisible(), "shown before Start");
+    }
+
+    [TsukimiTest]
+    public void TheMenuPageIsVisibleFromTheStart()
+    {
+        manager = null;
+        Start();
+        Assert.IsTrue(IsVisible());
+    }
+
+    [TsukimiTest]
+    public void AWallPanelDrawsManyChangesOnce()
+    {
+        manager = null;
+        fixedTeam = RosterRules.TeamAway;
+        _OnPageHidden();
+        _OnRosterChanged();
+        Assert.IsFalse(_drawDue, "nothing is drawn while hidden");
+        _OnPageShown();
+        _OnRosterChanged();
+        Assert.IsTrue(_drawDue);
+        _OnAuthorityChanged();
+        _OnRosterChanged();
+        Assert.IsTrue(_drawDue, "the same drawing");
+        _DrawChanges();
+        Assert.IsFalse(_drawDue, "the next change is drawn again");
+    }
+
+    [TsukimiTest]
     public void MoveButtonRules()
     {
         Assert.IsFalse(MoveAllowed(0, -1, 5, 0, 5, true, true), "1st up");

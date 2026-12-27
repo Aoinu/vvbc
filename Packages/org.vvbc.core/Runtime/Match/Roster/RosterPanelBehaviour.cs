@@ -24,6 +24,11 @@ using VRC.Udon;
 // (RosterRules.OrderSlot). The menu tells the panel when the page is hidden (no drawing) or shown
 // (POSITIONS, drawn once); the tab shown is local. The respawn does not depend on that, and the
 // panel's object stays active.
+//
+// With `fixedTeam` set it is a dugout's wall panel (docs/development/dugout-roster-panel.md): that
+// team's positions and order together, without tabs, its buttons indexed by role or row alone. The
+// Dugout Voice shows it while the local player is in that dugout. It stays shown for long, so it
+// also follows the umpire, and draws once in the frame after any number of changes.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class RosterPanelBehaviour : TsukimiBehaviour
 {
@@ -120,6 +125,16 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     public RosterManagerBehaviour manager;
 
+    [Header("Wall panel")]
+    [Tooltip("The only team this panel shows (0 Away, 1 Home), positions and order together: a dugout's wall panel. -1: both teams under tabs (the menu page).")]
+    public int fixedTeam = -1;
+    [Tooltip("Wall panel: its canvas, drawn only while the panel is shown.")]
+    public Canvas panelCanvas;
+    [Tooltip("Wall panel: the canvas's UI collider, enabled only while the panel is shown.")]
+    public Collider panelCollider;
+    [Tooltip("Wall panel: the match operator authority, whose changes redraw it. The menu page draws again each time it is shown, so it leaves this empty.")]
+    public ProductionMatchOperatorAuthorityBehaviour authority;
+
     [Header("Teleport")]
     [Tooltip("Both teams' position points (team * 10 + role; P, C, 1B, 2B, 3B, SS, LF, CF, RF, DH): where a TP button sends the local player.")]
     public Transform[] teamTeleportPoints = new Transform[0];
@@ -136,7 +151,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     [Tooltip("Each tab's content (by tab): only the tab shown is active.")]
     public GameObject[] tabRoots = new GameObject[0];
 
-    [Header("Team headings (by team)")]
+    [Header("Team headings (by team; a wall panel has one)")]
     public TextMeshProUGUI[] teamHeaderTexts = new TextMeshProUGUI[0];
     public Image[] teamHeaderImages = new Image[0];
     public string awayName = "AWAY";
@@ -146,12 +161,12 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public Color awayColor = new Color(0.86f, 0.33f, 0.27f, 1f);
     public Color homeColor = new Color(0.2f, 0.45f, 0.85f, 1f);
 
-    [Header("Positions (team * 10 + role)")]
+    [Header("Positions (team * 10 + role; a wall panel: role)")]
     public Button[] roleButtons = new Button[0];
     public Image[] roleButtonImages = new Image[0];
     public TextMeshProUGUI[] roleNameTexts = new TextMeshProUGUI[0];
 
-    [Header("Batting order (team * 9 + row)")]
+    [Header("Batting order (team * 9 + row; a wall panel: row)")]
     public Button[] orderButtons = new Button[0];
     public Image[] orderButtonImages = new Image[0];
     public TextMeshProUGUI[] orderNameTexts = new TextMeshProUGUI[0];
@@ -181,6 +196,9 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     private bool _visible = true;
     private int _tab = TabPositions;
     private bool _applyingTab;
+    // Wall panel: shown before Start ran, and a drawing already due in the next frame.
+    private bool _shownEarly;
+    private bool _drawDue;
 
     public bool IsVisible() { return _visible; }
     public int GetTab() { return _tab; }
@@ -198,6 +216,12 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 #endif
     {
         RegisterWithManager();
+        if (fixedTeam >= 0)
+        {
+            if (authority != null) authority.AddChangeListener((UdonBehaviour)(Component)this);
+            _visible = _shownEarly;
+            ApplyPanel();
+        }
         ApplyHeaders();
         ApplyTab();
         Refresh();
@@ -225,18 +249,33 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         manager.AddChangeListener((UdonBehaviour)(Component)this);
     }
 
-    // ---- Menu page ----
+    // ---- Menu page (UnifiedMenuNavigationBehaviour), or wall panel (DugoutVoiceBehaviour) ----
 
     // Every time the page is shown (the menu opened or summoned on it) it starts on POSITIONS.
     public void _OnPageShown()
     {
         _visible = true;
-        ShowTab(TabPositions);
+        _shownEarly = true;
+        if (fixedTeam >= 0)
+        {
+            Refresh();
+            ApplyPanel();
+        }
+        else ShowTab(TabPositions);
     }
 
     public void _OnPageHidden()
     {
         _visible = false;
+        _shownEarly = false;
+        if (fixedTeam >= 0) ApplyPanel();
+    }
+
+    // The wall panel's canvas and UI collider. Public so that it stays a small method of its own.
+    public void ApplyPanel()
+    {
+        if (panelCanvas != null) panelCanvas.enabled = _visible;
+        if (panelCollider != null) panelCollider.enabled = _visible;
     }
 
     // The tab shown (POSITIONS / BATTING ORDER). Local display only.
@@ -292,10 +331,51 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public void _OnRosterChanged()
 #endif
     {
+        if (fixedTeam >= 0) ScheduleDraw();
+        else Refresh();
+    }
+
+    // Wall panel only: the umpire changed, and with them who may press other players' buttons.
+#if VVBC_PROFILING
+    public void _OnAuthorityChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnAuthorityChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnAuthorityChanged()
+#else
+    public void _OnAuthorityChanged()
+#endif
+    {
+        ScheduleDraw();
+    }
+
+    // Any number of changes in a frame are one drawing in the next one.
+    private void ScheduleDraw()
+    {
+        if (!_visible || _drawDue) return;
+        _drawDue = true;
+        SendCustomEventDelayedFrames(nameof(_DrawChanges), 1);
+    }
+
+#if VVBC_PROFILING
+    public void _DrawChanges()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_DrawChanges();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_DrawChanges()
+#else
+    public void _DrawChanges()
+#endif
+    {
+        _drawDue = false;
         Refresh();
     }
 
-    // ---- Buttons (slot = team * 10 + role, or team * 9 + row) ----
+    // ---- Buttons (slot = team * 10 + role, or team * 9 + row; a wall panel's: role or row) ----
 
 #if VVBC_PROFILING
     public void _Role0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role0() { PressRole(0); } public void _Role1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role1() { PressRole(1); } public void _Role2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Role2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Role2() { PressRole(2); }
@@ -467,8 +547,8 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     private void PressRole(int slot)
     {
         if (manager == null || manager.HasPendingRequest() || manager.IsLiveLocked()) return;
-        int team = slot / RosterRules.RoleCount;
-        int role = slot - team * RosterRules.RoleCount;
+        int team = TeamOfSlot(fixedTeam, slot, RosterRules.RoleCount);
+        int role = slot % RosterRules.RoleCount;
         int state = RoleState(manager.GetPlayerAtRole(team, role), LocalId(), manager.IsLocalOperator(), manager.IsRosterReady(), false);
         if (state != StateEmpty && state != StateMine && state != StateOtherOperable) return;
         manager.SubmitRole(team, role);
@@ -477,8 +557,8 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     private void PressOrder(int slot)
     {
         if (manager == null || manager.HasPendingRequest()) return;
-        int team = slot / RosterRules.OrderCount;
-        int row = slot - team * RosterRules.OrderCount;
+        int team = TeamOfSlot(fixedTeam, slot, RosterRules.OrderCount);
+        int row = slot % RosterRules.OrderCount;
         int localKey = manager.GetBattingKeyOf(team, LocalId());
         if (!OrderPressAllowed(manager.GetBattingKeyAtOrder(team, row + RosterRules.FirstOrder), localKey, FindRow(team, localKey), manager.IsRosterReady())) return;
         manager.SubmitOrder(team, row + RosterRules.FirstOrder);
@@ -487,8 +567,8 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     private void PressMove(int slot, int direction)
     {
         if (manager == null || manager.HasPendingRequest()) return;
-        int team = slot / RosterRules.OrderCount;
-        int row = slot - team * RosterRules.OrderCount;
+        int team = TeamOfSlot(fixedTeam, slot, RosterRules.OrderCount);
+        int row = slot % RosterRules.OrderCount;
         if (!RosterRules.ValidRow(row + direction)) return;
         int order = row + RosterRules.FirstOrder;
         int rowKey = manager.GetBattingKeyAtOrder(team, order);
@@ -508,8 +588,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     // Moves the local player to the position's point. Registration and team are unchanged.
     private void Teleport(int slot)
     {
-        int team = slot / RosterRules.RoleCount;
-        Transform point = TeleportPoint(team, slot - team * RosterRules.RoleCount);
+        Transform point = TeleportPoint(TeamOfSlot(fixedTeam, slot, RosterRules.RoleCount), slot % RosterRules.RoleCount);
         VRCPlayerApi local = Networking.LocalPlayer;
         if (point == null || !Utilities.IsValid(local)) return;
         local.TeleportTo(point.position, point.rotation);
@@ -581,6 +660,18 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     // ---- Pure display rules (tested) ----
 
+    // The team of a button: the wall panel's own (`only`), else the slot's half of the arrays.
+    public static int TeamOfSlot(int only, int slot, int perTeam)
+    {
+        return only >= 0 ? only : slot / perTeam;
+    }
+
+    // The button of a team's role or row: a wall panel holds one team's only.
+    public static int SlotOf(int only, int team, int index, int perTeam)
+    {
+        return only >= 0 ? index : team * perTeam + index;
+    }
+
     public static int RoleState(int occupant, int localId, bool isOperator, bool ready, bool pending)
     {
         if (!ready) return StateSyncing;
@@ -619,14 +710,15 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     {
         for (int t = 0; t < RosterRules.TeamCount; t++)
         {
-            bool away = t == RosterRules.TeamAway;
+            if (fixedTeam >= 0 && t > 0) return;
+            bool away = (fixedTeam >= 0 ? fixedTeam : t) == RosterRules.TeamAway;
             if (t < teamHeaderTexts.Length && teamHeaderTexts[t] != null)
                 teamHeaderTexts[t].text = TeamHeading(away ? awayName : homeName, away ? awayIndicator : homeIndicator);
             if (t < teamHeaderImages.Length && teamHeaderImages[t] != null) teamHeaderImages[t].color = away ? awayColor : homeColor;
         }
     }
 
-    // Draws the tab shown for both teams, and the footer.
+    // Draws the tab shown for both teams (a wall panel: everything of its team), and the footer.
     private void Refresh()
     {
         if (manager == null || !_visible) return;
@@ -638,16 +730,19 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         int pendingTeam = busy ? manager.GetPendingRequestTeam() : -1;
         int pendingKind = busy ? manager.GetPendingRequestKind() : RosterRules.RequestNone;
         int pendingIndex = manager.GetPendingRequestIndex();
-        bool positions = _tab == TabPositions;
+        bool wall = fixedTeam >= 0;
+        bool positions = wall || _tab == TabPositions;
+        bool orders = wall || _tab == TabOrder;
         for (int team = 0; team < RosterRules.TeamCount; team++)
         {
+            if (wall && team != fixedTeam) continue;
             int teamKind = pendingTeam == team ? pendingKind : RosterRules.RequestNone;
             if (positions)
             {
                 for (int role = 0; role < RosterRules.RoleCount; role++)
                     ShowRole(team, role, ready, local, isOperator, busy, teamKind == RosterRules.RequestRoleKind && pendingIndex == role);
-                continue;
             }
+            if (!orders) continue;
             int localKey = manager.GetBattingKeyOf(team, local);
             int localRow = FindRow(team, localKey);
             bool orderPending = teamKind == RosterRules.RequestRowKind || teamKind == RosterRules.RequestMoveKind;
@@ -671,7 +766,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             text = RosterRules.ShortName(PlayerName(occupant), nameLimit);
             color = state == StateMine ? mineColor : state == StateOtherOperable ? operableColor : otherColor;
         }
-        int slot = RosterRules.RoleSlot(team, role);
+        int slot = SlotOf(fixedTeam, team, role, RosterRules.RoleCount);
         if (slot < roleNameTexts.Length && roleNameTexts[slot] != null) roleNameTexts[slot].text = text;
         if (slot < roleButtonImages.Length && roleButtonImages[slot] != null) roleButtonImages[slot].color = color;
         if (slot < roleButtons.Length && roleButtons[slot] != null)
@@ -696,7 +791,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             if (key == RosterRules.SharedPdhKey) roleText = role == RosterRules.RoleDH ? "DH" : "P";
             if (key == localKey) color = mineColor;
         }
-        int slot = RosterRules.OrderSlot(team, row);
+        int slot = SlotOf(fixedTeam, team, row, RosterRules.OrderCount);
         if (slot < orderNameTexts.Length && orderNameTexts[slot] != null) orderNameTexts[slot].text = name;
         if (slot < orderRoleTexts.Length && orderRoleTexts[slot] != null) orderRoleTexts[slot].text = roleText;
         if (slot < orderButtonImages.Length && orderButtonImages[slot] != null) orderButtonImages[slot].color = color;

@@ -2,6 +2,7 @@ using Tsukimi;
 using UnityEngine;
 using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
+using VRC.Udon;
 using VRC.Udon.Common.Interfaces;
 
 namespace VVBC.World
@@ -110,6 +111,8 @@ namespace VVBC.World
         public float joinCheckSeconds = 3f;
         [Tooltip("A player already in a zone stays in it up to this far outside the box when their position is looked up, in metres (a trigger touches the capsule, the position is its centre).")]
         public float exitMargin = 0.5f;
+        [Tooltip("Each zone's wall panel (same order as Zones): sent _OnPageShown when the local player comes into the zone and _OnPageHidden when they leave it (docs/development/dugout-roster-panel.md). Empty entries are allowed.")]
+        public UdonBehaviour[] zonePanels = new UdonBehaviour[0];
         // [VVBC-EVT] lines (always on in the world; tests switch them off).
         [HideInInspector] public bool eventLogging = true;
         // Tests switch the SDK voice calls off too: the test runner does not model them.
@@ -336,6 +339,7 @@ namespace VVBC.World
         private bool SetZoneOf(VRCPlayerApi player, int id, bool local, int zone, string source)
         {
             if (!Record(player, id, zone)) return false;
+            int left = _localZone;
             if (local)
             {
                 _localZone = zone;
@@ -344,7 +348,24 @@ namespace VVBC.World
             }
             else ApplyVoice(player, zone);
             if (eventLogging) LogZone(id, zone, source);
+            if (local) SwitchPanels(left, zone);
             return true;
+        }
+
+        // The local player went from one zone to another (NoZone: outside). Public so that it stays a
+        // small method of its own: the panels run on the spot.
+        public void SwitchPanels(int from, int to)
+        {
+            int left = PanelIndex(from, zonePanels.Length);
+            int entered = PanelIndex(to, zonePanels.Length);
+            if (left >= 0 && zonePanels[left] != null) zonePanels[left].SendCustomEvent("_OnPageHidden");
+            if (entered >= 0 && zonePanels[entered] != null) zonePanels[entered].SendCustomEvent("_OnPageShown");
+        }
+
+        // A zone's element of the panels, or -1 (outside, or no panel for it).
+        private static int PanelIndex(int zone, int count)
+        {
+            return zone > NoZone && zone <= count ? zone - 1 : -1;
         }
 
         private bool Record(VRCPlayerApi player, int id, int zone)

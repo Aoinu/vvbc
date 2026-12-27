@@ -35,6 +35,10 @@ changes on these events only:
 | A player joined (for a late joiner: every player already here) | position looked up once, `joinCheckSeconds` (3 s) later |
 | A player left | forgotten |
 
+When the local player's own zone changes, and once the voices are set, the behaviour also tells that
+zone's wall panel (`zonePanels`, in the zones' order): `_OnPageHidden` to the one left and
+`_OnPageShown` to the one entered ([dugout roster panel](dugout-roster-panel.md)).
+
 `DugoutVoiceZoneBehaviour` sits on each trigger box and passes its player triggers on; Udon delivers
 them only to the collider's own GameObject.
 
@@ -49,7 +53,7 @@ move to the team's dugout) only the last one is looked up.
 **Every teleport that can start or end in a dugout must tell it.** Whatever calls `TeleportTo` sends
 `_LocalTeleported` to the behaviour right after: today `TeleportGateBehaviour.teleportListener` and
 `RosterPanelBehaviour.teleportListener` (TP and team respawn; **VVBC > Menu** Connect wires it when
-the scene has the behaviour). Wire the field on a new gate, and send the event from any new code that
+the scene has the behaviour, and **Place Dugout Roster Panels In Open Scene** the wall panels'). Wire the field on a new gate, and send the event from any new code that
 teleports. Respawns are caught by `OnPlayerRespawn`.
 
 **Looking a position up** compares the player's position with the box. A player already recorded in
@@ -60,11 +64,13 @@ the position is its centre. Keep the zones' scale at 1 and the boxes apart from 
 
 `DugoutVoice` (the behaviour) has the children `FirstBase` (zone 1) and `ThirdBase` (zone 2): trigger
 boxes on `Ignore Raycast` (it collides with players and does not block interaction rays), turned with
-the dugout, 3.35 × 2.8 × 17.6 m: from the inside of the padded rail to the rear wall, from 0.25 m
-below the floor to the ceiling, and between the end walls. The corridor behind the rear wall, the
-bullpen and the field side of the rail are outside. The four gates of `DugoutBullpenAccess` and the menu's
-roster panel have the behaviour as `teleportListener`; the broadcast room's gates do not need it (the
-passage they use is outside the zones).
+the dugout, 5.55 × 2.8 × 17.6 m (planned; the scene still has 3.35 × 2.8 × 17.6 m, without the corridor): from the inside of the padded rail to the far wall of the
+corridor behind the dugout, from 0.25 m below the floor to the ceiling, and between the end walls. The
+corridor belongs to its dugout since 2026-12-27: whoever stands there talks with the dugout and is no
+longer heard on the field. The bullpen and the field side of the rail are outside. The four gates of
+`DugoutBullpenAccess`, the menu's roster panel, the two wall panels and the broadcast room's two gates
+(they start or end in the first-base corridor; `BroadcastBuilder` wires them) have the behaviour as
+`teleportListener`.
 
 ## Known limits
 
@@ -88,8 +94,10 @@ One line per change of the record; `source` is `enter`, `exit`, `teleport`, `rem
 
 - T# tests (`DugoutVoiceBehaviour.Tests.cs`): the rule, the box, the record, late exits, which
   teleports are sent. The runner does not model the voice calls, positions or network events.
+- ClientSim (`F6_S3` / `F6_S4_DugoutPanel_*`): the corridor and the broadcast room's gates, with the
+  wall panels ([dugout roster panel](dugout-roster-panel.md#7-検証)).
 - ClientSim (`F6_S1` / `F6_S2_DugoutVoice_*`): the same record on every client after the bullpen door,
   teleports, walking in and out and a late join, with and without latency; the voice distances set.
 - Real clients, three accounts (same dugout, other dugout, field): silence and recovery when walking
-  in and out, TP into and out of the dugout, team respawn, both bullpen gates, climbing the rail, a late joiner with
+  in and out, the corridor, the broadcast room, TP into and out of the dugout, team respawn, both bullpen gates, climbing the rail, a late joiner with
   players already inside, and how long the voice leaks after a teleport.

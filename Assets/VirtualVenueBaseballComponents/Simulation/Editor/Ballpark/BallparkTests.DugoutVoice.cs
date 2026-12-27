@@ -137,5 +137,88 @@ namespace VVBC.Simulation
             yield return ExpectVoiceZones("everyone out again", net, new Dictionary<int, int>());
             Pass();
         }
+
+        // The dugouts' wall panels (dugout-roster-panel.md): each client sees the one of the dugout the
+        // player is in, the passage behind it included, and it works as the menu page does.
+        const string WallPanels = "DugoutRosterPanels";
+
+        [Category("DugoutVoice")] public IEnumerator F6_S3_DugoutPanel_FollowsItsPlayer() => DugoutPanel(Net.Agreement);
+        [Category("DugoutVoice")] public IEnumerator F6_S4_DugoutPanel_FollowsItsPlayer() => DugoutPanel(Net.Latency);
+
+        UdonBehaviour WallPanel(string team, int id) => At(WallPanels + "/" + team, "RosterPanelBehaviour", id);
+
+        bool WallShown(string team, int id)
+        {
+            var panel = WallPanel(team, id);
+            bool canvas = panel.GetComponentInChildren<Canvas>(true).enabled;
+            Assert.AreEqual(canvas, ((Collider)panel.GetProgramVariable("panelCollider")).enabled, $"P{id}'s {team} panel: drawn and pressed together");
+            return canvas;
+        }
+
+        string WallLines() => string.Join(" | ", PlayerIds.Select(c => $"P{c}: Away={WallShown("Away", c)} Home={WallShown("Home", c)}"));
+
+        // Which panel each player sees (null: none).
+        IEnumerator ExpectWalls(string label, Net net, Dictionary<int, string> expected) => Await(label + ": the wall panels",
+            () => PlayerIds.All(c => new[] { "Away", "Home" }.All(team =>
+                WallShown(team, c) == (expected.TryGetValue(c, out string shown) && shown == team))), WallLines, Settle(net));
+
+        string WallName(string team, int id, int role) =>
+            ((TMPro.TextMeshProUGUI[])WallPanel(team, id).GetProgramVariable("roleNameTexts"))[role].text;
+
+        IEnumerator DugoutPanel(Net net)
+        {
+            const int home = 1, pitcher = 0, catcher = 1;
+            yield return Connect(net);
+            var outside = new Vector3(3f, 0f, -20f);
+            var homeDugout = Object("Roster/HomeRoster/HomePoints/HomeDugoutSpawn").transform.position;
+            var awayDugout = Object("Roster/AwayRoster/AwayPoints/AwayDugoutSpawn").transform.position;
+            PuppetsKnowTheirOwnPosition();
+            yield return JoinLooksDone("start");
+            yield return Await("rosters ready", () => PlayerIds.All(c => Equals(Call(Roster(c), "IsRosterReady"), true)), null, Settle(net));
+            VoiceTeleport(LocalId, outside);
+            VoiceTeleport(RemoteId, outside + Vector3.right);
+            yield return ExpectWalls("everyone outside", net, new Dictionary<int, string>());
+
+            VoiceTeleport(LocalId, homeDugout);
+            VoiceTeleport(RemoteId, awayDugout);
+            yield return ExpectWalls("one player in each dugout", net, new Dictionary<int, string> { { LocalId, "Home" }, { RemoteId, "Away" } });
+
+            // The passage behind the rear wall: through the streaming room's exit, by its own interaction.
+            var exit = At("VVBCBroadcast/Room/Exit", "TeleportGateBehaviour", RemoteId);
+            RunAs(RemoteId, exit, () => exit.RunEvent("_interact"));
+            yield return ExpectVoiceZones("the remote player in the 1B passage", net, new Dictionary<int, int> { { LocalId, 1 }, { RemoteId, 1 } });
+            yield return ExpectWalls("the 1B passage is in its dugout", net, new Dictionary<int, string> { { LocalId, "Home" }, { RemoteId, "Home" } });
+
+            // A press on the wall is the menu page's request, of the panel's own team.
+            var wall = WallPanel("Home", RemoteId);
+            RunAs(RemoteId, wall, () => wall.SendCustomEvent("_Role" + pitcher));
+            yield return Await("the remote player registered on the wall", () => PlayerIds.All(c => Equals(Call(Roster(c), "GetPlayerAtRole", home, pitcher), RemoteId)),
+                () => string.Join(" | ", PlayerIds.Select(c => $"P{c}: {Call(Roster(c), "GetPlayerAtRole", home, pitcher)}")), Settle(net));
+            string name = VRCPlayerApi.GetPlayerById(RemoteId).displayName;
+            yield return Await("both players' walls show them", () => PlayerIds.All(c => WallName("Home", c, pitcher) != "Entry"),
+                () => string.Join(" | ", PlayerIds.Select(c => $"P{c}: {WallName("Home", c, pitcher)} ({name})")), Settle(net));
+
+            // The menu page's request shows on the wall of the same client.
+            yield return Register(LocalId, home, catcher);
+            yield return Await("the walls show the menu's request", () => PlayerIds.All(c => WallName("Home", c, catcher) != "Entry"),
+                () => string.Join(" | ", PlayerIds.Select(c => $"P{c}: {WallName("Home", c, catcher)}")), Settle(net));
+
+            // The umpire's panel can press another player's button; nobody else's can.
+            yield return Await("the master is the umpire", () => (bool)Call(Match(LocalId), "IsLocalUmpire"), null, Settle(net));
+            bool Pressable(int id, int role) => ((UnityEngine.UI.Button[])WallPanel("Home", id).GetProgramVariable("roleButtons"))[role].interactable;
+            yield return Await("who may press whose button", () => Pressable(LocalId, pitcher) && !Pressable(RemoteId, catcher),
+                () => $"umpire on the pitcher {Pressable(LocalId, pitcher)}, player on the catcher {Pressable(RemoteId, catcher)}", Settle(net));
+
+            // TP from the wall leaves the dugout and hides it; the way into the streaming room does too.
+            RunAs(RemoteId, wall, () => wall.SendCustomEvent("_Tp" + pitcher));
+            yield return ExpectWalls("TP to the mound", net, new Dictionary<int, string> { { LocalId, "Home" } });
+            VoiceTeleport(RemoteId, homeDugout);
+            yield return ExpectWalls("back in the dugout", net, new Dictionary<int, string> { { LocalId, "Home" }, { RemoteId, "Home" } });
+            var entry = At("VVBCBroadcast/Gates/Entry", "TeleportGateBehaviour", RemoteId);
+            RunAs(RemoteId, entry, () => entry.RunEvent("_interact"));
+            yield return ExpectVoiceZones("the remote player in the streaming room", net, new Dictionary<int, int> { { LocalId, 1 } });
+            yield return ExpectWalls("the streaming room is outside", net, new Dictionary<int, string> { { LocalId, "Home" } });
+            Pass();
+        }
     }
 }
