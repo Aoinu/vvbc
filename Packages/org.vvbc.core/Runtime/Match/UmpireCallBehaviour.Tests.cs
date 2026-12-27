@@ -34,6 +34,11 @@ public partial class UmpireCallBehaviour
 
     private void NewPlayForTest()
     {
+        NewPlayWithRunnerForTest(0);
+    }
+
+    private void NewPlayWithRunnerForTest(int runnerOnFirst)
+    {
         int[] roles = new int[RosterRules.RoleTableLength];
         int[] batters = new int[RosterRules.OrderTableLength];
         for (int r = 0; r < 9; r++)
@@ -45,6 +50,7 @@ public partial class UmpireCallBehaviour
         m[MatchRules.Revision] = 1;
         m[MatchRules.Phase] = MatchRules.PhaseInProgress;
         for (int i = 0; i < MatchRules.Length; i++) _tm[i] = m[i];
+        _tm[MatchRules.Runners] = runnerOnFirst;
         PlayRules.TakeRoster(_tp, roles, batters);
         PlayRules.Begin(_tp, _tt, _tm, 1, 100.0, 1, 1, 9);
         _tseq = 0;
@@ -108,6 +114,55 @@ public partial class UmpireCallBehaviour
         RuleForTest(PlayRules.JudgeFoul, 101.0);
         Assert.AreEqual(CallFoul, LogCallForTest(0));
         Assert.AreEqual(1, _tp[PlayRules.LogTotal], "the dead ball is a commit, not a logged ruling");
+    }
+
+    // The entries of the log from the given one on, oldest first, as FollowPlay takes them: the calls
+    // they make go to the queue, and how many were taken is returned.
+    private int TakeLogForTest(int fromTotal)
+    {
+        int taken = 0;
+        for (int n = fromTotal; n < _tp[PlayRules.LogTotal]; n++)
+        {
+            int b = PlayRules.Log + (n % PlayEvents.MaxLog) * PlayEvents.LogStride;
+            if (!TakeRuling(1, _tp[b + PlayEvents.LogSource], _tp[b + PlayEvents.LogSeq], _tp[b + PlayEvents.LogResult])) continue;
+            taken++;
+            Enqueue(CallFor(_tp[b + PlayEvents.LogCode], _tp[b + PlayEvents.LogResult], _tp[b + PlayEvents.LogOutcome]));
+        }
+        return taken;
+    }
+
+    private int RunnerForTest(int fromBase)
+    {
+        return _tp[RunnerRules.At(RunnerRules.FindActiveOnBase(_tp, fromBase), RunnerRules.Id)];
+    }
+
+    private int SafeForTest(int runnerId, int target, double time)
+    {
+        _tseq++;
+        return PlayRules.Apply(_tp, _tt, _tm, PlayRules.JudgeForceSafe, runnerId, target, PlayEvents.SourceEngineBase + 1, _tseq, time, false);
+    }
+
+    // #116: the batter reaches first before the runner ahead has left it.
+    [TsukimiTest]
+    public void ARulingThatWaitedIsCalledOnceWhenItIsApplied()
+    {
+        NewPlayWithRunnerForTest(15);
+        RuleForTest(PlayRules.JudgeFairBall, 101.0);
+        int batter = RunnerForTest(0);
+        int lead = RunnerForTest(1);
+        TakeLogForTest(0);
+        _queueCount = 0;
+        int total = _tp[PlayRules.LogTotal];
+        Assert.AreEqual(PlayRules.ResultStashed, SafeForTest(batter, 1, 102.0));
+        Assert.AreEqual(0, TakeLogForTest(total), "it waits: nothing is said");
+        Assert.AreEqual(0, GetQueuedCount());
+        total = _tp[PlayRules.LogTotal];
+        Assert.AreEqual(PlayRules.ResultApplied, SafeForTest(lead, 2, 102.0));
+        Assert.AreEqual(2, TakeLogForTest(total), "the runner ahead and the one that waited");
+        Assert.AreEqual(2, GetQueuedCount());
+        Assert.AreEqual(CallSafe, Dequeue());
+        Assert.AreEqual(CallSafe, Dequeue());
+        Assert.AreEqual(0, TakeLogForTest(0), "read again: each is known, the waiting entry still says nothing");
     }
 
     [TsukimiTest]

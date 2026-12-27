@@ -91,6 +91,7 @@ public partial class BallBehaviour
             int last = PossessionHistoryIndex(0) * PossessionHistoryStride;
             if (_possessionHistory[last + HistorySequence] == _acceptedSequence && _possessionHistory[last + HistoryPublisher] == _acceptedPublisherId) return;
         }
+        if (_acceptedKind == HitState && _acceptedLineage.IsPitch()) RecordReleaseOfHitPitch();
         bool possession = _acceptedKind == PossessionState;
         int at = _possessionHistoryNext * PossessionHistoryStride;
         _possessionHistory[at + HistorySequence] = _acceptedSequence;
@@ -116,6 +117,32 @@ public partial class BallBehaviour
             NoteHit(_acceptedLineage, _acceptedServerTime);
             WithdrawCatchesOfHitPitch();
         }
+    }
+
+    // A Hit accepted before the Pitch state of its pitch (#115): the batter struck a machine pitch
+    // shown from the schedule and owns the ball now, so the Pitch state on its way is dropped. The
+    // release this client launched from is recorded first; without it the practice umpire has no
+    // pitch to begin its play with. No state was accepted for it: its sequence and publisher are 0.
+    private void RecordReleaseOfHitPitch()
+    {
+        if (!_acceptedLineage.SamePitch(releasedPitchPitcher, releasedPitchNumber)) return;
+        for (int entry = 0; entry < _possessionHistoryCount; entry++)
+        {
+            int known = PossessionHistoryIndex(entry) * PossessionHistoryStride;
+            int kind = _possessionHistory[known + HistoryKind];
+            if ((kind == HistoryKindPitch || kind == HistoryKindHandPitch) &&
+                _acceptedLineage.SamePitch(_possessionHistory[known + HistoryPitcher], _possessionHistory[known + HistoryPitchNumber])) return;
+        }
+        int at = _possessionHistoryNext * PossessionHistoryStride;
+        System.Array.Clear(_possessionHistory, at, PossessionHistoryStride);
+        _possessionHistory[at + HistoryKind] = releasedPitchPitcher >= PitchLineage.MachineBase ? HistoryKindPitch : HistoryKindHandPitch;
+        _possessionHistory[at + HistoryPitcher] = releasedPitchPitcher;
+        _possessionHistory[at + HistoryPitchNumber] = releasedPitchNumber;
+        _possessionHistoryTimes[_possessionHistoryNext] = releasedPitchServerTime;
+        _possessionHistoryPositions[_possessionHistoryNext] = releasedPitchPosition;
+        _possessionHistoryFromPitch[_possessionHistoryNext] = false;
+        _possessionHistoryNext = (_possessionHistoryNext + 1) % PossessionHistoryCapacity;
+        if (_possessionHistoryCount < PossessionHistoryCapacity) _possessionHistoryCount++;
     }
 
     // A Hit of a pitch withdraws the catches of that pitch's flight (accepted here before the Hit
