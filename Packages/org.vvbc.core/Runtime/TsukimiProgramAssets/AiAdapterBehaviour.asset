@@ -481,18 +481,25 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_13: %SystemSingle,
     0\n    __X18zBallPathPrediction__m__Fill_p_14: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_15:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_16: %SystemBoolean,
-    null\n    __X18zBallPathPrediction__m__Fill_count: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_keep:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill___t0: %UnityEngineVector3Array,
-    null\n    __X18zBallPathPrediction__m__Fill___t1: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_v:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t2: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_p_17: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_count:
+    %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_flightStep: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_excess: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_perSecond:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_lastGain: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_hasLast: %SystemBoolean, null\n   
+    __X18zBallPathPrediction__m__Fill_keep: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill___t0:
+    %UnityEngineVector3Array, null\n    __X18zBallPathPrediction__m__Fill___t1: %SystemInt32,
+    0\n    __X18zBallPathPrediction__m__Fill_v: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t2:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_before: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__position: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__velocity: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__spin: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__time: %SystemSingle, 0\n   
-    __X18zBallPathPrediction__m__Fill___t4: %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill___t5__position:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__velocity:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__spin:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__time:
+    __X18zBallPathPrediction__m__Fill_gain: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t4:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill___t6: %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill___t7__position:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__velocity:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__spin:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__time:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_ret: %SystemInt32, 0\n   
     __X18zBallPathPrediction__m__Fill_retjump: %SystemUInt32, 0xFFFFFFFC\n    __X9zPlayRules__m__Outs_p_0:
     %SystemInt32Array, null\n    __X9zPlayRules__m__Outs_p_1: %SystemInt32Array,
@@ -1019,10 +1026,11 @@ MonoBehaviour:
     %SystemSingle, 0\n    __VvbcBody_PredictPath_intnl_42: %SystemSingle, 0\n   
     __VvbcBody_PredictPath_intnl_44: %SystemSingle, 0\n    __const_145: %SystemSingle,
     0.2\n    __VvbcBody_PredictPath_intnl_45: %SystemSingle, 0\n    __const_146:
-    %SystemSingle, 0.05\n    __retaddr_88: %SystemUInt32, 0x00094F0C\n    __VvbcBody_PredictPath_intnl_47:
-    %SystemInt32, 0\n    __retaddr_89: %SystemUInt32, 0x00094F58\n    __SolveThrow_intnl_0:
-    %SystemDouble, 0\n    __retaddr_90: %SystemUInt32, 0x00094F88\n    __retaddr_91:
-    %SystemUInt32, 0x00094FB8\n    __const_147: %SystemSingle, 0.0001\n    __VvbcBody_SolveThrow_intnl_3:
+    %SystemSingle, 0.05\n    __VvbcBody_PredictPath_intnl_47: %SystemSingle, 0\n   
+    __retaddr_88: %SystemUInt32, 0x00094F30\n    __VvbcBody_PredictPath_intnl_48:
+    %SystemInt32, 0\n    __retaddr_89: %SystemUInt32, 0x00094F7C\n    __SolveThrow_intnl_0:
+    %SystemDouble, 0\n    __retaddr_90: %SystemUInt32, 0x00094FAC\n    __retaddr_91:
+    %SystemUInt32, 0x00094FDC\n    __const_147: %SystemSingle, 0.0001\n    __VvbcBody_SolveThrow_intnl_3:
     %SystemBoolean, null\n    __VvbcBody_SolveThrow_intnl_6: %SystemBoolean, null\n   
     __VvbcBody_SolveThrow_intnl_7: %SystemObject, null\n    __VvbcBody_SolveThrow_intnl_8:
     %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_9: %SystemBoolean, null\n   
@@ -1030,10 +1038,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_12: %UnityEngineVector3, null\n   
     __VvbcBody_SolveThrow_intnl_13: %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_14:
     %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_15: %SystemSingle, 0\n    __const_148:
-    %SystemSingle, null\n    __retaddr_92: %SystemUInt32, 0x00095328\n    __VvbcBody_SolveThrow_intnl_16:
+    %SystemSingle, null\n    __retaddr_92: %SystemUInt32, 0x0009534C\n    __VvbcBody_SolveThrow_intnl_16:
     %UnityEngineVector4, null\n    __VvbcBody_SolveThrow_intnl_17: %SystemSingle,
-    0\n    __retaddr_93: %SystemUInt32, 0x000953AC\n    __VvbcBody_SolveThrow_intnl_18:
-    %UnityEngineVector3, null\n    __retaddr_94: %SystemUInt32, 0x00095410\n    __VvbcBody_SolveThrow_intnl_20:
+    0\n    __retaddr_93: %SystemUInt32, 0x000953D0\n    __VvbcBody_SolveThrow_intnl_18:
+    %UnityEngineVector3, null\n    __retaddr_94: %SystemUInt32, 0x00095434\n    __VvbcBody_SolveThrow_intnl_20:
     %UnityEngineVector3, null\n    __TagRunner_intnl_0: %SystemBoolean, null\n   
     __const_149: %SystemString, \"receiver\"\n    __TagRunner_intnl_1: %SystemObject,
     null\n    __TagRunner_intnl_2: %VRCUdonUdonBehaviour, null\n    __TagRunner_intnl_3:
@@ -1044,7 +1052,7 @@ MonoBehaviour:
     2\n    __TagRunner_intnl_10: %SystemBoolean, null\n    __const_151: %SystemSingle,
     1000\n    __TagRunner_intnl_11: %SystemSingle, 0\n    __TagRunner_intnl_12: %SystemInt32,
     0\n    __TagRunner_intnl_13: %SystemDouble, 0\n    __TagRunner_intnl_14: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_95: %SystemUInt32, 0x000957D4\n    __const_152: %SystemString,
+    null\n    __retaddr_95: %SystemUInt32, 0x000957F8\n    __const_152: %SystemString,
     \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_0\"\n   
     __const_153: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_1\"\n   
     __const_154: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_2\"\n   
@@ -1056,7 +1064,7 @@ MonoBehaviour:
     0\n    __const_159: %SystemInt32, -10\n    __const_160: %SystemInt32, -14\n   
     __ReleaseBall_intnl_0: %SystemBoolean, null\n    __ReleaseBall_intnl_1: %SystemDouble,
     0\n    __ReleaseBall_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_96:
-    %SystemUInt32, 0x00096A2C\n    __const_161: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_0\"\n   
+    %SystemUInt32, 0x00096A50\n    __const_161: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_0\"\n   
     __const_162: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_1\"\n   
     __const_163: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_2\"\n   
     __const_164: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_3\"\n   
@@ -1064,35 +1072,35 @@ MonoBehaviour:
     __const_166: %SystemString, \"AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble\"\n   
     __const_167: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_ret\"\n   
     __ReleaseBall_intnl_3: %SystemObject, null\n    __ReleaseBall_intnl_4: %SystemBoolean,
-    null\n    __retaddr_97: %SystemUInt32, 0x00097134\n    __ContactsChanged_intnl_0:
-    %SystemDouble, 0\n    __retaddr_98: %SystemUInt32, 0x000971C8\n    __retaddr_99:
-    %SystemUInt32, 0x00097264\n    __retaddr_100: %SystemUInt32, 0x00097334\n   
+    null\n    __retaddr_97: %SystemUInt32, 0x00097158\n    __ContactsChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_98: %SystemUInt32, 0x000971EC\n    __retaddr_99:
+    %SystemUInt32, 0x00097288\n    __retaddr_100: %SystemUInt32, 0x00097358\n   
     __VvbcBody_ContactsChanged_intnl_0: %SystemBoolean, null\n    __VvbcBody_ContactsChanged_intnl_1:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_101: %SystemUInt32, 0x00097400\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_101: %SystemUInt32, 0x00097424\n   
     __const_168: %SystemString, \"_OnContactsChanged\"\n    __X10zPerkLookup__m__ForPlayer_intnl_0:
     %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_2: %SystemBoolean,
     null\n    __X10zPerkLookup__m__ForPlayer_intnl_3: %SystemInt32, 0\n    __X10zPerkLookup__m__ForPlayer_intnl_4:
     %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_5: %UnityEngineGameObject,
     null\n    __X10zPerkLookup__m__ForPlayer_intnl_6: %SystemBoolean, null\n    __const_169:
-    %SystemInt64, null\n    __retaddr_102: %SystemUInt32, 0x00097870\n    __X10zPerkLookup__m__ForPlayer_intnl_10:
+    %SystemInt64, null\n    __retaddr_102: %SystemUInt32, 0x00097894\n    __X10zPerkLookup__m__ForPlayer_intnl_10:
     %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__ForPlayer_intnl_11: %SystemBoolean,
     null\n    __X11zRosterRules__m__RoleSlot_intnl_0: %SystemInt32, 0\n    __const_170:
     %SystemInt32, 78\n    __X11zRunnerRules__m__At_intnl_0: %SystemInt32, 0\n   
     __X11zRunnerRules__m__At_intnl_1: %SystemInt32, 0\n    __X11zRunnerRules__m__IsActive_intnl_2:
     %SystemInt32Array, null\n    __const_171: %SystemInt32, 7\n    __retaddr_103:
-    %SystemUInt32, 0x00097B98\n    __X11zRunnerRules__m__IsActive_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00097BBC\n    __X11zRunnerRules__m__IsActive_intnl_3: %SystemInt32,
     0\n    __X11zRunnerRules__m__IsActive_intnl_4: %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_0:
-    %SystemInt32, 0\n    __retaddr_104: %SystemUInt32, 0x00097C98\n    __X11zRunnerRules__m__IsForced_intnl_2:
+    %SystemInt32, 0\n    __retaddr_104: %SystemUInt32, 0x00097CBC\n    __X11zRunnerRules__m__IsForced_intnl_2:
     %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_4: %SystemInt32Array,
-    null\n    __retaddr_105: %SystemUInt32, 0x00097D34\n    __X11zRunnerRules__m__IsForced_intnl_5:
+    null\n    __retaddr_105: %SystemUInt32, 0x00097D58\n    __X11zRunnerRules__m__IsForced_intnl_5:
     %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_7: %SystemInt32Array,
-    null\n    __retaddr_106: %SystemUInt32, 0x00097DAC\n    __X11zRunnerRules__m__IsForced_intnl_8:
+    null\n    __retaddr_106: %SystemUInt32, 0x00097DD0\n    __X11zRunnerRules__m__IsForced_intnl_8:
     %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_9: %SystemInt32, 0\n   
     __X11zRunnerRules__m__IsForced_intnl_10: %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_11:
     %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_13: %SystemBoolean,
-    null\n    __retaddr_107: %SystemUInt32, 0x00097EF8\n    __X11zRunnerRules__m__IsForced_intnl_14:
-    %SystemBoolean, null\n    __retaddr_108: %SystemUInt32, 0x00097FA8\n    __X12zAiActorRules__m__FielderOf_intnl_0:
-    %SystemBoolean, null\n    __retaddr_109: %SystemUInt32, 0x000980CC\n    __X12zAiActorRules__m__FielderOf_intnl_4:
+    null\n    __retaddr_107: %SystemUInt32, 0x00097F1C\n    __X11zRunnerRules__m__IsForced_intnl_14:
+    %SystemBoolean, null\n    __retaddr_108: %SystemUInt32, 0x00097FCC\n    __X12zAiActorRules__m__FielderOf_intnl_0:
+    %SystemBoolean, null\n    __retaddr_109: %SystemUInt32, 0x000980F0\n    __X12zAiActorRules__m__FielderOf_intnl_4:
     %SystemInt32, 0\n    __X12zFieldingMath__m__Backspin_intnl_0: %UnityEngineVector3,
     null\n    __X12zFieldingMath__m__Backspin_intnl_2: %SystemSingle, 0\n    __const_172:
     %SystemSingle, 0.000001\n    __X12zFieldingMath__m__Backspin_intnl_3: %SystemBoolean,
@@ -1112,16 +1120,16 @@ MonoBehaviour:
     __X12zFieldingMath__m__LaunchDirection_intnl_21: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_22: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_23: %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_24:
-    %UnityEngineVector3, null\n    __retaddr_110: %SystemUInt32, 0x00098594\n   
+    %UnityEngineVector3, null\n    __retaddr_110: %SystemUInt32, 0x000985B8\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_0: %SystemBoolean, null\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_2: %SystemBoolean, null\n   
-    __retaddr_111: %SystemUInt32, 0x00098674\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_4:
+    __retaddr_111: %SystemUInt32, 0x00098698\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_4:
     %SystemBoolean, null\n    __const_176: %SystemSingle, 0.1\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_6:
-    %SystemBoolean, null\n    __retaddr_112: %SystemUInt32, 0x0009874C\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_8:
+    %SystemBoolean, null\n    __retaddr_112: %SystemUInt32, 0x00098770\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_8:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_10:
-    %SystemBoolean, null\n    __retaddr_113: %SystemUInt32, 0x00098824\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_12:
-    %SystemBoolean, null\n    __retaddr_114: %SystemUInt32, 0x0009887C\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_14:
-    %SystemBoolean, null\n    __retaddr_115: %SystemUInt32, 0x00098900\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_15:
+    %SystemBoolean, null\n    __retaddr_113: %SystemUInt32, 0x00098848\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_12:
+    %SystemBoolean, null\n    __retaddr_114: %SystemUInt32, 0x000988A0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_14:
+    %SystemBoolean, null\n    __retaddr_115: %SystemUInt32, 0x00098924\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_15:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_17:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_18: %SystemSingle,
     0\n    __const_177: %SystemSingle, 57.29578\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_20:
@@ -1136,11 +1144,11 @@ MonoBehaviour:
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_32: %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_33:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_35: %SystemBoolean,
     null\n    __const_178: %SystemSingle, 0.5\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_36:
-    %SystemSingle, 0\n    __retaddr_116: %SystemUInt32, 0x00098CF0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_38:
+    %SystemSingle, 0\n    __retaddr_116: %SystemUInt32, 0x00098D14\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_38:
     %SystemBoolean, null\n    __const_179: %SystemSingle, 20\n    __const_180: %SystemSingle,
-    null\n    __retaddr_117: %SystemUInt32, 0x00098E94\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_42:
+    null\n    __retaddr_117: %SystemUInt32, 0x00098EB8\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_42:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_43: %SystemSingle,
-    0\n    __const_181: %SystemInt32, 512\n    __retaddr_118: %SystemUInt32, 0x00098FDC\n   
+    0\n    __const_181: %SystemInt32, 512\n    __retaddr_118: %SystemUInt32, 0x00099000\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_45: %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_48:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_49: %SystemSingle,
     0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_50: %SystemBoolean,
@@ -1166,29 +1174,32 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_78: %SystemSingle,
     0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_80: %SystemSingle, 0\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_82: %SystemSingle, 0\n    __retaddr_119:
-    %SystemUInt32, 0x00099710\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_89:
+    %SystemUInt32, 0x00099734\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_89:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_91:
     %SystemSingle, 0\n    __const_185: %SystemSingle, 4\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_94:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_0: %SystemSingle,
-    0\n    __X18zBallPathPrediction__m__Fill_intnl_1: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_2:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_4: %SystemInt32,
-    0\n    __X18zBallPathPrediction__m__Fill_intnl_5: %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_7:
-    %SystemSingle, 0\n    __const_186: %SystemSingle, 0.04\n    __X18zBallPathPrediction__m__Fill_intnl_8:
-    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_9: %UnityEngineVector3,
-    null\n    __X18zBallPathPrediction__m__Fill_intnl_12: %SystemSingle, 0\n    __retaddr_120:
-    %SystemUInt32, 0x00099C00\n    __X18zBallPathPrediction__m__Fill_intnl_13: %SystemSingle,
-    0\n    __X18zBallPathPrediction__m__Fill_intnl_15: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_17:
-    %UnityEngineVector3, null\n    __retaddr_121: %SystemUInt32, 0x00099DD0\n   
-    __X18zBallPathPrediction__m__Fill_intnl_18: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_19:
-    %SystemBoolean, null\n    __X9zPlayRules__m__Outs_intnl_0: %SystemInt32, 0\n   
-    __X9zPlayRules__m__Outs_intnl_1: %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_0:
-    %SystemBoolean, null\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_1: %SystemInt32Array,
-    null\n    __retaddr_122: %SystemUInt32, 0x00099FE4\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_2:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_1: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_intnl_5: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_6:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_7: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_intnl_9: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_intnl_10:
+    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_12: %SystemSingle,
+    0\n    __const_186: %SystemSingle, 0.04\n    __X18zBallPathPrediction__m__Fill_intnl_13:
+    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_14: %UnityEngineVector3,
+    null\n    __retaddr_120: %SystemUInt32, 0x00099CBC\n    __X18zBallPathPrediction__m__Fill_intnl_18:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_20: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_intnl_21: %UnityEngineVector3, null\n   
+    __X18zBallPathPrediction__m__Fill_intnl_23: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_25:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_27: %UnityEngineVector3,
+    null\n    __retaddr_121: %SystemUInt32, 0x00099F84\n    __X18zBallPathPrediction__m__Fill_intnl_28:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_29: %SystemBoolean,
+    null\n    __X9zPlayRules__m__Outs_intnl_0: %SystemInt32, 0\n    __X9zPlayRules__m__Outs_intnl_1:
+    %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_0: %SystemBoolean,
+    null\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_1: %SystemInt32Array,
+    null\n    __retaddr_122: %SystemUInt32, 0x0009A198\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_2:
     %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_6: %SystemInt32Array,
-    null\n    __retaddr_123: %SystemUInt32, 0x0009A0D8\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_7:
+    null\n    __retaddr_123: %SystemUInt32, 0x0009A28C\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_7:
     %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_8: %SystemInt32,
     0\n    __const_187: %SystemInt32, 3000000\n    __retaddr_124: %SystemUInt32,
-    0x0009A1D4\n    __X12zAiActorRules__m__ActorId_intnl_0: %SystemInt32, 0\n   
+    0x0009A388\n    __X12zAiActorRules__m__ActorId_intnl_0: %SystemInt32, 0\n   
     __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean, null\n    __const_188:
     %SystemSingle, null\n    __X12zFieldingMath__m__LaunchElevationDegrees_intnl_0:
     %SystemBoolean, null\n    __const_189: %SystemSingle, 0.01\n    __X12zFieldingMath__m__LaunchElevationDegrees_intnl_2:
@@ -1226,7 +1237,7 @@ MonoBehaviour:
     null\n    __X12zFieldingMath__m__PredictThrowHeight_intnl_32: %SystemSingle,
     0\n    __X12zFieldingMath__m__PredictThrowHeight_intnl_33: %SystemSingle, 0\n   
     __X12zFieldingMath__m__PredictThrowHeight_intnl_34: %SystemSingle, 0\n    __X12zFieldingMath__m__PredictThrowHeight_intnl_35:
-    %SystemSingle, 0\n    __retaddr_125: %SystemUInt32, 0x0009AF64\n    __X15zBallFlightModel__m__GroundBounce_intnl_0:
+    %SystemSingle, 0\n    __retaddr_125: %SystemUInt32, 0x0009B118\n    __X15zBallFlightModel__m__GroundBounce_intnl_0:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_2: %SystemBoolean,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_3: %UnityEngineVector3,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_5: %UnityEngineVector3,
@@ -1243,14 +1254,14 @@ MonoBehaviour:
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_25: %SystemSingle, 0\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_26: %UnityEngineVector3, null\n   
     __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_2:
-    %SystemBoolean, null\n    __retaddr_126: %SystemUInt32, 0x0009B710\n    __retaddr_127:
-    %SystemUInt32, 0x0009B7B8\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %SystemBoolean, null\n    __retaddr_126: %SystemUInt32, 0x0009B8C4\n    __retaddr_127:
+    %SystemUInt32, 0x0009B96C\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__DecaySpin_intnl_2: %SystemSingle,
     0\n    __X15zBallFlightModel__m__DecaySpin_intnl_3: %SystemSingle, 0\n    __retaddr_128:
-    %SystemUInt32, 0x0009B9B4\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
+    %SystemUInt32, 0x0009BB68\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_129: %SystemUInt32, 0x0009BADC\n   
+    %UnityEngineVector3, null\n    __retaddr_129: %SystemUInt32, 0x0009BC90\n   
     __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_5:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_6:
@@ -1282,7 +1293,7 @@ MonoBehaviour:
     %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_130: %SystemUInt32,
-    0x0009C340\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_198:
+    0x0009C4F4\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_198:
     %SystemInt32, 10000\n    __const_199: %SystemInt32, 9999\n    __fold_SystemBoolean_true:
     %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
@@ -34756,26 +34767,28 @@ MonoBehaviour:
     __VvbcBody_PredictPath_intnl_45\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __VvbcBody_PredictPath_intnl_44\n        PUSH, __VvbcBody_PredictPath_intnl_45\n       
     PUSH, __VvbcBody_PredictPath___t66\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n   
-    __VvbcBody_PredictPath_L19:\n        PUSH, __VvbcBody_PredictPath___t70\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        COPY\n        PUSH, __const_146\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        COPY\n        PUSH, __VvbcBody_PredictPath___t71\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_2\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__position\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__velocity\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__spin\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__time\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __VvbcBody_PredictPath___t73\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        COPY\n        PUSH, __VvbcBody_PredictPath___t74\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_8\n        COPY\n        PUSH, __VvbcBody_PredictPath___t75\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_9\n        COPY\n        PUSH, __VvbcBody_PredictPath___t76\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_10\n        COPY\n        PUSH, __VvbcBody_PredictPath___t77\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_11\n        COPY\n        PUSH, __VvbcBody_PredictPath___t78\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_12\n        COPY\n        PUSH, __VvbcBody_PredictPath___t79\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_13\n        COPY\n        PUSH, __VvbcBody_PredictPath___t80\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_14\n        COPY\n        PUSH, __VvbcBody_PredictPath___t81\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        COPY\n        PUSH, __VvbcBody_PredictPath___t66\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_16\n        COPY\n        PUSH, __retaddr_88\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_retjump\n        COPY\n        JUMP,
-    X18zBallPathPrediction__m__Fill\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
+    __VvbcBody_PredictPath_L19:\n        PUSH, __VvbcBody_PredictPath_intnl_47\n       
+    EXTERN, \"UnityEngineTime.__get_fixedDeltaTime__SystemSingle\"\n        PUSH,
+    __VvbcBody_PredictPath___t70\n        PUSH, __X18zBallPathPrediction__m__Fill_p_0\n       
+    COPY\n        PUSH, __const_146\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t71\n        PUSH, __X18zBallPathPrediction__m__Fill_p_2\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__position\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__velocity\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__spin\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__time\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t73\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t74\n        PUSH, __X18zBallPathPrediction__m__Fill_p_8\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t75\n        PUSH, __X18zBallPathPrediction__m__Fill_p_9\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t76\n        PUSH, __X18zBallPathPrediction__m__Fill_p_10\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t77\n        PUSH, __X18zBallPathPrediction__m__Fill_p_11\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t78\n        PUSH, __X18zBallPathPrediction__m__Fill_p_12\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t79\n        PUSH, __X18zBallPathPrediction__m__Fill_p_13\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t80\n        PUSH, __X18zBallPathPrediction__m__Fill_p_14\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t81\n        PUSH, __X18zBallPathPrediction__m__Fill_p_15\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t66\n        PUSH, __X18zBallPathPrediction__m__Fill_p_16\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath_intnl_47\n        PUSH, __X18zBallPathPrediction__m__Fill_p_17\n       
+    COPY\n        PUSH, __retaddr_88\n        PUSH, __X18zBallPathPrediction__m__Fill_retjump\n       
+    COPY\n        JUMP, X18zBallPathPrediction__m__Fill\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
     PUSH, pathCount\n        COPY\n        JUMP_INDIRECT, __VvbcBody_PredictPath_retjump\n   
     .export SolveThrow\n    SolveThrow:\n        PUSH, __const_45\n        PUSH,
     __VvbcBegin__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_89\n       
@@ -35977,19 +35990,29 @@ MonoBehaviour:
     JUMP_INDIRECT, __X12zFieldingMath__m__SolveLaunchElevation_retjump\n        JUMP_INDIRECT,
     __X12zFieldingMath__m__SolveLaunchElevation_retjump\n    X18zBallPathPrediction__m__Fill:\n       
     PUSH, __const_12\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __const_150\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n        PUSH, __X18zBallPathPrediction__m__Fill_p_17\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n        PUSH, __const_178\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_excess\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_excess\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_perSecond\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n        EXTERN, \"UnityEngineVector3.__get_zero__UnityEngineVector3\"\n       
+    PUSH, __const_45\n        PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n       
     COPY\n        PUSH, __const_136\n        PUSH, __X18zBallPathPrediction__m__Fill_p_14\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_0\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_0\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_6\n       
     EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_2\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_2\n        PUSH, __X18zBallPathPrediction__m__Fill_keep\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_6\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        PUSH, __X18zBallPathPrediction__m__Fill_keep\n       
     EXTERN, \"UnityEngineMathf.__Exp__SystemSingle__SystemSingle\"\n    __X18zBallPathPrediction__m__Fill_L0:\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_4\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_10\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_10\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L1\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        EXTERN, \"UnityEngineVector3Array.__Set__SystemInt32_UnityEngineVector3__SystemVoid\"\n       
     PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __const_0\n       
@@ -35998,23 +36021,22 @@ MonoBehaviour:
     PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n        PUSH, __const_136\n       
     EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        EXTERN, \"UnityEngineVector3.__get_sqrMagnitude__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        PUSH, __const_186\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_8\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_8\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L5\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        EXTERN, \"UnityEngineVector3.__get_sqrMagnitude__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        PUSH, __const_186\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L5\n       
     JUMP, __X18zBallPathPrediction__m__Fill_L1\n    __X18zBallPathPrediction__m__Fill_L5:\n       
     PUSH, __X18zBallPathPrediction__m__Fill_v\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_14\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_14\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        EXTERN, \"UnityEngineVector3.__op_Addition__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
     EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n       
     PUSH, __X18zBallPathPrediction__m__Fill_keep\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
     EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
-    JUMP, __X18zBallPathPrediction__m__Fill_L12\n    __X18zBallPathPrediction__m__Fill_L3:\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __const_178\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_0\n       
+    JUMP, __X18zBallPathPrediction__m__Fill_L14\n    __X18zBallPathPrediction__m__Fill_L3:\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_before\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_0\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_1\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_2\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_3\n       
@@ -36023,34 +36045,52 @@ MonoBehaviour:
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_8\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_6\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_9\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_7\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_8\n       
-    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        PUSH,
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n        PUSH,
     __X15zBallFlightModel__m__AdvanceDecayingSpin_p_9\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_10\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_10\n       
     COPY\n        PUSH, __retaddr_120\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_retjump\n       
     COPY\n        JUMP, X15zBallFlightModel__m__AdvanceDecayingSpin\n        PUSH,
-    __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__position\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
-    COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__velocity\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__spin\n       
+    __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__velocity\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__spin\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__time\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
-    PUSH, __X18zBallPathPrediction__m__Fill___t4\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill___t4\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L7\n       
-    JUMP, __X18zBallPathPrediction__m__Fill_L8\n    __X18zBallPathPrediction__m__Fill_L7:\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_15\n       
-    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_15\n       
-    PUSH, __const_136\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__velocity\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_before\n        PUSH, __X18zBallPathPrediction__m__Fill_gain\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_gain\n        PUSH, __X18zBallPathPrediction__m__Fill_excess\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__position\n        PUSH,
+    __X18zBallPathPrediction__m__Fill_intnl_18\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L8\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_gain\n        PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_20\n        EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_20\n        PUSH, __X18zBallPathPrediction__m__Fill_perSecond\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_21\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_21\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        EXTERN, \"UnityEngineVector3.__op_Addition__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n   
+    __X18zBallPathPrediction__m__Fill_L8:\n        PUSH, __X18zBallPathPrediction__m__Fill_gain\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n        COPY\n        PUSH,
+    __const_49\n        PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_23\n       
+    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_23\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
+    EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill___t6\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L9\n       
+    JUMP, __X18zBallPathPrediction__m__Fill_L10\n    __X18zBallPathPrediction__m__Fill_L9:\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_25\n       
+    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_25\n       
+    PUSH, __const_136\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
-    __X18zBallPathPrediction__m__Fill_L8:\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n       
-    JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L10\n        JUMP, __X18zBallPathPrediction__m__Fill_L12\n   
-    __X18zBallPathPrediction__m__Fill_L10:\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_17\n       
+    __X18zBallPathPrediction__m__Fill_L10:\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
+    JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L12\n        JUMP, __X18zBallPathPrediction__m__Fill_L14\n   
+    __X18zBallPathPrediction__m__Fill_L12:\n        PUSH, __const_45\n        PUSH,
+    __X18zBallPathPrediction__m__Fill_hasLast\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_27\n       
     EXTERN, \"UnityEngineVector3.__get_up__UnityEngineVector3\"\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_p_0\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_1\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_2\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_3\n       
-    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_17\n        PUSH,
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_27\n        PUSH,
     __X15zBallFlightModel__m__GroundBounce_p_4\n        COPY\n        PUSH, __const_138\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_p_5\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_12\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_6\n       
@@ -36063,14 +36103,14 @@ MonoBehaviour:
     PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __ret__X15zBallFlightModel__m__GroundBounce__time\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n       
-    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_19\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_28\n       
+    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_28\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_29\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_19\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L12\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_29\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L14\n       
     PUSH, __const_49\n        PUSH, __X18zBallPathPrediction__m__Fill_p_16\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __const_136\n       
-    EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n    __X18zBallPathPrediction__m__Fill_L12:\n       
+    EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n    __X18zBallPathPrediction__m__Fill_L14:\n       
     JUMP, __X18zBallPathPrediction__m__Fill_L0\n    __X18zBallPathPrediction__m__Fill_L1:\n       
     PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
     COPY\n        JUMP_INDIRECT, __X18zBallPathPrediction__m__Fill_retjump\n       
@@ -36882,7 +36922,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 5d628f547d1007a468febc8e46ffc3d9, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 6b319bef6060724b98b95ef0b94eb9cd819dfa5e1e104485c9efbc416b4c935f
+  sourceFingerprint: 8b3e908000cb813f7590f088b89bb9ea99b3f3b3d6d9fa75a0cdbdbf9ab823b9
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -37660,18 +37700,25 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_13: %SystemSingle,
     0\n    __X18zBallPathPrediction__m__Fill_p_14: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_15:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_16: %SystemBoolean,
-    null\n    __X18zBallPathPrediction__m__Fill_count: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_keep:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill___t0: %UnityEngineVector3Array,
-    null\n    __X18zBallPathPrediction__m__Fill___t1: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_v:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t2: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_p_17: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_count:
+    %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_flightStep: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_excess: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_perSecond:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_lastGain: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_hasLast: %SystemBoolean, null\n   
+    __X18zBallPathPrediction__m__Fill_keep: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill___t0:
+    %UnityEngineVector3Array, null\n    __X18zBallPathPrediction__m__Fill___t1: %SystemInt32,
+    0\n    __X18zBallPathPrediction__m__Fill_v: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t2:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_before: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__position: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__velocity: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__spin: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__time: %SystemSingle, 0\n   
-    __X18zBallPathPrediction__m__Fill___t4: %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill___t5__position:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__velocity:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__spin:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__time:
+    __X18zBallPathPrediction__m__Fill_gain: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t4:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill___t6: %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill___t7__position:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__velocity:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__spin:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__time:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_ret: %SystemInt32, 0\n   
     __X18zBallPathPrediction__m__Fill_retjump: %SystemUInt32, 0xFFFFFFFC\n    __X9zPlayRules__m__Outs_p_0:
     %SystemInt32Array, null\n    __X9zPlayRules__m__Outs_p_1: %SystemInt32Array,
@@ -38218,10 +38265,11 @@ MonoBehaviour:
     %SystemBoolean, null\n    __VvbcBody_PredictPath_intnl_44: %SystemSingle, 0\n   
     __const_145: %SystemSingle, 0.2\n    __VvbcBody_PredictPath_intnl_45: %SystemSingle,
     0\n    __VvbcBody_PredictPath_intnl_46: %SystemBoolean, null\n    __const_146:
-    %SystemSingle, 0.05\n    __retaddr_88: %SystemUInt32, 0x00095394\n    __VvbcBody_PredictPath_intnl_47:
-    %SystemInt32, 0\n    __retaddr_89: %SystemUInt32, 0x000953F4\n    __SolveThrow_intnl_0:
-    %SystemDouble, 0\n    __retaddr_90: %SystemUInt32, 0x00095438\n    __retaddr_91:
-    %SystemUInt32, 0x00095468\n    __VvbcBody_SolveThrow_intnl_0: %UnityEngineVector3,
+    %SystemSingle, 0.05\n    __VvbcBody_PredictPath_intnl_47: %SystemSingle, 0\n   
+    __retaddr_88: %SystemUInt32, 0x000953B8\n    __VvbcBody_PredictPath_intnl_48:
+    %SystemInt32, 0\n    __retaddr_89: %SystemUInt32, 0x00095418\n    __SolveThrow_intnl_0:
+    %SystemDouble, 0\n    __retaddr_90: %SystemUInt32, 0x0009545C\n    __retaddr_91:
+    %SystemUInt32, 0x0009548C\n    __VvbcBody_SolveThrow_intnl_0: %UnityEngineVector3,
     null\n    __VvbcBody_SolveThrow_intnl_1: %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_2:
     %SystemSingle, 0\n    __const_147: %SystemSingle, 0.0001\n    __VvbcBody_SolveThrow_intnl_3:
     %SystemBoolean, null\n    __VvbcBody_SolveThrow_intnl_4: %UnityEngineVector3,
@@ -38233,11 +38281,11 @@ MonoBehaviour:
     %UnityEngineVector3, null\n    __VvbcBody_SolveThrow_intnl_13: %SystemSingle,
     0\n    __VvbcBody_SolveThrow_intnl_14: %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_15:
     %SystemSingle, 0\n    __const_148: %SystemSingle, null\n    __retaddr_92: %SystemUInt32,
-    0x000958A0\n    __VvbcBody_SolveThrow_intnl_16: %UnityEngineVector4, null\n   
+    0x000958C4\n    __VvbcBody_SolveThrow_intnl_16: %UnityEngineVector4, null\n   
     __VvbcBody_SolveThrow_intnl_17: %SystemSingle, 0\n    __retaddr_93: %SystemUInt32,
-    0x00095938\n    __VvbcBody_SolveThrow_intnl_18: %UnityEngineVector3, null\n   
+    0x0009595C\n    __VvbcBody_SolveThrow_intnl_18: %UnityEngineVector3, null\n   
     __VvbcBody_SolveThrow_intnl_19: %UnityEngineVector3, null\n    __retaddr_94:
-    %SystemUInt32, 0x000959D8\n    __VvbcBody_SolveThrow_intnl_20: %UnityEngineVector3,
+    %SystemUInt32, 0x000959FC\n    __VvbcBody_SolveThrow_intnl_20: %UnityEngineVector3,
     null\n    __TagRunner_intnl_0: %SystemBoolean, null\n    __const_149: %SystemString,
     \"receiver\"\n    __TagRunner_intnl_1: %SystemObject, null\n    __TagRunner_intnl_2:
     %VRCUdonUdonBehaviour, null\n    __TagRunner_intnl_3: %SystemBoolean, null\n   
@@ -38248,7 +38296,7 @@ MonoBehaviour:
     %SystemBoolean, null\n    __const_151: %SystemSingle, 1000\n    __TagRunner_intnl_11:
     %SystemSingle, 0\n    __TagRunner_intnl_12: %SystemInt32, 0\n    __TagRunner_intnl_13:
     %SystemDouble, 0\n    __TagRunner_intnl_14: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_95: %SystemUInt32, 0x00095DB0\n    __const_152: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_0\"\n   
+    __retaddr_95: %SystemUInt32, 0x00095DD4\n    __const_152: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_0\"\n   
     __const_153: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_1\"\n   
     __const_154: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_2\"\n   
     __const_155: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_3\"\n   
@@ -38260,7 +38308,7 @@ MonoBehaviour:
     null\n    __const_160: %SystemInt32, -14\n    __TagRunner_intnl_18: %SystemBoolean,
     null\n    __ReleaseBall_intnl_0: %SystemBoolean, null\n    __ReleaseBall_intnl_1:
     %SystemDouble, 0\n    __ReleaseBall_intnl_2: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_96: %SystemUInt32, 0x00097044\n    __const_161: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_0\"\n   
+    __retaddr_96: %SystemUInt32, 0x00097068\n    __const_161: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_0\"\n   
     __const_162: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_1\"\n   
     __const_163: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_2\"\n   
     __const_164: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_3\"\n   
@@ -38268,11 +38316,11 @@ MonoBehaviour:
     __const_166: %SystemString, \"AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble\"\n   
     __const_167: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_ret\"\n   
     __ReleaseBall_intnl_3: %SystemObject, null\n    __ReleaseBall_intnl_4: %SystemBoolean,
-    null\n    __retaddr_97: %SystemUInt32, 0x00097760\n    __ContactsChanged_intnl_0:
-    %SystemDouble, 0\n    __retaddr_98: %SystemUInt32, 0x000977F4\n    __retaddr_99:
-    %SystemUInt32, 0x00097890\n    __retaddr_100: %SystemUInt32, 0x00097960\n   
+    null\n    __retaddr_97: %SystemUInt32, 0x00097784\n    __ContactsChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_98: %SystemUInt32, 0x00097818\n    __retaddr_99:
+    %SystemUInt32, 0x000978B4\n    __retaddr_100: %SystemUInt32, 0x00097984\n   
     __VvbcBody_ContactsChanged_intnl_0: %SystemBoolean, null\n    __VvbcBody_ContactsChanged_intnl_1:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_101: %SystemUInt32, 0x00097A2C\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_101: %SystemUInt32, 0x00097A50\n   
     __const_168: %SystemString, \"_OnContactsChanged\"\n    __X10zPerkLookup__m__ForPlayer_intnl_0:
     %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_1: %UnityEngineGameObjectArray,
     null\n    __X10zPerkLookup__m__ForPlayer_intnl_2: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_3:
@@ -38282,7 +38330,7 @@ MonoBehaviour:
     %UnityEngineGameObject, null\n    __X10zPerkLookup__m__ForPlayer_intnl_8: %UnityEngineTransform,
     null\n    __X10zPerkLookup__m__ForPlayer_intnl_9: %UnityEngineComponentArray,
     null\n    __const_169: %SystemInt64, null\n    __retaddr_102: %SystemUInt32,
-    0x00097EF4\n    __X10zPerkLookup__m__ForPlayer_intnl_10: %VRCUdonUdonBehaviour,
+    0x00097F18\n    __X10zPerkLookup__m__ForPlayer_intnl_10: %VRCUdonUdonBehaviour,
     null\n    __X10zPerkLookup__m__ForPlayer_intnl_11: %SystemBoolean, null\n   
     __X10zPerkLookup__m__ForPlayer_intnl_12: %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_13:
     %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_14: %SystemInt32,
@@ -38294,26 +38342,26 @@ MonoBehaviour:
     %SystemInt32, 0\n    __X11zRunnerRules__m__IsActive_intnl_0: %SystemBoolean,
     null\n    __X11zRunnerRules__m__IsActive_intnl_1: %SystemBoolean, null\n    __X11zRunnerRules__m__IsActive_intnl_2:
     %SystemInt32Array, null\n    __const_171: %SystemInt32, 7\n    __retaddr_103:
-    %SystemUInt32, 0x000982F8\n    __X11zRunnerRules__m__IsActive_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x0009831C\n    __X11zRunnerRules__m__IsActive_intnl_3: %SystemInt32,
     0\n    __X11zRunnerRules__m__IsActive_intnl_4: %SystemInt32, 0\n    __X11zRunnerRules__m__IsActive_intnl_5:
     %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_0: %SystemInt32,
     0\n    __X11zRunnerRules__m__IsForced_intnl_1: %SystemBoolean, null\n    __retaddr_104:
-    %SystemUInt32, 0x00098434\n    __X11zRunnerRules__m__IsForced_intnl_2: %SystemBoolean,
+    %SystemUInt32, 0x00098458\n    __X11zRunnerRules__m__IsForced_intnl_2: %SystemBoolean,
     null\n    __X11zRunnerRules__m__IsForced_intnl_3: %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_4:
-    %SystemInt32Array, null\n    __retaddr_105: %SystemUInt32, 0x000984F8\n    __X11zRunnerRules__m__IsForced_intnl_5:
+    %SystemInt32Array, null\n    __retaddr_105: %SystemUInt32, 0x0009851C\n    __X11zRunnerRules__m__IsForced_intnl_5:
     %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_6: %SystemInt32, 0\n   
     __X11zRunnerRules__m__IsForced_intnl_7: %SystemInt32Array, null\n    __retaddr_106:
-    %SystemUInt32, 0x00098598\n    __X11zRunnerRules__m__IsForced_intnl_8: %SystemInt32,
+    %SystemUInt32, 0x000985BC\n    __X11zRunnerRules__m__IsForced_intnl_8: %SystemInt32,
     0\n    __X11zRunnerRules__m__IsForced_intnl_9: %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_10:
     %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_11: %SystemBoolean,
     null\n    __X11zRunnerRules__m__IsForced_intnl_12: %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_13:
-    %SystemBoolean, null\n    __retaddr_107: %SystemUInt32, 0x00098714\n    __X11zRunnerRules__m__IsForced_intnl_14:
+    %SystemBoolean, null\n    __retaddr_107: %SystemUInt32, 0x00098738\n    __X11zRunnerRules__m__IsForced_intnl_14:
     %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_15: %SystemInt32,
-    0\n    __retaddr_108: %SystemUInt32, 0x000987EC\n    __X12zAiActorRules__m__FielderOf_intnl_0:
+    0\n    __retaddr_108: %SystemUInt32, 0x00098810\n    __X12zAiActorRules__m__FielderOf_intnl_0:
     %SystemBoolean, null\n    __X12zAiActorRules__m__FielderOf_intnl_1: %SystemBoolean,
     null\n    __X12zAiActorRules__m__FielderOf_intnl_2: %SystemBoolean, null\n   
     __X12zAiActorRules__m__FielderOf_intnl_3: %SystemBoolean, null\n    __retaddr_109:
-    %SystemUInt32, 0x00098960\n    __X12zAiActorRules__m__FielderOf_intnl_4: %SystemInt32,
+    %SystemUInt32, 0x00098984\n    __X12zAiActorRules__m__FielderOf_intnl_4: %SystemInt32,
     0\n    __X12zFieldingMath__m__Backspin_intnl_0: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__Backspin_intnl_1: %UnityEngineVector3, null\n    __X12zFieldingMath__m__Backspin_intnl_2:
     %SystemSingle, 0\n    __const_172: %SystemSingle, 0.000001\n    __X12zFieldingMath__m__Backspin_intnl_3:
@@ -38345,22 +38393,22 @@ MonoBehaviour:
     null\n    __X12zFieldingMath__m__LaunchDirection_intnl_23: %SystemSingle, 0\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_24: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_25: %UnityEngineVector3, null\n   
-    __retaddr_110: %SystemUInt32, 0x00098F54\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_0:
+    __retaddr_110: %SystemUInt32, 0x00098F78\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_0:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_1:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_2: %SystemBoolean,
     null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_3: %SystemBoolean,
-    null\n    __retaddr_111: %SystemUInt32, 0x00099070\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_4:
+    null\n    __retaddr_111: %SystemUInt32, 0x00099094\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_4:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_5:
     %SystemBoolean, null\n    __const_176: %SystemSingle, 0.1\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_6:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_7:
-    %SystemBoolean, null\n    __retaddr_112: %SystemUInt32, 0x00099184\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_8:
+    %SystemBoolean, null\n    __retaddr_112: %SystemUInt32, 0x000991A8\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_8:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_9:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_10:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_11:
-    %SystemBoolean, null\n    __retaddr_113: %SystemUInt32, 0x00099298\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_12:
+    %SystemBoolean, null\n    __retaddr_113: %SystemUInt32, 0x000992BC\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_12:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_13:
-    %SystemBoolean, null\n    __retaddr_114: %SystemUInt32, 0x00099318\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_14:
-    %SystemBoolean, null\n    __retaddr_115: %SystemUInt32, 0x000993B0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_15:
+    %SystemBoolean, null\n    __retaddr_114: %SystemUInt32, 0x0009933C\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_14:
+    %SystemBoolean, null\n    __retaddr_115: %SystemUInt32, 0x000993D4\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_15:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_16:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_17: %SystemSingle,
     0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_18: %SystemSingle, 0\n   
@@ -38380,14 +38428,14 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_35: %SystemBoolean,
     null\n    __const_178: %SystemSingle, 0.5\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_36:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_37: %SystemSingle,
-    0\n    __retaddr_116: %SystemUInt32, 0x00099840\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_38:
+    0\n    __retaddr_116: %SystemUInt32, 0x00099864\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_38:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_39:
     %SystemSingle, 0\n    __const_179: %SystemSingle, 20\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_40:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_41: %SystemSingle,
-    0\n    __const_180: %SystemSingle, null\n    __retaddr_117: %SystemUInt32, 0x00099A34\n   
+    0\n    __const_180: %SystemSingle, null\n    __retaddr_117: %SystemUInt32, 0x00099A58\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_42: %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_43:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_44: %SystemSingle,
-    0\n    __const_181: %SystemInt32, 512\n    __retaddr_118: %SystemUInt32, 0x00099BAC\n   
+    0\n    __const_181: %SystemInt32, 512\n    __retaddr_118: %SystemUInt32, 0x00099BD0\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_45: %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_46:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_47: %SystemInt32,
     0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_48: %SystemSingle, 0\n   
@@ -38426,7 +38474,7 @@ MonoBehaviour:
     null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_86: %SystemBoolean,
     null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_87: %SystemBoolean,
     null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_88: %SystemBoolean,
-    null\n    __retaddr_119: %SystemUInt32, 0x0009A448\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_89:
+    null\n    __retaddr_119: %SystemUInt32, 0x0009A46C\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_89:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_90:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_91:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_92: %SystemSingle,
@@ -38436,30 +38484,38 @@ MonoBehaviour:
     null\n    __X18zBallPathPrediction__m__Fill_intnl_0: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_1:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_2: %SystemSingle,
     0\n    __X18zBallPathPrediction__m__Fill_intnl_3: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_4:
-    %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_intnl_5: %SystemBoolean,
-    null\n    __X18zBallPathPrediction__m__Fill_intnl_6: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_intnl_7:
-    %SystemSingle, 0\n    __const_186: %SystemSingle, 0.04\n    __X18zBallPathPrediction__m__Fill_intnl_8:
-    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_9: %UnityEngineVector3,
-    null\n    __X18zBallPathPrediction__m__Fill_intnl_10: %UnityEngineVector3, null\n   
-    __X18zBallPathPrediction__m__Fill_intnl_11: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_12:
-    %SystemSingle, 0\n    __retaddr_120: %SystemUInt32, 0x0009AA30\n    __X18zBallPathPrediction__m__Fill_intnl_13:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_14: %SystemBoolean,
-    null\n    __X18zBallPathPrediction__m__Fill_intnl_15: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_16:
-    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_17: %UnityEngineVector3,
-    null\n    __retaddr_121: %SystemUInt32, 0x0009AC78\n    __X18zBallPathPrediction__m__Fill_intnl_18:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_19: %SystemBoolean,
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_5: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_intnl_6: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_7:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_8: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_intnl_9: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_intnl_10:
+    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_11: %SystemInt32,
+    0\n    __X18zBallPathPrediction__m__Fill_intnl_12: %SystemSingle, 0\n    __const_186:
+    %SystemSingle, 0.04\n    __X18zBallPathPrediction__m__Fill_intnl_13: %SystemBoolean,
+    null\n    __X18zBallPathPrediction__m__Fill_intnl_14: %UnityEngineVector3, null\n   
+    __X18zBallPathPrediction__m__Fill_intnl_15: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_16:
+    %UnityEngineVector3, null\n    __retaddr_120: %SystemUInt32, 0x0009AB3C\n   
+    __X18zBallPathPrediction__m__Fill_intnl_17: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_18:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_19: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_intnl_20: %UnityEngineVector3, null\n   
+    __X18zBallPathPrediction__m__Fill_intnl_21: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_22:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_23: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_intnl_24: %SystemBoolean, null\n   
+    __X18zBallPathPrediction__m__Fill_intnl_25: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_26:
+    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_27: %UnityEngineVector3,
+    null\n    __retaddr_121: %SystemUInt32, 0x0009AEF4\n    __X18zBallPathPrediction__m__Fill_intnl_28:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_29: %SystemBoolean,
     null\n    __X9zPlayRules__m__Outs_intnl_0: %SystemInt32, 0\n    __X9zPlayRules__m__Outs_intnl_1:
     %SystemInt32, 0\n    __X9zPlayRules__m__Outs_intnl_2: %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_0:
     %SystemBoolean, null\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_1: %SystemInt32Array,
-    null\n    __retaddr_122: %SystemUInt32, 0x0009AEF8\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_2:
+    null\n    __retaddr_122: %SystemUInt32, 0x0009B174\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_2:
     %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_3: %SystemInt32,
     0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_4: %SystemBoolean, null\n   
     __X11zRunnerRules__m__StartedFromNotOut_intnl_5: %SystemBoolean, null\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_6:
-    %SystemInt32Array, null\n    __retaddr_123: %SystemUInt32, 0x0009B03C\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_7:
+    %SystemInt32Array, null\n    __retaddr_123: %SystemUInt32, 0x0009B2B8\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_7:
     %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_8: %SystemInt32,
     0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_9: %SystemBoolean, null\n   
     __X11zRunnerRules__m__StartedFromNotOut_intnl_10: %SystemInt32, 0\n    __const_187:
-    %SystemInt32, 3000000\n    __retaddr_124: %SystemUInt32, 0x0009B174\n    __X12zAiActorRules__m__ActorId_intnl_0:
+    %SystemInt32, 3000000\n    __retaddr_124: %SystemUInt32, 0x0009B3F0\n    __X12zAiActorRules__m__ActorId_intnl_0:
     %SystemInt32, 0\n    __X12zAiActorRules__m__ActorId_intnl_1: %SystemInt32, 0\n   
     __X12zAiActorRules__m__CanField_intnl_0: %SystemBoolean, null\n    __X12zAiActorRules__m__CanField_intnl_1:
     %SystemBoolean, null\n    __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean,
@@ -38527,7 +38583,7 @@ MonoBehaviour:
     null\n    __X12zFieldingMath__m__PredictThrowHeight_intnl_40: %SystemSingle,
     0\n    __X12zFieldingMath__m__PredictThrowHeight_intnl_41: %SystemInt32, 0\n   
     __X12zFieldingMath__m__PredictThrowHeight_intnl_42: %SystemSingle, 0\n    __retaddr_125:
-    %SystemUInt32, 0x0009C374\n    __X15zBallFlightModel__m__GroundBounce_intnl_0:
+    %SystemUInt32, 0x0009C5F0\n    __X15zBallFlightModel__m__GroundBounce_intnl_0:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_1: %SystemSingle,
     0\n    __X15zBallFlightModel__m__GroundBounce_intnl_2: %SystemBoolean, null\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_3: %UnityEngineVector3, null\n   
@@ -38558,17 +38614,17 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %SystemSingle, 0\n    __retaddr_126: %SystemUInt32, 0x0009CCCC\n    __retaddr_127:
-    %SystemUInt32, 0x0009CDC4\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %SystemSingle, 0\n    __retaddr_126: %SystemUInt32, 0x0009CF48\n    __retaddr_127:
+    %SystemUInt32, 0x0009D040\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__DecaySpin_intnl_0: %SystemBoolean,
     null\n    __X15zBallFlightModel__m__DecaySpin_intnl_1: %SystemBoolean, null\n   
     __X15zBallFlightModel__m__DecaySpin_intnl_2: %SystemSingle, 0\n    __X15zBallFlightModel__m__DecaySpin_intnl_3:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__DecaySpin_intnl_4: %UnityEngineVector3,
-    null\n    __retaddr_128: %SystemUInt32, 0x0009D038\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
+    null\n    __retaddr_128: %SystemUInt32, 0x0009D2B4\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_129: %SystemUInt32, 0x0009D188\n   
+    %UnityEngineVector3, null\n    __retaddr_129: %SystemUInt32, 0x0009D404\n   
     __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_5:
@@ -38614,7 +38670,7 @@ MonoBehaviour:
     ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__has_intnl_13:
     %SystemBoolean, null\n    ____typeid__first_intnl_0: %SystemInt32, 0\n    ____typeid__first_intnl_1:
     %SystemBoolean, null\n    ____typeid__first_intnl_2: %UnityEngineComponent, null\n   
-    __retaddr_130: %SystemUInt32, 0x0009DC30\n    ____typeid__first_intnl_3: %SystemBoolean,
+    __retaddr_130: %SystemUInt32, 0x0009DEAC\n    ____typeid__first_intnl_3: %SystemBoolean,
     null\n    ____typeid__first_intnl_4: %SystemInt32, 0\n    __const_198: %SystemInt32,
     10000\n    __const_199: %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
@@ -72153,27 +72209,29 @@ MonoBehaviour:
     PUSH, __VvbcBody_PredictPath_intnl_44\n        PUSH, __VvbcBody_PredictPath_intnl_45\n       
     PUSH, __VvbcBody_PredictPath_intnl_46\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __VvbcBody_PredictPath_intnl_46\n        PUSH, __VvbcBody_PredictPath___t66\n       
-    COPY\n    __VvbcBody_PredictPath_L19:\n        PUSH, __VvbcBody_PredictPath___t70\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        COPY\n        PUSH, __const_146\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        COPY\n        PUSH, __VvbcBody_PredictPath___t71\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_2\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__position\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__velocity\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__spin\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__time\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __VvbcBody_PredictPath___t73\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        COPY\n        PUSH, __VvbcBody_PredictPath___t74\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_8\n        COPY\n        PUSH, __VvbcBody_PredictPath___t75\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_9\n        COPY\n        PUSH, __VvbcBody_PredictPath___t76\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_10\n        COPY\n        PUSH, __VvbcBody_PredictPath___t77\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_11\n        COPY\n        PUSH, __VvbcBody_PredictPath___t78\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_12\n        COPY\n        PUSH, __VvbcBody_PredictPath___t79\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_13\n        COPY\n        PUSH, __VvbcBody_PredictPath___t80\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_14\n        COPY\n        PUSH, __VvbcBody_PredictPath___t81\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        COPY\n        PUSH, __VvbcBody_PredictPath___t66\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_16\n        COPY\n        PUSH, __retaddr_88\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_retjump\n        COPY\n        JUMP,
-    X18zBallPathPrediction__m__Fill\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
-    PUSH, __VvbcBody_PredictPath_intnl_47\n        COPY\n        PUSH, __VvbcBody_PredictPath_intnl_47\n       
+    COPY\n    __VvbcBody_PredictPath_L19:\n        PUSH, __VvbcBody_PredictPath_intnl_47\n       
+    EXTERN, \"UnityEngineTime.__get_fixedDeltaTime__SystemSingle\"\n        PUSH,
+    __VvbcBody_PredictPath___t70\n        PUSH, __X18zBallPathPrediction__m__Fill_p_0\n       
+    COPY\n        PUSH, __const_146\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t71\n        PUSH, __X18zBallPathPrediction__m__Fill_p_2\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__position\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__velocity\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__spin\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__time\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t73\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t74\n        PUSH, __X18zBallPathPrediction__m__Fill_p_8\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t75\n        PUSH, __X18zBallPathPrediction__m__Fill_p_9\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t76\n        PUSH, __X18zBallPathPrediction__m__Fill_p_10\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t77\n        PUSH, __X18zBallPathPrediction__m__Fill_p_11\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t78\n        PUSH, __X18zBallPathPrediction__m__Fill_p_12\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t79\n        PUSH, __X18zBallPathPrediction__m__Fill_p_13\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t80\n        PUSH, __X18zBallPathPrediction__m__Fill_p_14\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t81\n        PUSH, __X18zBallPathPrediction__m__Fill_p_15\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t66\n        PUSH, __X18zBallPathPrediction__m__Fill_p_16\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath_intnl_47\n        PUSH, __X18zBallPathPrediction__m__Fill_p_17\n       
+    COPY\n        PUSH, __retaddr_88\n        PUSH, __X18zBallPathPrediction__m__Fill_retjump\n       
+    COPY\n        JUMP, X18zBallPathPrediction__m__Fill\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
+    PUSH, __VvbcBody_PredictPath_intnl_48\n        COPY\n        PUSH, __VvbcBody_PredictPath_intnl_48\n       
     PUSH, pathCount\n        COPY\n        JUMP_INDIRECT, __VvbcBody_PredictPath_retjump\n   
     .export SolveThrow\n    SolveThrow:\n        PUSH, __const_45\n        PUSH,
     __VvbcBegin__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_89\n       
@@ -73519,53 +73577,68 @@ MonoBehaviour:
     COPY\n        JUMP_INDIRECT, __X12zFieldingMath__m__SolveLaunchElevation_retjump\n       
     JUMP_INDIRECT, __X12zFieldingMath__m__SolveLaunchElevation_retjump\n    X18zBallPathPrediction__m__Fill:\n       
     PUSH, __const_12\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
-    COPY\n        PUSH, __const_136\n        PUSH, __X18zBallPathPrediction__m__Fill_p_14\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_0\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_0\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n       
-    EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __const_150\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_0\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_0\n        PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n        PUSH,
+    __X18zBallPathPrediction__m__Fill_p_17\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n       
+    EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n        PUSH, __const_178\n       
     PUSH, __X18zBallPathPrediction__m__Fill_intnl_2\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_2\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_3\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_2\n        PUSH, __X18zBallPathPrediction__m__Fill_excess\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_excess\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_3\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_3\n        PUSH, __X18zBallPathPrediction__m__Fill_perSecond\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_4\n        EXTERN,
+    \"UnityEngineVector3.__get_zero__UnityEngineVector3\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_4\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n        COPY\n        PUSH,
+    __const_45\n        PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n       
+    COPY\n        PUSH, __const_136\n        PUSH, __X18zBallPathPrediction__m__Fill_p_14\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_6\n       
+    EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_6\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_8\n       
     EXTERN, \"UnityEngineMathf.__Exp__SystemSingle__SystemSingle\"\n        PUSH,
-    __X18zBallPathPrediction__m__Fill_intnl_3\n        PUSH, __X18zBallPathPrediction__m__Fill_keep\n       
+    __X18zBallPathPrediction__m__Fill_intnl_8\n        PUSH, __X18zBallPathPrediction__m__Fill_keep\n       
     COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown no-computed-jump\"\n   
     __X18zBallPathPrediction__m__Fill_L0:\n        PUSH, __X18zBallPathPrediction__m__Fill_p_0\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_4\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_4\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_10\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_10\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L1\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        PUSH, __X18zBallPathPrediction__m__Fill___t0\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __X18zBallPathPrediction__m__Fill___t1\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t0\n        PUSH, __X18zBallPathPrediction__m__Fill___t1\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        EXTERN, \"UnityEngineVector3Array.__Set__SystemInt32_UnityEngineVector3__SystemVoid\"\n       
     PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __const_0\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_6\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_6\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_11\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_11\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_16\n        JUMP_IF_FALSE,
     __X18zBallPathPrediction__m__Fill_L3\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
     PUSH, __X18zBallPathPrediction__m__Fill_v\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n       
     PUSH, __const_136\n        EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_v\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_v\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n       
     EXTERN, \"UnityEngineVector3.__get_sqrMagnitude__SystemSingle\"\n        PUSH,
-    __X18zBallPathPrediction__m__Fill_intnl_7\n        PUSH, __const_186\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_8\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_8\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L5\n       
+    __X18zBallPathPrediction__m__Fill_intnl_12\n        PUSH, __const_186\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L5\n       
     JUMP, __X18zBallPathPrediction__m__Fill_L1\n    __X18zBallPathPrediction__m__Fill_L5:\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill___t2\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill___t2\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_10\n        EXTERN, \"UnityEngineVector3.__op_Addition__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_10\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_14\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill___t2\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_14\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_15\n        EXTERN, \"UnityEngineVector3.__op_Addition__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_15\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
     EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_keep\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_11\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_keep\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_16\n       
     EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_11\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
-    COPY\n        JUMP, __X18zBallPathPrediction__m__Fill_L12\n    __X18zBallPathPrediction__m__Fill_L3:\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __const_178\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_0\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_16\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    COPY\n        JUMP, __X18zBallPathPrediction__m__Fill_L14\n    __X18zBallPathPrediction__m__Fill_L3:\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_before\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_0\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_1\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_2\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_3\n       
@@ -73574,7 +73647,7 @@ MonoBehaviour:
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_8\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_6\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_9\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_7\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_8\n       
-    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        PUSH,
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n        PUSH,
     __X15zBallFlightModel__m__AdvanceDecayingSpin_p_9\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_10\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_10\n       
     COPY\n        PUSH, __retaddr_120\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_retjump\n       
@@ -73589,27 +73662,51 @@ MonoBehaviour:
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t3__velocity\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t3__spin\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t3__time\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_14\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_14\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n       
-    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n        JUMP_IF_FALSE,
-    __X18zBallPathPrediction__m__Fill_L7\n        JUMP, __X18zBallPathPrediction__m__Fill_L8\n   
-    __X18zBallPathPrediction__m__Fill_L7:\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_15\n        EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_15\n        PUSH, __const_136\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_16\n        EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_16\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n       
-    COPY\n    __X18zBallPathPrediction__m__Fill_L8:\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n       
-    JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L10\n        JUMP, __X18zBallPathPrediction__m__Fill_L12\n   
-    __X18zBallPathPrediction__m__Fill_L10:\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_17\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_before\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_17\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_17\n        PUSH, __X18zBallPathPrediction__m__Fill_gain\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_gain\n        PUSH, __X18zBallPathPrediction__m__Fill_excess\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill___t4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_19\n        EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_19\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n        JUMP_IF_FALSE,
+    __X18zBallPathPrediction__m__Fill_L8\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    PUSH, __X18zBallPathPrediction__m__Fill___t5\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_gain\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_20\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_20\n        PUSH, __X18zBallPathPrediction__m__Fill_perSecond\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_21\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill___t5\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_21\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_22\n        EXTERN, \"UnityEngineVector3.__op_Addition__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_22\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    COPY\n    __X18zBallPathPrediction__m__Fill_L8:\n        PUSH, __X18zBallPathPrediction__m__Fill_gain\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n        COPY\n        PUSH,
+    __const_49\n        PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_23\n       
+    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_23\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_24\n       
+    EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_24\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n        JUMP_IF_FALSE,
+    __X18zBallPathPrediction__m__Fill_L9\n        JUMP, __X18zBallPathPrediction__m__Fill_L10\n   
+    __X18zBallPathPrediction__m__Fill_L9:\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_25\n        EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_25\n        PUSH, __const_136\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_26\n        EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_26\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
+    COPY\n    __X18zBallPathPrediction__m__Fill_L10:\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
+    JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L12\n        JUMP, __X18zBallPathPrediction__m__Fill_L14\n   
+    __X18zBallPathPrediction__m__Fill_L12:\n        PUSH, __const_45\n        PUSH,
+    __X18zBallPathPrediction__m__Fill_hasLast\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_27\n       
     EXTERN, \"UnityEngineVector3.__get_up__UnityEngineVector3\"\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_p_0\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_1\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_2\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_3\n       
-    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_17\n        PUSH,
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_27\n        PUSH,
     __X15zBallFlightModel__m__GroundBounce_p_4\n        COPY\n        PUSH, __const_138\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_p_5\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_12\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_6\n       
@@ -73617,25 +73714,25 @@ MonoBehaviour:
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_11\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_8\n       
     COPY\n        PUSH, __retaddr_121\n        PUSH, __X15zBallFlightModel__m__GroundBounce_retjump\n       
     COPY\n        JUMP, X15zBallFlightModel__m__GroundBounce\n        PUSH, __ret__X15zBallFlightModel__m__GroundBounce__position\n       
-    PUSH, __X18zBallPathPrediction__m__Fill___t5__position\n        COPY\n       
-    PUSH, __ret__X15zBallFlightModel__m__GroundBounce__velocity\n        PUSH, __X18zBallPathPrediction__m__Fill___t5__velocity\n       
+    PUSH, __X18zBallPathPrediction__m__Fill___t7__position\n        COPY\n       
+    PUSH, __ret__X15zBallFlightModel__m__GroundBounce__velocity\n        PUSH, __X18zBallPathPrediction__m__Fill___t7__velocity\n       
     COPY\n        PUSH, __ret__X15zBallFlightModel__m__GroundBounce__spin\n       
-    PUSH, __X18zBallPathPrediction__m__Fill___t5__spin\n        COPY\n        PUSH,
-    __ret__X15zBallFlightModel__m__GroundBounce__time\n        PUSH, __X18zBallPathPrediction__m__Fill___t5__time\n       
-    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t5__position\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t5__velocity\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t5__spin\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t5__time\n       
+    PUSH, __X18zBallPathPrediction__m__Fill___t7__spin\n        COPY\n        PUSH,
+    __ret__X15zBallFlightModel__m__GroundBounce__time\n        PUSH, __X18zBallPathPrediction__m__Fill___t7__time\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t7__position\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t7__velocity\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t7__spin\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill___t7__time\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n       
-    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_19\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_28\n       
+    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_28\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_29\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_19\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L12\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_29\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L14\n       
     PUSH, __const_49\n        PUSH, __X18zBallPathPrediction__m__Fill_p_16\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __const_136\n       
-    EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n    __X18zBallPathPrediction__m__Fill_L12:\n       
+    EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n    __X18zBallPathPrediction__m__Fill_L14:\n       
     JUMP, __X18zBallPathPrediction__m__Fill_L0\n    __X18zBallPathPrediction__m__Fill_L1:\n       
     PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
     COPY\n        JUMP_INDIRECT, __X18zBallPathPrediction__m__Fill_retjump\n       
@@ -75109,18 +75206,25 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_13: %SystemSingle,
     0\n    __X18zBallPathPrediction__m__Fill_p_14: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_15:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_p_16: %SystemBoolean,
-    null\n    __X18zBallPathPrediction__m__Fill_count: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_keep:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill___t0: %UnityEngineVector3Array,
-    null\n    __X18zBallPathPrediction__m__Fill___t1: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_v:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t2: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_p_17: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_count:
+    %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_flightStep: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_excess: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_perSecond:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_lastGain: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_hasLast: %SystemBoolean, null\n   
+    __X18zBallPathPrediction__m__Fill_keep: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill___t0:
+    %UnityEngineVector3Array, null\n    __X18zBallPathPrediction__m__Fill___t1: %SystemInt32,
+    0\n    __X18zBallPathPrediction__m__Fill_v: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t2:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_before: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__position: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__velocity: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__spin: %UnityEngineVector3,
     null\n    __X18zBallPathPrediction__m__Fill___t3__time: %SystemSingle, 0\n   
-    __X18zBallPathPrediction__m__Fill___t4: %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill___t5__position:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__velocity:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__spin:
-    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5__time:
+    __X18zBallPathPrediction__m__Fill_gain: %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t4:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t5: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill___t6: %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill___t7__position:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__velocity:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__spin:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill___t7__time:
     %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_ret: %SystemInt32, 0\n   
     __X18zBallPathPrediction__m__Fill_retjump: %SystemUInt32, 0xFFFFFFFC\n    __X9zPlayRules__m__Outs_p_0:
     %SystemInt32Array, null\n    __X9zPlayRules__m__Outs_p_1: %SystemInt32Array,
@@ -75647,10 +75751,11 @@ MonoBehaviour:
     %SystemSingle, 0\n    __VvbcBody_PredictPath_intnl_42: %SystemSingle, 0\n   
     __VvbcBody_PredictPath_intnl_44: %SystemSingle, 0\n    __const_145: %SystemSingle,
     0.2\n    __VvbcBody_PredictPath_intnl_45: %SystemSingle, 0\n    __const_146:
-    %SystemSingle, 0.05\n    __retaddr_88: %SystemUInt32, 0x00094F0C\n    __VvbcBody_PredictPath_intnl_47:
-    %SystemInt32, 0\n    __retaddr_89: %SystemUInt32, 0x00094F58\n    __SolveThrow_intnl_0:
-    %SystemDouble, 0\n    __retaddr_90: %SystemUInt32, 0x00094F88\n    __retaddr_91:
-    %SystemUInt32, 0x00094FB8\n    __const_147: %SystemSingle, 0.0001\n    __VvbcBody_SolveThrow_intnl_3:
+    %SystemSingle, 0.05\n    __VvbcBody_PredictPath_intnl_47: %SystemSingle, 0\n   
+    __retaddr_88: %SystemUInt32, 0x00094F30\n    __VvbcBody_PredictPath_intnl_48:
+    %SystemInt32, 0\n    __retaddr_89: %SystemUInt32, 0x00094F7C\n    __SolveThrow_intnl_0:
+    %SystemDouble, 0\n    __retaddr_90: %SystemUInt32, 0x00094FAC\n    __retaddr_91:
+    %SystemUInt32, 0x00094FDC\n    __const_147: %SystemSingle, 0.0001\n    __VvbcBody_SolveThrow_intnl_3:
     %SystemBoolean, null\n    __VvbcBody_SolveThrow_intnl_6: %SystemBoolean, null\n   
     __VvbcBody_SolveThrow_intnl_7: %SystemObject, null\n    __VvbcBody_SolveThrow_intnl_8:
     %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_9: %SystemBoolean, null\n   
@@ -75658,10 +75763,10 @@ MonoBehaviour:
     %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_12: %UnityEngineVector3, null\n   
     __VvbcBody_SolveThrow_intnl_13: %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_14:
     %SystemSingle, 0\n    __VvbcBody_SolveThrow_intnl_15: %SystemSingle, 0\n    __const_148:
-    %SystemSingle, null\n    __retaddr_92: %SystemUInt32, 0x00095328\n    __VvbcBody_SolveThrow_intnl_16:
+    %SystemSingle, null\n    __retaddr_92: %SystemUInt32, 0x0009534C\n    __VvbcBody_SolveThrow_intnl_16:
     %UnityEngineVector4, null\n    __VvbcBody_SolveThrow_intnl_17: %SystemSingle,
-    0\n    __retaddr_93: %SystemUInt32, 0x000953AC\n    __VvbcBody_SolveThrow_intnl_18:
-    %UnityEngineVector3, null\n    __retaddr_94: %SystemUInt32, 0x00095410\n    __VvbcBody_SolveThrow_intnl_20:
+    0\n    __retaddr_93: %SystemUInt32, 0x000953D0\n    __VvbcBody_SolveThrow_intnl_18:
+    %UnityEngineVector3, null\n    __retaddr_94: %SystemUInt32, 0x00095434\n    __VvbcBody_SolveThrow_intnl_20:
     %UnityEngineVector3, null\n    __TagRunner_intnl_0: %SystemBoolean, null\n   
     __const_149: %SystemString, \"receiver\"\n    __TagRunner_intnl_1: %SystemObject,
     null\n    __TagRunner_intnl_2: %VRCUdonUdonBehaviour, null\n    __TagRunner_intnl_3:
@@ -75672,7 +75777,7 @@ MonoBehaviour:
     2\n    __TagRunner_intnl_10: %SystemBoolean, null\n    __const_151: %SystemSingle,
     1000\n    __TagRunner_intnl_11: %SystemSingle, 0\n    __TagRunner_intnl_12: %SystemInt32,
     0\n    __TagRunner_intnl_13: %SystemDouble, 0\n    __TagRunner_intnl_14: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_95: %SystemUInt32, 0x000957D4\n    __const_152: %SystemString,
+    null\n    __retaddr_95: %SystemUInt32, 0x000957F8\n    __const_152: %SystemString,
     \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_0\"\n   
     __const_153: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_1\"\n   
     __const_154: %SystemString, \"__SubmitAiTag__SystemInt32_SystemInt32_SystemInt32_UnityEngineVector3_SystemDouble_p_2\"\n   
@@ -75684,7 +75789,7 @@ MonoBehaviour:
     0\n    __const_159: %SystemInt32, -10\n    __const_160: %SystemInt32, -14\n   
     __ReleaseBall_intnl_0: %SystemBoolean, null\n    __ReleaseBall_intnl_1: %SystemDouble,
     0\n    __ReleaseBall_intnl_2: %VRCUdonUdonBehaviour, null\n    __retaddr_96:
-    %SystemUInt32, 0x00096A2C\n    __const_161: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_0\"\n   
+    %SystemUInt32, 0x00096A50\n    __const_161: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_0\"\n   
     __const_162: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_1\"\n   
     __const_163: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_2\"\n   
     __const_164: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_p_3\"\n   
@@ -75692,35 +75797,35 @@ MonoBehaviour:
     __const_166: %SystemString, \"AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble\"\n   
     __const_167: %SystemString, \"__AiRelease__SystemInt32_UnityEngineVector3_UnityEngineVector3_UnityEngineVector3_SystemDouble_ret\"\n   
     __ReleaseBall_intnl_3: %SystemObject, null\n    __ReleaseBall_intnl_4: %SystemBoolean,
-    null\n    __retaddr_97: %SystemUInt32, 0x00097134\n    __ContactsChanged_intnl_0:
-    %SystemDouble, 0\n    __retaddr_98: %SystemUInt32, 0x000971C8\n    __retaddr_99:
-    %SystemUInt32, 0x00097264\n    __retaddr_100: %SystemUInt32, 0x00097334\n   
+    null\n    __retaddr_97: %SystemUInt32, 0x00097158\n    __ContactsChanged_intnl_0:
+    %SystemDouble, 0\n    __retaddr_98: %SystemUInt32, 0x000971EC\n    __retaddr_99:
+    %SystemUInt32, 0x00097288\n    __retaddr_100: %SystemUInt32, 0x00097358\n   
     __VvbcBody_ContactsChanged_intnl_0: %SystemBoolean, null\n    __VvbcBody_ContactsChanged_intnl_1:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_101: %SystemUInt32, 0x00097400\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_101: %SystemUInt32, 0x00097424\n   
     __const_168: %SystemString, \"_OnContactsChanged\"\n    __X10zPerkLookup__m__ForPlayer_intnl_0:
     %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_2: %SystemBoolean,
     null\n    __X10zPerkLookup__m__ForPlayer_intnl_3: %SystemInt32, 0\n    __X10zPerkLookup__m__ForPlayer_intnl_4:
     %SystemBoolean, null\n    __X10zPerkLookup__m__ForPlayer_intnl_5: %UnityEngineGameObject,
     null\n    __X10zPerkLookup__m__ForPlayer_intnl_6: %SystemBoolean, null\n    __const_169:
-    %SystemInt64, null\n    __retaddr_102: %SystemUInt32, 0x00097870\n    __X10zPerkLookup__m__ForPlayer_intnl_10:
+    %SystemInt64, null\n    __retaddr_102: %SystemUInt32, 0x00097894\n    __X10zPerkLookup__m__ForPlayer_intnl_10:
     %VRCUdonUdonBehaviour, null\n    __X10zPerkLookup__m__ForPlayer_intnl_11: %SystemBoolean,
     null\n    __X11zRosterRules__m__RoleSlot_intnl_0: %SystemInt32, 0\n    __const_170:
     %SystemInt32, 78\n    __X11zRunnerRules__m__At_intnl_0: %SystemInt32, 0\n   
     __X11zRunnerRules__m__At_intnl_1: %SystemInt32, 0\n    __X11zRunnerRules__m__IsActive_intnl_2:
     %SystemInt32Array, null\n    __const_171: %SystemInt32, 7\n    __retaddr_103:
-    %SystemUInt32, 0x00097B98\n    __X11zRunnerRules__m__IsActive_intnl_3: %SystemInt32,
+    %SystemUInt32, 0x00097BBC\n    __X11zRunnerRules__m__IsActive_intnl_3: %SystemInt32,
     0\n    __X11zRunnerRules__m__IsActive_intnl_4: %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_0:
-    %SystemInt32, 0\n    __retaddr_104: %SystemUInt32, 0x00097C98\n    __X11zRunnerRules__m__IsForced_intnl_2:
+    %SystemInt32, 0\n    __retaddr_104: %SystemUInt32, 0x00097CBC\n    __X11zRunnerRules__m__IsForced_intnl_2:
     %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_4: %SystemInt32Array,
-    null\n    __retaddr_105: %SystemUInt32, 0x00097D34\n    __X11zRunnerRules__m__IsForced_intnl_5:
+    null\n    __retaddr_105: %SystemUInt32, 0x00097D58\n    __X11zRunnerRules__m__IsForced_intnl_5:
     %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_7: %SystemInt32Array,
-    null\n    __retaddr_106: %SystemUInt32, 0x00097DAC\n    __X11zRunnerRules__m__IsForced_intnl_8:
+    null\n    __retaddr_106: %SystemUInt32, 0x00097DD0\n    __X11zRunnerRules__m__IsForced_intnl_8:
     %SystemInt32, 0\n    __X11zRunnerRules__m__IsForced_intnl_9: %SystemInt32, 0\n   
     __X11zRunnerRules__m__IsForced_intnl_10: %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_11:
     %SystemBoolean, null\n    __X11zRunnerRules__m__IsForced_intnl_13: %SystemBoolean,
-    null\n    __retaddr_107: %SystemUInt32, 0x00097EF8\n    __X11zRunnerRules__m__IsForced_intnl_14:
-    %SystemBoolean, null\n    __retaddr_108: %SystemUInt32, 0x00097FA8\n    __X12zAiActorRules__m__FielderOf_intnl_0:
-    %SystemBoolean, null\n    __retaddr_109: %SystemUInt32, 0x000980CC\n    __X12zAiActorRules__m__FielderOf_intnl_4:
+    null\n    __retaddr_107: %SystemUInt32, 0x00097F1C\n    __X11zRunnerRules__m__IsForced_intnl_14:
+    %SystemBoolean, null\n    __retaddr_108: %SystemUInt32, 0x00097FCC\n    __X12zAiActorRules__m__FielderOf_intnl_0:
+    %SystemBoolean, null\n    __retaddr_109: %SystemUInt32, 0x000980F0\n    __X12zAiActorRules__m__FielderOf_intnl_4:
     %SystemInt32, 0\n    __X12zFieldingMath__m__Backspin_intnl_0: %UnityEngineVector3,
     null\n    __X12zFieldingMath__m__Backspin_intnl_2: %SystemSingle, 0\n    __const_172:
     %SystemSingle, 0.000001\n    __X12zFieldingMath__m__Backspin_intnl_3: %SystemBoolean,
@@ -75740,16 +75845,16 @@ MonoBehaviour:
     __X12zFieldingMath__m__LaunchDirection_intnl_21: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_22: %UnityEngineVector3, null\n   
     __X12zFieldingMath__m__LaunchDirection_intnl_23: %SystemSingle, 0\n    __X12zFieldingMath__m__LaunchDirection_intnl_24:
-    %UnityEngineVector3, null\n    __retaddr_110: %SystemUInt32, 0x00098594\n   
+    %UnityEngineVector3, null\n    __retaddr_110: %SystemUInt32, 0x000985B8\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_0: %SystemBoolean, null\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_2: %SystemBoolean, null\n   
-    __retaddr_111: %SystemUInt32, 0x00098674\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_4:
+    __retaddr_111: %SystemUInt32, 0x00098698\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_4:
     %SystemBoolean, null\n    __const_176: %SystemSingle, 0.1\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_6:
-    %SystemBoolean, null\n    __retaddr_112: %SystemUInt32, 0x0009874C\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_8:
+    %SystemBoolean, null\n    __retaddr_112: %SystemUInt32, 0x00098770\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_8:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_10:
-    %SystemBoolean, null\n    __retaddr_113: %SystemUInt32, 0x00098824\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_12:
-    %SystemBoolean, null\n    __retaddr_114: %SystemUInt32, 0x0009887C\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_14:
-    %SystemBoolean, null\n    __retaddr_115: %SystemUInt32, 0x00098900\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_15:
+    %SystemBoolean, null\n    __retaddr_113: %SystemUInt32, 0x00098848\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_12:
+    %SystemBoolean, null\n    __retaddr_114: %SystemUInt32, 0x000988A0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_14:
+    %SystemBoolean, null\n    __retaddr_115: %SystemUInt32, 0x00098924\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_15:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_17:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_18: %SystemSingle,
     0\n    __const_177: %SystemSingle, 57.29578\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_20:
@@ -75764,11 +75869,11 @@ MonoBehaviour:
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_32: %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_33:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_35: %SystemBoolean,
     null\n    __const_178: %SystemSingle, 0.5\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_36:
-    %SystemSingle, 0\n    __retaddr_116: %SystemUInt32, 0x00098CF0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_38:
+    %SystemSingle, 0\n    __retaddr_116: %SystemUInt32, 0x00098D14\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_38:
     %SystemBoolean, null\n    __const_179: %SystemSingle, 20\n    __const_180: %SystemSingle,
-    null\n    __retaddr_117: %SystemUInt32, 0x00098E94\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_42:
+    null\n    __retaddr_117: %SystemUInt32, 0x00098EB8\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_42:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_43: %SystemSingle,
-    0\n    __const_181: %SystemInt32, 512\n    __retaddr_118: %SystemUInt32, 0x00098FDC\n   
+    0\n    __const_181: %SystemInt32, 512\n    __retaddr_118: %SystemUInt32, 0x00099000\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_45: %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_48:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_49: %SystemSingle,
     0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_50: %SystemBoolean,
@@ -75794,29 +75899,32 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_78: %SystemSingle,
     0\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_80: %SystemSingle, 0\n   
     __X12zFieldingMath__m__SolveLaunchElevation_intnl_82: %SystemSingle, 0\n    __retaddr_119:
-    %SystemUInt32, 0x00099710\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_89:
+    %SystemUInt32, 0x00099734\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_89:
     %SystemBoolean, null\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_91:
     %SystemSingle, 0\n    __const_185: %SystemSingle, 4\n    __X12zFieldingMath__m__SolveLaunchElevation_intnl_94:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_0: %SystemSingle,
-    0\n    __X18zBallPathPrediction__m__Fill_intnl_1: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_2:
-    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_4: %SystemInt32,
-    0\n    __X18zBallPathPrediction__m__Fill_intnl_5: %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_7:
-    %SystemSingle, 0\n    __const_186: %SystemSingle, 0.04\n    __X18zBallPathPrediction__m__Fill_intnl_8:
-    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_9: %UnityEngineVector3,
-    null\n    __X18zBallPathPrediction__m__Fill_intnl_12: %SystemSingle, 0\n    __retaddr_120:
-    %SystemUInt32, 0x00099C00\n    __X18zBallPathPrediction__m__Fill_intnl_13: %SystemSingle,
-    0\n    __X18zBallPathPrediction__m__Fill_intnl_15: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_17:
-    %UnityEngineVector3, null\n    __retaddr_121: %SystemUInt32, 0x00099DD0\n   
-    __X18zBallPathPrediction__m__Fill_intnl_18: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_19:
-    %SystemBoolean, null\n    __X9zPlayRules__m__Outs_intnl_0: %SystemInt32, 0\n   
-    __X9zPlayRules__m__Outs_intnl_1: %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_0:
-    %SystemBoolean, null\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_1: %SystemInt32Array,
-    null\n    __retaddr_122: %SystemUInt32, 0x00099FE4\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_2:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_1: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_intnl_5: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_6:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_7: %SystemSingle,
+    0\n    __X18zBallPathPrediction__m__Fill_intnl_9: %SystemInt32, 0\n    __X18zBallPathPrediction__m__Fill_intnl_10:
+    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_12: %SystemSingle,
+    0\n    __const_186: %SystemSingle, 0.04\n    __X18zBallPathPrediction__m__Fill_intnl_13:
+    %SystemBoolean, null\n    __X18zBallPathPrediction__m__Fill_intnl_14: %UnityEngineVector3,
+    null\n    __retaddr_120: %SystemUInt32, 0x00099CBC\n    __X18zBallPathPrediction__m__Fill_intnl_18:
+    %UnityEngineVector3, null\n    __X18zBallPathPrediction__m__Fill_intnl_20: %UnityEngineVector3,
+    null\n    __X18zBallPathPrediction__m__Fill_intnl_21: %UnityEngineVector3, null\n   
+    __X18zBallPathPrediction__m__Fill_intnl_23: %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_25:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_27: %UnityEngineVector3,
+    null\n    __retaddr_121: %SystemUInt32, 0x00099F84\n    __X18zBallPathPrediction__m__Fill_intnl_28:
+    %SystemSingle, 0\n    __X18zBallPathPrediction__m__Fill_intnl_29: %SystemBoolean,
+    null\n    __X9zPlayRules__m__Outs_intnl_0: %SystemInt32, 0\n    __X9zPlayRules__m__Outs_intnl_1:
+    %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_0: %SystemBoolean,
+    null\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_1: %SystemInt32Array,
+    null\n    __retaddr_122: %SystemUInt32, 0x0009A198\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_2:
     %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_6: %SystemInt32Array,
-    null\n    __retaddr_123: %SystemUInt32, 0x0009A0D8\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_7:
+    null\n    __retaddr_123: %SystemUInt32, 0x0009A28C\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_7:
     %SystemInt32, 0\n    __X11zRunnerRules__m__StartedFromNotOut_intnl_8: %SystemInt32,
     0\n    __const_187: %SystemInt32, 3000000\n    __retaddr_124: %SystemUInt32,
-    0x0009A1D4\n    __X12zAiActorRules__m__ActorId_intnl_0: %SystemInt32, 0\n   
+    0x0009A388\n    __X12zAiActorRules__m__ActorId_intnl_0: %SystemInt32, 0\n   
     __X12zFieldingMath__m__Finite_intnl_0: %SystemBoolean, null\n    __const_188:
     %SystemSingle, null\n    __X12zFieldingMath__m__LaunchElevationDegrees_intnl_0:
     %SystemBoolean, null\n    __const_189: %SystemSingle, 0.01\n    __X12zFieldingMath__m__LaunchElevationDegrees_intnl_2:
@@ -75854,7 +75962,7 @@ MonoBehaviour:
     null\n    __X12zFieldingMath__m__PredictThrowHeight_intnl_32: %SystemSingle,
     0\n    __X12zFieldingMath__m__PredictThrowHeight_intnl_33: %SystemSingle, 0\n   
     __X12zFieldingMath__m__PredictThrowHeight_intnl_34: %SystemSingle, 0\n    __X12zFieldingMath__m__PredictThrowHeight_intnl_35:
-    %SystemSingle, 0\n    __retaddr_125: %SystemUInt32, 0x0009AF64\n    __X15zBallFlightModel__m__GroundBounce_intnl_0:
+    %SystemSingle, 0\n    __retaddr_125: %SystemUInt32, 0x0009B118\n    __X15zBallFlightModel__m__GroundBounce_intnl_0:
     %SystemSingle, 0\n    __X15zBallFlightModel__m__GroundBounce_intnl_2: %SystemBoolean,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_3: %UnityEngineVector3,
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_5: %UnityEngineVector3,
@@ -75871,14 +75979,14 @@ MonoBehaviour:
     null\n    __X15zBallFlightModel__m__GroundBounce_intnl_25: %SystemSingle, 0\n   
     __X15zBallFlightModel__m__GroundBounce_intnl_26: %UnityEngineVector3, null\n   
     __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_2:
-    %SystemBoolean, null\n    __retaddr_126: %SystemUInt32, 0x0009B710\n    __retaddr_127:
-    %SystemUInt32, 0x0009B7B8\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %SystemBoolean, null\n    __retaddr_126: %SystemUInt32, 0x0009B8C4\n    __retaddr_127:
+    %SystemUInt32, 0x0009B96C\n    __X15zBallFlightModel__m__AdvanceDecayingSpin__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_SystemSingle_SystemSingle_intnl_4:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__DecaySpin_intnl_2: %SystemSingle,
     0\n    __X15zBallFlightModel__m__DecaySpin_intnl_3: %SystemSingle, 0\n    __retaddr_128:
-    %SystemUInt32, 0x0009B9B4\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
+    %SystemUInt32, 0x0009BB68\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_0:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_1:
     %SystemBoolean, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_2:
-    %UnityEngineVector3, null\n    __retaddr_129: %SystemUInt32, 0x0009BADC\n   
+    %UnityEngineVector3, null\n    __retaddr_129: %SystemUInt32, 0x0009BC90\n   
     __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_3:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_5:
     %UnityEngineVector3, null\n    __X15zBallFlightModel__m__Step__BallFlightState_UnityEngineVector3_UnityEngineVector3_SystemSingle_SystemSingle_BallWake_SystemSingle_intnl_6:
@@ -75910,7 +76018,7 @@ MonoBehaviour:
     %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_130: %SystemUInt32,
-    0x0009C340\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_198:
+    0x0009C4F4\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_198:
     %SystemInt32, 10000\n    __const_199: %SystemInt32, 9999\n    __fold_SystemBoolean_true:
     %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
@@ -109384,26 +109492,28 @@ MonoBehaviour:
     __VvbcBody_PredictPath_intnl_45\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __VvbcBody_PredictPath_intnl_44\n        PUSH, __VvbcBody_PredictPath_intnl_45\n       
     PUSH, __VvbcBody_PredictPath___t66\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n   
-    __VvbcBody_PredictPath_L19:\n        PUSH, __VvbcBody_PredictPath___t70\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        COPY\n        PUSH, __const_146\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        COPY\n        PUSH, __VvbcBody_PredictPath___t71\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_2\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__position\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__velocity\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__spin\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __VvbcBody_PredictPath___t72__time\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __VvbcBody_PredictPath___t73\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        COPY\n        PUSH, __VvbcBody_PredictPath___t74\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_8\n        COPY\n        PUSH, __VvbcBody_PredictPath___t75\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_9\n        COPY\n        PUSH, __VvbcBody_PredictPath___t76\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_10\n        COPY\n        PUSH, __VvbcBody_PredictPath___t77\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_11\n        COPY\n        PUSH, __VvbcBody_PredictPath___t78\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_12\n        COPY\n        PUSH, __VvbcBody_PredictPath___t79\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_13\n        COPY\n        PUSH, __VvbcBody_PredictPath___t80\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_14\n        COPY\n        PUSH, __VvbcBody_PredictPath___t81\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        COPY\n        PUSH, __VvbcBody_PredictPath___t66\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_16\n        COPY\n        PUSH, __retaddr_88\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_retjump\n        COPY\n        JUMP,
-    X18zBallPathPrediction__m__Fill\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
+    __VvbcBody_PredictPath_L19:\n        PUSH, __VvbcBody_PredictPath_intnl_47\n       
+    EXTERN, \"UnityEngineTime.__get_fixedDeltaTime__SystemSingle\"\n        PUSH,
+    __VvbcBody_PredictPath___t70\n        PUSH, __X18zBallPathPrediction__m__Fill_p_0\n       
+    COPY\n        PUSH, __const_146\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t71\n        PUSH, __X18zBallPathPrediction__m__Fill_p_2\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__position\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__velocity\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__spin\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t72__time\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t73\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t74\n        PUSH, __X18zBallPathPrediction__m__Fill_p_8\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t75\n        PUSH, __X18zBallPathPrediction__m__Fill_p_9\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t76\n        PUSH, __X18zBallPathPrediction__m__Fill_p_10\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t77\n        PUSH, __X18zBallPathPrediction__m__Fill_p_11\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t78\n        PUSH, __X18zBallPathPrediction__m__Fill_p_12\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t79\n        PUSH, __X18zBallPathPrediction__m__Fill_p_13\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t80\n        PUSH, __X18zBallPathPrediction__m__Fill_p_14\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t81\n        PUSH, __X18zBallPathPrediction__m__Fill_p_15\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath___t66\n        PUSH, __X18zBallPathPrediction__m__Fill_p_16\n       
+    COPY\n        PUSH, __VvbcBody_PredictPath_intnl_47\n        PUSH, __X18zBallPathPrediction__m__Fill_p_17\n       
+    COPY\n        PUSH, __retaddr_88\n        PUSH, __X18zBallPathPrediction__m__Fill_retjump\n       
+    COPY\n        JUMP, X18zBallPathPrediction__m__Fill\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
     PUSH, pathCount\n        COPY\n        JUMP_INDIRECT, __VvbcBody_PredictPath_retjump\n   
     .export SolveThrow\n    SolveThrow:\n        PUSH, __const_45\n        PUSH,
     __VvbcBegin__SystemBoolean_p_0\n        COPY\n        PUSH, __retaddr_89\n       
@@ -110605,19 +110715,29 @@ MonoBehaviour:
     JUMP_INDIRECT, __X12zFieldingMath__m__SolveLaunchElevation_retjump\n        JUMP_INDIRECT,
     __X12zFieldingMath__m__SolveLaunchElevation_retjump\n    X18zBallPathPrediction__m__Fill:\n       
     PUSH, __const_12\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __const_150\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n        PUSH, __X18zBallPathPrediction__m__Fill_p_17\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n        EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n        PUSH, __const_178\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_excess\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_excess\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_perSecond\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n        EXTERN, \"UnityEngineVector3.__get_zero__UnityEngineVector3\"\n       
+    PUSH, __const_45\n        PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n       
     COPY\n        PUSH, __const_136\n        PUSH, __X18zBallPathPrediction__m__Fill_p_14\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_0\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_0\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_6\n       
     EXTERN, \"SystemSingle.__op_UnaryMinus__SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_1\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_2\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_2\n        PUSH, __X18zBallPathPrediction__m__Fill_keep\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_6\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        PUSH, __X18zBallPathPrediction__m__Fill_keep\n       
     EXTERN, \"UnityEngineMathf.__Exp__SystemSingle__SystemSingle\"\n    __X18zBallPathPrediction__m__Fill_L0:\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_4\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n       
     EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_10\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_5\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L1\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_10\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L1\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_0\n        PUSH, __X18zBallPathPrediction__m__Fill_count\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        EXTERN, \"UnityEngineVector3Array.__Set__SystemInt32_UnityEngineVector3__SystemVoid\"\n       
     PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __const_0\n       
@@ -110626,23 +110746,22 @@ MonoBehaviour:
     PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n        PUSH, __const_136\n       
     EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        EXTERN, \"UnityEngineVector3.__get_sqrMagnitude__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_7\n        PUSH, __const_186\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_8\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_8\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L5\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        EXTERN, \"UnityEngineVector3.__get_sqrMagnitude__SystemSingle\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        PUSH, __const_186\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L5\n       
     JUMP, __X18zBallPathPrediction__m__Fill_L1\n    __X18zBallPathPrediction__m__Fill_L5:\n       
     PUSH, __X18zBallPathPrediction__m__Fill_v\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_9\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_14\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_14\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        EXTERN, \"UnityEngineVector3.__op_Addition__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
     EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_v\n       
     PUSH, __X18zBallPathPrediction__m__Fill_keep\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
     EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
-    JUMP, __X18zBallPathPrediction__m__Fill_L12\n    __X18zBallPathPrediction__m__Fill_L3:\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __const_178\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_0\n       
+    JUMP, __X18zBallPathPrediction__m__Fill_L14\n    __X18zBallPathPrediction__m__Fill_L3:\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_before\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_0\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_1\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_2\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_3\n       
@@ -110651,34 +110770,52 @@ MonoBehaviour:
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_8\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_6\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_9\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_7\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_1\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_8\n       
-    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_12\n        PUSH,
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_flightStep\n        PUSH,
     __X15zBallFlightModel__m__AdvanceDecayingSpin_p_9\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_10\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_p_10\n       
     COPY\n        PUSH, __retaddr_120\n        PUSH, __X15zBallFlightModel__m__AdvanceDecayingSpin_retjump\n       
     COPY\n        JUMP, X15zBallFlightModel__m__AdvanceDecayingSpin\n        PUSH,
-    __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__position\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
-    COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__velocity\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__spin\n       
+    __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__velocity\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n       
+    COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__spin\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__time\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_13\n        PUSH, __X18zBallPathPrediction__m__Fill_p_7\n       
-    PUSH, __X18zBallPathPrediction__m__Fill___t4\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill___t4\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L7\n       
-    JUMP, __X18zBallPathPrediction__m__Fill_L8\n    __X18zBallPathPrediction__m__Fill_L7:\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_15\n       
-    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_15\n       
-    PUSH, __const_136\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__velocity\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_before\n        PUSH, __X18zBallPathPrediction__m__Fill_gain\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_gain\n        PUSH, __X18zBallPathPrediction__m__Fill_excess\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __ret__X15zBallFlightModel__m__AdvanceDecayingSpin__position\n        PUSH,
+    __X18zBallPathPrediction__m__Fill_intnl_18\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
+    EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L8\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_gain\n        PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_20\n        EXTERN, \"UnityEngineVector3.__op_Subtraction__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_20\n        PUSH, __X18zBallPathPrediction__m__Fill_perSecond\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_21\n        EXTERN, \"UnityEngineVector3.__op_Multiply__UnityEngineVector3_SystemSingle__UnityEngineVector3\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_21\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        EXTERN, \"UnityEngineVector3.__op_Addition__UnityEngineVector3_UnityEngineVector3__UnityEngineVector3\"\n   
+    __X18zBallPathPrediction__m__Fill_L8:\n        PUSH, __X18zBallPathPrediction__m__Fill_gain\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_lastGain\n        COPY\n        PUSH,
+    __const_49\n        PUSH, __X18zBallPathPrediction__m__Fill_hasLast\n       
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_23\n       
+    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_23\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
+    EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __X18zBallPathPrediction__m__Fill___t6\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L9\n       
+    JUMP, __X18zBallPathPrediction__m__Fill_L10\n    __X18zBallPathPrediction__m__Fill_L9:\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_25\n       
+    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_25\n       
+    PUSH, __const_136\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
-    __X18zBallPathPrediction__m__Fill_L8:\n        PUSH, __X18zBallPathPrediction__m__Fill___t4\n       
-    JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L10\n        JUMP, __X18zBallPathPrediction__m__Fill_L12\n   
-    __X18zBallPathPrediction__m__Fill_L10:\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_17\n       
+    __X18zBallPathPrediction__m__Fill_L10:\n        PUSH, __X18zBallPathPrediction__m__Fill___t6\n       
+    JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L12\n        JUMP, __X18zBallPathPrediction__m__Fill_L14\n   
+    __X18zBallPathPrediction__m__Fill_L12:\n        PUSH, __const_45\n        PUSH,
+    __X18zBallPathPrediction__m__Fill_hasLast\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_27\n       
     EXTERN, \"UnityEngineVector3.__get_up__UnityEngineVector3\"\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_p_0\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_1\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_2\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_3\n       
-    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_17\n        PUSH,
+    COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_27\n        PUSH,
     __X15zBallFlightModel__m__GroundBounce_p_4\n        COPY\n        PUSH, __const_138\n       
     PUSH, __X15zBallFlightModel__m__GroundBounce_p_5\n        COPY\n        PUSH,
     __X18zBallPathPrediction__m__Fill_p_12\n        PUSH, __X15zBallFlightModel__m__GroundBounce_p_6\n       
@@ -110691,14 +110828,14 @@ MonoBehaviour:
     PUSH, __X18zBallPathPrediction__m__Fill_p_5\n        COPY\n        PUSH, __ret__X15zBallFlightModel__m__GroundBounce__time\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_6\n        COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_3\n       
     PUSH, __X18zBallPathPrediction__m__Fill_p_7\n        EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n       
-    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_18\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_19\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_28\n       
+    EXTERN, \"UnityEngineVector3.__get_y__SystemSingle\"\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_28\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_p_15\n        PUSH, __X18zBallPathPrediction__m__Fill_intnl_29\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
-    PUSH, __X18zBallPathPrediction__m__Fill_intnl_19\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L12\n       
+    PUSH, __X18zBallPathPrediction__m__Fill_intnl_29\n        JUMP_IF_FALSE, __X18zBallPathPrediction__m__Fill_L14\n       
     PUSH, __const_49\n        PUSH, __X18zBallPathPrediction__m__Fill_p_16\n       
     COPY\n        PUSH, __X18zBallPathPrediction__m__Fill_p_4\n        PUSH, __const_136\n       
-    EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n    __X18zBallPathPrediction__m__Fill_L12:\n       
+    EXTERN, \"UnityEngineVector3.__set_y__SystemSingle\"\n    __X18zBallPathPrediction__m__Fill_L14:\n       
     JUMP, __X18zBallPathPrediction__m__Fill_L0\n    __X18zBallPathPrediction__m__Fill_L1:\n       
     PUSH, __X18zBallPathPrediction__m__Fill_count\n        PUSH, __X18zBallPathPrediction__m__Fill_ret\n       
     COPY\n        JUMP_INDIRECT, __X18zBallPathPrediction__m__Fill_retjump\n       
@@ -111635,10 +111772,10 @@ MonoBehaviour:
   - "=__const_195\tPrimConst\t=SystemSingle\t0\tSingle:=Infinity\t\t\t\t"
   - "=__fold_SystemBoolean_true\tBoolTrue\t\t0\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 19217
-  optExternAfter: 19216
-  optInsnBefore: 81581
-  optInsnAfter: 80621
-  optBytesBefore: 647300
-  optBytesAfter: 640876
+  optExternBefore: 19228
+  optExternAfter: 19227
+  optInsnBefore: 81668
+  optInsnAfter: 80678
+  optBytesBefore: 647936
+  optBytesAfter: 641312
   optStage: ran
