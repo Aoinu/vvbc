@@ -266,7 +266,7 @@ namespace VVBC.Editor
 
         // ---- UI helpers ----
 
-        private static RectTransform MakeCanvas(Transform parent, string name, float w, float h, float scale, int layer)
+        internal static RectTransform MakeCanvas(Transform parent, string name, float w, float h, float scale, int layer)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.layer = layer;

@@ -277,7 +277,9 @@ teams at once, Away (bats first) on the left and Home on the right, each under a
 colour ("AWAY · BATS FIRST"), so a player sees which side they joined. Two local tabs switch what
 both panels show: POSITIONS (each team's field) and BATTING ORDER (each team's nine rows). Every
 time the page is shown it opens on POSITIONS (decided 2026-12-14). A one-line status footer names
-the local player's team, role and order. The world `RosterPanel.prefab` (one canvas per team) was
+the local player's team, role and order. The same Behaviour with `fixedTeam` set is the wall panel of
+each dugout, one team's field and order together ([dugout roster panel](dugout-roster-panel.md)); it
+also redraws when the umpire changes, and draws a frame's changes once. The world `RosterPanel.prefab` (one canvas per team) was
 deleted.
 
 - The field is the menu's field image; each role has a registration button (role label + `Entry` /

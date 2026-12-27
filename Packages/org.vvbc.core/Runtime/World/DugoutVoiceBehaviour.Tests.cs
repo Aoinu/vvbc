@@ -1,6 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 namespace VVBC.World
 {
@@ -127,6 +128,31 @@ namespace VVBC.World
             Move(1, 2);
             Assert.IsTrue(TellsTheOthers(NoZone), "out of one");
             Assert.IsTrue(TellsTheOthers(2), "within one");
+        }
+
+        [TsukimiTest]
+        public void AZonesPanelIsItsPlaceInTheList()
+        {
+            Assert.AreEqual(-1, PanelIndex(NoZone, 2), "outside");
+            Assert.AreEqual(0, PanelIndex(1, 2));
+            Assert.AreEqual(1, PanelIndex(2, 2));
+            Assert.AreEqual(-1, PanelIndex(2, 1), "a zone without a panel");
+            Assert.AreEqual(-1, PanelIndex(1, 0), "a scene without panels");
+        }
+
+        [TsukimiTest]
+        public void ThePanelShownFollowsTheLocalZone()
+        {
+            zonePanels = new UdonBehaviour[2];
+            _localZone = 1;
+            _SwitchPanels();
+            Assert.AreEqual(1, _panelZone);
+            _localZone = 2;
+            _SwitchPanels();
+            Assert.AreEqual(2, _panelZone, "to the other dugout");
+            _localZone = NoZone;
+            _SwitchPanels();
+            Assert.AreEqual(NoZone, _panelZone);
         }
 
         [TsukimiTest]

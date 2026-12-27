@@ -826,6 +826,9 @@ namespace VVBC.Editor
             Set(gate, "destination", destination);
             Set(gate, "teleportOnInteract", true);
             Set(gate, "teleportOnEnter", false);
+            // The passage is in the 1B dugout's zone (docs/development/dugout-voice.md): both gates tell it.
+            var voice = FindProgram("DugoutVoiceBehaviour");
+            if (voice != null) Set(gate, "teleportListener", voice);
 
             var textObject = new GameObject("Label", typeof(RectTransform));
             textObject.layer = parent.gameObject.layer;
