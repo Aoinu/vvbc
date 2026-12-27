@@ -79,6 +79,8 @@ namespace VVBC.Simulation
                     yield return PlayBall("PLAY");
                     yield return Take("pitch 1", true);
                     Assert.That(recordLines, Is.Empty, "nothing is collected without a correction");
+                    // A live play refuses corrections.
+                    yield return UmpireTime("TIME");
                     Call(UmpireConsole(LocalId), "Queue", OpSetCount, CountStrikes, 0, 0);
                     WantCount(want[St.Balls], 0);
                     yield return Collected("after a correction", PlayRecord(LocalId), new[] { a1, h1, h2 });
