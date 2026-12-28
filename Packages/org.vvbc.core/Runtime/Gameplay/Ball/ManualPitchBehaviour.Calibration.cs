@@ -105,7 +105,7 @@ public partial class ManualPitchBehaviour
     // The grip was grabbed: the plate follows it from now on. Refused outside pitcher mode.
     public bool BeginAdjustAt(Vector3 centre, Vector3 anchor, Vector3 plate)
     {
-        if (state == StateInactive || ManualPitchMath.HorizontalDirection(centre, plate) == Vector3.zero) return false;
+        if (state == StateInactive || offRubber || ManualPitchMath.HorizontalDirection(centre, plate) == Vector3.zero) return false;
         Unlock();
         // No crossing or auto release survives the move, and the last release's feedback goes.
         ClearCrossing();
