@@ -10,6 +10,8 @@
   centre screen (#119).
 - Dugout panels: the rear wall of each dugout shows its team's positions and batting order; a player in that dugout can
   register, change the order and move to a position without opening the menu.
+- Bullpen practice lanes show the batting result panel, the bat trail and the contact point, and their results appear on
+  the Batting Info page. RESULT PANEL and SHOW ON MISS cover the lanes too (#112).
 - Broadcast: steals, pickoffs and runs at home plate have their own shots.
 - Broadcast: cards for the batter (today's results), the out, the home run and the pitcher; boards for the home run,
   the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.

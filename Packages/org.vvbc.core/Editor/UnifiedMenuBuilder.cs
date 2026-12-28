@@ -2575,7 +2575,10 @@ namespace VVBC.Editor
             if (locationRoute != null) SetInScene(locationRoute, "lanes", lanes.ToArray());
             // Local practice lanes (docs/development/local-practice-lane.md): their batter boxes route the menu too.
             if (locationRoute != null) SetInScene(locationRoute, "localLanes", Outside("LocalLaneBehaviour").ToArray());
-            // A local lane instantiates its mound at Start and lists it in these itself.
+            var batting = InMenu("BattingInfoPageBehaviour");
+            var panelSettings = InMenu(BattingResultPanelBuilder.SettingsProgram);
+            // A local lane instantiates its mound at Start and lists it in these itself; it also gives
+            // its batting feedback the info page and the panel settings.
             foreach (var localLane in Outside("LocalLaneBehaviour"))
             {
                 if (PrefabUtility.IsPartOfPrefabInstance(localLane))
@@ -2584,6 +2587,8 @@ namespace VVBC.Editor
                 if (pitcherSettings != null) SetInScene(localLane, "pitcherSettings", pitcherSettings);
                 if (locationRoute != null) SetInScene(localLane, "locationRoute", locationRoute);
                 if (summon != null) SetInScene(localLane, "menuSummon", summon);
+                if (batting != null) SetInScene(localLane, "battingInfoPage", batting);
+                if (panelSettings != null) SetInScene(localLane, "battingPanelSettings", panelSettings);
             }
 
             // The main field's lane (the knock's): the menu's Batting Pitcher tab is its page.
@@ -2619,11 +2624,9 @@ namespace VVBC.Editor
             }
             else Debug.LogWarning("[VVBC] menu: no main field lane (AutomaticKnockSet.lane) for the Batting Pitcher tab");
 
-            var batting = InMenu("BattingInfoPageBehaviour");
             if (batting != null)
                 foreach (var feedback in Outside("BattingFeedbackBehaviour")) SetInScene(feedback, "infoPage", batting);
             // Each feedback's batting result panel (its BattingFeedback prefab child) and the player's panel settings.
-            var panelSettings = InMenu(BattingResultPanelBuilder.SettingsProgram);
             foreach (var feedback in Outside("BattingFeedbackBehaviour"))
             {
                 UdonBehaviour panel = null;
