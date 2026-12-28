@@ -152,6 +152,51 @@ public static class AiPlanRules
         return d < length ? d : length;
     }
 
+    // ---- Flies ----
+
+    // Samples a fly may take from the catch range's top to its shoulder; a ball that drops more
+    // slowly is a liner and is met where it comes into reach.
+    public const int DropSamples = 4;
+
+    // For a ball met at `index` (every second sample is looked at, for a height of `top` or less):
+    // the first sample from there where it has come down to `low`, at most DropSamples on; `index`
+    // itself when it drops more slowly. A high fly may fall from above `top` to the ground between
+    // two looked-at samples: then the one between them, if it is that low.
+    public static int DropIndex(Vector3[] path, int index, int count, float low, float top)
+    {
+        if (index >= 2 && path[index - 2].y > top && path[index - 1].y <= low) return index - 1;
+        float height = path[index].y;
+        if (height <= low) return index;
+        int last = Mathf.Min(index + DropSamples, count - 1);
+        for (int i = index + 1; i <= last; i++)
+        {
+            float next = path[i].y;
+            if (next >= height) return index;
+            if (next <= low) return i;
+            height = next;
+        }
+        return index;
+    }
+
+    // Where the path is `low` high between the samples index - 1 and index (else the sample itself).
+    public static Vector3 PointAtHeight(Vector3[] path, int index, float low)
+    {
+        Vector3 to = path[index];
+        if (index < 1) return to;
+        Vector3 from = path[index - 1];
+        if (!(from.y > low) || to.y >= low) return to;
+        return from + (to - from) * ((from.y - low) / (from.y - to.y));
+    }
+
+    // Whether a ball met at `index` (as in DropIndex) is met before it has touched the ground.
+    public static bool MetInAir(Vector3[] path, int index, float ground, float top)
+    {
+        float floor = ground + 0.06f;
+        int last = index >= 2 && path[index - 2].y > top ? index - 2 : index;
+        for (int i = 1; i <= last; i++) if (path[i].y <= floor) return false;
+        return true;
+    }
+
     // ---- Throws ----
 
     // Throw speed (m/s) by distance: slow up to `nearDistance`, fast from `farDistance`, linear between.

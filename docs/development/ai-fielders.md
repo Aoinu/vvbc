@@ -263,9 +263,10 @@ time and the AI's reaction time. No decision waits for the umpire.
 3. **Who goes.** The fielder with the earliest intercept is the primary; of several who meet the
    ball at the same sample (a fly more than one can get under in time), the one nearest to that
    point. An AI that is the primary
-   goes for the ball (Field); otherwise it covers (below). A player who is the primary is trusted
-   until a later check shows them not converging (their intercept slipping behind another's); then
-   the next earliest AI goes. Two AIs never go for the same ball.
+   goes for the ball (Field); otherwise it covers (below). A fly is left to a player only with time
+   to spare, and until a later check shows them too late; then an AI goes
+   ([Flies](#flies-where-to-wait-and-when-to-leave-one-to-a-player-2026-12-27)). Two AIs never go
+   for the same ball.
 4. **Catch.** On the host, the Ball's existing fixed step tests each AI in Field or Cover state
    against its envelope at its computed position (broad phase on the midpoint, then the swept
    segment, as the glove test). A catch queues a Possession snapshot with the AI actor id as holder
@@ -479,6 +480,14 @@ In the Ball's fixed step a client that is not the director's host pays one posit
 field read of the director per step of a free flying ball. `[CostLimit]` tests for the intercept
 search and the prediction are not written yet.
 
+Flies (2026-12-27, issue #113; compiled programs after optimization): `AiDirectorBehaviour`
+74,438 → 76,413 instructions and 16,367 → 16,717 static externs; `AiAdapterBehaviour` 80,621 →
+80,678 and 19,216 → 19,227; `BallBehaviour` unchanged. Run in the T# test runner (its estimate, not
+a measured CPU time), the first decision about a fly costs 20,434 → 21,301 externs (2.19 → 2.28 ms)
+when an AI goes and 19,418 → 21,071 (2.08 → 2.25 ms) when a player is left it; the predicted path
+costs about 3 % more. New: while a fly is left to a player, the host decides again every 0.5 s,
+13,026 externs (1.38 ms) and a new predicted path each time; nothing is added per frame.
+
 ## Validation
 
 As built (2026-12-11); the planned list below is kept for reference.
@@ -670,7 +679,8 @@ to him): see [Device test fixes](#device-test-fixes-2026-12-12).
 ### Limits
 
 - The relay man and the back-ups start when an AI goes for the ball or somebody holds it; while a
-  player alone goes for a ball nobody of the AI moves behind them.
+  player alone goes for a ball nobody of the AI moves behind them, except behind a fly
+  ([Flies](#flies-where-to-wait-and-when-to-leave-one-to-a-player-2026-12-27)).
 - A tag an old host saw and had not handed over when it left is lost (see Tags).
 - No cut-off of a throw on its way to another base: the relay man only takes throws made to it.
 - Thresholds (`tagReach`, `chaseDistance`, `relayDistance`, `backupFrom`, `backupDistance`) are
@@ -729,13 +739,13 @@ The older paragraphs describe the intent; this table is what the code does.
 
 | Topic | As built |
 |---|---|
-| Files | `Ball/Ai/AiPlanRules.cs` (ids, the packed row, the running model, throw speed, reach), `AiActorBehaviour.cs` (body), `AiDirectorBehaviour.cs` (table and apply), `.Host.cs` (decisions), `.Contacts.cs` (base contacts), `AiGameSourceBehaviour.cs` (the abstract source); `Ball/BallBehaviour.Ai.cs` (AI holder, catch gate, release), `Ball/BallPathPrediction.cs`; root `AiAdapterBehaviour.cs`; `Match/AiActorRules.cs`. |
+| Files | `Ball/Ai/AiPlanRules.cs` (ids, the packed row, the running model, throw speed, reach), `AiActorBehaviour.cs` (body), `AiDirectorBehaviour.cs` (table and apply), `.Host.cs` (decisions), `.Contacts.cs` (base contacts), `.Log.cs` (`ai.chase`), `AiGameSourceBehaviour.cs` (the abstract source); `Ball/BallBehaviour.Ai.cs` (AI holder, catch gate, release), `Ball/BallPathPrediction.cs`; root `AiAdapterBehaviour.cs`; `Match/AiActorRules.cs`. |
 | Plan row | One packed int (`slot + 1`, kind, arg, action flag), six floats (from XZ, to XZ, start speed, action delay) and the start time. No header besides the revision. Rows 0..7 are the defense's C .. RF; the other eight are spare. |
 | Kinds | Station, Move, Field, Cover, Hold, Throw, Carry (run to a base with the ball), and from P2 Backup, Relay, Chase. Hold is also the wait before giving the ball back and the wait on the bag for a runner. |
 | Decisions read positions | From the plan table (`RowFeet`), the same closed form the bodies run; the bodies write their feet into one shared array only for the Ball's catch gate. |
-| Timer | `replanSeconds` 0.3 s while a ball is on the ground, a throw waits for its release or a ball is carried; a fly is planned once until it lands. |
+| Timer | `replanSeconds` 0.3 s while a ball is on the ground, a throw waits for its release or a ball is carried; a fly an AI goes for is planned once until it lands, one left to a player is checked every `yieldCheckSeconds` 0.5 s. |
 | Grounders | `BallPathPrediction.Fill`: the flight model in the air, then the Ball's own ground bounce ([ground bounce](ball-flight-model.md#ground-bounce): the Ball's `groundRestitution` 0.3 / `groundFriction` 0.35, grip included; the adapter's own two fields are no longer read) and an exponential roll (0.23 /s) on the level of home plate. An estimate, corrected by the re-plans. |
-| Who goes | The AI with the earliest intercept (every second path sample; at the same sample the nearest to it; the current chaser is kept unless another is 0.3 s earlier). A player of the defense who reaches the path earlier is left the ball, unless the ball has been slow on the ground for more than 3 s. |
+| Who goes | The AI with the earliest intercept (every second path sample; at the same sample the nearest to it; the current chaser is kept unless another is 0.3 s earlier). A player of the defense who reaches the path earlier is left the ball (a fly: only with `yieldSeconds` 0.7 s to spare), unless the ball has been slow on the ground for more than 3 s. |
 | Covers | 1B: the first baseman, else the second baseman when the first baseman fields. 2B: the second baseman when the ball is played on the left side, else the shortstop. 3B: the third baseman, else the shortstop. Home: the catcher. An AI leaves a base to a player who is the first choice for it. The side is that of the point where the chase meets the ball (a batted ball is still at the plate at the first decision), or of the ball when nobody chases it. |
 | A ball just out of reach | See [A ball just out of reach](#a-ball-just-out-of-reach-2026-12-11): `attemptRange` 3 m (0 = never), a serialized field of the director; the nearest point is searched on every second path sample. |
 | Throws | See [Receiving a throw](#receiving-a-throw): `ThrowMinSpeed` 3 m/s, `ThrowReceiveRadius` 2.5 m, noted once per flight. |
@@ -907,3 +917,42 @@ When a batting pitcher or the automatic knock takes the ball for its next one (t
 becomes None), every AI fielder is at its place at once: its station, or the bag of the runner it
 holds on. The host writes rows that start where they end, in one table send; no new synced
 field. In a match, and with a player pitching (the ball is never staged), nobody jumps.
+
+## Flies: where to wait, and when to leave one to a player (2026-12-27)
+
+Issue #113: outfielders let flies they could catch pass over their heads, or left them to a player
+who could not get there. Where this section differs from the text above, this section holds. It is
+about batted balls before they first touch the ground; grounders and balls that have landed are
+left to players as before.
+
+### Where the fielder waits
+
+- **The prediction allows for the ball's own steps.** `BallPathPrediction.Fill` computes in steps
+  of 0.025 s, the ball flies in steps of `Time.fixedDeltaTime` (about 0.011 s at 90 Hz). Both move
+  with the velocity at the end of a step, so the longer steps put a high fly 0.4 to 0.6 m too low
+  where it comes down. `Fill` takes that difference out again at every sample, in the position and
+  in the velocity (the air's force lags in the same way); about 5 mm is left after a flight of 6 s.
+- **It waits where the ball has come down to `catchShoulder` (1.5 m)**, not where it first comes
+  within the catch range (2.5 m). Whether a fielder can meet the ball is still decided at 2.5 m, so
+  no ball is given up. One that cannot reach the lower point in time goes as far on as it can.
+- **A liner is met where it comes into reach, as before.** A ball counts as a fly here when it
+  drops from the reach's top to the shoulder within 0.2 s (`AiPlanRules.DropSamples`).
+
+### A fly left to a player
+
+- A fly an AI can catch is left to a player only when the player gets under it at least
+  `yieldSeconds` (0.7 s) before it comes down, by the AI's own running model, or is within reach of
+  its path without running (a liner straight at them). Otherwise the AI goes, and keeps that fly
+  until it lands.
+- A fly no AI can catch in the air is left to a player who can, whatever they have to spare.
+- **It is checked again every `yieldCheckSeconds` (0.5 s)** from where the player is by then. Once
+  they would be too late (less than 0 s to spare, not 0.7: a player waiting under the ball always
+  has less than that left at the end) the nearest AI goes for it, and it is not given back.
+- Meanwhile the nearest free AI outfielder stands `backupDistance` (6 m) behind the point where the
+  ball comes down, as behind an AI. For a fly left to a player this also holds within `backupFrom`
+  of home, as long as the ball comes down beyond `infieldRadius` from the mound.
+- Limit: a player who stands still close to the point (within about 6 m) is too late only in the
+  last second; the AI behind them may then not get there before the ball lands.
+
+Both times are first values, serialized fields of the director. Who goes for each batted ball is
+logged as `ai.chase` ([diagnostic log](diagnostic-logging.md)).
