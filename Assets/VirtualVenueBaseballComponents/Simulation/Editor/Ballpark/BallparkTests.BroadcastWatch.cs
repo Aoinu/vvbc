@@ -29,6 +29,8 @@ namespace VVBC.Simulation
         const float TrotSpeed = 5f;
         // A person a close-up is about is in the picture this much of the time.
         const double SubjectShare = 0.8;
+        const float ZoomChange = 0.08f;
+        const int MostZoomTurns = 2;
         const int StillWidth = 640, StillHeight = 360;
 
         class BroadcastScene
@@ -50,13 +52,26 @@ namespace VVBC.Simulation
         List<BroadcastScene> broadcastScenes;
         UdonBehaviour broadcastDirector, broadcastBoards;
         Camera broadcastCamera;
+        Transform ballTransform;
+        System.Text.StringBuilder cameraTrace;
+        // The zoom of the shot on air: since when, which way it goes, where it turned last (ln of the angle).
+        string zoomShot;
+        double zoomFrom;
+        int zoomWay, zoomTurns;
+        float zoomEnd;
 
         void StartBroadcastWatch()
         {
             broadcastScenes = new List<BroadcastScene>();
+            cameraTrace = new System.Text.StringBuilder("t,fov,ax,ay,az,ballx,bally,ballz,shot,phase\n");
+            zoomShot = null;
+            zoomTurns = 0;
             broadcastDirector = At("VVBCBroadcast/Logic/Director", "BroadcastDirectorBehaviour");
             broadcastBoards = viewedBroadcast.GetProgramVariable("graphics") is UdonBehaviour graphics ? graphics.GetProgramVariable("boards") as UdonBehaviour : null;
             broadcastCamera = viewedBroadcast.GetProgramVariable("programCamera") as Camera;
+            ballTransform = broadcastDirector.GetProgramVariable("ball") as Transform;
+            Directory.CreateDirectory(StillFolder);
+            File.WriteAllText(Path.Combine(StillFolder, "camera.csv"), "");
         }
 
         static string NameOf(string[] names, object index) => index is int i && i >= 0 && i < names.Length ? names[i] : $"{index}";
@@ -76,6 +91,7 @@ namespace VVBC.Simulation
                 scene = new BroadcastScene { start = now, end = now, shot = shot, phase = phase, mode = mode, wipe = wipe };
                 broadcastScenes.Add(scene);
             }
+            WatchZoom(now, shot, phase);
             scene.subject = shot == "C1Runner" || shot == "C14" ? (int)broadcastDirector.GetProgramVariable("_runnerId")
                 : shot != "C3Batter" && shot != "C4Batter" ? 0 : phase == "OutBatter" ? (int)broadcastDirector.GetProgramVariable("_outBatter") : batterId;
             if (scene.subject != 0) SeeSubject(scene);
@@ -85,6 +101,50 @@ namespace VVBC.Simulation
                 scene.pictured = true;
                 SaveStill($"{scene.start:000.0}_{shot}_{phase}_{mode}");
             }
+        }
+
+        // The follow shots zoom in once and hold: how often the zoom of the one on air turned round (a change
+        // of the picture's height of ZoomChange or more), and the angle of view of every frame in camera.csv.
+        void WatchZoom(double now, string shot, string phase)
+        {
+            if (!broadcastCamera) return;
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            Vector3 f = broadcastCamera.transform.forward, b = ballTransform ? ballTransform.position : Vector3.zero;
+            float fov = broadcastCamera.fieldOfView;
+            cameraTrace.AppendLine(string.Join(",", new[] { (float)now, fov, f.x, f.y, f.z, b.x, b.y, b.z }.Select(v => v.ToString("0.000", c))) + $",{shot},{phase}");
+            if (cameraTrace.Length > 20000) SaveCameraTrace();
+            if (shot != zoomShot)
+            {
+                if (zoomTurns > MostZoomTurns)
+                {
+                    string line = $"the zoom of {zoomShot} from {zoomFrom:0.00} to {now:0.00} -> FAIL it turned round {zoomTurns} times";
+                    result.steps.Add(line);
+                    failures.Add(line);
+                }
+                if (zoomShot == "C2Follow" || zoomShot == "C5Follow") Record("on air", "-", $"zoom of {zoomShot} from {zoomFrom:0.00}: turned round {zoomTurns} times");
+                zoomShot = shot;
+                zoomFrom = now;
+                zoomTurns = zoomWay = 0;
+                zoomEnd = 0f;
+                return;
+            }
+            if (shot != "C2Follow" && shot != "C5Follow") return;
+            float size = Mathf.Log(fov);
+            if (zoomEnd == 0f) zoomEnd = size;
+            int way = size > zoomEnd ? 1 : -1;
+            if (zoomWay != 0 && way == zoomWay) zoomEnd = size;
+            else if (Mathf.Abs(size - zoomEnd) >= ZoomChange)
+            {
+                if (zoomWay != 0) zoomTurns++;
+                zoomWay = way;
+                zoomEnd = size;
+            }
+        }
+
+        void SaveCameraTrace()
+        {
+            File.AppendAllText(Path.Combine(StillFolder, "camera.csv"), cameraTrace.ToString());
+            cameraTrace.Clear();
         }
 
         void SeeSubject(BroadcastScene scene)

@@ -29,6 +29,8 @@
 - Ballpark: players start in front of the main menu (#111).
 - Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
+- Broadcast: the shots that follow a batted ball zoom in once and hold their width, no longer out and in again with
+  every throw and catch; their closest view is a little wider.
 - Broadcast: close-ups of the batter and the pitcher show 2 m of height, so tall avatars keep their heads (#99).
 
 ### Fixed
