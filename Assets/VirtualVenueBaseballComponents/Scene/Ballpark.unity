@@ -30708,6 +30708,11 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 85
       objectReference: {fileID: 0}
+    - target: {fileID: -258354679268312295, guid: 15307fe425d09294aa62f4ea424ce902,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -227647182781312868, guid: 15307fe425d09294aa62f4ea424ce902,
         type: 3}
       propertyPath: m_StaticEditorFlags
@@ -32428,6 +32433,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_StaticEditorFlags
       value: 87
+      objectReference: {fileID: 0}
+    - target: {fileID: 7011141634107843101, guid: 15307fe425d09294aa62f4ea424ce902,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7025450310250100007, guid: 15307fe425d09294aa62f4ea424ce902,
         type: 3}
