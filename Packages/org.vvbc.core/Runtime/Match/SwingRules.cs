@@ -23,6 +23,12 @@ public static class SwingRules
     // How long a retreat past Shake has to last before it cancels the attempt: a single frame turned
     // back is the solved axis shaking, not a check (device logs 2026-12-20). A later observation decides.
     public const double ShakeHold = 0.030001;
+    // How long the bat may be too steep for a yaw before D without ending the attempt: a low-to-high swing
+    // points steeply down or up for a frame or two (device logs 2026-12-25 and 12-27). A stance lasts longer.
+    public const double SteepHold = 0.030001;
+    // How far behind the plate's rear tip the sweet spot may be at D. A bat waggled in the stance turns past
+    // 45 degrees 0.5 m behind it; the swings of the device logs were 0.15 m or more in front of it.
+    public const float DeepBehind = 0.2f;
     // Largest yaw step between the poses Sweeps tests between two observations.
     public const float SweepStep = 5f;
     // How far in front of the plate (towards the pitcher) a bat held out still offers at the pitch.
@@ -132,6 +138,8 @@ public struct SwingStroke
     // The first observation of a retreat past Shake still held (not yet a check), or -1. Set at M and S,
     // before any retreat is measured.
     private double _retreatAt;
+    // The first of the steep observations since the last measured yaw, or -1. Set at every measured yaw.
+    private double _steepAt;
     private bool _previous;
 
     public void BreakTrack()
@@ -154,6 +162,13 @@ public struct SwingStroke
             Mathf.Abs(sweetZ) < float.MaxValue && width > 0f && depth > 0f && length > 0f && barrel.x < barrel.y;
         if (valid && flat < 0.16f)
         {
+            // Before D the first steep poses are held: the next measured yaw is compared with the last one.
+            if (_previous && (phase == Ready || phase == Started) && time > lastAt &&
+                (_steepAt < 0 || time - _steepAt < SwingRules.SteepHold))
+            {
+                if (_steepAt < 0) _steepAt = time;
+                return false;
+            }
             // An upright bat is a measured pose without a yaw: it ends the attempt, it is not a gap.
             reason = phase == Deep ? Inconclusive : phase == Started ? Check : Upright;
             phase = Idle;
@@ -182,12 +197,14 @@ public struct SwingStroke
             // T# cannot call a mutating struct method on this.
             phase = Idle;
             pass = 0;
-            reason = Broken;
+            // After a held steep pose the bat was observed all along: the attempt ends as an upright bat's.
+            reason = valid && _previous && _steepAt >= 0 ? Upright : Broken;
             motionAt = -1;
             _previous = false;
             if (!valid) return false;
             yaw = raw;
         }
+        _steepAt = -1;
         bool advances = _previous && turn > 0f && sweetZ > forward;
         bool finish = false;
         if (phase == Finished) phase = Idle;
@@ -281,7 +298,7 @@ public struct SwingStroke
                 }
                 else { phase = Idle; reason = Check; }
             }
-            if (phase == Started && yaw >= 45f && sweetZ - _readyZ >= 0.2f * length)
+            if (phase == Started && yaw >= 45f && sweetZ - _readyZ >= 0.2f * length && sweetZ >= -SwingRules.DeepBehind)
             {
                 phase = Deep;
                 deepAt = time;

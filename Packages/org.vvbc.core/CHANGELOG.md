@@ -13,20 +13,34 @@
   the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.
 - Play record: after an umpire's correction, or by hand on the Debug / Record page, the swing and play data of the
   last pitch is sent to the umpire's log (#101).
+- Config / Ball: ZONE FRAME BORDER, a black line around the strike zone frame for your own view; off by default (#109).
+- Broadcast: the pitching shot shows the strike zone frame (#109).
 
 ### Changed
 
+- Strikes are judged at the front edge of home plate, where the strike zone frame and the ball phantom are, no longer
+  at the plate's middle. The pitch fade rings, the pitch panels and the pitch timing follow it (#109).
+- Base touches: hands and feet reach 10 cm (before 5 cm) for bases and for tags, a foot at the edge is one touch, and
+  the controllers vibrate stronger and longer (#110).
+- The batter's name on the ground is in front of the batter's boxes, clear of their lines; long names are drawn
+  smaller. The cross and TIME / STANDBY stand on the strike zone frame and follow the batter's height (#117).
+- Ballpark: players start in front of the main menu (#111).
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
 - Broadcast: close-ups of the batter and the pitcher show 2 m of height, so tall avatars keep their heads (#99).
 
 ### Fixed
 
+- Homing: a pitch that passes behind the grip end no longer hits a bat held still in the stance (#108).
+- Broadcast: the low cameras are farther from the wall, and the close-up of a batter who is out ends when he enters the
+  dugout, so the picture no longer fills with the wall (#106).
 - A batter's pitch results could stop arriving at the umpire; the pitches were then ruled as not swung at (#98).
 - AI fielders caught a hit that was leaving their reach, such as a late foul beside home plate (#69).
 - AI outfielders stood short of a fly and let it pass over their heads, or left it to a player who could not get
   there and did not move; they now also stand behind a player who goes for a fly (#113).
 - Practice: a hit from another player's pitching machine could get no ruling when the delay was long (#115).
 - A ruling that waited for a runner ahead got no call and no crowd reaction once it was applied (#116).
+- A bat waggled in the stance was ruled as a swing (#105).
+- A full swing was ruled as no swing when the bat pointed steeply down or up for a frame (#67).
 
 ## [0.1.0]
 

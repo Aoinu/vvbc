@@ -54,7 +54,7 @@ the judgment plane with the strike observer's cubic Hermite crossing
 `PitchCrossingBehaviour`). The ring normal is the predicted velocity at the crossing.
 
 - The judgment plane is the one `PitchCrossingBehaviour` judges on: the zone snapshot's origin
-  (plate rear tip) plus `forward * depth / 2`. Ring planes are that plane moved toward the pitcher
+  (plate rear tip) plus `forward * depth`, the plate's front edge. Ring planes are that plane moved toward the pitcher
   by the ring distance, horizontally along the plate's forward axis.
 - The zone snapshot is the one the strike observer took for this launch (`StrikeZoneBehaviour.snapshot*`),
   so the batter's height is included. The ball radius is the Ball collider's.

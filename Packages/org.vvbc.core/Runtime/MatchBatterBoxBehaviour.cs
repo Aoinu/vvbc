@@ -18,7 +18,8 @@ using VRC.Udon;
 //   and a bat carried in from there is accepted.
 // Outside a match (practice mode, before or after the game, practice) nothing is shown and the
 // switches are back. It lives in Runtime/ because it reads Ball/, Bat/ and Match/ (T# sees the own
-// folder and below). Runs on _OnMatchChanged / _OnRosterChanged / _OnBoxOccupantChanged only.
+// folder and below). Runs on _OnMatchChanged / _OnRosterChanged /
+// _OnBoxOccupantChanged, and _OnZoneFrameChanged (the cross and the texts follow the frame), only.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
 {
@@ -123,6 +124,9 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
     public GameObject timeMark;
     [Tooltip("The yellow STANDBY on the strike zone frame (UI layer).")]
     public GameObject standbyMark;
+    [Tooltip("The two bars of the cross (children of timeMark); set on the frame's diagonals.")]
+    public Transform crossA;
+    public Transform crossB;
 
     // Decided by Evaluate, applied by Apply.
     private int _occupant = -1;
@@ -162,6 +166,15 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
         _evtOn = true;
         Evaluate();
         Apply();
+        FollowZoneFrame();
+    }
+
+    // The cross and the texts stand on the frame as it is drawn: again whenever it is.
+    public void FollowZoneFrame()
+    {
+        if (strikeZone == null || strikeZone.frame == null) return;
+        strikeZone.frame.shapeListener = (UdonBehaviour)(Component)this;
+        strikeZone.frame.Refresh();
     }
 
     private void Register()
@@ -188,6 +201,12 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
     public void _OnBoxOccupantChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBoxOccupantChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnBoxOccupantChanged() { Evaluate(); Apply(); }
 #else
     public void _OnBoxOccupantChanged() { Evaluate(); Apply(); }
+#endif
+
+#if VVBC_PROFILING
+    public void _OnZoneFrameChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnZoneFrameChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnZoneFrameChanged() { PlaceMarks(); }
+#else
+    public void _OnZoneFrameChanged() { PlaceMarks(); }
 #endif
 
     public bool IsWrongBatter() { return _wrong; }
@@ -278,6 +297,33 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
         if (timeMark != null) timeMark.SetActive(_zone == BatterBoxRules.ZoneTime);
         if (standbyMark != null) standbyMark.SetActive(_zone == BatterBoxRules.ZoneStandby);
         if (console != null) console.SetBatterWarning(_wrong ? "BOX: " + name + " " + warning : "");
+    }
+
+    // timeMark and standbyMark stand at the middle of the frame's top edge, facing the pitcher (the
+    // texts are their children, above it); the bars lie on the frame's diagonals.
+    private void PlaceMarks()
+    {
+        StrikeZoneFrameBehaviour frame = strikeZone.frame;
+        float width = frame.frameWidth;
+        float height = frame.frameHeight;
+        if (width <= 0f || height <= 0f) return;
+        Vector3 top = frame.topCenter;
+        Quaternion toPitcher = Quaternion.LookRotation(-frame.facing, Vector3.up);
+        if (timeMark != null) timeMark.transform.SetPositionAndRotation(top, toPitcher);
+        if (standbyMark != null) standbyMark.transform.SetPositionAndRotation(top, toPitcher);
+        float angle = StrikeZoneGeometry.DiagonalAngle(width, height);
+        float length = StrikeZoneGeometry.DiagonalLength(width, height);
+        PlaceBar(crossA, angle, length, height);
+        PlaceBar(crossB, -angle, length, height);
+    }
+
+    // Only the length changes; the bar keeps its thickness.
+    private static void PlaceBar(Transform bar, float angle, float length, float height)
+    {
+        if (bar == null) return;
+        bar.localPosition = new Vector3(0f, height * -0.5f, 0f);
+        bar.localRotation = Quaternion.Euler(0f, 0f, angle);
+        bar.localScale = new Vector3(length, bar.localScale.y, 1f);
     }
 
     public void SetSwitchesBlocked(bool blocked)

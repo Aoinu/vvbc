@@ -51,10 +51,9 @@ public static class BattingZoneGizmos
         if (!IsProgram(behaviour, "StrikeZoneBehaviour")) return;
         if (!Geometry(behaviour, out Vector3 origin, out Vector3 forward, out Vector3 right,
             out float depth, out float width, out float bottom, out float top)) return;
-        DrawPlane(origin + forward * (depth * 0.5f), right, width, bottom, top,
-            new Color(1f, 0.85f, 0f, 0.16f), Color.yellow, "Strike Judgment Plane");
+        // The frame, the ball phantom and the judgment share the plate's front edge.
         DrawPlane(origin + forward * depth, right, width, bottom, top,
-            new Color(0f, 0.85f, 1f, 0.16f), Color.cyan, "Ball Phantom Plane");
+            new Color(1f, 0.85f, 0f, 0.16f), Color.yellow, "Strike Judgment Plane");
     }
 
     private static bool Geometry(UdonBehaviour behaviour, out Vector3 origin, out Vector3 forward,
@@ -115,7 +114,7 @@ public static class BattingZoneGizmos
             Handles.color = Color.white;
             Handles.ArrowHandleCap(0, behaviour.transform.position, Quaternion.LookRotation(forward),
                 HandleUtility.GetHandleSize(behaviour.transform.position) * 0.6f, EventType.Repaint);
-            Vector3 center = origin + forward * (depth * 0.5f) + Vector3.up * ((bottom + top) * 0.5f);
+            Vector3 center = origin + forward * depth + Vector3.up * ((bottom + top) * 0.5f);
             EditorGUI.BeginChangeCheck();
             Vector3 moved = Handles.Slider2D(center, forward, right, Vector3.up,
                 HandleUtility.GetHandleSize(center) * 0.12f, Handles.RectangleHandleCap, Vector2.zero);

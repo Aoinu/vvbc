@@ -378,7 +378,7 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
         _origin = origin;
         _forward = forward;
         _right = right;
-        _judgeDepth = depth * 0.5f;
+        _judgeDepth = depth;
         _width = width;
         _bottom = bottom;
         _top = top;

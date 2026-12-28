@@ -1011,10 +1011,12 @@ public partial class BatContactBehaviour : TsukimiBehaviour
 
     // Homing (normal swing only) and the width test on the resulting
     // coordinates. A Bunt keeps the physical coordinates and multiplies the
-    // whole standard width.
+    // whole standard width. A Ball short of the grip end (plane X 0) is no contact:
+    // Homing would pull it onto a Bat that points away from it (#108).
     private bool ResolveContactPlane(float px, float py, float sweetSpotX, float homingRate, float ballRadius)
     {
         ApplyHoming(px, py, sweetSpotX, homingRate);
+        if (px < 0f) return false;
         _candidateLocalY = motion.ContactPlaneDistanceToLocalY(_candidateX);
         if (!motion.IsInsideContactRange(_candidateLocalY)) return false;
         return WithinKindWidth(motion.ContactWidthAtLocalY(_candidateLocalY, ballRadius));

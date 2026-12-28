@@ -331,6 +331,36 @@ public partial class BatContactBehaviour
             BatGeometry.ContactQuality(0.5f, 0.1f, 1f, 0.8f, 0.25f));
     }
 
+    // #108: a Bat held in the stance and Homing III. The five wrong contacts had the Ball at plane
+    // X -1.06 to -0.35 (ends of the logged range, and steps between), the 38 right ones at +0.09
+    // to +1.11. The width needs a curve the runner cannot build, so _candidateLocalY tells whether
+    // the Bat length range was reached.
+    [TsukimiTest]
+    public void HomingDoesNotReachABallShortOfTheGripEnd()
+    {
+        SetupAssist();
+        motion.buntEnabled = false;
+        motion.homingRate = 0.75f;
+        float start = motion.ContactStartLocalY(), end = motion.ContactEndLocalY();
+        float[] wrong = new float[] { -1.06f, -0.9f, -0.7f, -0.5f, -0.35f, -0.001f };
+        for (int i = 0; i < wrong.Length; i++)
+        {
+            _candidateLocalY = 99f;
+            Assert.IsFalse(ClassifyCandidate(1f, wrong[i], 0f, 0.1f, 0.04f));
+            Assert.AreEqual(99f, _candidateLocalY, "rejected before the range test");
+            float corrected = motion.ContactPlaneDistanceToLocalY(_candidateX);
+            Assert.IsTrue(corrected >= start && corrected <= end, "Homing alone would put it on the Bat");
+        }
+        float[] right = new float[] { 0f, 0.09f, 1.11f };
+        for (int i = 0; i < right.Length; i++)
+        {
+            _candidateLocalY = 99f;
+            ClassifyCandidate(1f, right[i], 0f, 0.9f, 0.04f);
+            Assert.AreEqual(motion.ContactPlaneDistanceToLocalY(_candidateX), _candidateLocalY);
+            Assert.IsTrue(_candidateLocalY >= start && _candidateLocalY <= end, "still on the Bat");
+        }
+    }
+
     [TsukimiTest]
     public void HomingReducesLaunchAndSpinThroughTheSharedResult()
     {

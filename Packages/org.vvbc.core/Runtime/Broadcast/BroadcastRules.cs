@@ -152,6 +152,12 @@ public static class BroadcastRules
         return dx * dx + dz * dz <= radius * radius;
     }
 
+    // `local` (from the box's centre, in its own axes) inside a box of this size.
+    public static bool InBox(Vector3 local, Vector3 size)
+    {
+        return Mathf.Abs(local.x) <= size.x * 0.5f && Mathf.Abs(local.y) <= size.y * 0.5f && Mathf.Abs(local.z) <= size.z * 0.5f;
+    }
+
     // ---- Follow framing (docs/development/broadcast-camera.md#follow-framing) ----
 
     // Ease in and out of a cross-fade's 0..1; Smooth(1 - t) = 1 - Smooth(t), so a fade turned
