@@ -26,6 +26,7 @@
 
 ### Fixed
 
+- Homing: a pitch that passes behind the grip end no longer hits a bat held still in the stance (#108).
 - Broadcast: the low cameras are farther from the wall, and the close-up of a batter who is out ends when he enters the
   dugout, so the picture no longer fills with the wall (#106).
 - A batter's pitch results could stop arriving at the umpire; the pitches were then ruled as not swung at (#98).

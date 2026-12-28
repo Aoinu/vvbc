@@ -1643,75 +1643,76 @@ MonoBehaviour:
     %SystemSingle, 0\n    __retaddr_194: %SystemUInt32, 0x000A3D0C\n    __retaddr_195:
     %SystemUInt32, 0x000A4A8C\n    __ClassifyCandidate__SystemDouble_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_22:
     %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x000A583C\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_197: %SystemUInt32, 0x000A58E4\n   
+    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_197: %SystemUInt32, 0x000A5930\n   
     __const_212: %SystemString, \"__ContactPlaneDistanceToLocalY__SystemSingle_p_0\"\n   
     __const_213: %SystemString, \"ContactPlaneDistanceToLocalY__SystemSingle\"\n   
     __const_214: %SystemString, \"__ContactPlaneDistanceToLocalY__SystemSingle_ret\"\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
-    %SystemSingle, 0\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_198: %SystemUInt32, 0x000A6240\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
+    %SystemSingle, 0\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_198: %SystemUInt32, 0x000A630C\n   
     __const_215: %SystemString, \"__IsInsideContactRange__SystemSingle_p_0\"\n   
     __const_216: %SystemString, \"IsInsideContactRange__SystemSingle\"\n    __const_217:
-    %SystemString, \"__IsInsideContactRange__SystemSingle_ret\"\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5:
-    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_199: %SystemUInt32, 0x000A6D3C\n   
+    %SystemString, \"__IsInsideContactRange__SystemSingle_ret\"\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6:
+    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_199: %SystemUInt32, 0x000A6E88\n   
     __const_218: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_p_0\"\n   
     __const_219: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_p_1\"\n   
     __const_220: %SystemString, \"ContactWidthAtLocalY__SystemSingle_SystemSingle\"\n   
     __const_221: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_ret\"\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8:
-    %SystemSingle, 0\n    __retaddr_200: %SystemUInt32, 0x000A7918\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9:
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9:
+    %SystemSingle, 0\n    __retaddr_200: %SystemUInt32, 0x000A7AE4\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_10:
     %SystemBoolean, null\n    __const_222: %SystemString, \"buntContactWidthMultiplier\"\n   
     __WithinKindWidth__SystemSingle_intnl_1: %SystemObject, null\n    __WithinKindWidth__SystemSingle_intnl_2:
     %SystemSingle, 0\n    __const_223: %SystemString, \"contactWidthOffset\"\n   
     __WithinKindWidth__SystemSingle_intnl_3: %SystemObject, null\n    __WithinKindWidth__SystemSingle_intnl_4:
-    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x000A7AD8\n    __WithinKindWidth__SystemSingle_intnl_5:
+    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x000A7CA4\n    __WithinKindWidth__SystemSingle_intnl_5:
     %SystemBoolean, null\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
-    %SystemBoolean, null\n    __retaddr_202: %SystemUInt32, 0x000A7C28\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
-    %SystemSingle, 0\n    __retaddr_203: %SystemUInt32, 0x000A7C80\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
+    %SystemBoolean, null\n    __retaddr_202: %SystemUInt32, 0x000A7DF4\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
+    %SystemSingle, 0\n    __retaddr_203: %SystemUInt32, 0x000A7E4C\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
     %SystemSingle, 0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x000A7D24\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x000A7EF0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %SystemBoolean, null\n    __retaddr_205: %SystemUInt32, 0x000A7E00\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_5:
+    %SystemBoolean, null\n    __retaddr_205: %SystemUInt32, 0x000A7FCC\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __const_224: %SystemSingle, 0.00001\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_7:
-    %SystemSingle, 0\n    __retaddr_206: %SystemUInt32, 0x000A7F3C\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_0:
+    %SystemSingle, 0\n    __retaddr_206: %SystemUInt32, 0x000A8108\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_0:
     %SystemSingle, 0\n    __const_225: %SystemString, \"buntPullThreshold\"\n   
     __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_1: %SystemObject,
     null\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_2:
-    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x000A7FDC\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_3:
+    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x000A81A8\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_3:
     %SystemBoolean, null\n    __const_226: %SystemString, \"buntPowerCap\"\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_4:
     %SystemObject, null\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_5:
-    %SystemSingle, 0\n    __retaddr_208: %SystemUInt32, 0x000A8090\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_6:
+    %SystemSingle, 0\n    __retaddr_208: %SystemUInt32, 0x000A825C\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_6:
     %SystemSingle, 0\n    __ResolveZoneEntry__SystemDouble_intnl_0: %SystemBoolean,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_1: %SystemBoolean, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_2: %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_3:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_4: %SystemDouble,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_5: %SystemDouble, 0\n    __ResolveZoneEntry__SystemDouble_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_209: %SystemUInt32, 0x000A835C\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_209: %SystemUInt32, 0x000A8528\n   
     __ResolveZoneEntry__SystemDouble_intnl_7: %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_8:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_9: %SystemObject,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_10: %UnityEngineVector3, null\n   
-    __retaddr_210: %SystemUInt32, 0x000A95C8\n    __ResolveZoneEntry__SystemDouble_intnl_11:
+    __retaddr_210: %SystemUInt32, 0x000A9794\n    __ResolveZoneEntry__SystemDouble_intnl_11:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_12: %SystemInt32,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_13: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_211: %SystemUInt32, 0x000A9700\n    __ResolveZoneEntry__SystemDouble_intnl_14:
+    __retaddr_211: %SystemUInt32, 0x000A98CC\n    __ResolveZoneEntry__SystemDouble_intnl_14:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_15: %SystemBoolean,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_16: %SystemObject, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_17: %UnityEngineVector3, null\n    __ResolveZoneEntry__SystemDouble_intnl_18:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_19: %UnityEngineQuaternion,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_20: %UnityEngineVector3, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_21: %UnityEngineVector3, null\n    __ResolveZoneEntry__SystemDouble_intnl_22:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_212: %SystemUInt32, 0x000AAE18\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_212: %SystemUInt32, 0x000AAFE4\n   
     __ResolveZoneEntry__SystemDouble_intnl_23: %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_24:
     %SystemSingle, 0\n    __ResolveZoneEntry__SystemDouble_intnl_25: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_213: %SystemUInt32, 0x000AC818\n    __ResolveZoneEntry__SystemDouble_intnl_26:
+    null\n    __retaddr_213: %SystemUInt32, 0x000AC9E4\n    __ResolveZoneEntry__SystemDouble_intnl_26:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_27: %SystemSingle,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_28: %UnityEngineVector3, null\n   
-    __retaddr_214: %SystemUInt32, 0x000AE3A8\n    __ResolveZoneEntry__SystemDouble_intnl_30:
+    __retaddr_214: %SystemUInt32, 0x000AE574\n    __ResolveZoneEntry__SystemDouble_intnl_30:
     %SystemBoolean, null\n    __const_227: %SystemString, \"[VVBC Contact] bunt=\"\n   
     __LogContact_intnl_0: %SystemString, null\n    __const_228: %SystemString, \"
     pattern=\"\n    __LogContact_intnl_1: %SystemString, null\n    __LogContact_intnl_2:
@@ -1771,38 +1772,38 @@ MonoBehaviour:
     null\n    __KindTimingAccepts__SystemBoolean_intnl_0: %SystemObject, null\n   
     __KindTimingAccepts__SystemBoolean_intnl_1: %SystemSingle, 0\n    __KindTimingAccepts__SystemBoolean_intnl_2:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_3: %SystemSingle,
-    0\n    __retaddr_215: %SystemUInt32, 0x000AF174\n    __KindTimingAccepts__SystemBoolean_intnl_4:
+    0\n    __retaddr_215: %SystemUInt32, 0x000AF340\n    __KindTimingAccepts__SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __KindTimingAccepts__SystemBoolean_intnl_5: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_216: %SystemUInt32, 0x000AF24C\n    __KindTimingAccepts__SystemBoolean_intnl_6:
+    null\n    __retaddr_216: %SystemUInt32, 0x000AF418\n    __KindTimingAccepts__SystemBoolean_intnl_6:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_7: %SystemSingle,
     0\n    __KindTimingAccepts__SystemBoolean_intnl_8: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_217: %SystemUInt32, 0x000AFE88\n    __KindTimingAccepts__SystemBoolean_intnl_9:
+    __retaddr_217: %SystemUInt32, 0x000B0054\n    __KindTimingAccepts__SystemBoolean_intnl_9:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_10: %SystemSingle,
-    0\n    __retaddr_218: %SystemUInt32, 0x000B0BCC\n    __KindTimingAccepts__SystemBoolean_intnl_11:
-    %SystemBoolean, null\n    __retaddr_219: %SystemUInt32, 0x000B0C20\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_0:
-    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x000B0CD0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_4:
-    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x000B0D48\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_7:
-    %SystemBoolean, null\n    __retaddr_222: %SystemUInt32, 0x000B0DC0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_10:
+    0\n    __retaddr_218: %SystemUInt32, 0x000B0D98\n    __KindTimingAccepts__SystemBoolean_intnl_11:
+    %SystemBoolean, null\n    __retaddr_219: %SystemUInt32, 0x000B0DEC\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_0:
+    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x000B0E9C\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_4:
+    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x000B0F14\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_7:
+    %SystemBoolean, null\n    __retaddr_222: %SystemUInt32, 0x000B0F8C\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_10:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_12:
     %SystemSingle, 0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_13: %SystemSingle,
     0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_14: %SystemSingle, 0\n   
     __X11zBatGeometry__m__EffectiveSphereRadius_intnl_15: %SystemSingle, 0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_16:
     %SystemSingle, 0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_17: %SystemSingle,
     0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_18: %SystemSingle, 0\n   
-    __retaddr_223: %SystemUInt32, 0x000B0F78\n    __X13zBattingAssist__m__BuntPattern_intnl_1:
-    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x000B0FE0\n    __X13zBattingAssist__m__BuntPattern_intnl_2:
-    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x000B1098\n    __X13zBattingAssist__m__BuntPattern_intnl_5:
-    %SystemBoolean, null\n    __retaddr_226: %SystemUInt32, 0x000B10EC\n    __X13zBattingAssist__m__BuntPattern_intnl_6:
-    %SystemBoolean, null\n    __retaddr_227: %SystemUInt32, 0x000B11F4\n    __X13zBattingAssist__m__BuntPower_intnl_0:
+    __retaddr_223: %SystemUInt32, 0x000B1144\n    __X13zBattingAssist__m__BuntPattern_intnl_1:
+    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x000B11AC\n    __X13zBattingAssist__m__BuntPattern_intnl_2:
+    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x000B1264\n    __X13zBattingAssist__m__BuntPattern_intnl_5:
+    %SystemBoolean, null\n    __retaddr_226: %SystemUInt32, 0x000B12B8\n    __X13zBattingAssist__m__BuntPattern_intnl_6:
+    %SystemBoolean, null\n    __retaddr_227: %SystemUInt32, 0x000B13C0\n    __X13zBattingAssist__m__BuntPower_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_0:
     %SystemSingle, 0\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_1: %SystemBoolean,
     null\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_2: %UnityEngineVector3,
     null\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_3: %UnityEngineVector3,
     null\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_4: %UnityEngineVector3,
     null\n    __X13zBattingAssist__m__DecidesHeld_intnl_1: %SystemSingle, 0\n   
-    __retaddr_228: %SystemUInt32, 0x000B1488\n    __X13zBattingAssist__m__ExtensionFraction_intnl_0:
-    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x000B14E8\n    __X13zBattingAssist__m__ExtensionFraction_intnl_2:
-    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000B155C\n    __X13zBattingAssist__m__ExtensionFraction_intnl_4:
+    __retaddr_228: %SystemUInt32, 0x000B1654\n    __X13zBattingAssist__m__ExtensionFraction_intnl_0:
+    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x000B16B4\n    __X13zBattingAssist__m__ExtensionFraction_intnl_2:
+    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000B1728\n    __X13zBattingAssist__m__ExtensionFraction_intnl_4:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_6:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_9:
     %SystemSingle, 0\n    __X13zBattingAssist__m__ExtensionFraction_intnl_10: %SystemSingle,
@@ -1812,16 +1813,16 @@ MonoBehaviour:
     0\n    __X13zBattingAssist__m__HomingX_intnl_3: %SystemSingle, 0\n    __X13zBattingAssist__m__HomingY_intnl_0:
     %SystemSingle, 0\n    __X13zBattingAssist__m__HomingY_intnl_1: %SystemSingle,
     0\n    __X13zBattingAssist__m__InsideWindow_intnl_3: %SystemSingle, 0\n    __retaddr_231:
-    %SystemUInt32, 0x000B1918\n    __X13zBattingAssist__m__IsPull_intnl_0: %SystemBoolean,
-    null\n    __retaddr_232: %SystemUInt32, 0x000B196C\n    __X13zBattingAssist__m__IsPull_intnl_1:
-    %SystemBoolean, null\n    __retaddr_233: %SystemUInt32, 0x000B1A18\n    __X13zBattingAssist__m__LineOffset_intnl_0:
-    %SystemBoolean, null\n    __retaddr_234: %SystemUInt32, 0x000B1A78\n    __X13zBattingAssist__m__LineOffset_intnl_2:
+    %SystemUInt32, 0x000B1AE4\n    __X13zBattingAssist__m__IsPull_intnl_0: %SystemBoolean,
+    null\n    __retaddr_232: %SystemUInt32, 0x000B1B38\n    __X13zBattingAssist__m__IsPull_intnl_1:
+    %SystemBoolean, null\n    __retaddr_233: %SystemUInt32, 0x000B1BE4\n    __X13zBattingAssist__m__LineOffset_intnl_0:
+    %SystemBoolean, null\n    __retaddr_234: %SystemUInt32, 0x000B1C44\n    __X13zBattingAssist__m__LineOffset_intnl_2:
     %SystemBoolean, null\n    __X13zBattingAssist__m__LineOffset_intnl_5: %SystemSingle,
-    0\n    __retaddr_235: %SystemUInt32, 0x000B1B80\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_0:
-    %SystemBoolean, null\n    __retaddr_236: %SystemUInt32, 0x000B1BF8\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_1:
+    0\n    __retaddr_235: %SystemUInt32, 0x000B1D4C\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_0:
+    %SystemBoolean, null\n    __retaddr_236: %SystemUInt32, 0x000B1DC4\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_1:
     %SystemBoolean, null\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_2: %SystemSingle,
-    0\n    __retaddr_237: %SystemUInt32, 0x000B1CB8\n    __X13zBattingAssist__m__ReplacesCandidate_intnl_0:
-    %SystemBoolean, null\n    __retaddr_238: %SystemUInt32, 0x000B1DEC\n    __X13zBattingAssist__m__TimingAccepts_intnl_0:
+    0\n    __retaddr_237: %SystemUInt32, 0x000B1E84\n    __X13zBattingAssist__m__ReplacesCandidate_intnl_0:
+    %SystemBoolean, null\n    __retaddr_238: %SystemUInt32, 0x000B1FB8\n    __X13zBattingAssist__m__TimingAccepts_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__TimingAccepts_intnl_1: %SystemSingle,
     0\n    __X13zBattingAssist__m__TimingAccepts_intnl_2: %SystemSingle, 0\n    __X13zBattingAssist__m__TimingAccepts_intnl_4:
     %SystemSingle, 0\n    __X13zBattingAssist__m__TimingAccepts_intnl_5: %SystemSingle,
@@ -1835,23 +1836,23 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X13zBattingAssist__m__TimingSine_intnl_12: %SystemSingle,
     0\n    __X13zBattingAssist__m__TimingSine_intnl_14: %UnityEngineVector3, null\n   
     __X13zBattingAssist__m__TimingSine_intnl_15: %UnityEngineVector3, null\n    __retaddr_239:
-    %SystemUInt32, 0x000B219C\n    __X14zBallResultMath__m__Calculate_intnl_0: %SystemBoolean,
-    null\n    __retaddr_240: %SystemUInt32, 0x000B21FC\n    __X14zBallResultMath__m__Calculate_intnl_2:
-    %SystemBoolean, null\n    __retaddr_241: %SystemUInt32, 0x000B2270\n    __X14zBallResultMath__m__Calculate_intnl_4:
-    %SystemBoolean, null\n    __retaddr_242: %SystemUInt32, 0x000B22E4\n    __X14zBallResultMath__m__Calculate_intnl_6:
-    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x000B2358\n    __X14zBallResultMath__m__Calculate_intnl_8:
-    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x000B23CC\n    __X14zBallResultMath__m__Calculate_intnl_10:
-    %SystemBoolean, null\n    __retaddr_245: %SystemUInt32, 0x000B2440\n    __X14zBallResultMath__m__Calculate_intnl_12:
-    %SystemBoolean, null\n    __retaddr_246: %SystemUInt32, 0x000B24B4\n    __X14zBallResultMath__m__Calculate_intnl_14:
-    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x000B2528\n    __X14zBallResultMath__m__Calculate_intnl_16:
-    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x000B259C\n    __X14zBallResultMath__m__Calculate_intnl_18:
-    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x000B2610\n    __X14zBallResultMath__m__Calculate_intnl_20:
-    %SystemBoolean, null\n    __retaddr_250: %SystemUInt32, 0x000B2684\n    __X14zBallResultMath__m__Calculate_intnl_22:
-    %SystemBoolean, null\n    __retaddr_251: %SystemUInt32, 0x000B26F8\n    __X14zBallResultMath__m__Calculate_intnl_24:
-    %SystemBoolean, null\n    __retaddr_252: %SystemUInt32, 0x000B276C\n    __X14zBallResultMath__m__Calculate_intnl_26:
-    %SystemBoolean, null\n    __retaddr_253: %SystemUInt32, 0x000B27E0\n    __X14zBallResultMath__m__Calculate_intnl_28:
-    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x000B2854\n    __X14zBallResultMath__m__Calculate_intnl_30:
-    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x000B28C8\n    __X14zBallResultMath__m__Calculate_intnl_32:
+    %SystemUInt32, 0x000B2368\n    __X14zBallResultMath__m__Calculate_intnl_0: %SystemBoolean,
+    null\n    __retaddr_240: %SystemUInt32, 0x000B23C8\n    __X14zBallResultMath__m__Calculate_intnl_2:
+    %SystemBoolean, null\n    __retaddr_241: %SystemUInt32, 0x000B243C\n    __X14zBallResultMath__m__Calculate_intnl_4:
+    %SystemBoolean, null\n    __retaddr_242: %SystemUInt32, 0x000B24B0\n    __X14zBallResultMath__m__Calculate_intnl_6:
+    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x000B2524\n    __X14zBallResultMath__m__Calculate_intnl_8:
+    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x000B2598\n    __X14zBallResultMath__m__Calculate_intnl_10:
+    %SystemBoolean, null\n    __retaddr_245: %SystemUInt32, 0x000B260C\n    __X14zBallResultMath__m__Calculate_intnl_12:
+    %SystemBoolean, null\n    __retaddr_246: %SystemUInt32, 0x000B2680\n    __X14zBallResultMath__m__Calculate_intnl_14:
+    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x000B26F4\n    __X14zBallResultMath__m__Calculate_intnl_16:
+    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x000B2768\n    __X14zBallResultMath__m__Calculate_intnl_18:
+    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x000B27DC\n    __X14zBallResultMath__m__Calculate_intnl_20:
+    %SystemBoolean, null\n    __retaddr_250: %SystemUInt32, 0x000B2850\n    __X14zBallResultMath__m__Calculate_intnl_22:
+    %SystemBoolean, null\n    __retaddr_251: %SystemUInt32, 0x000B28C4\n    __X14zBallResultMath__m__Calculate_intnl_24:
+    %SystemBoolean, null\n    __retaddr_252: %SystemUInt32, 0x000B2938\n    __X14zBallResultMath__m__Calculate_intnl_26:
+    %SystemBoolean, null\n    __retaddr_253: %SystemUInt32, 0x000B29AC\n    __X14zBallResultMath__m__Calculate_intnl_28:
+    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x000B2A20\n    __X14zBallResultMath__m__Calculate_intnl_30:
+    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x000B2A94\n    __X14zBallResultMath__m__Calculate_intnl_32:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_34: %SystemSingle,
     0\n    __X14zBallResultMath__m__Calculate_intnl_36: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_38:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_40: %SystemSingle,
@@ -1887,51 +1888,51 @@ MonoBehaviour:
     __X14zBallResultMath__m__Calculate_intnl_97: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_98:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_99: %SystemSingle,
     0\n    __X14zBallResultMath__m__Calculate_intnl_101: %SystemSingle, 0\n    __retaddr_256:
-    %SystemUInt32, 0x000B3390\n    __X14zBallResultMath__m__Calculate_intnl_102:
+    %SystemUInt32, 0x000B355C\n    __X14zBallResultMath__m__Calculate_intnl_102:
     %UnityEngineVector3, null\n    __X14zBallResultMath__m__Calculate_intnl_103:
-    %SystemSingle, 0\n    __retaddr_257: %SystemUInt32, 0x000B3408\n    __X14zBallResultMath__m__Calculate_intnl_104:
-    %UnityEngineVector3, null\n    __retaddr_258: %SystemUInt32, 0x000B344C\n   
+    %SystemSingle, 0\n    __retaddr_257: %SystemUInt32, 0x000B35D4\n    __X14zBallResultMath__m__Calculate_intnl_104:
+    %UnityEngineVector3, null\n    __retaddr_258: %SystemUInt32, 0x000B3618\n   
     __X14zBallResultMath__m__Calculate_intnl_105: %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_107:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_109: %UnityEngineVector3,
-    null\n    __retaddr_259: %SystemUInt32, 0x000B35C8\n    __X14zBallResultMath__m__Calculate_intnl_110:
+    null\n    __retaddr_259: %SystemUInt32, 0x000B3794\n    __X14zBallResultMath__m__Calculate_intnl_110:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_112: %SystemSingle,
     0\n    __X14zBallResultMath__m__Calculate_intnl_113: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_115:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_116: %SystemBoolean,
     null\n    __X14zBallResultMath__m__Calculate_intnl_117: %SystemSingle, 0\n   
     __const_264: %SystemSingle, 0.10471976\n    __X14zBallResultMath__m__Calculate_intnl_118:
-    %SystemSingle, 0\n    __retaddr_260: %SystemUInt32, 0x000B3790\n    __X14zBallResultMath__m__Calculate_intnl_120:
-    %SystemBoolean, null\n    __retaddr_261: %SystemUInt32, 0x000B37E4\n    __X14zBallResultMath__m__Calculate_intnl_121:
+    %SystemSingle, 0\n    __retaddr_260: %SystemUInt32, 0x000B395C\n    __X14zBallResultMath__m__Calculate_intnl_120:
+    %SystemBoolean, null\n    __retaddr_261: %SystemUInt32, 0x000B39B0\n    __X14zBallResultMath__m__Calculate_intnl_121:
     %SystemBoolean, null\n    __X11zBatGeometry__m__Finite_intnl_0: %SystemBoolean,
-    null\n    __retaddr_262: %SystemUInt32, 0x000B3990\n    __X14zBallResultMath__m__ExitSpeed_intnl_0:
-    %SystemBoolean, null\n    __retaddr_263: %SystemUInt32, 0x000B3A18\n    __X14zBallResultMath__m__ExitSpeed_intnl_2:
-    %SystemBoolean, null\n    __retaddr_264: %SystemUInt32, 0x000B3AA0\n    __X14zBallResultMath__m__ExitSpeed_intnl_4:
+    null\n    __retaddr_262: %SystemUInt32, 0x000B3B5C\n    __X14zBallResultMath__m__ExitSpeed_intnl_0:
+    %SystemBoolean, null\n    __retaddr_263: %SystemUInt32, 0x000B3BE4\n    __X14zBallResultMath__m__ExitSpeed_intnl_2:
+    %SystemBoolean, null\n    __retaddr_264: %SystemUInt32, 0x000B3C6C\n    __X14zBallResultMath__m__ExitSpeed_intnl_4:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExitSpeed_intnl_6: %SystemBoolean,
-    null\n    __retaddr_265: %SystemUInt32, 0x000B3BFC\n    __X14zBallResultMath__m__ExitSpeed_intnl_8:
+    null\n    __retaddr_265: %SystemUInt32, 0x000B3DC8\n    __X14zBallResultMath__m__ExitSpeed_intnl_8:
     %SystemSingle, 0\n    __const_265: %SystemSingle, 8\n    __const_266: %SystemSingle,
     37\n    __X14zBallResultMath__m__ExitSpeed_intnl_9: %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_10:
     %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_11: %SystemSingle,
-    0\n    __retaddr_266: %SystemUInt32, 0x000B3CC0\n    __X14zBallResultMath__m__ExitSpeed_intnl_13:
+    0\n    __retaddr_266: %SystemUInt32, 0x000B3E8C\n    __X14zBallResultMath__m__ExitSpeed_intnl_13:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExitSpeed_intnl_15: %SystemSingle,
     0\n    __X14zBallResultMath__m__ExitSpeed_intnl_16: %SystemSingle, 0\n    __const_267:
-    %SystemSingle, 0.85\n    __retaddr_267: %SystemUInt32, 0x000B3D94\n    __X14zBallResultMath__m__ExitSpeed_intnl_17:
+    %SystemSingle, 0.85\n    __retaddr_267: %SystemUInt32, 0x000B3F60\n    __X14zBallResultMath__m__ExitSpeed_intnl_17:
     %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_18: %SystemSingle,
-    0\n    __const_268: %SystemSingle, 0.9\n    __retaddr_268: %SystemUInt32, 0x000B3E0C\n   
+    0\n    __const_268: %SystemSingle, 0.9\n    __retaddr_268: %SystemUInt32, 0x000B3FD8\n   
     __X14zBallResultMath__m__ExitSpeed_intnl_19: %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_20:
     %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_21: %SystemSingle,
-    0\n    __retaddr_269: %SystemUInt32, 0x000B3E9C\n    __X14zBallResultMath__m__ExitSpeed_intnl_23:
+    0\n    __retaddr_269: %SystemUInt32, 0x000B4068\n    __X14zBallResultMath__m__ExitSpeed_intnl_23:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Finite_intnl_0: %SystemBoolean,
-    null\n    __retaddr_270: %SystemUInt32, 0x000B4068\n    __X14zBallResultMath__m__FiniteVector_intnl_1:
-    %SystemBoolean, null\n    __retaddr_271: %SystemUInt32, 0x000B40C0\n    __X14zBallResultMath__m__FiniteVector_intnl_3:
-    %SystemBoolean, null\n    __retaddr_272: %SystemUInt32, 0x000B412C\n    __X14zBallResultMath__m__FiniteVector_intnl_5:
+    null\n    __retaddr_270: %SystemUInt32, 0x000B4234\n    __X14zBallResultMath__m__FiniteVector_intnl_1:
+    %SystemBoolean, null\n    __retaddr_271: %SystemUInt32, 0x000B428C\n    __X14zBallResultMath__m__FiniteVector_intnl_3:
+    %SystemBoolean, null\n    __retaddr_272: %SystemUInt32, 0x000B42F8\n    __X14zBallResultMath__m__FiniteVector_intnl_5:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Rotate_intnl_3: %UnityEngineVector3,
     null\n    __X14zBallResultMath__m__Rotate_intnl_4: %UnityEngineVector3, null\n   
     __X14zBallResultMath__m__Rotate_intnl_5: %UnityEngineVector3, null\n    __X14zBallResultMath__m__Rotate_intnl_6:
     %UnityEngineVector3, null\n    __X14zBallResultMath__m__Rotate_intnl_7: %SystemSingle,
     0\n    __X14zBallResultMath__m__Rotate_intnl_8: %SystemSingle, 0\n    __X14zBallResultMath__m__Rotate_intnl_9:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Rotate_intnl_10: %UnityEngineVector3,
-    null\n    __retaddr_273: %SystemUInt32, 0x000B4314\n    __X14zBallResultMath__m__ExtensionScale_intnl_0:
+    null\n    __retaddr_273: %SystemUInt32, 0x000B44E0\n    __X14zBallResultMath__m__ExtensionScale_intnl_0:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExtensionScale_intnl_2: %SystemBoolean,
-    null\n    __retaddr_274: %SystemUInt32, 0x000B43D8\n    __X14zBallResultMath__m__ExtensionScale_intnl_4:
+    null\n    __retaddr_274: %SystemUInt32, 0x000B45A4\n    __X14zBallResultMath__m__ExtensionScale_intnl_4:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExtensionScale_intnl_6: %SystemSingle,
     0\n    __X14zBallResultMath__m__ExtensionScale_intnl_7: %SystemSingle, 0\n   
     __X14zBallResultMath__m__ExtensionScale_intnl_8: %SystemSingle, 0\n    __X14zBallResultMath__m__SmoothEdge_intnl_0:
@@ -1949,7 +1950,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    ____typeid__has_intnl_9: %SystemType, null\n    ____typeid__has_intnl_10:
     %SystemBoolean, null\n    ____typeid__has_intnl_11: %SystemObject, null\n   
     ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__first_intnl_1:
-    %SystemBoolean, null\n    __retaddr_275: %SystemUInt32, 0x000B49C0\n    ____typeid__first_intnl_3:
+    %SystemBoolean, null\n    __retaddr_275: %SystemUInt32, 0x000B4B8C\n    ____typeid__first_intnl_3:
     %SystemBoolean, null\n    __const_272: %SystemInt32, 10000\n    __const_273:
     %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
@@ -39662,16 +39663,24 @@ MonoBehaviour:
     PUSH, __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_3\n       
     COPY\n        PUSH, __retaddr_196\n        PUSH, __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n       
     COPY\n        JUMP, ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
+    PUSH, __const_59\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1\n       
+    PUSH, __const_45\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
+    COPY\n        JUMP_INDIRECT, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
     PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t0\n       
     COPY\n        PUSH, _candidateX\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t1\n       
-    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L0\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2\n       
     PUSH, __retaddr_197\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L0:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -39736,15 +39745,22 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __const_212\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t1\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __const_213\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -39793,24 +39809,24 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t0\n       
-    PUSH, __const_214\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    PUSH, __const_214\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t2\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     PUSH, _candidateLocalY\n        COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t3\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t4\n       
-    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3\n       
     PUSH, __retaddr_198\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -39887,15 +39903,22 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __const_215\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __const_216\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -39953,29 +39976,29 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t3\n       
-    PUSH, __const_217\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    PUSH, __const_217\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t5\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
-    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2\n       
-    JUMP, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2:\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
+    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4\n       
+    JUMP, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L5\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4:\n       
     PUSH, __const_45\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
     COPY\n        JUMP_INDIRECT, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3:\n       
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L5:\n       
     PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t6\n       
     COPY\n        PUSH, _candidateLocalY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t7\n       
-    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L6\n       
     PUSH, __retaddr_199\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L6:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -40064,18 +40087,25 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_218\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_219\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_220\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -40142,11 +40172,11 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t6\n       
-    PUSH, __const_221\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    PUSH, __const_221\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t8\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
     PUSH, __WithinKindWidth__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_200\n       
     PUSH, __WithinKindWidth__SystemSingle_retjump\n        COPY\n        JUMP, WithinKindWidth__SystemSingle\n       
     PUSH, __WithinKindWidth__SystemSingle_ret\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
@@ -43482,7 +43512,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: d81267966af7f234680f9dfcb873b881, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: c2a28258f4a1aaa3312140e0e5a161641667bdb29c7896017c0ba8939a2ff936
+  sourceFingerprint: 751de54455f0bce5ed15f8b0fc63cfe5febc22a447d61cdc860783b6fab10bd4
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -45400,81 +45430,82 @@ MonoBehaviour:
     %SystemSingle, 0\n    __retaddr_194: %SystemUInt32, 0x000A4BC0\n    __retaddr_195:
     %SystemUInt32, 0x000A5940\n    __ClassifyCandidate__SystemDouble_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_22:
     %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x000A6704\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_197: %SystemUInt32, 0x000A67AC\n   
+    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_197: %SystemUInt32, 0x000A67F8\n   
     __const_212: %SystemString, \"__ContactPlaneDistanceToLocalY__SystemSingle_p_0\"\n   
     __const_213: %SystemString, \"ContactPlaneDistanceToLocalY__SystemSingle\"\n   
     __const_214: %SystemString, \"__ContactPlaneDistanceToLocalY__SystemSingle_ret\"\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
-    %SystemSingle, 0\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_198: %SystemUInt32, 0x000A7108\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
+    %SystemSingle, 0\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_198: %SystemUInt32, 0x000A71D4\n   
     __const_215: %SystemString, \"__IsInsideContactRange__SystemSingle_p_0\"\n   
     __const_216: %SystemString, \"IsInsideContactRange__SystemSingle\"\n    __const_217:
-    %SystemString, \"__IsInsideContactRange__SystemSingle_ret\"\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5:
-    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_199: %SystemUInt32, 0x000A7C04\n   
+    %SystemString, \"__IsInsideContactRange__SystemSingle_ret\"\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6:
+    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_199: %SystemUInt32, 0x000A7D50\n   
     __const_218: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_p_0\"\n   
     __const_219: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_p_1\"\n   
     __const_220: %SystemString, \"ContactWidthAtLocalY__SystemSingle_SystemSingle\"\n   
     __const_221: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_ret\"\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8:
-    %SystemSingle, 0\n    __retaddr_200: %SystemUInt32, 0x000A87F4\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9:
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9:
+    %SystemSingle, 0\n    __retaddr_200: %SystemUInt32, 0x000A89C0\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_10:
     %SystemBoolean, null\n    __WithinKindWidth__SystemSingle_intnl_0: %SystemBoolean,
     null\n    __const_222: %SystemString, \"buntContactWidthMultiplier\"\n    __WithinKindWidth__SystemSingle_intnl_1:
     %SystemObject, null\n    __WithinKindWidth__SystemSingle_intnl_2: %SystemSingle,
     0\n    __const_223: %SystemString, \"contactWidthOffset\"\n    __WithinKindWidth__SystemSingle_intnl_3:
     %SystemObject, null\n    __WithinKindWidth__SystemSingle_intnl_4: %SystemSingle,
-    0\n    __retaddr_201: %SystemUInt32, 0x000A8A2C\n    __WithinKindWidth__SystemSingle_intnl_5:
+    0\n    __retaddr_201: %SystemUInt32, 0x000A8BF8\n    __WithinKindWidth__SystemSingle_intnl_5:
     %SystemBoolean, null\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
-    %SystemBoolean, null\n    __retaddr_202: %SystemUInt32, 0x000A8B90\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
-    %SystemSingle, 0\n    __retaddr_203: %SystemUInt32, 0x000A8BFC\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
+    %SystemBoolean, null\n    __retaddr_202: %SystemUInt32, 0x000A8D5C\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
+    %SystemSingle, 0\n    __retaddr_203: %SystemUInt32, 0x000A8DC8\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
     %SystemSingle, 0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x000A8CB4\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x000A8E80\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_2:
     %SystemSingle, 0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_3:
     %SystemBoolean, null\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_4:
-    %SystemSingle, 0\n    __retaddr_205: %SystemUInt32, 0x000A8DCC\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_5:
+    %SystemSingle, 0\n    __retaddr_205: %SystemUInt32, 0x000A8F98\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __const_224: %SystemSingle, 0.00001\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_6:
     %SystemBoolean, null\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_7:
     %SystemSingle, 0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_8:
-    %SystemBoolean, null\n    __retaddr_206: %SystemUInt32, 0x000A8F44\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_0:
+    %SystemBoolean, null\n    __retaddr_206: %SystemUInt32, 0x000A9110\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_0:
     %SystemSingle, 0\n    __const_225: %SystemString, \"buntPullThreshold\"\n   
     __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_1: %SystemObject,
     null\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_2:
-    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x000A9020\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_3:
+    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x000A91EC\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_3:
     %SystemBoolean, null\n    __const_226: %SystemString, \"buntPowerCap\"\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_4:
     %SystemObject, null\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_5:
-    %SystemSingle, 0\n    __retaddr_208: %SystemUInt32, 0x000A9110\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_6:
+    %SystemSingle, 0\n    __retaddr_208: %SystemUInt32, 0x000A92DC\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_6:
     %SystemSingle, 0\n    __ResolveZoneEntry__SystemDouble_intnl_0: %SystemBoolean,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_1: %SystemBoolean, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_2: %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_3:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_4: %SystemDouble,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_5: %SystemDouble, 0\n    __ResolveZoneEntry__SystemDouble_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_209: %SystemUInt32, 0x000A93F8\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_209: %SystemUInt32, 0x000A95C4\n   
     __ResolveZoneEntry__SystemDouble_intnl_7: %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_8:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_9: %SystemObject,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_10: %UnityEngineVector3, null\n   
-    __retaddr_210: %SystemUInt32, 0x000AA664\n    __ResolveZoneEntry__SystemDouble_intnl_11:
+    __retaddr_210: %SystemUInt32, 0x000AA830\n    __ResolveZoneEntry__SystemDouble_intnl_11:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_12: %SystemInt32,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_13: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_211: %SystemUInt32, 0x000AA79C\n    __ResolveZoneEntry__SystemDouble_intnl_14:
+    __retaddr_211: %SystemUInt32, 0x000AA968\n    __ResolveZoneEntry__SystemDouble_intnl_14:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_15: %SystemBoolean,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_16: %SystemObject, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_17: %UnityEngineVector3, null\n    __ResolveZoneEntry__SystemDouble_intnl_18:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_19: %UnityEngineQuaternion,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_20: %UnityEngineVector3, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_21: %UnityEngineVector3, null\n    __ResolveZoneEntry__SystemDouble_intnl_22:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_212: %SystemUInt32, 0x000ABEB4\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_212: %SystemUInt32, 0x000AC080\n   
     __ResolveZoneEntry__SystemDouble_intnl_23: %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_24:
     %SystemSingle, 0\n    __ResolveZoneEntry__SystemDouble_intnl_25: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_213: %SystemUInt32, 0x000AD8B4\n    __ResolveZoneEntry__SystemDouble_intnl_26:
+    null\n    __retaddr_213: %SystemUInt32, 0x000ADA80\n    __ResolveZoneEntry__SystemDouble_intnl_26:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_27: %SystemSingle,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_28: %UnityEngineVector3, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_29: %UnityEngineVector3, null\n    __retaddr_214:
-    %SystemUInt32, 0x000AF46C\n    __ResolveZoneEntry__SystemDouble_intnl_30: %SystemBoolean,
+    %SystemUInt32, 0x000AF638\n    __ResolveZoneEntry__SystemDouble_intnl_30: %SystemBoolean,
     null\n    __StoreAssistDiagnostics_intnl_0: %SystemBoolean, null\n    __const_227:
     %SystemString, \"[VVBC Contact] bunt=\"\n    __LogContact_intnl_0: %SystemString,
     null\n    __const_228: %SystemString, \" pattern=\"\n    __LogContact_intnl_1:
@@ -45535,25 +45566,25 @@ MonoBehaviour:
     null\n    __KindTimingAccepts__SystemBoolean_intnl_0: %SystemObject, null\n   
     __KindTimingAccepts__SystemBoolean_intnl_1: %SystemSingle, 0\n    __KindTimingAccepts__SystemBoolean_intnl_2:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_3: %SystemSingle,
-    0\n    __retaddr_215: %SystemUInt32, 0x000B0260\n    __KindTimingAccepts__SystemBoolean_intnl_4:
+    0\n    __retaddr_215: %SystemUInt32, 0x000B042C\n    __KindTimingAccepts__SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __KindTimingAccepts__SystemBoolean_intnl_5: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_216: %SystemUInt32, 0x000B0338\n    __KindTimingAccepts__SystemBoolean_intnl_6:
+    null\n    __retaddr_216: %SystemUInt32, 0x000B0504\n    __KindTimingAccepts__SystemBoolean_intnl_6:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_7: %SystemSingle,
     0\n    __KindTimingAccepts__SystemBoolean_intnl_8: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_217: %SystemUInt32, 0x000B0F74\n    __KindTimingAccepts__SystemBoolean_intnl_9:
+    __retaddr_217: %SystemUInt32, 0x000B1140\n    __KindTimingAccepts__SystemBoolean_intnl_9:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_10: %SystemSingle,
-    0\n    __retaddr_218: %SystemUInt32, 0x000B1CCC\n    __KindTimingAccepts__SystemBoolean_intnl_11:
-    %SystemBoolean, null\n    __retaddr_219: %SystemUInt32, 0x000B1D34\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_0:
+    0\n    __retaddr_218: %SystemUInt32, 0x000B1E98\n    __KindTimingAccepts__SystemBoolean_intnl_11:
+    %SystemBoolean, null\n    __retaddr_219: %SystemUInt32, 0x000B1F00\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_0:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_1:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_2:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_3:
-    %SystemSingle, 0\n    __retaddr_220: %SystemUInt32, 0x000B1E34\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_4:
+    %SystemSingle, 0\n    __retaddr_220: %SystemUInt32, 0x000B2000\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_4:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_5:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_6:
-    %SystemSingle, 0\n    __retaddr_221: %SystemUInt32, 0x000B1EE8\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_7:
+    %SystemSingle, 0\n    __retaddr_221: %SystemUInt32, 0x000B20B4\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_7:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_8:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_9:
-    %SystemSingle, 0\n    __retaddr_222: %SystemUInt32, 0x000B1F9C\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_10:
+    %SystemSingle, 0\n    __retaddr_222: %SystemUInt32, 0x000B2168\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_10:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_11:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_12:
     %SystemSingle, 0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_13: %SystemSingle,
@@ -45563,15 +45594,15 @@ MonoBehaviour:
     0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_18: %SystemSingle, 0\n   
     __X11zBatGeometry__m__EffectiveSphereRadius_intnl_19: %SystemSingle, 0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_20:
     %SystemSingle, 0\n    __X13zBattingAssist__m__BuntPattern_intnl_0: %SystemBoolean,
-    null\n    __retaddr_223: %SystemUInt32, 0x000B21B8\n    __X13zBattingAssist__m__BuntPattern_intnl_1:
-    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x000B2234\n    __X13zBattingAssist__m__BuntPattern_intnl_2:
+    null\n    __retaddr_223: %SystemUInt32, 0x000B2384\n    __X13zBattingAssist__m__BuntPattern_intnl_1:
+    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x000B2400\n    __X13zBattingAssist__m__BuntPattern_intnl_2:
     %SystemBoolean, null\n    __X13zBattingAssist__m__BuntPattern_intnl_3: %SystemBoolean,
     null\n    __X13zBattingAssist__m__BuntPattern_intnl_4: %SystemInt32, 0\n    __retaddr_225:
-    %SystemUInt32, 0x000B233C\n    __X13zBattingAssist__m__BuntPattern_intnl_5: %SystemBoolean,
-    null\n    __retaddr_226: %SystemUInt32, 0x000B23A4\n    __X13zBattingAssist__m__BuntPattern_intnl_6:
+    %SystemUInt32, 0x000B2508\n    __X13zBattingAssist__m__BuntPattern_intnl_5: %SystemBoolean,
+    null\n    __retaddr_226: %SystemUInt32, 0x000B2570\n    __X13zBattingAssist__m__BuntPattern_intnl_6:
     %SystemBoolean, null\n    __X13zBattingAssist__m__BuntPattern_intnl_7: %SystemBoolean,
     null\n    __X13zBattingAssist__m__BuntPattern_intnl_8: %SystemInt32, 0\n    __retaddr_227:
-    %SystemUInt32, 0x000B24FC\n    __X13zBattingAssist__m__BuntPower_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x000B26C8\n    __X13zBattingAssist__m__BuntPower_intnl_0: %SystemBoolean,
     null\n    __X13zBattingAssist__m__BuntPower_intnl_1: %SystemSingle, 0\n    __X13zBattingAssist__m__BuntPower_intnl_2:
     %SystemSingle, 0\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_0: %SystemSingle,
     0\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_1: %SystemBoolean, null\n   
@@ -45581,11 +45612,11 @@ MonoBehaviour:
     __X13zBattingAssist__m__ContactForwardSpeed_intnl_5: %SystemSingle, 0\n    __X13zBattingAssist__m__DecidesHeld_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__DecidesHeld_intnl_1: %SystemSingle,
     0\n    __X13zBattingAssist__m__DecidesHeld_intnl_2: %SystemBoolean, null\n   
-    __retaddr_228: %SystemUInt32, 0x000B281C\n    __X13zBattingAssist__m__ExtensionFraction_intnl_0:
+    __retaddr_228: %SystemUInt32, 0x000B29E8\n    __X13zBattingAssist__m__ExtensionFraction_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_1:
-    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x000B28A4\n    __X13zBattingAssist__m__ExtensionFraction_intnl_2:
+    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x000B2A70\n    __X13zBattingAssist__m__ExtensionFraction_intnl_2:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_3:
-    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000B2940\n    __X13zBattingAssist__m__ExtensionFraction_intnl_4:
+    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000B2B0C\n    __X13zBattingAssist__m__ExtensionFraction_intnl_4:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_5:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_6:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_7:
@@ -45603,22 +45634,22 @@ MonoBehaviour:
     __X13zBattingAssist__m__InsideWindow_intnl_1: %SystemBoolean, null\n    __X13zBattingAssist__m__InsideWindow_intnl_2:
     %SystemBoolean, null\n    __X13zBattingAssist__m__InsideWindow_intnl_3: %SystemSingle,
     0\n    __X13zBattingAssist__m__InsideWindow_intnl_4: %SystemBoolean, null\n   
-    __retaddr_231: %SystemUInt32, 0x000B2DD8\n    __X13zBattingAssist__m__IsPull_intnl_0:
-    %SystemBoolean, null\n    __retaddr_232: %SystemUInt32, 0x000B2E40\n    __X13zBattingAssist__m__IsPull_intnl_1:
+    __retaddr_231: %SystemUInt32, 0x000B2FA4\n    __X13zBattingAssist__m__IsPull_intnl_0:
+    %SystemBoolean, null\n    __retaddr_232: %SystemUInt32, 0x000B300C\n    __X13zBattingAssist__m__IsPull_intnl_1:
     %SystemBoolean, null\n    __X13zBattingAssist__m__IsPull_intnl_2: %SystemBoolean,
-    null\n    __retaddr_233: %SystemUInt32, 0x000B2F14\n    __X13zBattingAssist__m__LineOffset_intnl_0:
+    null\n    __retaddr_233: %SystemUInt32, 0x000B30E0\n    __X13zBattingAssist__m__LineOffset_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__LineOffset_intnl_1: %SystemBoolean,
-    null\n    __retaddr_234: %SystemUInt32, 0x000B2F9C\n    __X13zBattingAssist__m__LineOffset_intnl_2:
+    null\n    __retaddr_234: %SystemUInt32, 0x000B3168\n    __X13zBattingAssist__m__LineOffset_intnl_2:
     %SystemBoolean, null\n    __X13zBattingAssist__m__LineOffset_intnl_3: %SystemBoolean,
     null\n    __X13zBattingAssist__m__LineOffset_intnl_4: %SystemBoolean, null\n   
     __X13zBattingAssist__m__LineOffset_intnl_5: %SystemSingle, 0\n    __X13zBattingAssist__m__LineOffset_intnl_6:
-    %SystemSingle, 0\n    __retaddr_235: %SystemUInt32, 0x000B30F4\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_0:
-    %SystemBoolean, null\n    __retaddr_236: %SystemUInt32, 0x000B3180\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_1:
+    %SystemSingle, 0\n    __retaddr_235: %SystemUInt32, 0x000B32C0\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_0:
+    %SystemBoolean, null\n    __retaddr_236: %SystemUInt32, 0x000B334C\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_1:
     %SystemBoolean, null\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_2: %SystemSingle,
     0\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_3: %SystemSingle, 0\n   
-    __retaddr_237: %SystemUInt32, 0x000B3268\n    __X13zBattingAssist__m__ReplacesCandidate_intnl_0:
+    __retaddr_237: %SystemUInt32, 0x000B3434\n    __X13zBattingAssist__m__ReplacesCandidate_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ReplacesCandidate_intnl_1:
-    %SystemBoolean, null\n    __retaddr_238: %SystemUInt32, 0x000B33C4\n    __X13zBattingAssist__m__TimingAccepts_intnl_0:
+    %SystemBoolean, null\n    __retaddr_238: %SystemUInt32, 0x000B3590\n    __X13zBattingAssist__m__TimingAccepts_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__TimingAccepts_intnl_1: %SystemSingle,
     0\n    __X13zBattingAssist__m__TimingAccepts_intnl_2: %SystemSingle, 0\n    __X13zBattingAssist__m__TimingAccepts_intnl_3:
     %SystemBoolean, null\n    __X13zBattingAssist__m__TimingAccepts_intnl_4: %SystemSingle,
@@ -45637,39 +45668,39 @@ MonoBehaviour:
     __X13zBattingAssist__m__TimingSine_intnl_13: %SystemBoolean, null\n    __X13zBattingAssist__m__TimingSine_intnl_14:
     %UnityEngineVector3, null\n    __X13zBattingAssist__m__TimingSine_intnl_15: %UnityEngineVector3,
     null\n    __X13zBattingAssist__m__TimingSine_intnl_16: %SystemSingle, 0\n   
-    __retaddr_239: %SystemUInt32, 0x000B3850\n    __X14zBallResultMath__m__Calculate_intnl_0:
+    __retaddr_239: %SystemUInt32, 0x000B3A1C\n    __X14zBallResultMath__m__Calculate_intnl_0:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_1: %SystemBoolean,
-    null\n    __retaddr_240: %SystemUInt32, 0x000B38D8\n    __X14zBallResultMath__m__Calculate_intnl_2:
+    null\n    __retaddr_240: %SystemUInt32, 0x000B3AA4\n    __X14zBallResultMath__m__Calculate_intnl_2:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_3: %SystemBoolean,
-    null\n    __retaddr_241: %SystemUInt32, 0x000B3974\n    __X14zBallResultMath__m__Calculate_intnl_4:
+    null\n    __retaddr_241: %SystemUInt32, 0x000B3B40\n    __X14zBallResultMath__m__Calculate_intnl_4:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_5: %SystemBoolean,
-    null\n    __retaddr_242: %SystemUInt32, 0x000B3A10\n    __X14zBallResultMath__m__Calculate_intnl_6:
+    null\n    __retaddr_242: %SystemUInt32, 0x000B3BDC\n    __X14zBallResultMath__m__Calculate_intnl_6:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_7: %SystemBoolean,
-    null\n    __retaddr_243: %SystemUInt32, 0x000B3AAC\n    __X14zBallResultMath__m__Calculate_intnl_8:
+    null\n    __retaddr_243: %SystemUInt32, 0x000B3C78\n    __X14zBallResultMath__m__Calculate_intnl_8:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_9: %SystemBoolean,
-    null\n    __retaddr_244: %SystemUInt32, 0x000B3B48\n    __X14zBallResultMath__m__Calculate_intnl_10:
+    null\n    __retaddr_244: %SystemUInt32, 0x000B3D14\n    __X14zBallResultMath__m__Calculate_intnl_10:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_11: %SystemBoolean,
-    null\n    __retaddr_245: %SystemUInt32, 0x000B3BE4\n    __X14zBallResultMath__m__Calculate_intnl_12:
+    null\n    __retaddr_245: %SystemUInt32, 0x000B3DB0\n    __X14zBallResultMath__m__Calculate_intnl_12:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_13: %SystemBoolean,
-    null\n    __retaddr_246: %SystemUInt32, 0x000B3C80\n    __X14zBallResultMath__m__Calculate_intnl_14:
+    null\n    __retaddr_246: %SystemUInt32, 0x000B3E4C\n    __X14zBallResultMath__m__Calculate_intnl_14:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_15: %SystemBoolean,
-    null\n    __retaddr_247: %SystemUInt32, 0x000B3D1C\n    __X14zBallResultMath__m__Calculate_intnl_16:
+    null\n    __retaddr_247: %SystemUInt32, 0x000B3EE8\n    __X14zBallResultMath__m__Calculate_intnl_16:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_17: %SystemBoolean,
-    null\n    __retaddr_248: %SystemUInt32, 0x000B3DB8\n    __X14zBallResultMath__m__Calculate_intnl_18:
+    null\n    __retaddr_248: %SystemUInt32, 0x000B3F84\n    __X14zBallResultMath__m__Calculate_intnl_18:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_19: %SystemBoolean,
-    null\n    __retaddr_249: %SystemUInt32, 0x000B3E54\n    __X14zBallResultMath__m__Calculate_intnl_20:
+    null\n    __retaddr_249: %SystemUInt32, 0x000B4020\n    __X14zBallResultMath__m__Calculate_intnl_20:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_21: %SystemBoolean,
-    null\n    __retaddr_250: %SystemUInt32, 0x000B3EF0\n    __X14zBallResultMath__m__Calculate_intnl_22:
+    null\n    __retaddr_250: %SystemUInt32, 0x000B40BC\n    __X14zBallResultMath__m__Calculate_intnl_22:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_23: %SystemBoolean,
-    null\n    __retaddr_251: %SystemUInt32, 0x000B3F8C\n    __X14zBallResultMath__m__Calculate_intnl_24:
+    null\n    __retaddr_251: %SystemUInt32, 0x000B4158\n    __X14zBallResultMath__m__Calculate_intnl_24:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_25: %SystemBoolean,
-    null\n    __retaddr_252: %SystemUInt32, 0x000B4028\n    __X14zBallResultMath__m__Calculate_intnl_26:
+    null\n    __retaddr_252: %SystemUInt32, 0x000B41F4\n    __X14zBallResultMath__m__Calculate_intnl_26:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_27: %SystemBoolean,
-    null\n    __retaddr_253: %SystemUInt32, 0x000B40C4\n    __X14zBallResultMath__m__Calculate_intnl_28:
+    null\n    __retaddr_253: %SystemUInt32, 0x000B4290\n    __X14zBallResultMath__m__Calculate_intnl_28:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_29: %SystemBoolean,
-    null\n    __retaddr_254: %SystemUInt32, 0x000B4160\n    __X14zBallResultMath__m__Calculate_intnl_30:
+    null\n    __retaddr_254: %SystemUInt32, 0x000B432C\n    __X14zBallResultMath__m__Calculate_intnl_30:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_31: %SystemBoolean,
-    null\n    __retaddr_255: %SystemUInt32, 0x000B41FC\n    __X14zBallResultMath__m__Calculate_intnl_32:
+    null\n    __retaddr_255: %SystemUInt32, 0x000B43C8\n    __X14zBallResultMath__m__Calculate_intnl_32:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_33: %SystemBoolean,
     null\n    __X14zBallResultMath__m__Calculate_intnl_34: %SystemSingle, 0\n   
     __X14zBallResultMath__m__Calculate_intnl_35: %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_36:
@@ -45725,15 +45756,15 @@ MonoBehaviour:
     __X14zBallResultMath__m__Calculate_intnl_97: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_98:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_99: %SystemSingle,
     0\n    __X14zBallResultMath__m__Calculate_intnl_100: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_101:
-    %SystemSingle, 0\n    __retaddr_256: %SystemUInt32, 0x000B4F1C\n    __X14zBallResultMath__m__Calculate_intnl_102:
+    %SystemSingle, 0\n    __retaddr_256: %SystemUInt32, 0x000B50E8\n    __X14zBallResultMath__m__Calculate_intnl_102:
     %UnityEngineVector3, null\n    __X14zBallResultMath__m__Calculate_intnl_103:
-    %SystemSingle, 0\n    __retaddr_257: %SystemUInt32, 0x000B4FA8\n    __X14zBallResultMath__m__Calculate_intnl_104:
-    %UnityEngineVector3, null\n    __retaddr_258: %SystemUInt32, 0x000B5000\n   
+    %SystemSingle, 0\n    __retaddr_257: %SystemUInt32, 0x000B5174\n    __X14zBallResultMath__m__Calculate_intnl_104:
+    %UnityEngineVector3, null\n    __retaddr_258: %SystemUInt32, 0x000B51CC\n   
     __X14zBallResultMath__m__Calculate_intnl_105: %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_106:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_107: %SystemSingle,
     0\n    __X14zBallResultMath__m__Calculate_intnl_108: %SystemBoolean, null\n   
     __X14zBallResultMath__m__Calculate_intnl_109: %UnityEngineVector3, null\n   
-    __retaddr_259: %SystemUInt32, 0x000B51B8\n    __X14zBallResultMath__m__Calculate_intnl_110:
+    __retaddr_259: %SystemUInt32, 0x000B5384\n    __X14zBallResultMath__m__Calculate_intnl_110:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_111: %UnityEngineVector3,
     null\n    __X14zBallResultMath__m__Calculate_intnl_112: %SystemSingle, 0\n   
     __X14zBallResultMath__m__Calculate_intnl_113: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_114:
@@ -45742,45 +45773,45 @@ MonoBehaviour:
     __X14zBallResultMath__m__Calculate_intnl_117: %SystemSingle, 0\n    __const_264:
     %SystemSingle, 0.10471976\n    __X14zBallResultMath__m__Calculate_intnl_118:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_119: %UnityEngineVector3,
-    null\n    __retaddr_260: %SystemUInt32, 0x000B53E4\n    __X14zBallResultMath__m__Calculate_intnl_120:
-    %SystemBoolean, null\n    __retaddr_261: %SystemUInt32, 0x000B544C\n    __X14zBallResultMath__m__Calculate_intnl_121:
+    null\n    __retaddr_260: %SystemUInt32, 0x000B55B0\n    __X14zBallResultMath__m__Calculate_intnl_120:
+    %SystemBoolean, null\n    __retaddr_261: %SystemUInt32, 0x000B5618\n    __X14zBallResultMath__m__Calculate_intnl_121:
     %SystemBoolean, null\n    __X18zStrikeZoneGeometry__m__Forward_intnl_0: %UnityEngineVector3,
     null\n    __X11zBatGeometry__m__Finite_intnl_0: %SystemBoolean, null\n    __X11zBatGeometry__m__Finite_intnl_1:
     %SystemBoolean, null\n    __X11zBatGeometry__m__Finite_intnl_2: %SystemBoolean,
     null\n    __X11zBatGeometry__m__Finite_intnl_3: %SystemBoolean, null\n    __retaddr_262:
-    %SystemUInt32, 0x000B565C\n    __X14zBallResultMath__m__ExitSpeed_intnl_0: %SystemBoolean,
+    %SystemUInt32, 0x000B5828\n    __X14zBallResultMath__m__ExitSpeed_intnl_0: %SystemBoolean,
     null\n    __X14zBallResultMath__m__ExitSpeed_intnl_1: %SystemSingle, 0\n    __retaddr_263:
-    %SystemUInt32, 0x000B570C\n    __X14zBallResultMath__m__ExitSpeed_intnl_2: %SystemBoolean,
+    %SystemUInt32, 0x000B58D8\n    __X14zBallResultMath__m__ExitSpeed_intnl_2: %SystemBoolean,
     null\n    __X14zBallResultMath__m__ExitSpeed_intnl_3: %SystemSingle, 0\n    __retaddr_264:
-    %SystemUInt32, 0x000B57BC\n    __X14zBallResultMath__m__ExitSpeed_intnl_4: %SystemBoolean,
+    %SystemUInt32, 0x000B5988\n    __X14zBallResultMath__m__ExitSpeed_intnl_4: %SystemBoolean,
     null\n    __X14zBallResultMath__m__ExitSpeed_intnl_5: %SystemBoolean, null\n   
     __X14zBallResultMath__m__ExitSpeed_intnl_6: %SystemBoolean, null\n    __X14zBallResultMath__m__ExitSpeed_intnl_7:
-    %SystemSingle, 0\n    __retaddr_265: %SystemUInt32, 0x000B5954\n    __X14zBallResultMath__m__ExitSpeed_intnl_8:
+    %SystemSingle, 0\n    __retaddr_265: %SystemUInt32, 0x000B5B20\n    __X14zBallResultMath__m__ExitSpeed_intnl_8:
     %SystemSingle, 0\n    __const_265: %SystemSingle, 8\n    __const_266: %SystemSingle,
     37\n    __X14zBallResultMath__m__ExitSpeed_intnl_9: %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_10:
     %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_11: %SystemSingle,
     0\n    __X14zBallResultMath__m__ExitSpeed_intnl_12: %SystemSingle, 0\n    __retaddr_266:
-    %SystemUInt32, 0x000B5A40\n    __X14zBallResultMath__m__ExitSpeed_intnl_13: %SystemBoolean,
+    %SystemUInt32, 0x000B5C0C\n    __X14zBallResultMath__m__ExitSpeed_intnl_13: %SystemBoolean,
     null\n    __X14zBallResultMath__m__ExitSpeed_intnl_14: %SystemBoolean, null\n   
     __X14zBallResultMath__m__ExitSpeed_intnl_15: %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_16:
     %SystemSingle, 0\n    __const_267: %SystemSingle, 0.85\n    __retaddr_267: %SystemUInt32,
-    0x000B5B50\n    __X14zBallResultMath__m__ExitSpeed_intnl_17: %SystemSingle, 0\n   
+    0x000B5D1C\n    __X14zBallResultMath__m__ExitSpeed_intnl_17: %SystemSingle, 0\n   
     __X14zBallResultMath__m__ExitSpeed_intnl_18: %SystemSingle, 0\n    __const_268:
-    %SystemSingle, 0.9\n    __retaddr_268: %SystemUInt32, 0x000B5BDC\n    __X14zBallResultMath__m__ExitSpeed_intnl_19:
+    %SystemSingle, 0.9\n    __retaddr_268: %SystemUInt32, 0x000B5DA8\n    __X14zBallResultMath__m__ExitSpeed_intnl_19:
     %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_20: %SystemSingle,
     0\n    __X14zBallResultMath__m__ExitSpeed_intnl_21: %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_22:
-    %SystemSingle, 0\n    __retaddr_269: %SystemUInt32, 0x000B5C94\n    __X14zBallResultMath__m__ExitSpeed_intnl_23:
+    %SystemSingle, 0\n    __retaddr_269: %SystemUInt32, 0x000B5E60\n    __X14zBallResultMath__m__ExitSpeed_intnl_23:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExitSpeed_intnl_24: %SystemBoolean,
     null\n    __X14zBallResultMath__m__ExitSpeed_intnl_25: %SystemBoolean, null\n   
     __X14zBallResultMath__m__Finite_intnl_0: %SystemBoolean, null\n    __X14zBallResultMath__m__Finite_intnl_1:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Finite_intnl_2: %SystemBoolean,
     null\n    __X14zBallResultMath__m__Finite_intnl_3: %SystemBoolean, null\n   
     __X14zBallResultMath__m__FiniteVector_intnl_0: %SystemSingle, 0\n    __retaddr_270:
-    %SystemUInt32, 0x000B5EEC\n    __X14zBallResultMath__m__FiniteVector_intnl_1:
+    %SystemUInt32, 0x000B60B8\n    __X14zBallResultMath__m__FiniteVector_intnl_1:
     %SystemBoolean, null\n    __X14zBallResultMath__m__FiniteVector_intnl_2: %SystemSingle,
-    0\n    __retaddr_271: %SystemUInt32, 0x000B5F6C\n    __X14zBallResultMath__m__FiniteVector_intnl_3:
+    0\n    __retaddr_271: %SystemUInt32, 0x000B6138\n    __X14zBallResultMath__m__FiniteVector_intnl_3:
     %SystemBoolean, null\n    __X14zBallResultMath__m__FiniteVector_intnl_4: %SystemSingle,
-    0\n    __retaddr_272: %SystemUInt32, 0x000B6000\n    __X14zBallResultMath__m__FiniteVector_intnl_5:
+    0\n    __retaddr_272: %SystemUInt32, 0x000B61CC\n    __X14zBallResultMath__m__FiniteVector_intnl_5:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Rotate_intnl_0: %SystemSingle,
     0\n    __X14zBallResultMath__m__Rotate_intnl_1: %SystemSingle, 0\n    __X14zBallResultMath__m__Rotate_intnl_2:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Rotate_intnl_3: %UnityEngineVector3,
@@ -45790,11 +45821,11 @@ MonoBehaviour:
     0\n    __X14zBallResultMath__m__Rotate_intnl_8: %SystemSingle, 0\n    __X14zBallResultMath__m__Rotate_intnl_9:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Rotate_intnl_10: %UnityEngineVector3,
     null\n    __X14zBallResultMath__m__Rotate_intnl_11: %UnityEngineVector3, null\n   
-    __retaddr_273: %SystemUInt32, 0x000B624C\n    __X14zBallResultMath__m__ExtensionScale_intnl_0:
+    __retaddr_273: %SystemUInt32, 0x000B6418\n    __X14zBallResultMath__m__ExtensionScale_intnl_0:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExtensionScale_intnl_1: %SystemBoolean,
     null\n    __X14zBallResultMath__m__ExtensionScale_intnl_2: %SystemBoolean, null\n   
     __X14zBallResultMath__m__ExtensionScale_intnl_3: %SystemBoolean, null\n    __retaddr_274:
-    %SystemUInt32, 0x000B634C\n    __X14zBallResultMath__m__ExtensionScale_intnl_4:
+    %SystemUInt32, 0x000B6518\n    __X14zBallResultMath__m__ExtensionScale_intnl_4:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExtensionScale_intnl_5: %SystemSingle,
     0\n    __X14zBallResultMath__m__ExtensionScale_intnl_6: %SystemSingle, 0\n   
     __X14zBallResultMath__m__ExtensionScale_intnl_7: %SystemSingle, 0\n    __X14zBallResultMath__m__ExtensionScale_intnl_8:
@@ -45817,7 +45848,7 @@ MonoBehaviour:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__has_intnl_13: %SystemBoolean, null\n    ____typeid__first_intnl_0:
     %SystemInt32, 0\n    ____typeid__first_intnl_1: %SystemBoolean, null\n    ____typeid__first_intnl_2:
-    %UnityEngineComponent, null\n    __retaddr_275: %SystemUInt32, 0x000B6A88\n   
+    %UnityEngineComponent, null\n    __retaddr_275: %SystemUInt32, 0x000B6C54\n   
     ____typeid__first_intnl_3: %SystemBoolean, null\n    ____typeid__first_intnl_4:
     %SystemInt32, 0\n    __const_272: %SystemInt32, 10000\n    __const_273: %SystemInt32,
     9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
@@ -83776,17 +83807,25 @@ MonoBehaviour:
     PUSH, __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_3\n       
     COPY\n        PUSH, __retaddr_196\n        PUSH, __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n       
     COPY\n        JUMP, ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
+    PUSH, __const_59\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1\n       
+    PUSH, __const_45\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
+    COPY\n        JUMP_INDIRECT, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
     PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t0\n       
     COPY\n        PUSH, _candidateX\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t1\n       
     COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t0\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L0\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2\n       
     PUSH, __retaddr_197\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L0:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -83851,15 +83890,22 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __const_212\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t1\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __const_213\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -83908,24 +83954,24 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t0\n       
-    PUSH, __const_214\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    PUSH, __const_214\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t2\n       
     COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t2\n       
     PUSH, _candidateLocalY\n        COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t3\n       
     COPY\n        PUSH, _candidateLocalY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t4\n       
     COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t3\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3\n       
     PUSH, __retaddr_198\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -84002,15 +84048,22 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __const_215\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __const_216\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -84068,30 +84121,30 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t3\n       
-    PUSH, __const_217\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    PUSH, __const_217\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t5\n       
     COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t5\n       
-    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2\n       
-    JUMP, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2:\n       
+    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4\n       
+    JUMP, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L5\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4:\n       
     PUSH, __const_45\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
     COPY\n        JUMP_INDIRECT, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3:\n       
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L5:\n       
     PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t6\n       
     COPY\n        PUSH, _candidateLocalY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t7\n       
     COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t6\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L6\n       
     PUSH, __retaddr_199\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L6:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -84180,18 +84233,25 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_218\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_219\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_220\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -84258,17 +84318,17 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t6\n       
-    PUSH, __const_221\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    PUSH, __const_221\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t8\n       
     COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t8\n       
     PUSH, __WithinKindWidth__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_200\n       
     PUSH, __WithinKindWidth__SystemSingle_retjump\n        COPY\n        JUMP, WithinKindWidth__SystemSingle\n       
-    PUSH, __WithinKindWidth__SystemSingle_ret\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9\n       
+    PUSH, __WithinKindWidth__SystemSingle_ret\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_10\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_10\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
     COPY\n        JUMP_INDIRECT, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n       
     JUMP_INDIRECT, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
@@ -89518,75 +89578,76 @@ MonoBehaviour:
     %SystemSingle, 0\n    __retaddr_194: %SystemUInt32, 0x000A3D0C\n    __retaddr_195:
     %SystemUInt32, 0x000A4A8C\n    __ClassifyCandidate__SystemDouble_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_22:
     %SystemBoolean, null\n    __retaddr_196: %SystemUInt32, 0x000A583C\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_197: %SystemUInt32, 0x000A58E4\n   
+    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_197: %SystemUInt32, 0x000A5930\n   
     __const_212: %SystemString, \"__ContactPlaneDistanceToLocalY__SystemSingle_p_0\"\n   
     __const_213: %SystemString, \"ContactPlaneDistanceToLocalY__SystemSingle\"\n   
     __const_214: %SystemString, \"__ContactPlaneDistanceToLocalY__SystemSingle_ret\"\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
-    %SystemSingle, 0\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_198: %SystemUInt32, 0x000A6240\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
+    %SystemSingle, 0\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_198: %SystemUInt32, 0x000A630C\n   
     __const_215: %SystemString, \"__IsInsideContactRange__SystemSingle_p_0\"\n   
     __const_216: %SystemString, \"IsInsideContactRange__SystemSingle\"\n    __const_217:
-    %SystemString, \"__IsInsideContactRange__SystemSingle_ret\"\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5:
-    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_199: %SystemUInt32, 0x000A6D3C\n   
+    %SystemString, \"__IsInsideContactRange__SystemSingle_ret\"\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6:
+    %SystemBoolean, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7:
+    %VRCUdonUdonBehaviour, null\n    __retaddr_199: %SystemUInt32, 0x000A6E88\n   
     __const_218: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_p_0\"\n   
     __const_219: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_p_1\"\n   
     __const_220: %SystemString, \"ContactWidthAtLocalY__SystemSingle_SystemSingle\"\n   
     __const_221: %SystemString, \"__ContactWidthAtLocalY__SystemSingle_SystemSingle_ret\"\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7:
-    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8:
-    %SystemSingle, 0\n    __retaddr_200: %SystemUInt32, 0x000A7918\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9:
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8:
+    %SystemObject, null\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_9:
+    %SystemSingle, 0\n    __retaddr_200: %SystemUInt32, 0x000A7AE4\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_10:
     %SystemBoolean, null\n    __const_222: %SystemString, \"buntContactWidthMultiplier\"\n   
     __WithinKindWidth__SystemSingle_intnl_1: %SystemObject, null\n    __WithinKindWidth__SystemSingle_intnl_2:
     %SystemSingle, 0\n    __const_223: %SystemString, \"contactWidthOffset\"\n   
     __WithinKindWidth__SystemSingle_intnl_3: %SystemObject, null\n    __WithinKindWidth__SystemSingle_intnl_4:
-    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x000A7AD8\n    __WithinKindWidth__SystemSingle_intnl_5:
+    %SystemSingle, 0\n    __retaddr_201: %SystemUInt32, 0x000A7CA4\n    __WithinKindWidth__SystemSingle_intnl_5:
     %SystemBoolean, null\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0:
     %SystemBoolean, null\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1:
-    %SystemBoolean, null\n    __retaddr_202: %SystemUInt32, 0x000A7C28\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
-    %SystemSingle, 0\n    __retaddr_203: %SystemUInt32, 0x000A7C80\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
+    %SystemBoolean, null\n    __retaddr_202: %SystemUInt32, 0x000A7DF4\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2:
+    %SystemSingle, 0\n    __retaddr_203: %SystemUInt32, 0x000A7E4C\n    __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3:
     %SystemSingle, 0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_0:
-    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x000A7D24\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_1:
+    %SystemBoolean, null\n    __retaddr_204: %SystemUInt32, 0x000A7EF0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_1:
     %SystemSingle, 0\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_3:
-    %SystemBoolean, null\n    __retaddr_205: %SystemUInt32, 0x000A7E00\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_5:
+    %SystemBoolean, null\n    __retaddr_205: %SystemUInt32, 0x000A7FCC\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_5:
     %SystemSingle, 0\n    __const_224: %SystemSingle, 0.00001\n    __WithinContactWidth__SystemSingle_SystemSingle_SystemSingle_intnl_7:
-    %SystemSingle, 0\n    __retaddr_206: %SystemUInt32, 0x000A7F3C\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_0:
+    %SystemSingle, 0\n    __retaddr_206: %SystemUInt32, 0x000A8108\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_0:
     %SystemSingle, 0\n    __const_225: %SystemString, \"buntPullThreshold\"\n   
     __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_1: %SystemObject,
     null\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_2:
-    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x000A7FDC\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_3:
+    %SystemSingle, 0\n    __retaddr_207: %SystemUInt32, 0x000A81A8\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_3:
     %SystemBoolean, null\n    __const_226: %SystemString, \"buntPowerCap\"\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_4:
     %SystemObject, null\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_5:
-    %SystemSingle, 0\n    __retaddr_208: %SystemUInt32, 0x000A8090\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_6:
+    %SystemSingle, 0\n    __retaddr_208: %SystemUInt32, 0x000A825C\n    __BuntPower__SystemSingle_UnityEngineVector3_UnityEngineVector3_intnl_6:
     %SystemSingle, 0\n    __ResolveZoneEntry__SystemDouble_intnl_0: %SystemBoolean,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_1: %SystemBoolean, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_2: %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_3:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_4: %SystemDouble,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_5: %SystemDouble, 0\n    __ResolveZoneEntry__SystemDouble_intnl_6:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_209: %SystemUInt32, 0x000A835C\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_209: %SystemUInt32, 0x000A8528\n   
     __ResolveZoneEntry__SystemDouble_intnl_7: %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_8:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_9: %SystemObject,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_10: %UnityEngineVector3, null\n   
-    __retaddr_210: %SystemUInt32, 0x000A95C8\n    __ResolveZoneEntry__SystemDouble_intnl_11:
+    __retaddr_210: %SystemUInt32, 0x000A9794\n    __ResolveZoneEntry__SystemDouble_intnl_11:
     %SystemBoolean, null\n    __ResolveZoneEntry__SystemDouble_intnl_12: %SystemInt32,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_13: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_211: %SystemUInt32, 0x000A9700\n    __ResolveZoneEntry__SystemDouble_intnl_14:
+    __retaddr_211: %SystemUInt32, 0x000A98CC\n    __ResolveZoneEntry__SystemDouble_intnl_14:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_15: %SystemBoolean,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_16: %SystemObject, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_17: %UnityEngineVector3, null\n    __ResolveZoneEntry__SystemDouble_intnl_18:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_19: %UnityEngineQuaternion,
     null\n    __ResolveZoneEntry__SystemDouble_intnl_20: %UnityEngineVector3, null\n   
     __ResolveZoneEntry__SystemDouble_intnl_21: %UnityEngineVector3, null\n    __ResolveZoneEntry__SystemDouble_intnl_22:
-    %VRCUdonUdonBehaviour, null\n    __retaddr_212: %SystemUInt32, 0x000AAE18\n   
+    %VRCUdonUdonBehaviour, null\n    __retaddr_212: %SystemUInt32, 0x000AAFE4\n   
     __ResolveZoneEntry__SystemDouble_intnl_23: %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_24:
     %SystemSingle, 0\n    __ResolveZoneEntry__SystemDouble_intnl_25: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_213: %SystemUInt32, 0x000AC818\n    __ResolveZoneEntry__SystemDouble_intnl_26:
+    null\n    __retaddr_213: %SystemUInt32, 0x000AC9E4\n    __ResolveZoneEntry__SystemDouble_intnl_26:
     %SystemObject, null\n    __ResolveZoneEntry__SystemDouble_intnl_27: %SystemSingle,
     0\n    __ResolveZoneEntry__SystemDouble_intnl_28: %UnityEngineVector3, null\n   
-    __retaddr_214: %SystemUInt32, 0x000AE3A8\n    __ResolveZoneEntry__SystemDouble_intnl_30:
+    __retaddr_214: %SystemUInt32, 0x000AE574\n    __ResolveZoneEntry__SystemDouble_intnl_30:
     %SystemBoolean, null\n    __const_227: %SystemString, \"[VVBC Contact] bunt=\"\n   
     __LogContact_intnl_0: %SystemString, null\n    __const_228: %SystemString, \"
     pattern=\"\n    __LogContact_intnl_1: %SystemString, null\n    __LogContact_intnl_2:
@@ -89646,38 +89707,38 @@ MonoBehaviour:
     null\n    __KindTimingAccepts__SystemBoolean_intnl_0: %SystemObject, null\n   
     __KindTimingAccepts__SystemBoolean_intnl_1: %SystemSingle, 0\n    __KindTimingAccepts__SystemBoolean_intnl_2:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_3: %SystemSingle,
-    0\n    __retaddr_215: %SystemUInt32, 0x000AF174\n    __KindTimingAccepts__SystemBoolean_intnl_4:
+    0\n    __retaddr_215: %SystemUInt32, 0x000AF340\n    __KindTimingAccepts__SystemBoolean_intnl_4:
     %SystemBoolean, null\n    __KindTimingAccepts__SystemBoolean_intnl_5: %VRCUdonUdonBehaviour,
-    null\n    __retaddr_216: %SystemUInt32, 0x000AF24C\n    __KindTimingAccepts__SystemBoolean_intnl_6:
+    null\n    __retaddr_216: %SystemUInt32, 0x000AF418\n    __KindTimingAccepts__SystemBoolean_intnl_6:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_7: %SystemSingle,
     0\n    __KindTimingAccepts__SystemBoolean_intnl_8: %VRCUdonUdonBehaviour, null\n   
-    __retaddr_217: %SystemUInt32, 0x000AFE88\n    __KindTimingAccepts__SystemBoolean_intnl_9:
+    __retaddr_217: %SystemUInt32, 0x000B0054\n    __KindTimingAccepts__SystemBoolean_intnl_9:
     %SystemObject, null\n    __KindTimingAccepts__SystemBoolean_intnl_10: %SystemSingle,
-    0\n    __retaddr_218: %SystemUInt32, 0x000B0BCC\n    __KindTimingAccepts__SystemBoolean_intnl_11:
-    %SystemBoolean, null\n    __retaddr_219: %SystemUInt32, 0x000B0C20\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_0:
-    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x000B0CD0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_4:
-    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x000B0D48\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_7:
-    %SystemBoolean, null\n    __retaddr_222: %SystemUInt32, 0x000B0DC0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_10:
+    0\n    __retaddr_218: %SystemUInt32, 0x000B0D98\n    __KindTimingAccepts__SystemBoolean_intnl_11:
+    %SystemBoolean, null\n    __retaddr_219: %SystemUInt32, 0x000B0DEC\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_0:
+    %SystemBoolean, null\n    __retaddr_220: %SystemUInt32, 0x000B0E9C\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_4:
+    %SystemBoolean, null\n    __retaddr_221: %SystemUInt32, 0x000B0F14\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_7:
+    %SystemBoolean, null\n    __retaddr_222: %SystemUInt32, 0x000B0F8C\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_10:
     %SystemBoolean, null\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_12:
     %SystemSingle, 0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_13: %SystemSingle,
     0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_14: %SystemSingle, 0\n   
     __X11zBatGeometry__m__EffectiveSphereRadius_intnl_15: %SystemSingle, 0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_16:
     %SystemSingle, 0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_17: %SystemSingle,
     0\n    __X11zBatGeometry__m__EffectiveSphereRadius_intnl_18: %SystemSingle, 0\n   
-    __retaddr_223: %SystemUInt32, 0x000B0F78\n    __X13zBattingAssist__m__BuntPattern_intnl_1:
-    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x000B0FE0\n    __X13zBattingAssist__m__BuntPattern_intnl_2:
-    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x000B1098\n    __X13zBattingAssist__m__BuntPattern_intnl_5:
-    %SystemBoolean, null\n    __retaddr_226: %SystemUInt32, 0x000B10EC\n    __X13zBattingAssist__m__BuntPattern_intnl_6:
-    %SystemBoolean, null\n    __retaddr_227: %SystemUInt32, 0x000B11F4\n    __X13zBattingAssist__m__BuntPower_intnl_0:
+    __retaddr_223: %SystemUInt32, 0x000B1144\n    __X13zBattingAssist__m__BuntPattern_intnl_1:
+    %SystemBoolean, null\n    __retaddr_224: %SystemUInt32, 0x000B11AC\n    __X13zBattingAssist__m__BuntPattern_intnl_2:
+    %SystemBoolean, null\n    __retaddr_225: %SystemUInt32, 0x000B1264\n    __X13zBattingAssist__m__BuntPattern_intnl_5:
+    %SystemBoolean, null\n    __retaddr_226: %SystemUInt32, 0x000B12B8\n    __X13zBattingAssist__m__BuntPattern_intnl_6:
+    %SystemBoolean, null\n    __retaddr_227: %SystemUInt32, 0x000B13C0\n    __X13zBattingAssist__m__BuntPower_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_0:
     %SystemSingle, 0\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_1: %SystemBoolean,
     null\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_2: %UnityEngineVector3,
     null\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_3: %UnityEngineVector3,
     null\n    __X13zBattingAssist__m__ContactForwardSpeed_intnl_4: %UnityEngineVector3,
     null\n    __X13zBattingAssist__m__DecidesHeld_intnl_1: %SystemSingle, 0\n   
-    __retaddr_228: %SystemUInt32, 0x000B1488\n    __X13zBattingAssist__m__ExtensionFraction_intnl_0:
-    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x000B14E8\n    __X13zBattingAssist__m__ExtensionFraction_intnl_2:
-    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000B155C\n    __X13zBattingAssist__m__ExtensionFraction_intnl_4:
+    __retaddr_228: %SystemUInt32, 0x000B1654\n    __X13zBattingAssist__m__ExtensionFraction_intnl_0:
+    %SystemBoolean, null\n    __retaddr_229: %SystemUInt32, 0x000B16B4\n    __X13zBattingAssist__m__ExtensionFraction_intnl_2:
+    %SystemBoolean, null\n    __retaddr_230: %SystemUInt32, 0x000B1728\n    __X13zBattingAssist__m__ExtensionFraction_intnl_4:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_6:
     %SystemBoolean, null\n    __X13zBattingAssist__m__ExtensionFraction_intnl_9:
     %SystemSingle, 0\n    __X13zBattingAssist__m__ExtensionFraction_intnl_10: %SystemSingle,
@@ -89687,16 +89748,16 @@ MonoBehaviour:
     0\n    __X13zBattingAssist__m__HomingX_intnl_3: %SystemSingle, 0\n    __X13zBattingAssist__m__HomingY_intnl_0:
     %SystemSingle, 0\n    __X13zBattingAssist__m__HomingY_intnl_1: %SystemSingle,
     0\n    __X13zBattingAssist__m__InsideWindow_intnl_3: %SystemSingle, 0\n    __retaddr_231:
-    %SystemUInt32, 0x000B1918\n    __X13zBattingAssist__m__IsPull_intnl_0: %SystemBoolean,
-    null\n    __retaddr_232: %SystemUInt32, 0x000B196C\n    __X13zBattingAssist__m__IsPull_intnl_1:
-    %SystemBoolean, null\n    __retaddr_233: %SystemUInt32, 0x000B1A18\n    __X13zBattingAssist__m__LineOffset_intnl_0:
-    %SystemBoolean, null\n    __retaddr_234: %SystemUInt32, 0x000B1A78\n    __X13zBattingAssist__m__LineOffset_intnl_2:
+    %SystemUInt32, 0x000B1AE4\n    __X13zBattingAssist__m__IsPull_intnl_0: %SystemBoolean,
+    null\n    __retaddr_232: %SystemUInt32, 0x000B1B38\n    __X13zBattingAssist__m__IsPull_intnl_1:
+    %SystemBoolean, null\n    __retaddr_233: %SystemUInt32, 0x000B1BE4\n    __X13zBattingAssist__m__LineOffset_intnl_0:
+    %SystemBoolean, null\n    __retaddr_234: %SystemUInt32, 0x000B1C44\n    __X13zBattingAssist__m__LineOffset_intnl_2:
     %SystemBoolean, null\n    __X13zBattingAssist__m__LineOffset_intnl_5: %SystemSingle,
-    0\n    __retaddr_235: %SystemUInt32, 0x000B1B80\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_0:
-    %SystemBoolean, null\n    __retaddr_236: %SystemUInt32, 0x000B1BF8\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_1:
+    0\n    __retaddr_235: %SystemUInt32, 0x000B1D4C\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_0:
+    %SystemBoolean, null\n    __retaddr_236: %SystemUInt32, 0x000B1DC4\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_1:
     %SystemBoolean, null\n    __X13zBattingAssist__m__OffsetHalfWidth_intnl_2: %SystemSingle,
-    0\n    __retaddr_237: %SystemUInt32, 0x000B1CB8\n    __X13zBattingAssist__m__ReplacesCandidate_intnl_0:
-    %SystemBoolean, null\n    __retaddr_238: %SystemUInt32, 0x000B1DEC\n    __X13zBattingAssist__m__TimingAccepts_intnl_0:
+    0\n    __retaddr_237: %SystemUInt32, 0x000B1E84\n    __X13zBattingAssist__m__ReplacesCandidate_intnl_0:
+    %SystemBoolean, null\n    __retaddr_238: %SystemUInt32, 0x000B1FB8\n    __X13zBattingAssist__m__TimingAccepts_intnl_0:
     %SystemBoolean, null\n    __X13zBattingAssist__m__TimingAccepts_intnl_1: %SystemSingle,
     0\n    __X13zBattingAssist__m__TimingAccepts_intnl_2: %SystemSingle, 0\n    __X13zBattingAssist__m__TimingAccepts_intnl_4:
     %SystemSingle, 0\n    __X13zBattingAssist__m__TimingAccepts_intnl_5: %SystemSingle,
@@ -89710,23 +89771,23 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X13zBattingAssist__m__TimingSine_intnl_12: %SystemSingle,
     0\n    __X13zBattingAssist__m__TimingSine_intnl_14: %UnityEngineVector3, null\n   
     __X13zBattingAssist__m__TimingSine_intnl_15: %UnityEngineVector3, null\n    __retaddr_239:
-    %SystemUInt32, 0x000B219C\n    __X14zBallResultMath__m__Calculate_intnl_0: %SystemBoolean,
-    null\n    __retaddr_240: %SystemUInt32, 0x000B21FC\n    __X14zBallResultMath__m__Calculate_intnl_2:
-    %SystemBoolean, null\n    __retaddr_241: %SystemUInt32, 0x000B2270\n    __X14zBallResultMath__m__Calculate_intnl_4:
-    %SystemBoolean, null\n    __retaddr_242: %SystemUInt32, 0x000B22E4\n    __X14zBallResultMath__m__Calculate_intnl_6:
-    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x000B2358\n    __X14zBallResultMath__m__Calculate_intnl_8:
-    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x000B23CC\n    __X14zBallResultMath__m__Calculate_intnl_10:
-    %SystemBoolean, null\n    __retaddr_245: %SystemUInt32, 0x000B2440\n    __X14zBallResultMath__m__Calculate_intnl_12:
-    %SystemBoolean, null\n    __retaddr_246: %SystemUInt32, 0x000B24B4\n    __X14zBallResultMath__m__Calculate_intnl_14:
-    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x000B2528\n    __X14zBallResultMath__m__Calculate_intnl_16:
-    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x000B259C\n    __X14zBallResultMath__m__Calculate_intnl_18:
-    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x000B2610\n    __X14zBallResultMath__m__Calculate_intnl_20:
-    %SystemBoolean, null\n    __retaddr_250: %SystemUInt32, 0x000B2684\n    __X14zBallResultMath__m__Calculate_intnl_22:
-    %SystemBoolean, null\n    __retaddr_251: %SystemUInt32, 0x000B26F8\n    __X14zBallResultMath__m__Calculate_intnl_24:
-    %SystemBoolean, null\n    __retaddr_252: %SystemUInt32, 0x000B276C\n    __X14zBallResultMath__m__Calculate_intnl_26:
-    %SystemBoolean, null\n    __retaddr_253: %SystemUInt32, 0x000B27E0\n    __X14zBallResultMath__m__Calculate_intnl_28:
-    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x000B2854\n    __X14zBallResultMath__m__Calculate_intnl_30:
-    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x000B28C8\n    __X14zBallResultMath__m__Calculate_intnl_32:
+    %SystemUInt32, 0x000B2368\n    __X14zBallResultMath__m__Calculate_intnl_0: %SystemBoolean,
+    null\n    __retaddr_240: %SystemUInt32, 0x000B23C8\n    __X14zBallResultMath__m__Calculate_intnl_2:
+    %SystemBoolean, null\n    __retaddr_241: %SystemUInt32, 0x000B243C\n    __X14zBallResultMath__m__Calculate_intnl_4:
+    %SystemBoolean, null\n    __retaddr_242: %SystemUInt32, 0x000B24B0\n    __X14zBallResultMath__m__Calculate_intnl_6:
+    %SystemBoolean, null\n    __retaddr_243: %SystemUInt32, 0x000B2524\n    __X14zBallResultMath__m__Calculate_intnl_8:
+    %SystemBoolean, null\n    __retaddr_244: %SystemUInt32, 0x000B2598\n    __X14zBallResultMath__m__Calculate_intnl_10:
+    %SystemBoolean, null\n    __retaddr_245: %SystemUInt32, 0x000B260C\n    __X14zBallResultMath__m__Calculate_intnl_12:
+    %SystemBoolean, null\n    __retaddr_246: %SystemUInt32, 0x000B2680\n    __X14zBallResultMath__m__Calculate_intnl_14:
+    %SystemBoolean, null\n    __retaddr_247: %SystemUInt32, 0x000B26F4\n    __X14zBallResultMath__m__Calculate_intnl_16:
+    %SystemBoolean, null\n    __retaddr_248: %SystemUInt32, 0x000B2768\n    __X14zBallResultMath__m__Calculate_intnl_18:
+    %SystemBoolean, null\n    __retaddr_249: %SystemUInt32, 0x000B27DC\n    __X14zBallResultMath__m__Calculate_intnl_20:
+    %SystemBoolean, null\n    __retaddr_250: %SystemUInt32, 0x000B2850\n    __X14zBallResultMath__m__Calculate_intnl_22:
+    %SystemBoolean, null\n    __retaddr_251: %SystemUInt32, 0x000B28C4\n    __X14zBallResultMath__m__Calculate_intnl_24:
+    %SystemBoolean, null\n    __retaddr_252: %SystemUInt32, 0x000B2938\n    __X14zBallResultMath__m__Calculate_intnl_26:
+    %SystemBoolean, null\n    __retaddr_253: %SystemUInt32, 0x000B29AC\n    __X14zBallResultMath__m__Calculate_intnl_28:
+    %SystemBoolean, null\n    __retaddr_254: %SystemUInt32, 0x000B2A20\n    __X14zBallResultMath__m__Calculate_intnl_30:
+    %SystemBoolean, null\n    __retaddr_255: %SystemUInt32, 0x000B2A94\n    __X14zBallResultMath__m__Calculate_intnl_32:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_34: %SystemSingle,
     0\n    __X14zBallResultMath__m__Calculate_intnl_36: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_38:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_40: %SystemSingle,
@@ -89762,51 +89823,51 @@ MonoBehaviour:
     __X14zBallResultMath__m__Calculate_intnl_97: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_98:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_99: %SystemSingle,
     0\n    __X14zBallResultMath__m__Calculate_intnl_101: %SystemSingle, 0\n    __retaddr_256:
-    %SystemUInt32, 0x000B3390\n    __X14zBallResultMath__m__Calculate_intnl_102:
+    %SystemUInt32, 0x000B355C\n    __X14zBallResultMath__m__Calculate_intnl_102:
     %UnityEngineVector3, null\n    __X14zBallResultMath__m__Calculate_intnl_103:
-    %SystemSingle, 0\n    __retaddr_257: %SystemUInt32, 0x000B3408\n    __X14zBallResultMath__m__Calculate_intnl_104:
-    %UnityEngineVector3, null\n    __retaddr_258: %SystemUInt32, 0x000B344C\n   
+    %SystemSingle, 0\n    __retaddr_257: %SystemUInt32, 0x000B35D4\n    __X14zBallResultMath__m__Calculate_intnl_104:
+    %UnityEngineVector3, null\n    __retaddr_258: %SystemUInt32, 0x000B3618\n   
     __X14zBallResultMath__m__Calculate_intnl_105: %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_107:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_109: %UnityEngineVector3,
-    null\n    __retaddr_259: %SystemUInt32, 0x000B35C8\n    __X14zBallResultMath__m__Calculate_intnl_110:
+    null\n    __retaddr_259: %SystemUInt32, 0x000B3794\n    __X14zBallResultMath__m__Calculate_intnl_110:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_112: %SystemSingle,
     0\n    __X14zBallResultMath__m__Calculate_intnl_113: %SystemSingle, 0\n    __X14zBallResultMath__m__Calculate_intnl_115:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Calculate_intnl_116: %SystemBoolean,
     null\n    __X14zBallResultMath__m__Calculate_intnl_117: %SystemSingle, 0\n   
     __const_264: %SystemSingle, 0.10471976\n    __X14zBallResultMath__m__Calculate_intnl_118:
-    %SystemSingle, 0\n    __retaddr_260: %SystemUInt32, 0x000B3790\n    __X14zBallResultMath__m__Calculate_intnl_120:
-    %SystemBoolean, null\n    __retaddr_261: %SystemUInt32, 0x000B37E4\n    __X14zBallResultMath__m__Calculate_intnl_121:
+    %SystemSingle, 0\n    __retaddr_260: %SystemUInt32, 0x000B395C\n    __X14zBallResultMath__m__Calculate_intnl_120:
+    %SystemBoolean, null\n    __retaddr_261: %SystemUInt32, 0x000B39B0\n    __X14zBallResultMath__m__Calculate_intnl_121:
     %SystemBoolean, null\n    __X11zBatGeometry__m__Finite_intnl_0: %SystemBoolean,
-    null\n    __retaddr_262: %SystemUInt32, 0x000B3990\n    __X14zBallResultMath__m__ExitSpeed_intnl_0:
-    %SystemBoolean, null\n    __retaddr_263: %SystemUInt32, 0x000B3A18\n    __X14zBallResultMath__m__ExitSpeed_intnl_2:
-    %SystemBoolean, null\n    __retaddr_264: %SystemUInt32, 0x000B3AA0\n    __X14zBallResultMath__m__ExitSpeed_intnl_4:
+    null\n    __retaddr_262: %SystemUInt32, 0x000B3B5C\n    __X14zBallResultMath__m__ExitSpeed_intnl_0:
+    %SystemBoolean, null\n    __retaddr_263: %SystemUInt32, 0x000B3BE4\n    __X14zBallResultMath__m__ExitSpeed_intnl_2:
+    %SystemBoolean, null\n    __retaddr_264: %SystemUInt32, 0x000B3C6C\n    __X14zBallResultMath__m__ExitSpeed_intnl_4:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExitSpeed_intnl_6: %SystemBoolean,
-    null\n    __retaddr_265: %SystemUInt32, 0x000B3BFC\n    __X14zBallResultMath__m__ExitSpeed_intnl_8:
+    null\n    __retaddr_265: %SystemUInt32, 0x000B3DC8\n    __X14zBallResultMath__m__ExitSpeed_intnl_8:
     %SystemSingle, 0\n    __const_265: %SystemSingle, 8\n    __const_266: %SystemSingle,
     37\n    __X14zBallResultMath__m__ExitSpeed_intnl_9: %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_10:
     %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_11: %SystemSingle,
-    0\n    __retaddr_266: %SystemUInt32, 0x000B3CC0\n    __X14zBallResultMath__m__ExitSpeed_intnl_13:
+    0\n    __retaddr_266: %SystemUInt32, 0x000B3E8C\n    __X14zBallResultMath__m__ExitSpeed_intnl_13:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExitSpeed_intnl_15: %SystemSingle,
     0\n    __X14zBallResultMath__m__ExitSpeed_intnl_16: %SystemSingle, 0\n    __const_267:
-    %SystemSingle, 0.85\n    __retaddr_267: %SystemUInt32, 0x000B3D94\n    __X14zBallResultMath__m__ExitSpeed_intnl_17:
+    %SystemSingle, 0.85\n    __retaddr_267: %SystemUInt32, 0x000B3F60\n    __X14zBallResultMath__m__ExitSpeed_intnl_17:
     %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_18: %SystemSingle,
-    0\n    __const_268: %SystemSingle, 0.9\n    __retaddr_268: %SystemUInt32, 0x000B3E0C\n   
+    0\n    __const_268: %SystemSingle, 0.9\n    __retaddr_268: %SystemUInt32, 0x000B3FD8\n   
     __X14zBallResultMath__m__ExitSpeed_intnl_19: %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_20:
     %SystemSingle, 0\n    __X14zBallResultMath__m__ExitSpeed_intnl_21: %SystemSingle,
-    0\n    __retaddr_269: %SystemUInt32, 0x000B3E9C\n    __X14zBallResultMath__m__ExitSpeed_intnl_23:
+    0\n    __retaddr_269: %SystemUInt32, 0x000B4068\n    __X14zBallResultMath__m__ExitSpeed_intnl_23:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Finite_intnl_0: %SystemBoolean,
-    null\n    __retaddr_270: %SystemUInt32, 0x000B4068\n    __X14zBallResultMath__m__FiniteVector_intnl_1:
-    %SystemBoolean, null\n    __retaddr_271: %SystemUInt32, 0x000B40C0\n    __X14zBallResultMath__m__FiniteVector_intnl_3:
-    %SystemBoolean, null\n    __retaddr_272: %SystemUInt32, 0x000B412C\n    __X14zBallResultMath__m__FiniteVector_intnl_5:
+    null\n    __retaddr_270: %SystemUInt32, 0x000B4234\n    __X14zBallResultMath__m__FiniteVector_intnl_1:
+    %SystemBoolean, null\n    __retaddr_271: %SystemUInt32, 0x000B428C\n    __X14zBallResultMath__m__FiniteVector_intnl_3:
+    %SystemBoolean, null\n    __retaddr_272: %SystemUInt32, 0x000B42F8\n    __X14zBallResultMath__m__FiniteVector_intnl_5:
     %SystemBoolean, null\n    __X14zBallResultMath__m__Rotate_intnl_3: %UnityEngineVector3,
     null\n    __X14zBallResultMath__m__Rotate_intnl_4: %UnityEngineVector3, null\n   
     __X14zBallResultMath__m__Rotate_intnl_5: %UnityEngineVector3, null\n    __X14zBallResultMath__m__Rotate_intnl_6:
     %UnityEngineVector3, null\n    __X14zBallResultMath__m__Rotate_intnl_7: %SystemSingle,
     0\n    __X14zBallResultMath__m__Rotate_intnl_8: %SystemSingle, 0\n    __X14zBallResultMath__m__Rotate_intnl_9:
     %SystemSingle, 0\n    __X14zBallResultMath__m__Rotate_intnl_10: %UnityEngineVector3,
-    null\n    __retaddr_273: %SystemUInt32, 0x000B4314\n    __X14zBallResultMath__m__ExtensionScale_intnl_0:
+    null\n    __retaddr_273: %SystemUInt32, 0x000B44E0\n    __X14zBallResultMath__m__ExtensionScale_intnl_0:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExtensionScale_intnl_2: %SystemBoolean,
-    null\n    __retaddr_274: %SystemUInt32, 0x000B43D8\n    __X14zBallResultMath__m__ExtensionScale_intnl_4:
+    null\n    __retaddr_274: %SystemUInt32, 0x000B45A4\n    __X14zBallResultMath__m__ExtensionScale_intnl_4:
     %SystemBoolean, null\n    __X14zBallResultMath__m__ExtensionScale_intnl_6: %SystemSingle,
     0\n    __X14zBallResultMath__m__ExtensionScale_intnl_7: %SystemSingle, 0\n   
     __X14zBallResultMath__m__ExtensionScale_intnl_8: %SystemSingle, 0\n    __X14zBallResultMath__m__SmoothEdge_intnl_0:
@@ -89824,7 +89885,7 @@ MonoBehaviour:
     %SystemInt32, 0\n    ____typeid__has_intnl_9: %SystemType, null\n    ____typeid__has_intnl_10:
     %SystemBoolean, null\n    ____typeid__has_intnl_11: %SystemObject, null\n   
     ____typeid__has_intnl_12: %SystemBoolean, null\n    ____typeid__first_intnl_1:
-    %SystemBoolean, null\n    __retaddr_275: %SystemUInt32, 0x000B49C0\n    ____typeid__first_intnl_3:
+    %SystemBoolean, null\n    __retaddr_275: %SystemUInt32, 0x000B4B8C\n    ____typeid__first_intnl_3:
     %SystemBoolean, null\n    __const_272: %SystemInt32, 10000\n    __const_273:
     %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
@@ -127537,16 +127598,24 @@ MonoBehaviour:
     PUSH, __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_3\n       
     COPY\n        PUSH, __retaddr_196\n        PUSH, __ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n       
     COPY\n        JUMP, ApplyHoming__SystemSingle_SystemSingle_SystemSingle_SystemSingle\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
+    PUSH, __const_59\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1\n       
+    PUSH, __const_45\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
+    COPY\n        JUMP_INDIRECT, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
     PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t0\n       
     COPY\n        PUSH, _candidateX\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t1\n       
-    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L0\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2\n       
     PUSH, __retaddr_197\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L0:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -127611,15 +127680,22 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __const_212\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t1\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __const_213\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -127668,24 +127744,24 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t0\n       
-    PUSH, __const_214\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    PUSH, __const_214\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t2\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     PUSH, _candidateLocalY\n        COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t3\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_1\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_2\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t4\n       
-    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3\n       
     PUSH, __retaddr_198\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L1:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -127762,15 +127838,22 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __const_215\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __const_216\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_3\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -127828,29 +127911,29 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t3\n       
-    PUSH, __const_217\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    PUSH, __const_217\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t5\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_4\n       
-    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2\n       
-    JUMP, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L2:\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_5\n       
+    JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4\n       
+    JUMP, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L5\n   
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4:\n       
     PUSH, __const_45\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
     COPY\n        JUMP_INDIRECT, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_retjump\n   
-    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L3:\n       
+    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L5:\n       
     PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t6\n       
     COPY\n        PUSH, _candidateLocalY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t7\n       
-    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    COPY\n        PUSH, motion\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     COPY\n        PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __recGrowSpLimit\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4\n       
+    PUSH, __recGrowCond\n        JUMP_IF_FALSE, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L6\n       
     PUSH, __retaddr_199\n        PUSH, __recGrowJump\n        COPY\n        JUMP,
-    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L4:\n       
+    __recGrowBlock\n    __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_L6:\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
@@ -127939,18 +128022,25 @@ MonoBehaviour:
     EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Set__SystemInt32_SystemObject__SystemVoid\"\n       
+    PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_218\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t7\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_219\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_4\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SetProgramVariable__SystemString_SystemObject__SystemVoid\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
     PUSH, __const_220\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__SendCustomEvent__SystemString__SystemVoid\"\n       
     PUSH, __recGrowDepth\n        PUSH, __const_0\n        PUSH, __recGrowDepth\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN,
     \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
+    __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_6\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -128017,11 +128107,11 @@ MonoBehaviour:
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_p_0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n        PUSH,
     __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t6\n       
-    PUSH, __const_221\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    PUSH, __const_221\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
-    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
     PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle___t8\n       
-    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_7\n       
+    COPY\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_intnl_8\n       
     PUSH, __WithinKindWidth__SystemSingle_p_0\n        COPY\n        PUSH, __retaddr_200\n       
     PUSH, __WithinKindWidth__SystemSingle_retjump\n        COPY\n        JUMP, WithinKindWidth__SystemSingle\n       
     PUSH, __WithinKindWidth__SystemSingle_ret\n        PUSH, __ResolveContactPlane__SystemSingle_SystemSingle_SystemSingle_SystemSingle_SystemSingle_ret\n       
@@ -131467,10 +131557,10 @@ MonoBehaviour:
   - "=__const_169\tPrimConst\t=SystemInt64\t0\tInt64:=4537760259714570252\t\t\t\t"
   - "=__const_198\tPrimConst\t=SystemSingle\t0\tSingle:=NaN\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 21717
-  optExternAfter: 21717
-  optInsnBefore: 94772
-  optInsnAfter: 93512
-  optBytesBefore: 749276
-  optBytesAfter: 740844
+  optExternBefore: 21730
+  optExternAfter: 21730
+  optInsnBefore: 94830
+  optInsnAfter: 93570
+  optBytesBefore: 749736
+  optBytesAfter: 741304
   optStage: ran

@@ -330,7 +330,12 @@ With rate `r` and the sweet spot plane X `sx`:
 `x' = sx + (x - sx)(1 - r)`, `y' = y(1 - r)`; the normal coordinate and the
 crossing time are unchanged, so early or late timing is not corrected. The
 range, width, quality, `normalizedY`, spin and the contact position given to
-`BallResultMath` use the corrected coordinates. The Ball and Bat are not moved,
+`BallResultMath` use the corrected coordinates. A Ball short of the grip end
+(physical `x < 0`) is no contact at any rate, for the plane crossing and the line
+point alike: until 2026-12-28 Homing III reached 1.76 m behind the grip end, so a
+Bat held still in the stance hit pitches it was pointing away from (#108). The tip
+side and the width have no such limit, because right hits were up to 0.26 m past the
+tip. The Ball and Bat are not moved,
 and the hand-off, sound and `contactPosition` keep the physical Ball position.
 With Homing disabled or at rate 0, the calculation is the previous one exactly.
 Intended steps are 0, 0.40, 0.60 and 0.75 (Homing I–III; 0.25 / 0.50 / 0.75 until 2026-12-24); the default is off
