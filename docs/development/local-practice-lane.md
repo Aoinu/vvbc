@@ -1,7 +1,7 @@
 # Local practice lane
 
 `Runtime/Prefabs/LocalPracticeLane.prefab` is a batting and pitching lane that every player has to
-themselves: each client runs its own copy of the lane's machine, Ball, HomePlate and mound, and
+themselves: each client runs its own copy of the lane's machine, Ball, HomePlate, mound and batting feedback, and
 nothing of the lane is synced. Several players standing in the same lane each practise alone on
 their own copy; nobody sees or hits another player's ball there. Bullpens and practice cages use it.
 
@@ -26,7 +26,8 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
 ├── HomePlate      HomePlateVisual, localOnly (StrikeZone, Contact, Crossing, Phantom, BatterBoxes, ...)
 ├── Ball           localOnly
 ├── BattingPitcherMachine         localOnly; its model starts inactive
-└── ManualPitchMound              strikeZone = the parts' HomePlate; fieldMode set at Start
+├── ManualPitchMound              strikeZone = the parts' HomePlate; fieldMode set at Start
+└── BattingFeedback               contact and flight = the parts' ContactZone and Ball; carries the BattingResultPanel
 ```
 
 - Root: scale 1, yaw-only rotation (including parents), as for HomePlateSet. Every part is placed
@@ -54,7 +55,8 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
   `timingScoreCap`. It then adds the mound to the menu's lists (`_ListMound`):
   `ManualPitchPlayerSettingsBehaviour.mounds`, `ManualPitchPanelBehaviour.mounds`,
   `MenuLocationRouteBehaviour.mounds` and `MainMenuSummonBehaviour.stickUsers`.
-- The lane's menu references (`pitchPanel`, `pitcherSettings`, `locationRoute`, `menuSummon`) are
+- The lane's menu references (`pitchPanel`, `pitcherSettings`, `locationRoute`, `menuSummon`,
+  `battingInfoPage`, `battingPanelSettings`) are
   wired by the menu's Connect, and the only references that leave the lane. Connect lists no lane
   mound itself: the scene holds none.
 - No `VRCObjectSync`, and no NetworkIDs for the parts.
@@ -65,10 +67,11 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
   never ran in ClientSimNet before this). `Editor/LocalLanePartsPrograms.cs` therefore refreshes
   the parts prefab of every lane in the open scenes before Play and before a scene is built, and
   writes the prefab only when a reference changed.
-- Cost: `LocalLaneBehaviour` is 12,012 instructions / 2,813 externs (5,544 / 1,314 before the
-  parts). Creating and wiring the parts is about 1,440 externs, run once per client at Start;
-  the state changes are unchanged. The side-effecting calls are split into small public methods
-  (`_CreateParts`, `_WireParts`, `_ListMound`) so T# does not save `Start`'s locals around them.
+- Cost: `LocalLaneBehaviour` is 15,662 instructions / 3,638 externs (`inspect` with `cost: true`); the
+  batting feedback added 1,145 / 270 of them (14,517 / 3,368 before it). They run once per client at Start,
+  with the rest of creating and wiring the parts; the state changes are unchanged. The side-effecting calls are
+  split into small public methods (`_CreateParts`, `_WireParts`, `_WireFeedback`, `_ListMound`) so T# does not
+  save `Start`'s locals around them.
 - PlayerData restore: `OnPlayerRestored` is raised once, to the behaviours that exist then. A lane
   that starts after it (inactive at load, or a slow client) creates a mound that never receives
   it; the mound's Start then reads the stored release plate position itself when the pitcher settings were
@@ -104,6 +107,25 @@ There is no request from another client, no ownership and no late-join state (th
 instantiated per client): a player arriving, leaving or standing in the same lane at the same time
 changes nothing on anyone else's client.
 
+## Batting feedback
+
+A swing in the lane shows the [batting result panel](batting-result-panel.md), the 3D Bat trail and contact
+point, and the values on the menu's Batting Info page, as at the main field's plate, to the batter only.
+
+- `BattingFeedback.prefab` is a direct child of the parts root, outside every Collider and Rigidbody hierarchy
+  (its visuals may not move otherwise), named `BattingFeedback`: the lane finds it by that name
+  (`LocalLaneBehaviour.FeedbackName`). `LocalLaneBehaviour` is in `Gameplay/Ball/` and cannot see the types of
+  the feedback, the panel or the menu's batting pages, so it holds them as `UdonBehaviour`.
+- `_WireFeedback` sets the feedback's `infoPage` and the panel's `settings` from the lane's `battingInfoPage`
+  and `battingPanelSettings` right after instantiating, before the parts' own Start, where the panel registers
+  with the settings. RESULT PANEL and SHOW ON MISS therefore cover the main field and the lanes.
+- The Batting Info page shows the player's latest result, from the main field or a lane.
+- There is no umpire in a lane: a miss is the feedback's own `FinalizeMiss` (Bat speed at the closest approach
+  at least `missSwingSpeed`, 5 m/s), not the umpire's swing window. A hard check swing can show as a miss; it
+  changes no count.
+- An unused lane does no work per frame: the feedback runs only from a pitch to the Ball's reset, and the panel
+  has no Update.
+
 ## Local-only parts
 
 `localOnly` reuses the shared code paths:
@@ -134,10 +156,14 @@ HomePlateSet; **Validate Open Scenes** checks every lane (`HomePlateConnections.
   starts hidden; the mound's `strikeZone` is the parts' HomePlate and its `fieldMode` and
   `playerSettings` are empty; the HomePlate's `occupantOnlyObjects` is empty; no lane, page or
   switch inside;
+- one batting feedback and one result panel in the parts: the feedback is a direct child of the root outside
+  every Collider and Rigidbody hierarchy (the lane's parents included), its `contact` and `flight` are the parts' ContactZone and
+  Ball, the two name each other, and `infoPage` and `settings` are empty;
 - exactly one page, naming only the local lane (no machine wired); panel hidden at start; one
   Batting and one Pitching switch that name the lane; `batSwitches` inside the lane;
-- the references set at Start (the lane's `pitcher`, `homePlate`, `mound`, the page's `pitcher`, the
-  mound's `fieldMode`, `playerSettings`, `statusListener`) are absent from the Udon table: Udon
+- the references set at Start (the lane's `pitcher`, `homePlate`, `mound`, `feedback`, the page's `pitcher`, the
+  mound's `fieldMode`, `playerSettings`, `statusListener`, the feedback's `infoPage`, the result panel's
+  `settings`) are absent from the Udon table: Udon
   reads a stored null GameObject, Transform or UdonBehaviour as the behaviour's own object, so the
   page would read itself as its machine until the lane wires it;
 - in a scene with the menu: the lane's menu references are wired (run **Connect Unified Menu In
@@ -150,7 +176,8 @@ HomePlateSet; **Validate Open Scenes** checks every lane (`HomePlateConnections.
   Reverting the toggle in `RequestState` turns `EachSwitchTurnsItsStateOnAndBackOff` red.
 - ClientSimNet (Ballpark, several clients): see the simulation cases `L1_*` in
   `BallparkTests.LocalLane.cs` for entering the batter box and the mound later or at the same time,
-  switching while another player uses the same lane, a late joiner starting from fresh parts, and
-the menu listing each client's own lane mound.
+  switching while another player uses the same lane, a late joiner starting from fresh parts,
+  the menu listing each client's own lane mound, and the batting result (`L1_LocalLane_BattingResult`: a taken
+  pitch, a miss and a contact from each box, on the batter's client only).
 - Not verifiable here: a real swing contact (ClientSim cannot swing the PlayerObject Bat) and real
   VRChat clients.

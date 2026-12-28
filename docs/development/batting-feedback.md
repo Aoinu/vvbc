@@ -16,6 +16,8 @@ new pitch. On an adjudicated pitch the reporter calls `BeginSwingPitch` at relea
 `ConfirmSwingMiss` only for a recognized miss of the same pitch. The closest measured geometry
 survives a catch. Without that measurement the panel still shows MISS and leaves timing blank.
 Independent lanes keep `FinalizeMiss` and their existing speed threshold.
+[Local practice lanes](local-practice-lane.md#batting-feedback) are such lanes: their feedback is part of
+the parts each client creates, and a hard check swing can show as a miss there.
 
 ## Development setup
 
