@@ -1556,6 +1556,7 @@ namespace VVBC.Simulation
             yield return Connect(Net.Agreement);
             foreach (var name in new[] { "VVBC Away C", "VVBC Away SS", "VVBC Home P", "VVBC Home C", "VVBC Home 1B", "VVBC Home SS" })
                 yield return AddPuppet(name);
+            OfferBroadcastView();
             yield return Agree("initial state agrees", v => v.matchKnown && v.practiceMode && !v.pitcherRunning && !v.knockRunning, Settle(condition));
             a1 = LocalId; a2 = RemoteId;
             a3 = extraPuppets[0].Player.playerId; a4 = extraPuppets[1].Player.playerId;

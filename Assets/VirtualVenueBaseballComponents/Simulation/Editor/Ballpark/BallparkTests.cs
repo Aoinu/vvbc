@@ -141,6 +141,7 @@ namespace VVBC.Simulation
             ("VVBCMainMenu/Menu/Logic/UmpireConsole", "UmpireConsoleBehaviour"),
             ("VVBCMainMenu/Menu/Logic/TeamColorPanel", "TeamColorPanelBehaviour"),
             ("VVBCMainMenu/Menu/Logic/StadiumSettings", "StadiumSettingsBehaviour"),
+            ("VVBCBroadcast/Logic/Controller", "BroadcastControllerBehaviour"),
             ("VVBCPlayerObjectTemplate/Glove", "GloveBehaviour"),
             ("VVBCPlayerObjectTemplate/Bat", "BatBehaviour"),
         };
