@@ -480,6 +480,40 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
+    public void TheNextBatterInTheBoxDoesNotStartTheWipeIntoTheBreakAgain()
+    {
+        BeginAt(0f);
+        _pendingBreak = true;
+        _pendingIntro = true;
+        _batterReady = true;
+        ShowOutBatter(5f, 3, new Vector3(0.9f, 0f, 0f), false);
+        Schedule(ActWiped, WipeCoverSeconds, 8f);
+        OutBatterStep(8.1f, true, new Vector3(2f, 0f, 2f));
+        OutBatterStep(8.2f, true, new Vector3(2f, 0f, 2f));
+        Assert.AreEqual(ActWiped, _action);
+        Assert.IsTrue(Near(8f + WipeCoverSeconds, _actionAt, 0.001f), "the cut is not put off");
+        Due(8f + WipeCoverSeconds);
+        Assert.AreEqual(PhaseBreak, _phase);
+        Assert.AreEqual(ShotC11, onAir);
+        Assert.AreEqual(GraphicsBreak, _graphicsMode);
+    }
+
+    [TsukimiTest]
+    public void ABatterRunnerWhoNeverComesHomeDoesNotStartTheWipeAgain()
+    {
+        BeginAt(0f);
+        _phase = PhaseTrot;
+        _trotStart = 10f;
+        Schedule(ActWiped, WipeCoverSeconds, 50f);
+        HomeRunStep(50.1f, true, new Vector3(19f, 0f, -10f));
+        Assert.AreEqual(ActWiped, _action, "the cut still comes");
+        Assert.IsTrue(Near(50f + WipeCoverSeconds, _actionAt, 0.001f), "the cut is not put off");
+        Due(50f + WipeCoverSeconds);
+        Assert.AreEqual(PhaseIdle, _phase);
+        Assert.AreEqual(ShotC1, onAir);
+    }
+
+    [TsukimiTest]
     public void AnOutBatterWhoTeleportsIsNotFollowed()
     {
         BeginAt(0f);
