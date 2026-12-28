@@ -4,6 +4,8 @@
 
 ### Added
 
+- Dugout panels: the rear wall of each dugout shows its team's positions and batting order; a player in that dugout can
+  register, change the order and move to a position without opening the menu.
 - Broadcast: steals, pickoffs and runs at home plate have their own shots.
 - Broadcast: cards for the batter (today's results), the out, the home run and the pitcher; boards for the home run,
   the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.
@@ -21,6 +23,7 @@
 - The batter's name on the ground is in front of the batter's boxes, clear of their lines; long names are drawn
   smaller. The cross and TIME / STANDBY stand on the strike zone frame and follow the batter's height (#117).
 - Ballpark: players start in front of the main menu (#111).
+- Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
 - Broadcast: close-ups of the batter and the pitcher show 2 m of height, so tall avatars keep their heads (#99).
 
@@ -55,7 +58,7 @@ First release, for the Ballpark world. The package itself is not distributed yet
 
 ### Known issues
 
-- A full swing is sometimes ruled as no swing (#67).
+- A full swing is sometimes ruled as no swing when the bat rises steeply before it has come around (#67).
 - Dropped third strikes are not confirmed as fixed on devices (#102): a caught third strike while the host
   pitches (#68), and a late foul beside home plate ruled as a foul tip and a dropped third strike (#69).
 - Nothing announces a dropped third strike, so umpires overruled some correct rulings by hand.
