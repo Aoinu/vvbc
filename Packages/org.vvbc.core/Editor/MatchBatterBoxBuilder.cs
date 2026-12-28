@@ -7,6 +7,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using VRC.SDKBase;
+using VRC.SDKBase.Network;
 using VRC.Udon;
 using Object = UnityEngine.Object;
 
@@ -61,9 +63,19 @@ namespace VVBC.Editor
             TsukimiProgramAsset program = EnsureProgram();
             Transform plate = zone.transform;
             Transform old = plate.Find(RootName);
+            // The scene's network ID is kept by object: the new root takes over the old one's.
+            var descriptor = Object.FindObjectOfType<VRC_SceneDescriptor>();
+            NetworkIDPair id = descriptor != null && old != null
+                ? descriptor.NetworkIDCollection.Find(pair => pair.gameObject == old.gameObject)
+                : null;
             if (old != null) Object.DestroyImmediate(old.gameObject);
 
             var root = new GameObject(RootName);
+            if (id != null)
+            {
+                id.gameObject = root;
+                EditorUtility.SetDirty(descriptor);
+            }
             root.transform.SetParent(plate, false);
             SetLayer(root);
             UdonBehaviour udon = AddUdon(root, program);
