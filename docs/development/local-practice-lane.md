@@ -67,10 +67,11 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
   never ran in ClientSimNet before this). `Editor/LocalLanePartsPrograms.cs` therefore refreshes
   the parts prefab of every lane in the open scenes before Play and before a scene is built, and
   writes the prefab only when a reference changed.
-- Cost: `LocalLaneBehaviour` is 12,012 instructions / 2,813 externs (5,544 / 1,314 before the
-  parts). Creating and wiring the parts is about 1,440 externs, run once per client at Start;
-  the state changes are unchanged. The side-effecting calls are split into small public methods
-  (`_CreateParts`, `_WireParts`, `_ListMound`) so T# does not save `Start`'s locals around them.
+- Cost: `LocalLaneBehaviour` is 15,662 instructions / 3,638 externs (`inspect` with `cost: true`); the
+  batting feedback added 1,145 / 270 of them (14,517 / 3,368 before it). They run once per client at Start,
+  with the rest of creating and wiring the parts; the state changes are unchanged. The side-effecting calls are
+  split into small public methods (`_CreateParts`, `_WireParts`, `_WireFeedback`, `_ListMound`) so T# does not
+  save `Start`'s locals around them.
 - PlayerData restore: `OnPlayerRestored` is raised once, to the behaviours that exist then. A lane
   that starts after it (inactive at load, or a slow client) creates a mound that never receives
   it; the mound's Start then reads the stored release plate position itself when the pitcher settings were

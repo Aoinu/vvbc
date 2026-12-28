@@ -479,6 +479,29 @@ namespace VVBC.Simulation
             Assert.Less(Vector3.Distance(new Vector3(-batterSide * 0.845f, 0.32f, 1.813f), local), 0.03f, label + ": the panel's place");
         }
 
+        // The pose history of a held Bat, which ClientSim cannot hold: level, well above the pitch,
+        // its sweet spot at the given speed. Call every frame while the ball passes.
+        void MoveLaneBat(int id, float speed)
+        {
+            var motion = LaneContact(id).GetProgramVariable("motion") as UdonBehaviour;
+            var plate = LaneZone(id).transform;
+            const int samples = 4;
+            double now = Time.timeAsDouble;
+            for (int i = 0; i < samples; i++)
+            {
+                ((double[])motion.GetProgramVariable("_contactTimes"))[i] = now - 0.1 * (samples - 1 - i);
+                ((Vector3[])motion.GetProgramVariable("_contactPositions"))[i] = plate.position - plate.right * 0.6f + Vector3.up * 2f;
+                ((Quaternion[])motion.GetProgramVariable("_contactRotations"))[i] = Quaternion.FromToRotation(Vector3.up, plate.right);
+                ((Vector3[])motion.GetProgramVariable("_contactVelocities"))[i] = Vector3.zero;
+                ((Vector3[])motion.GetProgramVariable("_contactAngularVelocities"))[i] = Vector3.zero;
+                ((Vector3[])motion.GetProgramVariable("_contactReferenceVelocities"))[i] = plate.forward * speed;
+            }
+            motion.SetProgramVariable("_contactNext", samples);
+            motion.SetProgramVariable("_contactCount", samples);
+            motion.SetProgramVariable("contactOldestTime", now - 0.1 * (samples - 1));
+            motion.SetProgramVariable("contactLatestTime", now);
+        }
+
         // What BatContact stores for a confirmed contact, for a hit ClientSim cannot swing.
         void ConfirmLaneContact(int id, double time, Vector3 position, Vector3 incoming, Vector3 outgoing)
         {
@@ -508,17 +531,16 @@ namespace VVBC.Simulation
             PressLaneSwitch(id, LaneBatting);
             yield return PressLaneStart(id);
 
-            // Taken: the Bat rests, so the closest approach is slower than missSwingSpeed.
+            // Taken: the Bat moves slower than missSwingSpeed (5 m/s) when the ball passes it.
             yield return NextLanePitch(id);
-            yield return NextLanePitch(id);
+            yield return Await($"{who}: the taken pitch is judged", () => { MoveLaneBat(id, 2f); return (bool)feedback.GetProgramVariable("_exited"); }, () => ResultLine(id), 10);
+            yield return AwaitSeconds(0.5);
             Assert.IsFalse(LanePanelShown(id) || (bool)LanePanel(id).GetProgramVariable("pending"), $"{who}: a taken pitch shows nothing ({ResultLine(id)})");
             Assert.AreEqual("-", InfoResult(id), $"{who}: a taken pitch writes no result");
 
-            // Swing and miss: the same pitch with the speed threshold out of the way.
-            object threshold = feedback.GetProgramVariable("missSwingSpeed");
-            feedback.SetProgramVariable("missSwingSpeed", -1f);
-            yield return Await($"{who}: MISS shown", () => LanePanelShown(id), () => ResultLine(id), 25);
-            feedback.SetProgramVariable("missSwingSpeed", threshold);
+            // Swing and miss: the same path of the Bat, faster.
+            yield return NextLanePitch(id);
+            yield return Await($"{who}: MISS shown", () => { MoveLaneBat(id, 12f); return LanePanelShown(id); }, () => ResultLine(id), 10);
             Snapshot($"{who} missed; {ResultLine(id)}");
             Assert.IsFalse((bool)LanePanel(id).GetProgramVariable("_contact"), $"{who}: shown as a miss");
             ExpectPanelPlace(id, rightBox, who + " miss");
@@ -584,27 +606,23 @@ namespace VVBC.Simulation
             yield return Connect(Net.Agreement);
             yield return ExpectLaneStates("start: Off everywhere", new Dictionary<int, int>());
             // Every lane of every client: its feedback follows its own parts, the player's menu page and settings.
-            var lanes = UnityEngine.Object.FindObjectsOfType<UdonBehaviour>(true)
+            var lanes = SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<UdonBehaviour>(true))
                 .Where(u => u.programSource && u.programSource.name == "LocalLaneBehaviour").ToArray();
-            Record("lanes with a batting feedback", (4 * PlayerIds.Count()).ToString(), lanes.Length.ToString());
-            Assert.AreEqual(4 * PlayerIds.Count(), lanes.Length, "four lanes on every client");
-            foreach (var lane in lanes)
-            {
-                var feedback = lane.GetProgramVariable("feedback") as UdonBehaviour;
-                Assert.That(feedback, Name(lane) + " has a feedback");
-                var zone = lane.GetProgramVariable("homePlate") as UdonBehaviour;
-                Assert.AreEqual(Program(zone.transform.Find("ContactZone"), "BatContactBehaviour"), feedback.GetProgramVariable("contact"), Name(lane) + ": feedback contact");
-                Assert.AreEqual(zone.GetProgramVariable("ball"), feedback.GetProgramVariable("flight"), Name(lane) + ": feedback ball");
-                Assert.IsFalse(feedback.enabled, Name(lane) + ": the feedback of an idle lane does not run");
-                var panel = feedback.GetProgramVariable("resultPanel") as UdonBehaviour;
-                Assert.IsTrue(PlayerIds.Any(id => feedback.GetProgramVariable("infoPage") as UdonBehaviour == BattingInfo(id) &&
-                    panel.GetProgramVariable("settings") as UdonBehaviour == PanelSettings(id)), Name(lane) + ": one player's own page and settings");
-            }
+            Record("lanes with a batting feedback", "4", lanes.Length.ToString());
+            Assert.AreEqual(4, lanes.Length, "four lanes in Ballpark");
             foreach (var id in PlayerIds)
-            {
-                Assert.AreEqual(BattingInfo(id), LaneFeedback(id).GetProgramVariable("infoPage"), $"P{id}: its own Batting Info page");
-                Assert.AreEqual(PanelSettings(id), LanePanel(id).GetProgramVariable("settings"), $"P{id}: its own panel settings");
-            }
+                foreach (var lane in lanes.Select(l => In(l, id)))
+                {
+                    string label = $"P{id} {lane.name}";
+                    var feedback = lane.GetProgramVariable("feedback") as UdonBehaviour;
+                    Assert.That(feedback, label + " has a feedback");
+                    var zone = lane.GetProgramVariable("homePlate") as UdonBehaviour;
+                    Assert.AreEqual(Program(zone.transform.Find("ContactZone"), "BatContactBehaviour"), feedback.GetProgramVariable("contact"), label + ": feedback contact");
+                    Assert.AreEqual(zone.GetProgramVariable("ball"), feedback.GetProgramVariable("flight"), label + ": feedback ball");
+                    Assert.IsFalse(feedback.enabled, label + ": the feedback of an idle lane does not run");
+                    Assert.AreEqual(BattingInfo(id), feedback.GetProgramVariable("infoPage"), label + ": the player's own Batting Info page");
+                    Assert.AreEqual(PanelSettings(id), (feedback.GetProgramVariable("resultPanel") as UdonBehaviour).GetProgramVariable("settings"), label + ": the player's own panel settings");
+                }
             // The remote player first: the master's page must still be empty then.
             yield return LaneMissThenContact(RemoteId, true);
             Assert.AreEqual("-", InfoResult(LocalId), "the master's Batting Info page is still empty");
