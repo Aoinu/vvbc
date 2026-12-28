@@ -143,7 +143,7 @@ namespace VVBC.Simulation
             float worst = CourseGap(publisher, receiver, at, fence - 1f, out Vector3 where);
             bool overPublisher = Cleared(publisher, fence), overReceiver = Cleared(receiver, fence);
             string measured = $"course apart by up to {worst:0.000} m at {where.ToString("F2")}, " +
-                $"height at the fence {HeightAt(publisher, fence):0.000} / {HeightAt(receiver, fence):0.000} m, " +
+                (label == "fence top" ? $"height at the fence {HeightAt(publisher, fence):0.000} / {HeightAt(receiver, fence):0.000} m, " : "") +
                 $"cleared {overPublisher} / {overReceiver} (batter / receiver), " +
                 $"receiver's first velocities {string.Join(" ", receiver.velocities.Take(2).Select(v => v.ToString("F3")))}";
             result.steps.Add(title + ": " + measured);

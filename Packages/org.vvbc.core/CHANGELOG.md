@@ -55,6 +55,9 @@
 - A ruling that waited for a runner ahead got no call and no crowd reaction once it was applied (#116).
 - A bat waggled in the stance was ruled as a swing (#105).
 - A full swing was ruled as no swing when the bat pointed steeply down or up for a frame (#67).
+- A batted ball flew farther and higher for the other players than for the batter, so a ball at the top of the fence was
+  a home run for some of them and hit the fence for others (#125). Small differences between headsets and monitors with
+  different refresh rates remain.
 
 ## [0.1.0]
 

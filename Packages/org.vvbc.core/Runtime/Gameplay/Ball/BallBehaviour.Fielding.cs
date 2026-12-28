@@ -1048,6 +1048,7 @@ public partial class BallBehaviour
             _wakeTime = state.time;
             _wakeSampleTime = state.time;
         }
+        _launchFlight = -1;
         body.isKinematic = false;
         body.position = state.position;
         body.velocity = state.velocity;
