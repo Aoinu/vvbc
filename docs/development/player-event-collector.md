@@ -267,10 +267,14 @@ pushed. The base meshes are not changed.
 ### Five regions, OR per base
 
 1. The VRChat player capsule: `OnPlayerTriggerEnter` / `Exit` on the TouchBox, **local player only**.
-2–5. LeftHand / RightHand / LeftFoot / RightFoot spheres at the Humanoid bones, radius 0.05 m
-   (10 cm diameter), offset (0, 0, 0) in the bone's space, the same for everyone, no avatar scaling;
+2–5. LeftHand / RightHand / LeftFoot / RightFoot spheres at the Humanoid bones, radius 0.10 m
+   (20 cm diameter, `sphereRadius`; 0.05 m until 2026-12-27), offset (0, 0, 0) in the bone's space, the same for everyone, no avatar scaling;
    tested with math against the base's oriented box (closest point on the box to the sphere centre,
    in the box's own frame, so rotated bases work). No Rigidbody or collider is added.
+
+A hand or foot that already touches a base leaves it only `sphereReleaseMargin` (0.03 m) farther
+out than touching, so a foot resting or shaking at the edge is one touch, not several. The margin
+belongs to that hand or foot on that base; it does not widen the way in, and the capsule has none.
 
 `BaseTouchEnter` when the first region of a base touches, `BaseTouchExit` when the last one leaves;
 regions changing while the base stays touched send nothing. The four bases are independent. A bone
@@ -299,7 +303,9 @@ is kept outside Git. When the clip is missing, audio is skipped.
 
 In VR the contact parts on the enter determine the controller pulse: a hand or
 foot uses its own side, both sides pulse when they touch together, and a
-capsule-only contact pulses both. A region change during contact produces no
+capsule-only contact pulses both. The pulse is as strong as the one that confirms the
+release plate's position: 0.15 s, amplitude 1.0, 150 Hz (`hapticDuration`,
+`hapticAmplitude`, `hapticFrequency`; since 2026-12-27). A region change during contact produces no
 additional feedback. There is no roster or live-play filter on this feedback.
 
 ### Highlight
@@ -354,7 +360,7 @@ active runner's five regions on this client:
 
 - the standing capsule: from the runner's position up to eye height + 0.1 m, radius 0.2 m (an
   approximation of the VRChat capsule computed here; remote players' colliders are not relied on),
-- the four hand and foot spheres at the remote player's Humanoid bones (radius 0.05 m).
+- the four hand and foot spheres at the remote player's Humanoid bones (`runnerSphereRadius`, 0.10 m; 0.05 m until 2026-12-27).
 
 A contact needs the regions to actually meet (distance between swept region and part ≤ the sum
 of radii); nearness does not count. One continuous contact is one `TagContactEnter` whatever the

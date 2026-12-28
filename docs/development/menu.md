@@ -425,10 +425,10 @@ state that has not arrived yet.
 ### Config
 
 **Ball.** The local player's [ball visibility](ball-visibility.md) settings: FLIGHT PATH,
-DISTANCE ENLARGEMENT, MARKER, OUTLINE and UNLIT BALL, each a row with a short description and a
+DISTANCE ENLARGEMENT, MARKER, OUTLINE and UNLIT BALL, and the strike zone frame's ZONE FRAME BORDER, each a row with a short description and a
 vrcui SlideSwitch; ENLARGEMENT, MARKER and OUTLINE also have a DISTANCE slider (whole metres) with
 its value, and OUTLINE a WIDTH slider (degrees, 0.01-0.20 step 0.005). The controls show the saved settings (PlayerData). The view is also the settings store:
-it lives on `Logic/VVBCBallVisibility`, the name every ball looks it up by. Connect gives it the main
+it lives on `Logic/VVBCBallVisibility`, the name every ball and strike zone frame looks it up by. Connect gives it the main
 field's Ball (the knock's) and the knock's waiting ball.
 
 **Glove.** The local player's [glove display](glove-variants.md) settings (page 10): MY GLOVE,

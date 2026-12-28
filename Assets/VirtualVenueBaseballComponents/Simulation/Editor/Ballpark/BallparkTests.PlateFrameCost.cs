@@ -28,7 +28,7 @@ namespace VVBC.Simulation
     public partial class BallparkTests
     {
         const int PfcMachinePitches = 6;
-        static readonly float[] PfcBounceBeforeMiddle = { 0.05f, 0.15f, 0.25f, 0.4f, 0.6f };
+        static readonly float[] PfcBounceBeforeFront = { 0.05f, 0.15f, 0.25f, 0.4f, 0.6f };
 
         [Category("Diagnostics"), ScenarioSeconds(900)] public IEnumerator D3_PlateCrossingFrameCost() => PlateCrossingFrameCost();
 
@@ -102,9 +102,9 @@ namespace VVBC.Simulation
             int plate = pfcPlates.Count > platesBefore ? pfcPlates[platesBefore] : -1;
             bool bounced = (bool)pfcCrossing.GetProgramVariable("bounced");
             var plateTransform = (Transform)Call(MainZone(batterId), "PlateTransform");
-            float middle = (float)MainZone(batterId).GetProgramVariable("plateDepth") * 0.5f;
+            float front = (float)MainZone(batterId).GetProgramVariable("plateDepth");
             string facts = bounced
-                ? $"bounced; ball {Vector3.Dot(ballAt - plateTransform.position, plateTransform.forward) - middle:0.00} m from the middle in the result frame, plateReached {plate >= 0} (frame {(plate >= 0 ? plate - result : 0):+0;-0;0}), " +
+                ? $"bounced; ball {Vector3.Dot(ballAt - plateTransform.position, plateTransform.forward) - front:0.00} m from the front edge in the result frame, plateReached {plate >= 0} (frame {(plate >= 0 ? plate - result : 0):+0;-0;0}), " +
                   $"reporter ground {Rel(reporter, "_ground")} plate {Rel(reporter, "_plate")}"
                 : $"crossing, reporter plate {Rel(reporter, "_plate")}";
             Record($"{label}: facts", bounced ? "plateReached True" : "-", facts);
@@ -162,12 +162,12 @@ namespace VVBC.Simulation
                         yield return AwaitSeconds(1.5);
                     }
                     int k = 0;
-                    foreach (float before in PfcBounceBeforeMiddle)
+                    foreach (float before in PfcBounceBeforeFront)
                     {
                         k++;
                         int results = pfcResults.Count;
                         BouncePitch(k, before);
-                        yield return PfcFollow($"bounce {k} (aimed {before:0.00} m before the middle)", 1.5, results);
+                        yield return PfcFollow($"bounce {k} (aimed {before:0.00} m before the front edge)", 1.5, results);
                         yield return AwaitSeconds(2);
                     }
                 }
@@ -182,15 +182,15 @@ namespace VVBC.Simulation
         }
 
         // A hand pitch by the other player from the mound that meets the ground 'before' metres in
-        // front of the plate's middle (aimed without drag: the record says where it really bounced).
+        // front of the plate's front edge (aimed without drag: the record says where it really bounced).
         void BouncePitch(int number, float before)
         {
             var zone = MainZone(batterId);
             var plate = (Transform)Call(zone, "PlateTransform");
-            float middle = (float)zone.GetProgramVariable("plateDepth") * 0.5f;
+            float front = (float)zone.GetProgramVariable("plateDepth");
             const float distance = 18.44f, speed = 30f, radius = 0.037f;
             var release = plate.position + plate.forward * distance + Vector3.up * 1.8f;
-            var target = plate.position + plate.forward * (middle + before) + Vector3.up * radius;
+            var target = plate.position + plate.forward * (front + before) + Vector3.up * radius;
             var flat = Vector3.ProjectOnPlane(target - release, Vector3.up);
             float flight = flat.magnitude / speed;
             float rise = (target.y - release.y - 0.5f * Physics.gravity.y * flight * flight) / flight;
@@ -198,7 +198,7 @@ namespace VVBC.Simulation
             double releaseTime = Networking.GetServerTimeInSeconds();
             Pitch(MainBall(otherId), release, velocity, Vector3.zero, releaseTime,
                 0, 0f, Vector3.zero, 0f, 0f, otherId, ++handNumber);
-            Record($"bounce {number}: hand pitch by player {otherId}", $"{before:0.00} m before the middle", releaseTime.ToString("0.000", CultureInfo.InvariantCulture));
+            Record($"bounce {number}: hand pitch by player {otherId}", $"{before:0.00} m before the front edge", releaseTime.ToString("0.000", CultureInfo.InvariantCulture));
         }
 
         void PfcWrite()

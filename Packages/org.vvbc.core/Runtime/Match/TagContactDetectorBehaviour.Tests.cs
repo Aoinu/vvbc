@@ -20,7 +20,7 @@ public partial class TagContactDetectorBehaviour
         _contacts = 0;
         _releases = 0;
         _queued = 0;
-        runnerSphereRadius = 0.05f;
+        runnerSphereRadius = 0.1f;
         runnerCapsuleRadius = 0.2f;
         runnerCapsuleHeadMargin = 0.1f;
         releaseMargin = 0.03f;
