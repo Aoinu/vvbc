@@ -29,6 +29,7 @@
 - Ballpark: new signs on the outfield and foul fences and the dugout roofs, larger ones outside the foul poles; the
   distances and the foul lines on the fence have the colour of the signs' letters.
 - Ballpark: the signs under the balcony are navy blue letters on one pale strip.
+- Ballpark: new signs on the outfield wall, with one large sign in place of two beside the scoreboard.
 - Ballpark: players start in front of the main menu (#111).
 - Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
