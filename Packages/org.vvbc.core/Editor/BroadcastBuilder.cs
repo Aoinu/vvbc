@@ -907,9 +907,10 @@ namespace VVBC.Editor
             var presentation = FindProgram("MatchPresentationBehaviour");
             if (presentation == null) return;
             var list = new System.Collections.Generic.List<UdonBehaviour>();
-            if (presentation.publicVariables.TryGetVariableValue("homeRunReceivers", out UdonBehaviour[] existing) && existing != null)
-                foreach (var u in existing)
-                    if (u != null && u != director) list.Add(u);
+            // Read untyped: the table keeps the array as Component[], which a read as UdonBehaviour[] does not find.
+            if (presentation.publicVariables.TryGetVariableValue("homeRunReceivers", out object value) && value is Component[] existing)
+                foreach (var receiver in existing)
+                    if (receiver is UdonBehaviour u && u != null && u != director) list.Add(u);
             list.Add(director);
             Undo.RecordObject(presentation, "Build VVBC broadcast");
             Set(presentation, "homeRunReceivers", list.ToArray());

@@ -937,9 +937,10 @@ namespace VVBC.Editor
             SceneSet(InScene(scene, "UmpireCallBehaviour"), "movies", movies);
             var presentation = InScene(scene, "MatchPresentationBehaviour");
             var receivers = new List<UdonBehaviour>();
-            if (presentation != null && presentation.publicVariables.TryGetVariableValue("homeRunReceivers", out UdonBehaviour[] existing) && existing != null)
-                foreach (var receiver in existing)
-                    if (receiver != null && receiver != movies) receivers.Add(receiver);
+            // Read untyped: the table keeps the array as Component[], which a read as UdonBehaviour[] does not find.
+            if (presentation != null && presentation.publicVariables.TryGetVariableValue("homeRunReceivers", out object value) && value is Component[] existing)
+                foreach (var one in existing)
+                    if (one is UdonBehaviour receiver && receiver != null && receiver != movies) receivers.Add(receiver);
             receivers.Add(movies);
             SceneSet(presentation, "homeRunReceivers", receivers.ToArray());
             EditorSceneManager.MarkSceneDirty(scene);
