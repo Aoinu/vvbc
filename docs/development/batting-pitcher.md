@@ -317,8 +317,21 @@ tip of home plate, with forward pointing toward the pitcher. The root's
 `StrikeZoneBehaviour` provides plate depth, width, and the bottom and top
 heights above the plate surface. Heights can be changed during play; the
 crossing component copies the dimensions and pose when a pitch is released.
-The front edge is at `plateDepth`, and the judgment plane is at half that
-distance. Height is measured in the world's vertical direction.
+The front edge is at `plateDepth`, and pitches are judged there (since 2026-12-27; before, at
+half that distance): a pitch is a strike when any part of the ball touches the zone's rectangle on
+that plane. The strike zone frame, the ball phantom, the pitcher's aim and the catcher's target
+are on the same plane, so what the frame and the phantom show is what was judged. Where the ball
+goes behind the front edge no longer matters; a pitch that bounces on the plate behind it has
+passed the front edge and is not a bounced pitch. Height is measured in the world's vertical
+direction.
+
+`StrikeZoneFrameBehaviour` draws the frame from the zone's own values (`frontOffset` 0 = on the
+judgment plane). The white line is centred on the zone's edges. Its black border, a second
+LineRenderer (`Border`, width and colour on it), runs just outside the white line and is off until
+the player turns it on ([Config / Ball](ball-visibility.md#strike-zone-frame-border)). The frame is
+redrawn only when the batter or the batter's height changes; it then redraws the
+[broadcast's frame](broadcast-camera.md#strike-zone-frame) of the same zone (`follower`) and tells
+`shapeListener` (`_OnZoneFrameChanged`, the [TIME cross](batter-box-match.md#displays)).
 
 The default vertical zone follows MLB's 2026 ABS proportions for a 1.80 m
 batter: bottom at 27% (0.486 m), top at 53.5% (0.963 m), for a 0.477 m zone
@@ -345,7 +358,8 @@ The Sandbox assigns the mesh from `org.vvbc.assets` on the prefab instance.
 
 `BallBehaviour.Launch` snapshots and starts the observer, sends it the
 same fixed-time samples used by flight history, and reports ground contacts.
-The observer records the front crossing separately from the geometric result;
+The observer judges where the ball crosses the front edge (`resultCrossing`, equal to
+`frontCrossing` except for a bounced pitch, which has only the predicted front crossing);
 it displays the previous phantom until a new result is available. A future
 contact source can call `NotifyContact` with the pre-contact time, position,
 velocity and angular velocity, or `NotifySwing` to change the display colour

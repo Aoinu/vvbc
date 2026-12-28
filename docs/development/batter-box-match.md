@@ -20,14 +20,15 @@ decides, and the receiver of the batter's pitch result still checks the sender
 |---|---|
 | `Runtime/MatchBatterBoxBehaviour.cs` | One per scene, under the main HomePlate (`MatchBatterBox`). Every client; no sync. Lives in `Runtime/` because it reads Ball/, Bat/ and Match/. |
 | `Runtime/Match/BatterBoxRules.cs` (+ `.Tests.cs`) | The rules as static functions, tested on their own. |
+| `StrikeZoneFrameBehaviour.shapeListener` | Told `_OnZoneFrameChanged` when the zone's frame was redrawn (another batter, another height). |
 | `StrikeZoneBehaviour.occupantListener` | Told `_OnBoxOccupantChanged` when the synced occupant changes on this client. |
 | `BatSpawnSwitchBehaviour.SetBlocked` | Disables the switch's interaction on this client. |
 | `BatBehaviour._StowNow` | Stows the own bat now, or at its release while held. |
 | `UmpireConsoleBehaviour.SetBatterWarning` | The warning on the console's status line. |
 | `Editor/MatchBatterBoxBuilder.cs` | `VVBC/Match/Place Batter Box Displays In Open Scene`: places and wires the objects (again: rebuilds them). |
 
-`MatchBatterBoxBehaviour` runs on `_OnMatchChanged`, `_OnRosterChanged` and `_OnBoxOccupantChanged`
-only; it reads the state into fields first (the match state in one call, `CopyEffectiveState`) and
+`MatchBatterBoxBehaviour` runs on `_OnMatchChanged`, `_OnRosterChanged`, `_OnBoxOccupantChanged` and
+`_OnZoneFrameChanged` (it only moves the marks) only; it reads the state into fields first (the match state in one call, `CopyEffectiveState`) and
 applies only what changed (texts, `SetActive`, the switches, the console).
 
 ## Rules (`BatterBoxRules`)
@@ -64,10 +65,16 @@ applies only what changed (texts, `SetActive`, the switches, the console).
 All on the UI layer (5), under `MatchBatterBox` in plate space (+Z toward the pitcher):
 
 - `OccupantName` (white) and `Warning` (red: `NOT THE BATTER  (UP: <name>)` or `NOT REGISTERED`) lie
-  on the ground in front of the plate, read from the catcher's side.
+  on the ground, read from the catcher's side, centred 1.45 m and 1.80 m in front of the plate's rear
+  tip: on the dirt past the boxes' front line (about 1.13 m; until 2026-12-27 the name lay between
+  the boxes and over their lines). A text wider than 2.2 m (name) or 3.0 m (warning) is drawn
+  smaller, so it stays clear of the foul lines (TMP auto size; the standard sizes are 2.5 and 2).
 - `WrongGround`: a red translucent quad over both boxes while the batter is wrong.
-- `TimeMark` (red cross and `TIME`) and `StandbyMark` (yellow `STANDBY`) stand at the strike zone,
-  facing the pitcher.
+- `TimeMark` (red cross and `TIME`) and `StandbyMark` (yellow `STANDBY`) stand on the strike zone
+  frame's plane, facing the pitcher. The cross is the frame's two diagonals (bars 0.06 m thick);
+  the letters stand 5 cm above the middle of its top edge. Both take the frame as
+  `StrikeZoneFrameBehaviour` last drew it (`topCenter`, `facing`, `frameWidth`, `frameHeight`), so they
+  follow the batter's height and `frontOffset`; with nobody in the box it is the default frame.
 - The umpire console's status line: `BOX: <name> NOT THE BATTER (UP: <name>)`.
 
 Materials: `Runtime/Materials/MT_BatterBoxWrong.mat`, `MT_BatterBoxTime.mat` (Sprites/Default).
@@ -78,7 +85,7 @@ Materials: `Runtime/Materials/MT_BatterBoxWrong.mat`, `MT_BatterBoxTime.mat` (Sp
 
 ## Validation
 
-- `BatterBoxRules.Tests.cs` (4 cases).
+- `BatterBoxRules.Tests.cs` (4 cases); `StrikeZoneFrameBehaviour.Tests.cs` (the diagonals reach the frame's corners).
 - Real device: the texts' size and placement; that the UI layer is visible to players and left out
   of the VRChat camera as expected; the switches' block for defense and unregistered players; a
   held main bat stowing at its release; a bullpen bat accepted in the box; STANDBY only between PLAY

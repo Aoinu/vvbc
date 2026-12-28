@@ -32,7 +32,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     private bool _skippedPending;
     // After a ground contact before the zone (bounced), the result above is final for the
     // displays, but the listener still needs when the ball passes the plate (the batter may
-    // swing at it there): the flight is watched on until it crosses the plate's middle
+    // swing at it there): the flight is watched on until it crosses the judgment plane
     // (plateReached, plateTime, platePoint) or a bat contact ends it, and the listener is told
     // "_OnPitchPlateReached" once. Nothing of the zone result or the phantom changes.
     [HideInInspector] public bool plateReached;
@@ -103,7 +103,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         if (_watchHasPrevious && time > _watchTime)
         {
             float dt = (float)(time - _watchTime);
-            float u = CrossingFraction(_watchPosition, _watchVelocity, position, velocity, dt, _origin + _forward * (_depth * 0.5f), _forward);
+            float u = CrossingFraction(_watchPosition, _watchVelocity, position, velocity, dt, _origin + _forward * _depth, _forward);
             if (u >= 0f)
             {
                 platePoint = Hermite(_watchPosition, _watchVelocity, position, velocity, dt, u);
@@ -153,7 +153,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     }
 
     // Called by the Ball right after BeginPitch (and SetPitchWake) for a pitch launched `elapsed`
-    // seconds into its flight (a network catch-up). When that start is already past the result
+    // seconds into its flight (a network catch-up). When that start is already past the judgment
     // plane, the crossing happened in the stretch it skipped: it is predicted from the release
     // (flight time 0, `elapsed` before BeginPitch's time) with the flight model, as the catch-up
     // flew it (the catch-up stops at the first ground contact, so nothing touched the ground
@@ -167,7 +167,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         float dt, Vector3 gravity)
     {
         if (!tracking || hasResult || elapsed <= 0f) return;
-        Vector3 plane = _origin + _forward * (_depth * 0.5f);
+        Vector3 plane = _origin + _forward * _depth;
         if (Vector3.Dot(_previousPosition - plane, _forward) >= 0f) return;
         if (Vector3.Dot(releasePosition - plane, _forward) < 0f) return;
         PredictCrossingsAt(_previousTime - elapsed, 0f, releasePosition, releaseVelocity, spin, false, dt, gravity);
@@ -190,23 +190,15 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
         if (_plateWatch) WatchPlate(time, position, velocity);
         if (!tracking || time <= _previousTime) return;
         float dt = (float)(time - _previousTime);
-        if (!hasFrontCrossing)
+        if (!hasResult)
         {
             float u = CrossingFraction(_previousPosition, _previousVelocity, position, velocity,
                 dt, _origin + _forward * _depth, _forward);
             if (u >= 0f)
             {
-                frontCrossing = Hermite(_previousPosition, _previousVelocity, position, velocity, dt, u);
-                hasFrontCrossing = true;
-            }
-        }
-        if (!hasResult)
-        {
-            float u = CrossingFraction(_previousPosition, _previousVelocity, position, velocity,
-                dt, _origin + _forward * (_depth * 0.5f), _forward);
-            if (u >= 0f)
-            {
                 resultCrossing = Hermite(_previousPosition, _previousVelocity, position, velocity, dt, u);
+                frontCrossing = resultCrossing;
+                hasFrontCrossing = true;
                 resultTime = _previousTime + dt * u;
                 isStrike = StrikeZoneGeometry.ContainsBall(resultCrossing, _radius, _origin, _right,
                     _width, _bottom, _top);
@@ -247,7 +239,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
 
     // Input is the pre-impact state, never the post-contact Rigidbody velocity. bounceVelocity is
     // the velocity the bounce left the ball with: the plate watch starts at the contact with it, so
-    // a ball that bounces just before the plate's middle and passes it within the next physics step
+    // a ball that bounces just before the plate and passes its front edge within the next physics step
     // is still told (a watch from the next sample would miss that crossing).
     public void NotifyGroundContact(double time, Vector3 position, Vector3 velocity, Vector3 spin, Vector3 bounceVelocity)
     {
@@ -326,30 +318,19 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
             state = BallFlightModel.Step(state, spin, gravity, flight.dragCoefficient, flight.magnusCoefficient, wake, dt);
             Vector3 nextVelocity = state.velocity;
             Vector3 nextPosition = state.position;
-            if (!hasFrontCrossing)
+            float u = CrossingFraction(position, velocity, nextPosition, nextVelocity, dt,
+                _origin + _forward * _depth, _forward);
+            if (u >= 0f)
             {
-                float u = CrossingFraction(position, velocity, nextPosition, nextVelocity, dt,
-                    _origin + _forward * _depth, _forward);
-                if (u >= 0f)
-                {
-                    frontCrossing = Hermite(position, velocity, nextPosition, nextVelocity, dt, u);
-                    hasFrontCrossing = true;
-                }
-            }
-            if (frontOnly && hasFrontCrossing) return;
-            if (!frontOnly && !hasResult)
-            {
-                float u = CrossingFraction(position, velocity, nextPosition, nextVelocity, dt,
-                    _origin + _forward * (_depth * 0.5f), _forward);
-                if (u >= 0f)
-                {
-                    resultCrossing = Hermite(position, velocity, nextPosition, nextVelocity, dt, u);
-                    resultTime = time + dt * u;
-                    isStrike = StrikeZoneGeometry.ContainsBall(resultCrossing, _radius, _origin, _right,
-                        _width, _bottom, _top);
-                    hasResult = true;
-                    return;
-                }
+                frontCrossing = Hermite(position, velocity, nextPosition, nextVelocity, dt, u);
+                hasFrontCrossing = true;
+                if (frontOnly) return;
+                resultCrossing = frontCrossing;
+                resultTime = time + dt * u;
+                isStrike = StrikeZoneGeometry.ContainsBall(resultCrossing, _radius, _origin, _right,
+                    _width, _bottom, _top);
+                hasResult = true;
+                return;
             }
             position = nextPosition;
             velocity = nextVelocity;

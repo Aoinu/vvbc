@@ -23,7 +23,8 @@ public partial class BaseTouchDetectorBehaviour
         _touchMask = 0;
         _queued = 0;
         _missedCapsuleExits = 0;
-        sphereRadius = 0.05f;
+        sphereRadius = 0.1f;
+        sphereReleaseMargin = 0.03f;
         activationDistance = 4f;
         capsuleReleaseMargin = 1f;
         SetBaseGeometry(1, new Vector3(20f, 0.1f, 20f), Quaternion.identity, new Vector3(0.2f, 0.1f, 0.2f));
@@ -139,8 +140,8 @@ public partial class BaseTouchDetectorBehaviour
         Quaternion turn = Quaternion.Euler(0f, 45f, 0f);
         SetBaseGeometry(1, new Vector3(20f, 0.1f, 20f), turn, new Vector3(0.2f, 0.1f, 0.2f));
         // (0.22, 0, 0.22) from the centre would touch an axis-aligned box (0.028 m from its
-        // corner), but along the rotated box's local axis it is 0.311 m out, beyond 0.2 + 0.05.
-        Assert.IsTrue(ContactRules.SphereTouchesBox(new Vector3(20.22f, 0.1f, 20.22f), 0.05f, new Vector3(20f, 0.1f, 20f), Quaternion.identity, new Vector3(0.2f, 0.1f, 0.2f)));
+        // corner), but along the rotated box's local axis it is 0.311 m out, beyond 0.2 + 0.1.
+        Assert.IsTrue(ContactRules.SphereTouchesBox(new Vector3(20.22f, 0.1f, 20.22f), 0.1f, new Vector3(20f, 0.1f, 20f), Quaternion.identity, new Vector3(0.2f, 0.1f, 0.2f)));
         SetSphere(0, new Vector3(20.22f, 0.1f, 20.22f), true);
         Evaluate(NearFirst);
         Assert.AreEqual(0, GetEnterCount(1));
@@ -182,10 +183,13 @@ public partial class BaseTouchDetectorBehaviour
     public void TouchingTheSurfaceCountsAndJustBeyondDoesNot()
     {
         ResetDetectorForTest();
-        SetSphere(0, new Vector3(20.25f, 0.1f, 20f), true);   // 0.05 from the face: touches
+        SetSphere(0, new Vector3(20.31f, 0.1f, 20f), true);   // 0.11 from the face: apart
+        Evaluate(NearFirst);
+        Assert.AreEqual(0, GetEnterCount(1));
+        SetSphere(0, new Vector3(20.299f, 0.1f, 20f), true);  // within 0.10: touches
         Evaluate(NearFirst);
         Assert.AreEqual(1, GetEnterCount(1));
-        SetSphere(0, new Vector3(20.26f, 0.1f, 20f), true);   // 0.06: apart
+        SetSphere(0, new Vector3(20.34f, 0.1f, 20f), true);   // beyond the release margin: apart
         Evaluate(NearFirst);
         Assert.AreEqual(1, GetExitCount(1));
         Assert.IsTrue(ContactRules.SphereTouchesBox(new Vector3(0.25f, 0f, 0f), 0.05f, Vector3.zero, Quaternion.identity, new Vector3(0.2f, 0.1f, 0.2f)));
@@ -242,6 +246,70 @@ public partial class BaseTouchDetectorBehaviour
         SetCapsuleFlag(1, true);          // exit and stay out of order within one frame
         Evaluate(NearFirst);
         Assert.AreEqual(2, GetEnterCount(1), "no flicker between frames");
+        Assert.AreEqual(1, GetExitCount(1));
+    }
+
+    // The margin keeps a touch at the edge one touch; it belongs to that hand or foot on that base only.
+    [TsukimiTest]
+    public void AFootAtTheEdgeIsOneTouchUntilItIsBeyondTheMargin()
+    {
+        ResetDetectorForTest();
+        Vector3 inside = new Vector3(20.295f, 0.1f, 20f);
+        Vector3 edge = new Vector3(20.32f, 0.1f, 20f);       // 0.12 from the face
+        SetSphere(2, edge, true);
+        Evaluate(NearFirst);
+        Assert.AreEqual(0, GetEnterCount(1), "the margin does not widen the way in");
+        for (int i = 0; i < 4; i++)
+        {
+            SetSphere(2, inside, true);
+            Evaluate(NearFirst);
+            SetSphere(2, edge, true);
+            Evaluate(NearFirst);
+        }
+        Assert.AreEqual(1, GetEnterCount(1), "shaking at the edge is one touch");
+        Assert.AreEqual(0, GetExitCount(1));
+        SetSphere(3, edge, true);
+        Evaluate(NearFirst);
+        Assert.AreEqual(ContactRules.PartLeftFoot, GetParts(1), "the other foot has no margin of its own yet");
+        SetSphere(2, new Vector3(20.331f, 0.1f, 20f), true);
+        Evaluate(NearFirst);
+        Assert.AreEqual(1, GetExitCount(1), "beyond 0.13: left");
+        SetSphere(2, edge, true);
+        Evaluate(NearFirst);
+        Assert.AreEqual(1, GetEnterCount(1), "and back within the margin only is no new touch");
+    }
+
+    [TsukimiTest]
+    public void TheMarginHoldsAtTheCutEdgeOfHomeAndOnARotatedBase()
+    {
+        ResetDetectorForTest();
+        SetBaseGeometry(0, new Vector3(0f, 0.1f, 0f), Quaternion.identity, new Vector3(0.216f, 0.1f, 0.216f));
+        SetBaseCornerCut(0, 0.216f);
+        // Straight out from the middle of the cut edge x + z = 0.216.
+        const float d = 0.70710678f;
+        SetSphere(0, new Vector3(0.108f + 0.12f * d, 0.1f, 0.108f + 0.12f * d), true);
+        Evaluate(Far);
+        Assert.AreEqual(0, GetEnterCount(0));
+        SetSphere(0, new Vector3(0.108f + 0.09f * d, 0.1f, 0.108f + 0.09f * d), true);
+        Evaluate(Far);
+        Assert.AreEqual(1, GetEnterCount(0));
+        SetSphere(0, new Vector3(0.108f + 0.12f * d, 0.1f, 0.108f + 0.12f * d), true);
+        Evaluate(Far);
+        Assert.AreEqual(0, GetExitCount(0), "within the margin of the cut edge");
+        SetSphere(0, new Vector3(0.108f + 0.14f * d, 0.1f, 0.108f + 0.14f * d), true);
+        Evaluate(Far);
+        Assert.AreEqual(1, GetExitCount(0));
+
+        ResetDetectorForTest();
+        SetBaseGeometry(1, new Vector3(20f, 0.1f, 20f), Quaternion.Euler(0f, 45f, 0f), new Vector3(0.2f, 0.1f, 0.2f));
+        SetSphere(0, new Vector3(20f + 0.29f * d, 0.1f, 20f + 0.29f * d), true);
+        Evaluate(NearFirst);
+        Assert.AreEqual(1, GetEnterCount(1));
+        SetSphere(0, new Vector3(20f + 0.32f * d, 0.1f, 20f + 0.32f * d), true);
+        Evaluate(NearFirst);
+        Assert.AreEqual(0, GetExitCount(1));
+        SetSphere(0, new Vector3(20f + 0.34f * d, 0.1f, 20f + 0.34f * d), true);
+        Evaluate(NearFirst);
         Assert.AreEqual(1, GetExitCount(1));
     }
 }

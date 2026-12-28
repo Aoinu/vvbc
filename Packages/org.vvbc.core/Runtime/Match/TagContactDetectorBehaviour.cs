@@ -110,8 +110,8 @@ public partial class TagContactDetectorBehaviour : TsukimiBehaviour
     public TagContactFeedbackBehaviour feedback;
 
     [Header("Runner regions")]
-    [Tooltip("Radius of each runner hand and foot sphere, in metres. Default 0.05.")]
-    public float runnerSphereRadius = 0.05f;
+    [Tooltip("Radius of each runner hand and foot sphere, in metres. Default 0.1.")]
+    public float runnerSphereRadius = 0.1f;
     [Tooltip("Radius of the runner's standing capsule, in metres. Default 0.2.")]
     public float runnerCapsuleRadius = 0.2f;
     [Tooltip("Capsule height above the avatar's eye height, in metres. Default 0.1.")]

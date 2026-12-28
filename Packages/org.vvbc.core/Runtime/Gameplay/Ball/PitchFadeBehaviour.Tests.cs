@@ -2,11 +2,11 @@ using Tsukimi;
 using UnityEngine;
 
 // The plate's rear tip at the origin, forward (+z) toward the pitcher, right = +x; the
-// judgment plane is at z = depth / 2. Pitches fly toward -z from about 17.5 m.
+// judgment plane is the plate's front edge, at z = depth. Pitches fly toward -z from about 17.5 m.
 public partial class PitchFadeBehaviour
 {
     private const float TestDepth = 0.4318f;
-    private const float TestJudge = 0.2159f;
+    private const float TestJudge = 0.4318f;
     private const float TestRadius = 0.0366f;
     private const float TestDrag = 0.00622f;
     private const float TestMagnus = 0.00055f;
@@ -135,7 +135,7 @@ public partial class PitchFadeBehaviour
         Assert.IsTrue(Mathf.Abs(RingCenter(0).z - (TestJudge + 12f)) < 0.0001f, "12 m");
         Assert.IsTrue(Mathf.Abs(RingCenter(1).z - (TestJudge + 6f)) < 0.0001f, "6 m");
         Assert.IsTrue(Mathf.Abs(RingCenter(2).z - (TestJudge + 3f)) < 0.0001f, "3 m");
-        Assert.IsTrue(Mathf.Abs(RingCenter(3).z - TestJudge) < 0.0001f, "the judgment plane, not the plate's edge");
+        Assert.IsTrue(Mathf.Abs(RingCenter(3).z - TestJudge) < 0.0001f, "the judgment plane");
         SetFadeEnabled(false);
         Assert.IsFalse(FadeActive());
         Assert.AreEqual(0, shownRings);

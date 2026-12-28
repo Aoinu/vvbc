@@ -69,13 +69,13 @@ public partial class PitchCrossingBehaviour
         // None.
         BeginTestPitch(1f);
         Vector3 none = PredictedContactCrossing(1.3f, position, velocity, backspin);
-        Assert.IsTrue(Vector3.Distance(none, ExpectedCrossing(new WakeProfile(), 0f, position, velocity, backspin, 0.2159f)) < 0.0001f);
+        Assert.IsTrue(Vector3.Distance(none, ExpectedCrossing(new WakeProfile(), 0f, position, velocity, backspin, _depth)) < 0.0001f);
         // Fixed, and its mirror.
         WakeProfile arm = CrossingWake(BallAerodynamics.WakeFixed, 0.03f, Vector3.right, 0f, 0f);
         BeginTestPitch(1f);
         SetPitchWake(arm.mode, arm.coefficient, arm.direction, 0f, 0f, 0f, 1f);
         Vector3 fixedArm = PredictedContactCrossing(1.3f, position, velocity, backspin);
-        Assert.IsTrue(Vector3.Distance(fixedArm, ExpectedCrossing(arm, 0.3f, position, velocity, backspin, 0.2159f)) < 0.0001f);
+        Assert.IsTrue(Vector3.Distance(fixedArm, ExpectedCrossing(arm, 0.3f, position, velocity, backspin, _depth)) < 0.0001f);
         Assert.IsTrue(fixedArm.x - none.x > 0.02f, "the wake moves the predicted crossing");
         BeginTestPitch(1f);
         SetPitchWake(BallAerodynamics.WakeFixed, 0.03f, Vector3.left, 0f, 0f, 0f, 1f);
@@ -100,20 +100,20 @@ public partial class PitchCrossingBehaviour
         BeginTestPitch(1f);
         SetPitchWake(zero.mode, zero.coefficient, zero.direction, zero.coneAngle, zero.initialPhase, 0.37f, 1.02f);
         Vector3 a = PredictedContactCrossing(1.3f, position, velocity, spin);
-        Assert.IsTrue(Vector3.Distance(a, ExpectedCrossing(zero, 0.65f, position, velocity, spin, 0.2159f)) < 0.0001f);
-        Assert.IsTrue(Vector3.Distance(a, ExpectedCrossing(zero, 0.28f, position, velocity, spin, 0.2159f)) > 0.005f,
+        Assert.IsTrue(Vector3.Distance(a, ExpectedCrossing(zero, 0.65f, position, velocity, spin, _depth)) < 0.0001f);
+        Assert.IsTrue(Vector3.Distance(a, ExpectedCrossing(zero, 0.28f, position, velocity, spin, _depth)) > 0.005f,
             "a different flight-time base would move the crossing");
         BeginTestPitch(1f);
         SetPitchWake(quarter.mode, quarter.coefficient, quarter.direction, quarter.coneAngle, quarter.initialPhase, 0.37f, 1.02f);
         Vector3 b = PredictedContactCrossing(1.3f, position, velocity, spin);
-        Assert.IsTrue(Vector3.Distance(b, ExpectedCrossing(quarter, 0.65f, position, velocity, spin, 0.2159f)) < 0.0001f);
+        Assert.IsTrue(Vector3.Distance(b, ExpectedCrossing(quarter, 0.65f, position, velocity, spin, _depth)) < 0.0001f);
         Assert.IsTrue(Vector3.Distance(a, b) > 0.005f, "the initial phase changes the path");
         // Just before the plate: the last step still uses the same base.
         Vector3 near = new Vector3(0f, 0.9f, 0.6f);
         BeginTestPitch(1f);
         SetPitchWake(zero.mode, zero.coefficient, zero.direction, zero.coneAngle, zero.initialPhase, 0.37f, 1.02f);
         Vector3 c = PredictedContactCrossing(1.55f, near, velocity, spin);
-        Assert.IsTrue(Vector3.Distance(c, ExpectedCrossing(zero, 0.9f, near, velocity, spin, 0.2159f)) < 0.0001f);
+        Assert.IsTrue(Vector3.Distance(c, ExpectedCrossing(zero, 0.9f, near, velocity, spin, _depth)) < 0.0001f);
     }
 
     [TsukimiTest(maxSteps: 3000000)]

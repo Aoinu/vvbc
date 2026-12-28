@@ -18,29 +18,28 @@ MonoBehaviour:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    ballQuery:
     %VRCUdonUdonBehaviour, null\n    .export ballQuery\n    feedback: %VRCUdonUdonBehaviour,
-    null\n    .export feedback\n    runnerSphereRadius: %SystemSingle, 0.05\n   
-    .export runnerSphereRadius\n    runnerCapsuleRadius: %SystemSingle, 0.2\n   
-    .export runnerCapsuleRadius\n    runnerCapsuleHeadMargin: %SystemSingle, 0.1\n   
-    .export runnerCapsuleHeadMargin\n    releaseMargin: %SystemSingle, 0.03\n   
-    .export releaseMargin\n    maxSweepDistance: %SystemSingle, 1.5\n    .export
-    maxSweepDistance\n    pollSeconds: %SystemSingle, 0.1\n    .export pollSeconds\n   
-    Targets: %SystemInt32, 4\n    SpheresPerTarget: %SystemInt32, 4\n    _targets:
-    %SystemInt32Array, null\n    _inContact: %SystemBooleanArray, null\n    _targetValid:
-    %SystemBooleanArray, null\n    _bottom: %UnityEngineVector3Array, null\n    _top:
-    %UnityEngineVector3Array, null\n    _spheres: %UnityEngineVector3Array, null\n   
-    _sphereValid: %SystemBooleanArray, null\n    _players: %VRCSDKBaseVRCPlayerApiArray,
-    null\n    _scratchSpheres: %UnityEngineVector3Array, null\n    _scratchValid:
-    %SystemBooleanArray, null\n    _sensorPrevious: %UnityEngineVector3, null\n   
-    _sensorPreviousValid: %SystemBoolean, null\n    _armed: %SystemBoolean, null\n   
-    _polling: %SystemBoolean, null\n    _holdMode: %SystemInt32, 0\n    _holdSeq:
-    %SystemInt32, 0\n    _holdPublisher: %SystemInt32, 0\n    MaxQueued: %SystemInt32,
-    4\n    _queuedTarget: %SystemInt32Array, null\n    _queuedParts: %SystemInt32Array,
-    null\n    _queuedPosition: %UnityEngineVector3Array, null\n    _queued: %SystemInt32,
-    0\n    _collector: %VRCUdonUdonBehaviour, null\n    _nextCollectorSearch: %SystemSingle,
-    0\n    _contacts: %SystemInt32, 0\n    _releases: %SystemInt32, 0\n    _unrecorded:
-    %SystemInt32, 0\n    _lastTarget: %SystemInt32, 0\n    _lastParts: %SystemInt32,
-    0\n    _lastPosition: %UnityEngineVector3, null\n    _samples: %SystemInt32,
-    0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    null\n    .export feedback\n    runnerSphereRadius: %SystemSingle, 0.1\n    .export
+    runnerSphereRadius\n    runnerCapsuleRadius: %SystemSingle, 0.2\n    .export
+    runnerCapsuleRadius\n    runnerCapsuleHeadMargin: %SystemSingle, 0.1\n    .export
+    runnerCapsuleHeadMargin\n    releaseMargin: %SystemSingle, 0.03\n    .export
+    releaseMargin\n    maxSweepDistance: %SystemSingle, 1.5\n    .export maxSweepDistance\n   
+    pollSeconds: %SystemSingle, 0.1\n    .export pollSeconds\n    Targets: %SystemInt32,
+    4\n    SpheresPerTarget: %SystemInt32, 4\n    _targets: %SystemInt32Array, null\n   
+    _inContact: %SystemBooleanArray, null\n    _targetValid: %SystemBooleanArray,
+    null\n    _bottom: %UnityEngineVector3Array, null\n    _top: %UnityEngineVector3Array,
+    null\n    _spheres: %UnityEngineVector3Array, null\n    _sphereValid: %SystemBooleanArray,
+    null\n    _players: %VRCSDKBaseVRCPlayerApiArray, null\n    _scratchSpheres:
+    %UnityEngineVector3Array, null\n    _scratchValid: %SystemBooleanArray, null\n   
+    _sensorPrevious: %UnityEngineVector3, null\n    _sensorPreviousValid: %SystemBoolean,
+    null\n    _armed: %SystemBoolean, null\n    _polling: %SystemBoolean, null\n   
+    _holdMode: %SystemInt32, 0\n    _holdSeq: %SystemInt32, 0\n    _holdPublisher:
+    %SystemInt32, 0\n    MaxQueued: %SystemInt32, 4\n    _queuedTarget: %SystemInt32Array,
+    null\n    _queuedParts: %SystemInt32Array, null\n    _queuedPosition: %UnityEngineVector3Array,
+    null\n    _queued: %SystemInt32, 0\n    _collector: %VRCUdonUdonBehaviour, null\n   
+    _nextCollectorSearch: %SystemSingle, 0\n    _contacts: %SystemInt32, 0\n    _releases:
+    %SystemInt32, 0\n    _unrecorded: %SystemInt32, 0\n    _lastTarget: %SystemInt32,
+    0\n    _lastParts: %SystemInt32, 0\n    _lastPosition: %UnityEngineVector3, null\n   
+    _samples: %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -12668,7 +12667,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 2a9591771ebfbff4ca59d3c1f5bc7bf9, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: fafbf0748fdcbe3ad1fd7dbf95517604651c799b4e71cd7d0869f424463a004d
+  sourceFingerprint: 2c85319f5bd1b40634319f08e1fb2a8ed3ac5dfa75a717bc0c8e8fe6c5ba8d80
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -12701,7 +12700,7 @@ MonoBehaviour:
     rangeMax: 0
   - symbol: runnerSphereRadius
     header: Runner regions
-    tooltip: Radius of each runner hand and foot sphere, in metres. Default 0.05.
+    tooltip: Radius of each runner hand and foot sphere, in metres. Default 0.1.
     hidden: 0
     space: 0
     hasRange: 0
@@ -12774,29 +12773,28 @@ MonoBehaviour:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    ballQuery:
     %VRCUdonUdonBehaviour, null\n    .export ballQuery\n    feedback: %VRCUdonUdonBehaviour,
-    null\n    .export feedback\n    runnerSphereRadius: %SystemSingle, 0.05\n   
-    .export runnerSphereRadius\n    runnerCapsuleRadius: %SystemSingle, 0.2\n   
-    .export runnerCapsuleRadius\n    runnerCapsuleHeadMargin: %SystemSingle, 0.1\n   
-    .export runnerCapsuleHeadMargin\n    releaseMargin: %SystemSingle, 0.03\n   
-    .export releaseMargin\n    maxSweepDistance: %SystemSingle, 1.5\n    .export
-    maxSweepDistance\n    pollSeconds: %SystemSingle, 0.1\n    .export pollSeconds\n   
-    Targets: %SystemInt32, 4\n    SpheresPerTarget: %SystemInt32, 4\n    _targets:
-    %SystemInt32Array, null\n    _inContact: %SystemBooleanArray, null\n    _targetValid:
-    %SystemBooleanArray, null\n    _bottom: %UnityEngineVector3Array, null\n    _top:
-    %UnityEngineVector3Array, null\n    _spheres: %UnityEngineVector3Array, null\n   
-    _sphereValid: %SystemBooleanArray, null\n    _players: %VRCSDKBaseVRCPlayerApiArray,
-    null\n    _scratchSpheres: %UnityEngineVector3Array, null\n    _scratchValid:
-    %SystemBooleanArray, null\n    _sensorPrevious: %UnityEngineVector3, null\n   
-    _sensorPreviousValid: %SystemBoolean, null\n    _armed: %SystemBoolean, null\n   
-    _polling: %SystemBoolean, null\n    _holdMode: %SystemInt32, 0\n    _holdSeq:
-    %SystemInt32, 0\n    _holdPublisher: %SystemInt32, 0\n    MaxQueued: %SystemInt32,
-    4\n    _queuedTarget: %SystemInt32Array, null\n    _queuedParts: %SystemInt32Array,
-    null\n    _queuedPosition: %UnityEngineVector3Array, null\n    _queued: %SystemInt32,
-    0\n    _collector: %VRCUdonUdonBehaviour, null\n    _nextCollectorSearch: %SystemSingle,
-    0\n    _contacts: %SystemInt32, 0\n    _releases: %SystemInt32, 0\n    _unrecorded:
-    %SystemInt32, 0\n    _lastTarget: %SystemInt32, 0\n    _lastParts: %SystemInt32,
-    0\n    _lastPosition: %UnityEngineVector3, null\n    _samples: %SystemInt32,
-    0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    null\n    .export feedback\n    runnerSphereRadius: %SystemSingle, 0.1\n    .export
+    runnerSphereRadius\n    runnerCapsuleRadius: %SystemSingle, 0.2\n    .export
+    runnerCapsuleRadius\n    runnerCapsuleHeadMargin: %SystemSingle, 0.1\n    .export
+    runnerCapsuleHeadMargin\n    releaseMargin: %SystemSingle, 0.03\n    .export
+    releaseMargin\n    maxSweepDistance: %SystemSingle, 1.5\n    .export maxSweepDistance\n   
+    pollSeconds: %SystemSingle, 0.1\n    .export pollSeconds\n    Targets: %SystemInt32,
+    4\n    SpheresPerTarget: %SystemInt32, 4\n    _targets: %SystemInt32Array, null\n   
+    _inContact: %SystemBooleanArray, null\n    _targetValid: %SystemBooleanArray,
+    null\n    _bottom: %UnityEngineVector3Array, null\n    _top: %UnityEngineVector3Array,
+    null\n    _spheres: %UnityEngineVector3Array, null\n    _sphereValid: %SystemBooleanArray,
+    null\n    _players: %VRCSDKBaseVRCPlayerApiArray, null\n    _scratchSpheres:
+    %UnityEngineVector3Array, null\n    _scratchValid: %SystemBooleanArray, null\n   
+    _sensorPrevious: %UnityEngineVector3, null\n    _sensorPreviousValid: %SystemBoolean,
+    null\n    _armed: %SystemBoolean, null\n    _polling: %SystemBoolean, null\n   
+    _holdMode: %SystemInt32, 0\n    _holdSeq: %SystemInt32, 0\n    _holdPublisher:
+    %SystemInt32, 0\n    MaxQueued: %SystemInt32, 4\n    _queuedTarget: %SystemInt32Array,
+    null\n    _queuedParts: %SystemInt32Array, null\n    _queuedPosition: %UnityEngineVector3Array,
+    null\n    _queued: %SystemInt32, 0\n    _collector: %VRCUdonUdonBehaviour, null\n   
+    _nextCollectorSearch: %SystemSingle, 0\n    _contacts: %SystemInt32, 0\n    _releases:
+    %SystemInt32, 0\n    _unrecorded: %SystemInt32, 0\n    _lastTarget: %SystemInt32,
+    0\n    _lastParts: %SystemInt32, 0\n    _lastPosition: %UnityEngineVector3, null\n   
+    _samples: %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -25425,29 +25423,28 @@ MonoBehaviour:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    match: %VRCUdonUdonBehaviour, null\n    .export match\n    ballQuery:
     %VRCUdonUdonBehaviour, null\n    .export ballQuery\n    feedback: %VRCUdonUdonBehaviour,
-    null\n    .export feedback\n    runnerSphereRadius: %SystemSingle, 0.05\n   
-    .export runnerSphereRadius\n    runnerCapsuleRadius: %SystemSingle, 0.2\n   
-    .export runnerCapsuleRadius\n    runnerCapsuleHeadMargin: %SystemSingle, 0.1\n   
-    .export runnerCapsuleHeadMargin\n    releaseMargin: %SystemSingle, 0.03\n   
-    .export releaseMargin\n    maxSweepDistance: %SystemSingle, 1.5\n    .export
-    maxSweepDistance\n    pollSeconds: %SystemSingle, 0.1\n    .export pollSeconds\n   
-    Targets: %SystemInt32, 4\n    SpheresPerTarget: %SystemInt32, 4\n    _targets:
-    %SystemInt32Array, null\n    _inContact: %SystemBooleanArray, null\n    _targetValid:
-    %SystemBooleanArray, null\n    _bottom: %UnityEngineVector3Array, null\n    _top:
-    %UnityEngineVector3Array, null\n    _spheres: %UnityEngineVector3Array, null\n   
-    _sphereValid: %SystemBooleanArray, null\n    _players: %VRCSDKBaseVRCPlayerApiArray,
-    null\n    _scratchSpheres: %UnityEngineVector3Array, null\n    _scratchValid:
-    %SystemBooleanArray, null\n    _sensorPrevious: %UnityEngineVector3, null\n   
-    _sensorPreviousValid: %SystemBoolean, null\n    _armed: %SystemBoolean, null\n   
-    _polling: %SystemBoolean, null\n    _holdMode: %SystemInt32, 0\n    _holdSeq:
-    %SystemInt32, 0\n    _holdPublisher: %SystemInt32, 0\n    MaxQueued: %SystemInt32,
-    4\n    _queuedTarget: %SystemInt32Array, null\n    _queuedParts: %SystemInt32Array,
-    null\n    _queuedPosition: %UnityEngineVector3Array, null\n    _queued: %SystemInt32,
-    0\n    _collector: %VRCUdonUdonBehaviour, null\n    _nextCollectorSearch: %SystemSingle,
-    0\n    _contacts: %SystemInt32, 0\n    _releases: %SystemInt32, 0\n    _unrecorded:
-    %SystemInt32, 0\n    _lastTarget: %SystemInt32, 0\n    _lastParts: %SystemInt32,
-    0\n    _lastPosition: %UnityEngineVector3, null\n    _samples: %SystemInt32,
-    0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    null\n    .export feedback\n    runnerSphereRadius: %SystemSingle, 0.1\n    .export
+    runnerSphereRadius\n    runnerCapsuleRadius: %SystemSingle, 0.2\n    .export
+    runnerCapsuleRadius\n    runnerCapsuleHeadMargin: %SystemSingle, 0.1\n    .export
+    runnerCapsuleHeadMargin\n    releaseMargin: %SystemSingle, 0.03\n    .export
+    releaseMargin\n    maxSweepDistance: %SystemSingle, 1.5\n    .export maxSweepDistance\n   
+    pollSeconds: %SystemSingle, 0.1\n    .export pollSeconds\n    Targets: %SystemInt32,
+    4\n    SpheresPerTarget: %SystemInt32, 4\n    _targets: %SystemInt32Array, null\n   
+    _inContact: %SystemBooleanArray, null\n    _targetValid: %SystemBooleanArray,
+    null\n    _bottom: %UnityEngineVector3Array, null\n    _top: %UnityEngineVector3Array,
+    null\n    _spheres: %UnityEngineVector3Array, null\n    _sphereValid: %SystemBooleanArray,
+    null\n    _players: %VRCSDKBaseVRCPlayerApiArray, null\n    _scratchSpheres:
+    %UnityEngineVector3Array, null\n    _scratchValid: %SystemBooleanArray, null\n   
+    _sensorPrevious: %UnityEngineVector3, null\n    _sensorPreviousValid: %SystemBoolean,
+    null\n    _armed: %SystemBoolean, null\n    _polling: %SystemBoolean, null\n   
+    _holdMode: %SystemInt32, 0\n    _holdSeq: %SystemInt32, 0\n    _holdPublisher:
+    %SystemInt32, 0\n    MaxQueued: %SystemInt32, 4\n    _queuedTarget: %SystemInt32Array,
+    null\n    _queuedParts: %SystemInt32Array, null\n    _queuedPosition: %UnityEngineVector3Array,
+    null\n    _queued: %SystemInt32, 0\n    _collector: %VRCUdonUdonBehaviour, null\n   
+    _nextCollectorSearch: %SystemSingle, 0\n    _contacts: %SystemInt32, 0\n    _releases:
+    %SystemInt32, 0\n    _unrecorded: %SystemInt32, 0\n    _lastTarget: %SystemInt32,
+    0\n    _lastParts: %SystemInt32, 0\n    _lastPosition: %UnityEngineVector3, null\n   
+    _samples: %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z24P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
