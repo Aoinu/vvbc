@@ -1097,8 +1097,11 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
 
     // After a play or a timed shot: runs not shown yet, then what is pending (Go), behind the wipe
     // where one belongs. `forced`: at once, without the minimum shot length and without a wipe.
+    // While the wipe is on its way the shot before it goes on, and its ticks may end it again: the
+    // cut stays where it is, a wipe started anew each tick would never cover the picture.
     private void Next(float now, bool forced)
     {
+        if (_action == ActWiped && !forced) return;
         _action = ActNone;
         if (ShowRuns(now)) return;
         if (WantsWipe(forced) && graphics != null && graphics.StartWipe())
@@ -1344,9 +1347,10 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         }
         // The batter who is out is followed every frame (_Frame).
         if (_phase != PhaseOutBatter && (shot == ShotC1Tight || shot == ShotC3Batter || shot == ShotC4Batter)) UpdateBatter();
-        // C14 by hand outside a home run: the batter of now.
+        // C14 by hand outside a home run: the batter of now. While the runs are shown after one it stays
+        // on him who came home.
         if (shot == ShotC14 && _phase != PhaseBatted && _phase != PhaseWide && _phase != PhaseFollow && _phase != PhaseStands
-            && _phase != PhaseTrot && _phase != PhaseDolly && _phase != PhaseHome && source != null) _runnerId = source.batterId;
+            && _phase != PhaseTrot && _phase != PhaseDolly && _phase != PhaseHome && _phase != PhasePlayOver && source != null) _runnerId = source.batterId;
     }
 
     // The nearest fielder is now `key`. A new one fades in while the one before him fades out; one

@@ -34,6 +34,9 @@ public partial class BroadcastDirectorBehaviour
     public const float PickoffSpeed = 10f;
     public const float PickoffDegrees = 12f;
     public const float PickoffNearer = 1.5f;
+    // From the catcher second base is right behind the mound, and the return throw is seen to fly on past
+    // the pitcher until his catch arrives: a throw to second base only counts this near to it.
+    public const float CatcherToSecondNear = 8f;
     public const float CatcherRadius = 4f;
     // Home: cut to within HomeCutDistance of the plate, also a cut just made within HomeLateDistance.
     public const float HomeCutDistance = 11f;
@@ -62,6 +65,7 @@ public partial class BroadcastDirectorBehaviour
     private float _pitchAt = -1f;
     private float _arrivedAt = -100f;
     private bool _throwable;
+    private bool _fromCatcher;
     // The steal on air: his bases (1..4), when it was settled (-1 = open).
     private int _stealRunner;
     private int _stealFrom;
@@ -139,7 +143,11 @@ public partial class BroadcastDirectorBehaviour
         }
         Vector3 moved = ballPosition - _basesBall;
         _basesBall = ballPosition;
-        if (held) _throwable = BroadcastRules.AtPlate(ballPosition, pitchingPlate, PlateRadius) || BroadcastRules.AtPlate(ballPosition, homePlate, CatcherRadius);
+        if (held)
+        {
+            _fromCatcher = BroadcastRules.AtPlate(ballPosition, homePlate, CatcherRadius);
+            _throwable = _fromCatcher || BroadcastRules.AtPlate(ballPosition, pitchingPlate, PlateRadius);
+        }
         if (_pitchAt >= 0f || now - _arrivedAt < ArrivedSeconds) return false;
         if (goers > 1 && going < 2)
         {
@@ -195,7 +203,8 @@ public partial class BroadcastDirectorBehaviour
             way.y = 0f;
             Vector3 fromMound = at - pitchingPlate;
             fromMound.y = 0f;
-            if (way.magnitude < fromMound.magnitude - PickoffNearer && Vector3.Angle(velocity, way) < PickoffDegrees) return b;
+            float near = _fromCatcher && b == 1 ? CatcherToSecondNear : fromMound.magnitude - PickoffNearer;
+            if (way.magnitude < near && Vector3.Angle(velocity, way) < PickoffDegrees) return b;
         }
         return -1;
     }
