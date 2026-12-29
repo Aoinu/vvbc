@@ -46,10 +46,15 @@ The room must stay above the respawn height (−100 m) and more than 1000 m from
 ## Known limits
 
 - The crowd's ambient sound and the umpire's calls are mostly 2D and are heard in the clubhouse too.
+- 1500 m from the origin the depth of ordinary shaders is up to a few centimetres off on OpenGL ES (Android,
+  Quest), because it has no reversed depth buffer. The room's shaders avoid this. Avatars' shaders cannot be
+  changed: in the clubhouse, and only on these devices, thin layers of clothes can flicker. PC (Direct3D 11)
+  is not affected.
 
 ## Validation
 
 - ClientSim, `F0_S1_Clubhouse_StartAndDoorToTheField` (category `Startup`): a player starts at `SpawnPoint`
-  and is lit there; the gate, not the door behind it, is what they point at; it moves only the player who used it; a respawn
-  without a team comes back.
-- Real clients: the interaction with the door, the view of avatars in the room, comfort after the teleport.
+  and is lit there; the gate, not the door behind it, is what they point at; it moves only the player who used it;
+  a respawn without a team comes back.
+- Real clients: the interaction with the door, the view of avatars in the room, comfort after the teleport,
+  and avatars' clothes on Quest.
