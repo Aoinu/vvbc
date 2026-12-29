@@ -107,6 +107,7 @@
 | `umpire.passing` | 前の走者を追い越す位置の触塁を無視したとき（アウトにはしない。手動判定の根拠にする） | `runner`、`from`（いまの塁）、`touched`（触れた塁）、`ahead`（前の走者）、`aheadBase`、`play`、`t` |
 | `umpire.thirdStrike` | 2026-12-22 追加（常時、issue #68）。第 3 ストライクの捕球 / 振り逃げを決めたとき。待ち時間のあとに捕手の捕球が届いたときも 1 行（判定は変えない） | `basis`（`catcherCatch` 捕手の捕球 / `catcherBounce` 捕手側でバウンド後 / `ownerGround` 捕球が届かず Owner 側の接地 / `timeout` どちらも無し / `bouncedBeforePlate` / `foulTip` / `lateCatch`・`lateBounce` 判定後に届いた）、`pitcher`、`pitch`、`play`、`strike`、`catch`（捕球のみ届かず送球で代用したときは `throw`）、`ownerGround`。`catch` と `ownerGround` は別のクライアントの時刻なので前後を比べない |
 | `umpire.fairFoul` | 2026-12-19 追加（常時）。打球のフェア / ファウルを決めたとき（野手のタッチが決定を置き換えたときも、もう 1 行） | `decision`（`fair` / `foul`）、`basis`（`landing` 塁より先の落下 / `bag` 一・三塁ベース / `pass` 塁の通過 / `settle` 静止 / `earlyFoul` / `fence` フェンス等 / `touch` 野手のタッチ / `timeout`）、`x` `y` `z`（決めた点）、`t`、`pitcher`、`pitch`。[フェア/ファウルマーカー](fair-foul-markers.md)と突き合わせる。場外とノーバウンド捕球は `umpire.ruling` |
+| `umpire.fact` | 2026-12-29 追加（常時）。打者から届いた接触・場外（`ball.factRecv`）で、審判側のボールが出していた判定か場外が変わったとき | `kind`（1 接地 / 2 フェンス等 / 10 + 場外の種類）、`decisionBefore` `decision`（0 未定 / フェア / ファウル）、`exitBefore` `exit`、`pitcher`、`pitch`。[打球の一致](batted-ball-agreement.md) |
 | `events.accept`（`BaseTouchEnter` / `BaseTouchExit`） | 受け付けた触塁・離塁のすべて | `source`（プレイヤー）、`base`、`t`（事象の時刻）、`play`、`seq`。触塁の順序をログから復元できる |
 | `umpire.timeout` | 待ち時間切れで判断を打ち切ったとき | 何を待っていたか（投球結果、打球の確定、着地…）、経過時間 |
 
@@ -269,6 +270,14 @@ Owner の playerId）が入る。
 | `marker.catch` | 打球の最初の捕球（Possession） | `holder`、`publisher`、`x` `y` `z`、`t` |
 | `marker.hide` | 落下点が捕球で消えた、または通過点が捕球より後だったとき | `kind`、`gap`（捕球の時刻 − 点の時刻） |
 | `marker.drop` | 次の投球までに送れなかった点を捨てたとき | `kinds` |
+
+打球の一致（[設計](batted-ball-agreement.md)、`comp` は `ball`）。打者のボールの最初の接触と場外を全員に送り、
+違う結果になったボールを合わせる。
+
+| ev | いつ | 主な項目 |
+|---|---|---|
+| `ball.factSend` / `ball.factRecv` | 打者が送ったとき / 届いたとき | `hitBy`、`hitT`、`kind`（1 接地 / 2 フェンス等 / 10 + 場外の種類）、`x` `y` `z`、`t` |
+| `ball.factAlign` | 自分のボールを打者の状態に合わせたとき（まれなはず） | 同上と `gap`（自分の接触点との距離 m、-1 は自分の接触なし） |
 
 1 打球あたり各クライアント 2〜5 行、打者は送信の 2 行が加わる。
 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using VRC.SDKBase;
 
 // Pitch and batted-ball adjudication of the umpire engine (docs/development/automatic-umpire.md):
 // the manual pitch (the ball's HandPitch with its PitchLineage, thrown by the defense's P of the
@@ -140,6 +141,10 @@ public partial class UmpireEngineBehaviour
         _bbByPass = false;
         _bbByObstacle = false;
         _bbEarlyFoulActive = false;
+        _bbBasis = 0;
+        _factContact = false;
+        _factExit = false;
+        _exitTold = false;
         ResetExit();
     }
 
@@ -768,7 +773,8 @@ public partial class UmpireEngineBehaviour
         if (_bbDecision != FairFoulRules.Undecided) return;
         _bbDecision = decision;
         _bbDecisionTime = time;
-        if (_evtOn)
+        _bbBasis = basis;
+        if (_evtOn && Networking.IsOwner(gameObject))
             Evt("umpire", "fairFoul", "\"decision\":\"" + (decision == FairFoulRules.Fair ? "fair" : "foul") + "\",\"basis\":\"" + BasisName(basis) +
                 "\",\"x\":" + EvtFixed(position.x) + ",\"y\":" + EvtFixed(position.y) + ",\"z\":" + EvtFixed(position.z) +
                 ",\"t\":" + EvtFixed(time) + ",\"pitcher\":" + _bbPitcher + ",\"pitch\":" + _bbNumber);
@@ -951,7 +957,7 @@ public partial class UmpireEngineBehaviour
         ZonesReady();
         float radius = _zoneBallRadius;
         if (grounded && !_bbGrounded) GroundContact(true, pitcher, number, position, time);
-        if (TrackExit(position, time))
+        if (!_factContact && !_factExit && TrackExit(position, time))
         {
             RememberSample(position, time);
             return;

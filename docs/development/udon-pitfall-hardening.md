@@ -277,8 +277,9 @@ fixed-step grid on every client" so that PhysX resolves each ground bounce from 
 and states that the grid "holds only while clients run the same fixed time step". When the bounce
 takes the other PhysX branch (solver friction versus frictionless CCD), grounders came to rest
 about 9 m apart. Editor and ClientSim always run at 0.02 s, so no test has mixed steps.
-In the air the step size only shifts a pitch by 1 to 1.5 cm at the plate (semi-implicit Euler),
-which is accepted.
+In the air the step size shifted a pitch by 1 to 1.5 cm at the plate and a fly by up to 0.3 m at
+the fence (semi-implicit Euler); since issue #125 every step flies the same course, and the first
+contact of a batted ball follows its batter ([batted ball agreement](batted-ball-agreement.md)).
 
 ### Step 0 (no design change): measure
 

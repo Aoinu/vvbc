@@ -88,7 +88,9 @@ A receiver compares the batter's contact with the first contact of its own ball:
 | is held, or no batted flight any more | nothing: a catch made meanwhile stands |
 
 "Takes the batter's state": advanced by its age like a received snapshot, on the client's own step
-grid, up to the next ground contact. The flight goes on (same `flightSequence`): listeners are not told of
+grid, up to the next ground contact, and not through anything else: where the ball meets another
+surface within its age (the step on top of a fence and the wall behind it), it starts before that
+contact, late by the rest. The flight goes on (same `flightSequence`): listeners are not told of
 a new batted ball, and the jump is not swept for a catch. It is a visible jump of about the network
 delay's flight, at a contact, only where the clients disagreed.
 
@@ -117,7 +119,7 @@ clients run nothing but one short check per fact.
 
 ### Logs
 
-`[VVBC-EVT]`, comp `ball`: `fact.send` and `fact.recv` (`kind`, position, `t`, `hitT`), `fact.align`
+`[VVBC-EVT]`, comp `ball`: `ball.factSend` and `ball.factRecv` (`kind`, position, `t`, `hitT`), `ball.factAlign`
 when a ball took the batter's state (`gap` in metres, -1 without an own contact). `umpire.fact` on the Owner when a fact
 changed its decision or exit.
 
@@ -132,4 +134,4 @@ changed its decision or exit.
   answer table above, the engine's facts.
 - Simulation (`FlightSync`): the same launch at 72, 90 and 144 Hz; a receiver whose ball is made to clear
   the fence the batter's hits, and the reverse: the balls and the ruling follow the batter.
-- Devices: in the logs `marker.local` and `marker.recv` agree in kind, and `fact.align` is rare.
+- Devices: in the logs `marker.local` and `marker.recv` agree in kind, and `ball.factAlign` is rare.
