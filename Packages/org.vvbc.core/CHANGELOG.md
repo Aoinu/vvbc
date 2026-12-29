@@ -29,6 +29,13 @@
 
 ### Fixed
 
+- Broadcast: at a change of sides the picture stayed on the batter who was out, with the wipe starting over and over, when
+  the next batter was already in the box; the break is shown now. The same after a home run whose batter does not come
+  home.
+- Broadcast: the home run's sequence (stands, batter's close-ups) did not start in Ballpark, and its last shot moved on to
+  the next batter while the runs were shown. Building the broadcast or the back screen movies keeps the other's place
+  among the home run receivers.
+- Broadcast: with a runner on second base every return throw from the catcher to the pitcher was shown as a pickoff.
 - The picture froze for 20 to 34 ms when a crowd sound played for the first time, often at the moment of contact; the
   crowd, organ and umpire call sounds are now loaded when the world loads (#126).
 - Homing: a pitch that passes behind the grip end no longer hits a bat held still in the stance (#108).

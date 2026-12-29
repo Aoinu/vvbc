@@ -371,7 +371,8 @@ smoothly. A shot lasts at least **1.2 s**, except the forced cuts marked ★, wh
 | 16 | **Cutaway** (variety) | 15 / 16 dugout or 12 C6 on a fielder, only during rule 5 when the ball is not with the pitcher on the mound | rule 3 always wins |
 
 The stadium's name wipes over the cut into and out of a break and after a home run (`WantsWipe`,
-0.95 s; the cut is made after 0.4 s, when it covers the picture).
+0.95 s; the cut is made after 0.4 s, when it covers the picture). Once it runs the cut is
+decided: the end of the shot before it, told again meanwhile, does not start the wipe anew.
 
 Practice mode (no match): rules 3–10 on ball events only; no captions.
 
@@ -451,7 +452,7 @@ live play, while a pitch flies and during the shots below.
 | Case | Condition | Shots |
 |---|---|---|
 | Steal | he is 6 m on his way to the next base, or 4.5 m and at least 4 m/s fast; and the pitch reached the catcher (or is over) 0.15 s ago | 2B: 26 C5 wide, 0.6 s later zoomed in on 2B; 3B: the same from 27 C2; home: 28 C3 |
-| Pickoff | the ball leaves the mound or the catcher at 10 m/s or more, within 12° of an occupied base, and comes nearer to it than the mound is | 26 C5 wide, 0.25 s later zoomed in on that base |
+| Pickoff | the ball leaves the mound or the catcher at 10 m/s or more, within 12° of an occupied base, and comes nearer to it than the mound is; from the catcher to 2B only within 8 m of the base (the return throw goes the same way, and is seen to fly on past the pitcher until his catch arrives) | 26 C5 wide, 0.25 s later zoomed in on that base |
 | Two runners at once, a runner who goes on after the ruling, nothing settled after 5 s | — | the ball from C5 (11, follow) |
 | A run | a runner who was on base at the pitch, or the batter, is 11 m from home plate on the third-base side and comes nearer | 28 C3, home plate and the runner, until 1 s after his touch (the winning run 3 s) |
 
