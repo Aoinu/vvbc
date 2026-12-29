@@ -143,6 +143,16 @@ Recall する。どちらも、保持していた側のクライアントが Rec
 
 打撃は打者のクライアントで、ボールの固定ステップ履歴を補間した判定面からの距離で当てる。リモート打者のバッターボックス進入は、パペットにコライダーがないため打者クライアントのコピーで `_onPlayerTriggerEnter` を実行して補う。
 
+#### F2 打球の軌道の一致（FlightSync）
+
+`F2_S1_FlyBall_SameCourseOnEveryClient`（カテゴリ `FlightSync`、メニュー `VVBC/Simulation/Run Flight Sync Tests`）：フライと、
+打者の画面でフェンスの上端の 8 cm 下に当たる打球が、受信側でも同じ軌道（3 cm 以内）を通り、同じ側に落ちることを確認する
+（[#125](https://github.com/Aoinu/vvbc/issues/125)、[First step of a flight](ball-flight-model.md#first-step-of-a-flight)）。
+VRChat は受信を全 `FixedUpdate` の後、物理計算の前に配信するが、ClientSim Net は `Update` で配信する。このケースは
+`FixedStepHook.AddBeforePhysics` で実機と同じ位置に配信し、受信側の投球が飛行中の場合、止まっている場合、`Update` で配信した
+場合を比べる。ClientSim Net はリモートのワールドの物理を `FixedUpdate` の中で進めるため、受信側はマスターにする。物理の刻みは
+1/90 秒に変える（全クライアント共通。刻みの違うクライアントの差は確認できない）。
+
 #### F4 練習モードの守備（Fielding）
 
 `F4_S{1,2}_PracticeFielding_MasterBats`（2 ケース）：マスターが打者走者、リモート 3 名が P・1B・2B を守る。ロースターはメインメニューのロースターパネルで登録する（守備 Home に P・1B・2B、攻撃 Away に打者を P として。正式試合ケースの準備で、練習モードはロースターを使わない）。グローブは各守備者がグローブロッカーから装備する。各プレーは P の手投げ（マウンドの距離から 20 m/s、P のリネージ）を打者のクライアントで直ちに打ち返して始め、次の 7 手順を 1 回の Play Mode で連続して行う。

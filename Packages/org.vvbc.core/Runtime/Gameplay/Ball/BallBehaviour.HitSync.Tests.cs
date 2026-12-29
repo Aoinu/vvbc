@@ -464,4 +464,19 @@ public partial class BallBehaviour
         Assert.AreEqual(HitState, _acceptedKind);
         Assert.AreEqual(batter.playerId, _acceptedPublisherId);
     }
+
+    // Issue #125: whether the physics ran between a flight's start and the next FixedUpdate.
+    [TsukimiTest]
+    public void AFlightThatWasSteppedBeforeItsFirstFixedUpdateIsRecognised()
+    {
+        Vector3 launch = new Vector3(0.1f, 1f, -0.5f);
+        Vector3 hit = new Vector3(3f, 25f, -42f);
+        float step = 1f / 90f;
+        Assert.IsFalse(LaunchStepRan(launch, launch, hit, step), "started in Update: still at the launch");
+        Vector3 moved = launch + hit * step;
+        Assert.IsTrue(LaunchStepRan(moved, launch, hit, step), "one physics step on");
+        Assert.IsTrue(LaunchStepRan(moved + new Vector3(0f, -0.002f, 0.006f), launch, hit, step), "with gravity and the pitch's leftover force");
+        Assert.IsFalse(LaunchStepRan(launch + new Vector3(0.4f, 0.2f, 0f), launch, hit, step), "moved elsewhere (the hand after a release)");
+        Assert.IsFalse(LaunchStepRan(launch, launch, Vector3.zero, step), "a dropped ball that has not moved");
+    }
 }
