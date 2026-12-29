@@ -46,7 +46,7 @@ reaction of the past (as with the umpire calls).
 | Behaviour | Folder | Role |
 |---|---|---|
 | `CrowdBehaviour` (new) | `Runtime/Match/` (on `MatchManager/Crowd`, with its 6 voices as children) | tension, ambient layers, reaction slots, organ interludes, voice probe. Reads the match itself (`_OnMatchChanged` listener). Local only, no sync (`None`). |
-| `CrowdSoundSettingsBehaviour` (new) | `Runtime/Match/` (menu `Logic/VVBCSoundSettings`) | the Config / Sound page and the PlayerData volumes; the crowd registers with it at Start and is pushed the values. |
+| `CrowdSoundSettingsBehaviour` (new) | `Runtime/Match/` (menu `Logic/VVBCSoundSettings`) | the Settings / Sound page and the PlayerData volumes; the crowd registers with it at Start and is pushed the values. |
 | `CrowdBallAdapterBehaviour` (new) | `Runtime/` (root adapter) | Match/ cannot see Ball/ ([match module layout](match-state.md)): registers as the main Ball's presentation listener and forwards one call per event to `CrowdBehaviour`: a batted flight's speed and angle (`OnBattedFlight`), and every newly accepted Throw state's publisher and distance from the pitching plate (`OnBallThrow`; the crowd checks the defence's pitcher and counts). A Throw state republished under a new sequence (same accepted time) is not counted again. |
 | `UmpireCallBehaviour` (changed) | `Runtime/Match/` | already reads each applied ruling once (event id, `maxCallAgeSeconds`): forwards each new ruling to `CrowdBehaviour.OnRuling(playId, code, result, outcome, arg, player)` and each play Time commits to `OnTime(playId)`, from small public methods (`ForwardRuling`, `ForwardTime`), so the log is not read twice. |
 | `MatchPresentationBehaviour` (changed) | `Runtime/Match/` | keeps the umpire's network event, the receivers and the home-run entry; its sound goes to `CrowdBehaviour.PlayReaction(kind, manual)`. Its AudioSource field stays, unused, so the variable tables of placed instances keep their object indices. |
@@ -356,7 +356,7 @@ are being dropped on a real client in crowded scenes; the budgets and priorities
 
 ## Personal volume (D6)
 
-A new **Config / Sound** page of the main menu with one slider per kind (0–100 %, step 5 %,
+The **Settings / Sound** page of the main menu with one slider per kind (0–100 %, step 5 %,
 default 100 %), saved in PlayerData, applied at once and on join:
 
 | Row | PlayerData key | Scales |

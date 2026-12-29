@@ -296,7 +296,7 @@ public partial class MatchBatterBoxBehaviour : TsukimiBehaviour
         if (wrongGround != null) wrongGround.SetActive(_wrong);
         if (timeMark != null) timeMark.SetActive(_zone == BatterBoxRules.ZoneTime);
         if (standbyMark != null) standbyMark.SetActive(_zone == BatterBoxRules.ZoneStandby);
-        if (console != null) console.SetBatterWarning(_wrong ? "BOX: " + name + " " + warning : "");
+        if (console != null) console.SetWrongBatter(_wrong ? name : "");
     }
 
     // timeMark and standbyMark stand at the middle of the frame's top edge, facing the pitcher (the

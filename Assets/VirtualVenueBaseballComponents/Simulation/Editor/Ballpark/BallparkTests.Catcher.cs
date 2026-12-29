@@ -274,9 +274,9 @@ namespace VVBC.Simulation
             if (previousBatter != batterId) yield return EnterBox(batterId);
             if (source == PitchSource.Machine)
             {
-                yield return OpenBattingPitcherPage(ownerId);
-                if (!View(ownerId).machineShown) yield return SetToggle(PitcherDisplay, true, ownerId);
-                yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.pitcherRunning, Settle(condition));
+                yield return OpenBattingPage(ownerId);
+                if (!View(ownerId).machineShown) yield return ShowMachine(true, ownerId);
+                yield return Agree("machine on: machine shown", v => v.machineShown && !v.pitcherRunning, Settle(condition));
             }
             StartObserving();
         }

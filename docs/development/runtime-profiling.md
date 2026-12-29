@@ -128,7 +128,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 |---|---|---|
 | AutomaticKnockBehaviour | Manual | Start, _StartController, OnOwnershipTransferred, _OwnerSettled, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, RequestEdit, _RetryStateRequest, ResendState, _CheckCycle, _TryReserve, _OnSwingDue, _OnLaunchDue, _OnBallPresentationChanged, _OnBallGroundContact |
 | AutomaticKnockButtonBehaviour | None | _Press |
-| AutomaticKnockPanelBehaviour | None | Start, _OnKnockStateChanged, _Tick |
+| AutomaticKnockPanelBehaviour | None | Start, _OnTextsChanged, _OnKnockStateChanged, _Fly, _Liner, _Grounder, _EnsurePreset, _ResetValues, _SliderChanged, _Commit, _Tick |
 | AutomaticKnockSetBehaviour | Manual | Start, OnDeserialization, OnPostSerialization, _RetrySerialization |
 | BallBehaviour | Manual | Start, OnTriggerEnter, _RetryHolderGlove, OnPlayerLeft, _CheckHolderPresent, OnPickup, _ResolvePickupHand, OnDrop, OnPickupUseDown, OnPickupUseUp, FixedUpdate*, OnCollisionEnter, _CheckPendingOwnership, OnOwnershipTransferred, _RecheckOwnership, _ResolveCandidates, OnPreSerialization, OnPostSerialization, RetrySerialization, OnDeserialization, _ResolveOwnershipConflict, _LaunchWaitingHandPitch |
 | BallPhantomBehaviour | None (not declared) | Start |
@@ -154,37 +154,40 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | FenceJumpZoneBehaviour | None | OnPlayerTriggerEnter, OnPlayerTriggerExit, OnDisable |
 | GloveBehaviour | Manual | Start, OnDeserialization, OnOwnershipTransferred, PostLateUpdate*, CancelCalibration, OnPlayerRestored |
 | GloveLockerBehaviour | None | Start, ToggleEquip, _CatchVolumeToggled, BeginAdjust, SetLeftHand, SetRightHand, ScaleDown, ScaleUp, ConfirmAdjust, CancelAdjust, _AutosaveTick |
+| HomePageBehaviour | None | _OnPageShown, _OnPageHidden, _OnTextsChanged, _OnMatchChanged, _OnRosterChanged, _OnAuthorityChanged, _OnPerksChanged, _DrawChanges |
 | HomePlateSetBehaviour | Manual | Start, OnDeserialization, OnPostSerialization, _RetrySerialization |
 | InningScoreboardBehaviour | None | Start, _OnTeamNamesChanged, _OnMatchChanged |
 | LandingIndicatorBehaviour | None | Start, OnDisable, _OnPerksChanged, _OnBallBattedFlightStarted, _OnBallGroundContact, _OnBallPresentationChanged, _OnBallPitchReleased, Update* |
 | LocomotionBehaviour | None | InputMoveHorizontal*, InputMoveVertical*, InputJump, OnPlayerJoined, ActivateLocalPlayer, OnPlayerRespawn, OnDisable, OnEnable, FixedUpdate* |
 | MachineVisibilitySwitchBehaviour | None | Start, Interact |
-| MainMenuBehaviour | None | Start, _ResetPosition, _Close, OnPickup, Update*, OnDrop, _FlightEnded, _Reappear, PlayEffect |
+| MainMenuBehaviour | None | Start, _Close, OnPickup, Update*, OnDrop, _FlightEnded, _Reappear, PlayEffect |
 | MainMenuSummonBehaviour | None | Start, InputLookVertical*, Update* |
 | ManualPitchBehaviour | None | _OnPlateGrabbed, _OnPlateDropped, _OnPlateUseDown, _OnPlateUseUp, ResetReleasePlate, OnPlayerRestored, Start, OnPlayerTriggerEnter, OnPlayerTriggerExit, PostLateUpdate*, _OnPerksChanged, InputUse, RecallBall, HideReleaseDebug, InputLookVertical*, _RecordIdealTwistNow |
 | ManualPitchControlSettingsBehaviour | Manual | Start, _CapChanged, OnDeserialization |
-| ManualPitchPanelBehaviour | None | Start, OnManualPitchChanged, _OnMenuClick, ResetReleasePlate |
+| ManualPitchPanelBehaviour | None | Start, OnManualPitchChanged, _OnMenuClick, ResetReleasePlate, _RubberContactToggled |
 | MatchControllerBehaviour | Manual | Start, RequestInitializeMatch, RequestStartMatch, RequestEndMatch, RequestStartLive, RequestTime, RequestForceTime, RequestCorrection, RequestRuling, CommandAnswer, RequestEdit, EditAnswered, BallToPitcher, _OnBallPitchReleased, _PrepareCheck, _OnRosterChanged, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _RecoveryCheck, RequestRecoveryReset, OwnerNeedsState, ProvideState, ReportNoState, OnOwnershipTransferred |
 | BackScreenMovieBehaviour | None | Start, _OnMatchChanged, _OnHomeRun, _Advance, _CountUp |
 | BackScreenMovieBallAdapterBehaviour | None | Start, _OnBallPitchReleased |
 | CrowdBehaviour | None | Start, _OnMatchChanged, _FollowMatch, _PostGameDecay, _Fade, _FlushReactions, _ReactionDone, _PlayStrikeout, _OrganDone, _StartGameEndInterlude, _ProbeLater |
 | CrowdBallAdapterBehaviour | None | Start, _OnBallBattedFlightStarted, _OnBallPresentationChanged |
 | CrowdSoundSettingsBehaviour | None | OnPlayerRestored, _AmbientChanged, _ReactionsChanged, _OrganChanged |
+| MenuLanguageBehaviour | None | Start, _Register, OnPlayerRestored, OnLanguageChanged, _ChoiceToggled |
+| MenuTextsBehaviour | None | Start, _OnLanguageSet, _Step |
+| PracticeStartBehaviour | None | _OnPageShown, _OnPageHidden, _OnTextsChanged, _OnPitcherStateChanged, _OnKnockStateChanged, _OnPracticeDisplayChanged, _PlaceBullpen, _PlaceField, _MainBatting, _MainPitching, _MainFielding, _SideBatting, _SidePitching, _SideFielding, _EndConfirm, _CallBall |
 | StadiumSettingsBehaviour | None | Start, OnPlayerRestored, _ModelToggled, _CrowdToggled |
 | MatchEventReceiverBehaviour | Manual | Start, _OnMatchChanged, OnOwnershipTransferred, OnPostSerialization, _RetrySerialization, OnDeserialization, TagContactConfirmed |
 | MatchPresentationBehaviour | NoVariableSync | PlayEffect |
-| MatchTeamMetadataBehaviour | Manual | Start, RequestName, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, OnOwnershipTransferred, _RecoveryCheck, OwnerNeedsState, ProvideState, ReportNoState |
+| MatchTeamMetadataBehaviour | Manual | Start, RequestName, RequestColors, RequestLogo, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, OnOwnershipTransferred, _RecoveryCheck, OwnerNeedsState, ProvideState, ReportNoState |
 | PerkEffectsBehaviour | None | Start, _WaitForLocomotion, _OnPerksChanged |
 | PerkInstanceRulesBehaviour | Manual | OnDeserialization, OnOwnershipTransferred |
-| PerkPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnStageToggle |
-| PerkBuildPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnBuildToggle, _OnIconToggle, _Clear, _ClearConfirmed |
+| PerkPageBehaviour | None | Start, FindPerks, _OnPageShown, _OnPerksChanged, _OnBuildToggle, _Clear, _OnStageToggle |
 | PerkPlayersPageBehaviour | None | _OnPageShown, OnPlayerJoined, OnPlayerLeft, _OnPerksChanged, _FindMissing |
-| PerkRulesPageBehaviour | None | Start, FindRules, _OnPerkRulesChanged, _OnStageToggle, _Reset, _ResetConfirmed |
+| PerkRulesPageBehaviour | None | Start, FindRules, _OnPerkRulesChanged, _OnStageToggle, _Reset |
 | PitchFadeBehaviour | None | Start, OnDisable, _OnPerksChanged, _OnBallPitchReleased, _OnBallGroundContact, _OnBallPresentationChanged, Update* |
-| PitchSettingsBehaviour | None (not declared) | Start, _OnPitcherStateChanged, OnPlayerLeft, Update*, _ToggleRunning, _ShowControls, _ShowEditor, _SetRandom, _SetSequence, _SetOnEvent, _SetOnTimer, _Commit, _Row0, _Row1, _Row2, _Row3, _Row4, _Row5, _Row6, _Row7, _Row8, _Row9, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, _Zone0, _Zone1, _Zone2, _Zone3, _Zone4, _Zone5, _Zone6, _Zone7, _Zone8, _SaveEdit |
+| PitchSettingsBehaviour | None (not declared) | Start, _OnPitcherStateChanged, Update*, _ToggleRunning, _SetRandom, _SetSequence, _ShowDetails, _ShowControls, _SpeedDown, _SpeedUp, _SetOnEvent, _SetOnTimer, _Commit, _Row0, _Row1, _Row2, _Row3, _Row4, _Row5, _Row6, _Row7, _Row8, _Row9, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, _Course0, _Course1, _Course2, _Course3, _Course4, _Course5, _Course6, _Course7, _Course8, _Course9, _Course10, _Course11, _Course12, _Course13, _Course14, _Course15, _Course16, _Course17, _Course18, _Course19, _Course20, _Course21, _Course22, _Course23, _Course24 |
 | PlayEventLogSyncBehaviour | Manual | Start, OnDeserialization, _OnMatchChanged, _OnContactsChanged, _OnBallPresentationChanged, _Flush, OnOwnershipTransferred |
 | PlayerEventCollectorBehaviour | Manual | Start, OnEnable, OnDisable, _OnMatchChanged, _UnassignedCheck, _ResendCheck, OnPostSerialization, OnDeserialization |
-| PlayerPerkBehaviour | Manual | Start, OnDeserialization |
+| PlayerPerkBehaviour | Manual | Start, _OnPerkRulesChanged, OnPlayerRestored, OnDeserialization |
 | PracticeGameStateBehaviour | Manual | Start, _OnMatchChanged, _OnBallPitchReleased, _OnBallPresentationChanged, OnDeserialization, OnOwnershipTransferred |
 | ProductionMatchOperatorAuthorityBehaviour | Manual | Start, RequestTransfer, RequestClaim, RequestRelease, OnPlayerLeft, _CheckUmpirePresent, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, OnOwnershipTransferred, _RecoveryCheck, OwnerNeedsState, ProvideState, ReportNoState |
 | RosterGloveEquipmentBehaviour | None | Start, _OnMatchChanged, _OnRosterChanged, _RetryGlove |
@@ -192,15 +195,16 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | RosterPanelBehaviour | None | Start, OnEnable, _OnTabToggle, _OnRosterChanged, _OnAuthorityChanged, _DrawChanges, _Role0, _Role1, _Role2, _Role3, _Role4, _Role5, _Role6, _Role7, _Role8, _Role9, _Role10, _Role11, _Role12, _Role13, _Role14, _Role15, _Role16, _Role17, _Role18, _Role19, _Tp0, _Tp1, _Tp2, _Tp3, _Tp4, _Tp5, _Tp6, _Tp7, _Tp8, _Tp9, _Tp10, _Tp11, _Tp12, _Tp13, _Tp14, _Tp15, _Tp16, _Tp17, _Tp18, _Tp19, _Order0, _Order1, _Order2, _Order3, _Order4, _Order5, _Order6, _Order7, _Order8, _Order9, _Order10, _Order11, _Order12, _Order13, _Order14, _Order15, _Order16, _Order17, _Up0, _Up1, _Up2, _Up3, _Up4, _Up5, _Up6, _Up7, _Up8, _Up9, _Up10, _Up11, _Up12, _Up13, _Up14, _Up15, _Up16, _Up17, _Down0, _Down1, _Down2, _Down3, _Down4, _Down5, _Down6, _Down7, _Down8, _Down9, _Down10, _Down11, _Down12, _Down13, _Down14, _Down15, _Down16, _Down17, OnPlayerRespawn, _RespawnToTeam |
 | StrikeZoneBehaviour | Manual | Start, OnOwnershipRequest, OnOwnershipTransferred, _RepairOwnership, OnPlayerLeft, _RepairDepartedOccupant, OnDeserialization, OnAvatarChanged, OnAvatarEyeHeightChanged |
 | TagContactDetectorBehaviour | None | Start, _OnMatchChanged, _Poll, PostLateUpdate* |
+| TeamProfilePanelBehaviour | None | _OnPageShown, _OnPageHidden, _OnTeamNamesChanged, _OnMatchChanged, _OnTextsChanged, _NameEdited0, _NameEdited1, _LogoEdited0, _LogoEdited1, OnImageLoadSuccess, OnImageLoadError |
 | TeleportGateBehaviour | None | Start, Interact, OnPlayerTriggerEnter |
 | ThrowAimBehaviour | None | PostLateUpdate*, EndReleaseFeedback, InputGrab |
 | UmpireCallBehaviour | None | Start, _OnMatchChanged, _PlayQueued, _ClearText |
 | UmpireCallEffectBehaviour | None | _Follow* |
-| UmpireConsoleBehaviour | None | Start, _OnMatchChanged, _OnAuthorityChanged, _OnRosterChanged, _OnTeamNamesChanged, _OnEventLogChanged, _ClaimTimeout, _ResetDisarm, _AnswerForTest, _EditTimeout |
+| UmpireConsoleBehaviour | None | _Redraw, Start, _OnMatchChanged, _OnAuthorityChanged, _OnRosterChanged, _OnTeamNamesChanged, _OnEventLogChanged, _ClaimTimeout, _NoticeEnd, _ResetDisarm, _AnswerForTest, _EditTimeout |
 | UmpireConsoleButtonBehaviour | None | _Press, _Submit |
 | UmpireEngineBehaviour | Manual | Start, _OnMatchChanged, _OnContactsChanged, _OnBallPresentationChanged, _OnBallPitchReleased, _OnBallBattedFlightStarted, _OnBallGroundContact, _Pass, _Track, OnOwnershipTransferred, RequestClearReviews, OnPostSerialization, _RetrySerialization, OnDeserialization, _OnDeadBallZoneEntered |
 | UmpirePitchReporterBehaviour | None | Start, _OnPitchCrossingResult, _OnPitchPlateReached, _PlateTimeout, _Report |
-| UnifiedMenuNavigationBehaviour | None | Start, _OnCategoryToggle, _OnPageToggle, _OnMenuShown, _OnMenuHidden |
+| UnifiedMenuNavigationBehaviour | None | Start, _OnCategoryToggle, _OnPageToggle, _OnMenuSummoned, _OnMenuShown, _OnMenuHidden |
 | WorldSettingsBehaviour | None | OnPlayerJoined |
 
 ## ログ形式

@@ -11,8 +11,8 @@ namespace VVBC.Menu
     // States: Placed (kinematic, where it was put), Held (in a VRC Pickup), Flying (thrown: a
     // non-kinematic Rigidbody with gravity, not pickupable), Resetting (the disappear effect has
     // played, the panel is hidden at its start pose until it reappears), Closed (the header's
-    // Close: hidden where it is until summoned). Summon and Reset Position work from every
-    // state and supersede any flight, pending reset or close.
+    // Close: hidden where it is until summoned). A summon works from every
+    // state and supersedes any flight, pending reset or close.
     //
     // Runs on the pickup object itself (VRChat sends OnPickup / OnDrop there). Per-frame work
     // (velocity sampling, the launch one frame after the release) runs only while needed;
@@ -129,6 +129,9 @@ namespace VVBC.Menu
         public Transform effectAnchor;
         [Tooltip("The Canvas. Built under a kinematic Rigidbody of its own (UiBody), which keeps its UI colliders out of the grab shape (desktop: a click presses buttons). In VR Start moves it under `visual`, so the whole panel is grabbable (grip grabs, trigger presses).")]
         public Transform uiScreen;
+        [Tooltip("On the Close button, the key that opens and closes the menu: the right stick, or a desktop's key.")]
+        public GameObject vrKey;
+        public GameObject desktopKey;
         [Tooltip("The disappear effect: not a child of this object, so it keeps playing where the flight ended.")]
         public ParticleSystem disappearEffect;
         [Tooltip("Told when the panel is shown (_OnMenuShown) or hidden (_OnMenuHidden): the content stops drawing while hidden. Also told _OnMenuSummoned on the summon gesture (it picks the page).")]
@@ -190,9 +193,17 @@ namespace VVBC.Menu
         {
             CaptureStart();
             VRCPlayerApi player = Networking.LocalPlayer;
-            if (Utilities.IsValid(player) && player.IsUserInVR()) JoinScreenToGrab();
+            bool vr = Utilities.IsValid(player) && player.IsUserInVR();
+            if (vr) JoinScreenToGrab();
+            ShowKey(vr);
             ApplyPlaced();
             enabled = false;
+        }
+
+        public void ShowKey(bool vr)
+        {
+            if (vrKey != null) vrKey.SetActive(vr);
+            if (desktopKey != null) desktopKey.SetActive(!vr);
         }
 
         // VR: the Screen's colliders join the pickup's grab shape (the Menu's Rigidbody). Once,
@@ -239,24 +250,7 @@ namespace VVBC.Menu
                 vr ? summonDistanceVr : summonDistanceDesktop, vr ? summonHeightVr : summonHeightDesktop);
         }
 
-        // Reset Position button: back to the start pose, without the disappear effect.
-#if VVBC_PROFILING
-        public void _ResetPosition()
-        {
-            double vvbcStart = VvbcBegin(false);
-            VvbcBodyU_ResetPosition();
-            VvbcEnd(vvbcStart);
-        }
-        private void VvbcBodyU_ResetPosition()
-#else
-        public void _ResetPosition()
-#endif
-        {
-            CaptureStart();
-            PlaceAt(_startPosition, _startRotation);
-        }
-
-        // Close button: hidden where it is until the next summon or Reset Position. Any hold,
+        // Close button: hidden where it is until the next summon. Any hold,
         // flight or pending reset ends; the content keeps its selection.
 #if VVBC_PROFILING
         public void _Close()

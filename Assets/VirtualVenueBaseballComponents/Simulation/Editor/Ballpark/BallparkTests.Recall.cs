@@ -76,18 +76,17 @@ namespace VVBC.Simulation
                 yield return Await("every client has the plan of eight fielders", () =>
                     Clients.All(id => Enumerable.Range(0, AiRows).All(r => (int)Call(AiDirector(id), "GetRow", r) != 0)), null, settle);
 
-                var equipment = At("VVBCMainMenu/Menu/Logic/PracticeEquipment", "PracticeEquipmentToggleBehaviour", LocalId);
-                ((Toggle)equipment.GetProgramVariable("knockToggle")).isOn = true;
+                yield return ShowKnock(true, LocalId);
                 yield return Agree("knock shown", v => v.knockShown && !v.machineShown && !v.knockRunning, settle);
                 Call(KnockPanel(LocalId), "_Position5");
                 Call(KnockPanel(LocalId), "_Grounder");
                 yield return AwaitSeconds(net == Net.Latency ? 3 : 1);
-                Call(KnockPanel(LocalId), "_Start");
+                Call(Knock(LocalId), "RequestRunning", true);
                 yield return Await("an AI fielder holds the ball on every client", () =>
                     Clients.All(id => IsAiActorId((int)Call(MainBall(id), "ConfirmedHolderId"))),
                     () => string.Join(" | ", Clients.Select(id => $"{id}: {Call(MainBall(id), "ConfirmedHolderId")}")), settle + 60);
                 int actor = (int)Call(MainBall(LocalId), "ConfirmedHolderId");
-                Call(KnockPanel(LocalId), "_Stop");
+                Call(Knock(LocalId), "RequestRunning", false);
                 yield return RecallAndWatch($"player {RemoteId} recalls from AI actor {actor}", RemoteId, LocalId);
                 Pass();
             }

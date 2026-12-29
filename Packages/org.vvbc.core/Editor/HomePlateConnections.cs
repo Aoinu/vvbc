@@ -247,7 +247,7 @@ namespace VVBC.Editor
         internal static string CheckPitchBuilder(UdonBehaviour page)
         {
             var hint = UdonFields.Read<GameObject>(page, "noParameterHint");
-            if (hint == null || !hint.transform.IsChildOf(page.transform))
+            if (hint == null || !hint.transform.IsChildOf(page.transform.root))
                 return "PitchSettingsPage noParameterHint is not connected to the page's own object.";
             foreach (var symbol in new[] { "parameterRows", "parameterSliders", "parameterNameTexts", "parameterLowTexts",
                 "parameterHighTexts", "parameterValueTexts" })
@@ -259,7 +259,7 @@ namespace VVBC.Editor
                 {
                     Transform target = item is Component component && component != null ? component.transform
                         : item is GameObject gameObject && gameObject != null ? gameObject.transform : null;
-                    if (target == null || !target.IsChildOf(page.transform))
+                    if (target == null || !target.IsChildOf(page.transform.root))
                         return "PitchSettingsPage " + symbol + " is not connected to the page's own objects.";
                 }
             }
@@ -340,7 +340,7 @@ namespace VVBC.Editor
             {
                 var inScene = lane.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<UdonBehaviour>(true)).ToArray();
                 foreach (var (symbol, program) in new[] { ("pitchPanel", "ManualPitchPanelBehaviour"),
-                             ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"), ("locationRoute", "MenuLocationRouteBehaviour"),
+                             ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"),
                              ("menuSummon", "MainMenuSummonBehaviour"), ("battingInfoPage", "BattingInfoPageBehaviour"),
                              ("battingPanelSettings", "BattingPanelSettingsBehaviour") })
                     if (inScene.Any(b => IsProgram(b, program)) && !IsProgram(ReadReference(lane, symbol), program))

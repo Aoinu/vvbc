@@ -5,8 +5,11 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// Local UI of the batting pitcher (PitchSettingsPage). Tabs, scroll, drafts and countdowns are
-// local and never synced; only confirmed changes are sent to BattingPitcherBehaviour.
+// Local UI of the batting pitcher: the menu's Batting page and a local lane's panel
+// (docs/development/batting-pitcher.md). The pitch chosen in the list is edited in place: its type
+// and courses beside the list, its movement on the details page. A press is sent at once, a slider
+// once it has settled; until the machine confirms it the page shows what was asked for. The
+// choice, the drafts and the countdowns are local and never synced.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PitchSettingsBehaviour : TsukimiBehaviour
 {
@@ -96,41 +99,46 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     [Tooltip("Optional LocalLane. START / STOP then go through the lane.")]
     public LocalLaneBehaviour localLane;
 
-    [Header("Header")]
-    public TextMeshProUGUI ownerText;
-    public TextMeshProUGUI runStateText;
-    public Image runStateImage;
+    [Header("State")]
+    [Tooltip("Optional: START / STOP of a panel that has its own button.")]
     public TextMeshProUGUI startStopText;
     public Image startStopImage;
-
-    [Header("Next pitch")]
+    [Tooltip("What the machine is doing, with the seconds left.")]
     public TextMeshProUGUI phaseText;
-    public TextMeshProUGUI phaseSecondsText;
-    public TextMeshProUGUI phaseDetailText;
-    public RectTransform progressFill;
-    public Image progressFillImage;
+    [Tooltip("The phase is shown only while the machine runs (the menu shows something else there).")]
+    public bool phaseOnlyRunning;
 
-    [Header("Tabs and mode")]
+    [Header("Controls and the details page")]
     public GameObject controlsPage;
-    public GameObject editorPage;
-    public Image controlsTabImage;
-    public Image editorTabImage;
+    public GameObject detailsPage;
+    [Tooltip("The details in one line: \"2000 rpm ・ In turn ・ 3.0 s\".")]
+    public TextMeshProUGUI detailsText;
     public Image randomImage;
     public Image sequenceImage;
 
     [Header("Playlist")]
-    public TextMeshProUGUI playlistCountText;
-    public ScrollRect playlistScroll;
     public GameObject emptyHint;
     public GameObject[] rows = new GameObject[0];
     public Image[] rowImages = new Image[0];
     public TextMeshProUGUI[] rowNumberTexts = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] rowTypeTexts = new TextMeshProUGUI[0];
-    public TextMeshProUGUI[] rowCourseTexts = new TextMeshProUGUI[0];
+    [Tooltip("Each row's small map of the courses: CourseCount squares per row.")]
+    public Image[] rowCourseImages = new Image[0];
     public TextMeshProUGUI[] rowStatusTexts = new TextMeshProUGUI[0];
-    public Image[] rowStatusImages = new Image[0];
+    [Tooltip("Each row's map with its status: beside the tools on the chosen row.")]
+    public RectTransform[] rowMaps = new RectTransform[0];
+    public float rowMapX, rowMapChosenX;
+    [Tooltip("Up, down and remove of a row: only the chosen row shows them.")]
+    public GameObject[] rowTools = new GameObject[0];
     public Button[] rowUpButtons = new Button[0];
     public Button[] rowDownButtons = new Button[0];
+    [Tooltip("Adds a pitch; it stands below the last row.")]
+    public Button addButton;
+    public float rowPitch = 72f;
+    [Tooltip("The list's frame, as high as its rows and the add button.")]
+    public RectTransform listFrame;
+    [Tooltip("Why a change was not made.")]
+    public TextMeshProUGUI messageText;
 
     [Header("Controls")]
     public Slider speedSlider;
@@ -144,15 +152,16 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     [Tooltip("Quiet time after the last edit before the settings are committed, in seconds.")]
     public float commitDelaySeconds = 0.5f;
 
-    [Header("Pitch editor")]
-    public TextMeshProUGUI editorTitleText;
-    public Image[] zoneImages = new Image[0];
-    public TextMeshProUGUI zoneCountText;
-    public TMP_Dropdown pitchTypeDropdown;
-    public TextMeshProUGUI editorMessageText;
-
-    [Header("Pitch builder")]
-    [Tooltip("One row per parameter A, B, C, inside PitchBuilderSlot. Rows a pitch type does not use are hidden.")]
+    [Header("The chosen pitch")]
+    [Tooltip("One per course (PitchPlaylist: rows high to low, columns batter-left to batter-right).")]
+    public Image[] courseImages = new Image[0];
+    [Tooltip("A mark on each chosen course.")]
+    public Image[] courseMarks = new Image[0];
+    [Tooltip("One per pitch type (PitchType id order).")]
+    public Image[] typeImages = new Image[0];
+    [Tooltip("Names the pitch the movement sliders belong to.")]
+    public TextMeshProUGUI pitchTitleText;
+    [Tooltip("One row per parameter A, B, C. Rows a pitch type does not use are hidden.")]
     public GameObject[] parameterRows = new GameObject[0];
     public Slider[] parameterSliders = new Slider[0];
     public TextMeshProUGUI[] parameterNameTexts = new TextMeshProUGUI[0];
@@ -165,33 +174,41 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     [Header("Look")]
     [Tooltip("Seconds between countdown refreshes while the page is shown.")]
     public float displayInterval = 0.066f;
-    public int ownerNameLimit = 20;
-    public Color accentColor = new Color(0.157f, 0.808f, 0.894f, 1f);
-    public Color idleColor = new Color(0.137f, 0.18f, 0.247f, 1f);
-    public Color runningColor = new Color(0.18f, 0.74f, 0.42f, 1f);
-    public Color stopColor = new Color(0.86f, 0.3f, 0.32f, 1f);
-    public Color nextColor = new Color(0.157f, 0.808f, 0.894f, 0.35f);
-    public Color doneColor = new Color(0.36f, 0.42f, 0.5f, 1f);
-    public Color rowColor = new Color(0.1f, 0.13f, 0.18f, 1f);
-    public Color editingRowColor = new Color(0.16f, 0.28f, 0.36f, 1f);
+    public Color accentColor = new Color(0.169f, 0.671f, 0.761f, 1f);
+    public Color idleColor = new Color(0.157f, 0.251f, 0.271f, 1f);
+    [Tooltip("A course outside the strike zone, and the side of a pair that is not chosen.")]
+    public Color outsideColor = new Color(0.086f, 0.102f, 0.129f, 1f);
+    [Tooltip("The rows' small maps: a chosen course, one inside the zone and one outside.")]
+    public Color mapColor = new Color(1f, 0.827f, 0.427f, 1f);
+    public Color mapZoneColor = new Color(0.42f, 0.46f, 0.50f, 1f);
+    public Color mapOutsideColor = new Color(0.27f, 0.31f, 0.35f, 1f);
+    public Color startColor = new Color(0.169f, 0.671f, 0.761f, 1f);
+    public Color stopColor = new Color(0.639f, 0.204f, 0.204f, 1f);
+    public Color rowColor = new Color(0.145f, 0.165f, 0.188f, 1f);
+    [Tooltip("The chosen row, type or side of a pair.")]
+    public Color chosenColor = new Color(0.090f, 0.388f, 0.435f, 1f);
 
+    private bool pageShown = true;
     private bool applying;
     private bool commitScheduled;
     private float lastEditTime;
     private bool draftTimer;
-    private bool editing;
-    private int editItemId;
+    // The chosen pitch: its item id (0 = none, an empty list) and what is shown and edited of it.
+    private int chosenId;
+    private int chosenIndex;
     private int draftType;
-    private int draftMask = 16;
-    // Local draft of parameters A, B and C; sent only with SAVE PITCH.
+    private int draftMask = PitchPlaylist.CenterMask;
     private readonly float[] draftParameters = { 0.5f, 0.5f, 0.5f };
+    // A save on its way, and an edit made while it was.
     private int saveToken;
+    private bool saveAgain;
+    private bool parametersEdited;
+    // The courses each row's map shows (-1 = not drawn yet).
+    private readonly int[] shownMasks = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
     private float nextDisplay;
-    private float nextOwnerRefresh;
     private int shownPhase = -1;
     private int shownTenths = -1;
-    private float phaseSince;
-    // True while the shown phase counts down or animates; static phases wait for a notification.
+    // True while the shown phase counts down; the others wait for a notification.
     private bool animating;
 
 #if VVBC_PROFILING
@@ -213,15 +230,48 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         for (int i = 0; i < parameterSliders.Length; i++)
             if (parameterSliders[i] != null) { parameterSliders[i].minValue = 0f; parameterSliders[i].maxValue = 1f; }
         applying = false;
-        if (pitcher != null) pitcher.RegisterSettingsListener(GetComponent<UdonBehaviour>());
-        ShowEditor(false);
+        if (pitcher != null) pitcher.RegisterSettingsListener((UdonBehaviour)(Component)this);
+        _ShowControls();
+        _OnPitcherStateChanged();
+    }
+
+    // The menu's Batting page has a choice of places: from here on this page edits that place's
+    // machine. A change waiting to be sent goes to the machine it was made for.
+    public void ShowMachine(BattingPitcherBehaviour machine, HomePlateSetBehaviour set, LocalLaneBehaviour local)
+    {
+        if (machine == pitcher && set == lane && local == localLane) return;
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        if (pitcher != null)
+        {
+            if (commitScheduled) SendEdits();
+            pitcher.UnregisterSettingsListener(self);
+        }
+        pitcher = machine;
+        lane = set;
+        localLane = local;
+        chosenId = 0;
+        chosenIndex = 0;
+        saveToken = 0;
+        saveAgain = false;
+        ShowMessage("");
+        if (pitcher != null) pitcher.RegisterSettingsListener(self);
+        _OnPitcherStateChanged();
+    }
+
+    public void _OnTextsChanged()
+    {
+        ShowMessage("");
+        shownPhase = -1;
         _OnPitcherStateChanged();
     }
 
     // The lane's state changed (the field mode, the knock, a LocalLane's state).
     public void _OnLaneChanged()
     {
+        if (!pageShown) return;
+        shownPhase = -1;
         RefreshHeader();
+        RefreshProgress();
     }
 
     // Synced state, Ownership or the cycle changed. A pending local draft is not overwritten.
@@ -248,30 +298,33 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
             draftTimer = pitcher.IsResetOnTimer();
         }
         CheckSave();
+        if (!pageShown) return;
         RefreshHeader();
         RefreshControls();
         RefreshPlaylist();
-        RefreshEditor();
+        RefreshPitch();
         shownPhase = -1;
         RefreshProgress();
     }
 
-#if VVBC_PROFILING
-    public override void OnPlayerLeft(VRCPlayerApi player)
+    // ---- Menu page (UnifiedMenuNavigationBehaviour); a lane's panel is always shown ----
+
+    public void _OnPageShown()
     {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnPlayerLeft(player);
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_OnPlayerLeft(VRCPlayerApi player)
-#else
-    public override void OnPlayerLeft(VRCPlayerApi player)
-#endif
-    {
-        RefreshHeader();
+        pageShown = true;
+        shownPhase = -1;
+        _OnPitcherStateChanged();
     }
 
-    // Countdown and gauge only; runs while the page is active and the phase moves by itself.
+    public void _OnPageHidden()
+    {
+        pageShown = false;
+        animating = false;
+        ShowMessage("");
+        _ShowControls();
+    }
+
+    // Countdown only; runs while the page is shown and the phase moves by itself.
     // Stopped, Ball Held and Syncing change only through _OnPitcherStateChanged.
 #if VVBC_PROFILING
     private void Update()
@@ -288,11 +341,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (pitcher == null || !animating || Time.time < nextDisplay) return;
         nextDisplay = Time.time + Mathf.Max(0.02f, displayInterval);
         RefreshProgress();
-        if (Time.time >= nextOwnerRefresh)
-        {
-            nextOwnerRefresh = Time.time + 2f;
-            RefreshHeader();
-        }
     }
 
     // ---- Header ----
@@ -320,27 +368,9 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     private void RefreshHeader()
     {
         if (pitcher == null) return;
-        if (ownerText != null) ownerText.text = OwnerLabel();
         bool running = pitcher.IsRunning();
-        if (runStateText != null) runStateText.text = running ? "RUNNING" : lane != null && lane.IsFieldMatchMode() ? "MATCH MODE" : "STOPPED";
-        if (runStateImage != null) runStateImage.color = running ? runningColor : doneColor;
-        if (startStopText != null) startStopText.text = running ? "STOP" : "START";
-        if (startStopImage != null) startStopImage.color = running ? stopColor : runningColor;
-    }
-
-    private string OwnerLabel()
-    {
-        if (pitcher.localOnly) return "LOCAL";
-        VRCPlayerApi owner = Networking.GetOwner(pitcher.gameObject);
-        if (!Utilities.IsValid(owner)) return "Connecting...";
-        return Shorten(owner.displayName, ownerNameLimit);
-    }
-
-    private string Shorten(string value, int limit)
-    {
-        if (value == null) return "";
-        if (limit < 2 || value.Length <= limit) return value;
-        return value.Substring(0, limit - 1) + "…";
+        if (startStopText != null) startStopText.text = texts[running ? TextStop : TextStart];
+        if (startStopImage != null) startStopImage.color = running ? stopColor : startColor;
     }
 
     // ---- Next pitch progress ----
@@ -349,41 +379,20 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     {
         if (pitcher == null) return;
         int phase = pitcher.CyclePhase();
-        if (phase != shownPhase)
-        {
-            phaseSince = Time.time;
-            shownPhase = phase;
-            shownTenths = -1;
-            if (phaseText != null) phaseText.text = PhaseTitle(phase);
-            if (phaseDetailText != null) phaseDetailText.text = PhaseDetail(phase);
-            if (progressFillImage != null) progressFillImage.color = phase == BattingPitcherBehaviour.PhaseBallHeld ? stopColor : accentColor;
-        }
-        float remaining = pitcher.PhaseRemaining();
-        float span = pitcher.PhaseSpan();
         bool counting = HasCountdown(phase);
-        bool looping = phase == BattingPitcherBehaviour.PhasePreparing;
-        animating = counting || looping;
-        float elapsed = Time.time - phaseSince;
-        int tenths = counting ? Mathf.CeilToInt(remaining * 10f) : looping ? Mathf.FloorToInt(elapsed * 10f) : -2;
-        if (tenths != shownTenths)
+        animating = counting;
+        int tenths = counting ? Mathf.CeilToInt(pitcher.PhaseRemaining() * 10f) : -2;
+        if (phase == shownPhase && tenths == shownTenths) return;
+        shownPhase = phase;
+        shownTenths = tenths;
+        if (phaseText == null) return;
+        if (phaseOnlyRunning && !pitcher.IsRunning())
         {
-            shownTenths = tenths;
-            if (phaseSecondsText != null)
-                phaseSecondsText.text = counting ? (tenths / 10f).ToString("F1") + " s" : looping ? (tenths / 10f).ToString("F1") + " s" : "—";
+            phaseText.text = "";
+            return;
         }
-        if (progressFill == null) return;
-        float from = 0f;
-        float to = 0f;
-        if (counting && span > 0f) to = Mathf.Clamp01(1f - remaining / span);
-        else if (looping)
-        {
-            // An indeterminate segment sweeps across, so a long preparation never looks frozen.
-            float t = Mathf.Repeat(elapsed * 0.6f, 1.3f);
-            from = Mathf.Clamp01(t - 0.3f);
-            to = Mathf.Clamp01(t);
-        }
-        progressFill.anchorMin = new Vector2(from, 0f);
-        progressFill.anchorMax = new Vector2(to, 1f);
+        string title = PhaseTitle(phase);
+        phaseText.text = counting ? title + "  " + (tenths / 10f).ToString("F1") + " s" : title;
     }
 
     private bool HasCountdown(int phase)
@@ -394,58 +403,16 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
 
     private string PhaseTitle(int phase)
     {
-        if (phase == BattingPitcherBehaviour.PhaseAwaitingContact) return "AWAITING CONTACT";
-        if (phase == BattingPitcherBehaviour.PhaseResetting) return "RESET IN PROGRESS";
-        if (phase == BattingPitcherBehaviour.PhaseBallHeld) return "BALL HELD";
-        if (phase == BattingPitcherBehaviour.PhasePreparing) return "PREPARING";
-        if (phase == BattingPitcherBehaviour.PhaseScheduled) return "PITCH SCHEDULED";
-        if (phase == BattingPitcherBehaviour.PhaseSyncing) return "SYNCING";
-        return "STOPPED";
+        if (phase == BattingPitcherBehaviour.PhaseAwaitingContact) return texts[TextAwaiting];
+        if (phase == BattingPitcherBehaviour.PhaseResetting) return texts[TextResetting];
+        if (phase == BattingPitcherBehaviour.PhaseBallHeld) return texts[TextHeld];
+        if (phase == BattingPitcherBehaviour.PhasePreparing) return texts[TextPreparing];
+        if (phase == BattingPitcherBehaviour.PhaseScheduled) return texts[TextScheduled];
+        if (phase == BattingPitcherBehaviour.PhaseSyncing) return texts[TextSyncing];
+        return texts[lane != null && lane.IsFieldMatchMode() ? TextMatch : TextStopped];
     }
 
-    private string PhaseDetail(int phase)
-    {
-        if (phase == BattingPitcherBehaviour.PhaseAwaitingContact) return "Waiting for the first catch or bounce. Resets on its own when the fallback runs out.";
-        if (phase == BattingPitcherBehaviour.PhaseResetting) return "Earliest time the next pitch can be prepared. Preparation adds a moment.";
-        if (phase == BattingPitcherBehaviour.PhaseBallHeld) return "The next pitch waits until the ball is released.";
-        if (phase == BattingPitcherBehaviour.PhasePreparing) return "Staging the ball and solving the aim.";
-        if (phase == BattingPitcherBehaviour.PhaseScheduled) return "The pitching motion is about to start.";
-        if (phase == BattingPitcherBehaviour.PhaseSyncing) return "Restoring the shared pitcher state.";
-        return "Press START to begin pitching.";
-    }
-
-    // ---- Tabs and mode ----
-
-#if VVBC_PROFILING
-    public void _ShowControls()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_ShowControls();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_ShowControls()
-#else
-    public void _ShowControls()
-#endif
-    {
-        editing = false;
-        ShowEditor(false);
-    }
-
-#if VVBC_PROFILING
-    public void _ShowEditor()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_ShowEditor();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_ShowEditor()
-#else
-    public void _ShowEditor()
-#endif
-    {
-        if (!editing) BeginEdit(0, PitchType.FourSeam, PitchPlaylist.CenterMask, PitchPlaylist.DefaultBuild);
-    }
+    // ---- The details page in place of the controls, and the order ----
 
 #if VVBC_PROFILING
     public void _SetRandom() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SetRandom(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SetRandom() { if (pitcher != null) pitcher.RequestSequence(false); }
@@ -458,12 +425,21 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     public void _SetSequence() { if (pitcher != null) pitcher.RequestSequence(true); }
 #endif
 
-    private void ShowEditor(bool show)
+#if VVBC_PROFILING
+    public void _ShowDetails() { double vvbcStart = VvbcBegin(false); VvbcBodyU_ShowDetails(); VvbcEnd(vvbcStart); } private void VvbcBodyU_ShowDetails() { ShowDetails(true); }
+#else
+    public void _ShowDetails() { ShowDetails(true); }
+#endif
+#if VVBC_PROFILING
+    public void _ShowControls() { double vvbcStart = VvbcBegin(false); VvbcBodyU_ShowControls(); VvbcEnd(vvbcStart); } private void VvbcBodyU_ShowControls() { ShowDetails(false); }
+#else
+    public void _ShowControls() { ShowDetails(false); }
+#endif
+
+    private void ShowDetails(bool show)
     {
-        if (controlsPage != null) controlsPage.SetActive(!show);
-        if (editorPage != null) editorPage.SetActive(show);
-        if (controlsTabImage != null) controlsTabImage.color = show ? idleColor : accentColor;
-        if (editorTabImage != null) editorTabImage.color = show ? accentColor : idleColor;
+        if (controlsPage != null && controlsPage.activeSelf == show) controlsPage.SetActive(!show);
+        if (detailsPage != null && detailsPage.activeSelf != show) detailsPage.SetActive(show);
     }
 
     // ---- Controls ----
@@ -471,6 +447,23 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     public void _SpeedChanged() { Edited(); }
     public void _SpinChanged() { Edited(); }
     public void _ResetChanged() { Edited(); }
+#if VVBC_PROFILING
+    public void _SpeedDown() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SpeedDown(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SpeedDown() { StepSpeed(-1f); }
+#else
+    public void _SpeedDown() { StepSpeed(-1f); }
+#endif
+#if VVBC_PROFILING
+    public void _SpeedUp() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SpeedUp(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SpeedUp() { StepSpeed(1f); }
+#else
+    public void _SpeedUp() { StepSpeed(1f); }
+#endif
+
+    // One km/h; the slider's own change event sends it.
+    private void StepSpeed(float step)
+    {
+        if (speedSlider != null) speedSlider.value = Mathf.Round(speedSlider.value) + step;
+    }
+
 #if VVBC_PROFILING
     public void _SetOnEvent() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SetOnEvent(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SetOnEvent() { draftTimer = false; Edited(); }
 #else
@@ -487,6 +480,11 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     {
         if (applying) return;
         RefreshControls();
+        ScheduleCommit();
+    }
+
+    private void ScheduleCommit()
+    {
         lastEditTime = Time.time;
         if (commitScheduled) return;
         commitScheduled = true;
@@ -518,7 +516,17 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
             SendCustomEventDelayedSeconds(nameof(_Commit), remaining);
             return;
         }
+        SendEdits();
+    }
+
+    private void SendEdits()
+    {
         commitScheduled = false;
+        if (parametersEdited)
+        {
+            parametersEdited = false;
+            SavePitch();
+        }
         if (pitcher == null) return;
         pitcher.SubmitSettings(speedSlider != null ? speedSlider.value : pitcher.speedKmh,
             spinSlider != null ? spinSlider.value : pitcher.spinRpm,
@@ -531,32 +539,37 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (speedText != null && speedSlider != null) speedText.text = Mathf.RoundToInt(speedSlider.value) + " km/h";
         if (spinText != null && spinSlider != null) spinText.text = Mathf.RoundToInt(spinSlider.value) + " rpm";
         if (resetText != null && resetSlider != null) resetText.text = resetSlider.value.ToString("F1") + " s";
-        if (onEventImage != null) onEventImage.color = draftTimer ? idleColor : accentColor;
-        if (onTimerImage != null) onTimerImage.color = draftTimer ? accentColor : idleColor;
+        if (onEventImage != null) onEventImage.color = draftTimer ? outsideColor : chosenColor;
+        if (onTimerImage != null) onTimerImage.color = draftTimer ? chosenColor : outsideColor;
         bool sequence = pitcher.IsSequence();
-        if (randomImage != null) randomImage.color = sequence ? idleColor : accentColor;
-        if (sequenceImage != null) sequenceImage.color = sequence ? accentColor : idleColor;
+        if (detailsText != null && spinSlider != null && resetSlider != null)
+            detailsText.text = Mathf.RoundToInt(spinSlider.value) + " rpm  \u30fb  " + texts[sequence ? TextInOrder : TextRandom] + "  \u30fb  " +
+                string.Format(texts[draftTimer ? TextOnTimer : TextAfterCatch], resetSlider.value.ToString("F1"));
+        if (randomImage != null) randomImage.color = sequence ? outsideColor : chosenColor;
+        if (sequenceImage != null) sequenceImage.color = sequence ? chosenColor : outsideColor;
     }
 
     // ---- Playlist ----
 
-    public void _AddPitch() { BeginEdit(0, PitchType.FourSeam, PitchPlaylist.CenterMask, PitchPlaylist.DefaultBuild); }
-
-    // Scrolls to the next pitch on request only; a shuffle never moves the list by itself.
-    public void _LocateNext()
+    // A new pitch goes to the end of the list and is chosen: a 4-Seam down the middle.
+    public void _AddPitch()
     {
-        if (pitcher == null || playlistScroll == null) return;
-        int next = pitcher.NextIndex();
-        int count = pitcher.PlaylistCount();
-        if (next < 0 || count < 2) return;
-        playlistScroll.verticalNormalizedPosition = 1f - (float)next / (count - 1);
+        FlushParameters();
+        chosenId = 0;
+        SetDraft(PitchPlaylist.CenterMask, PitchPlaylist.DefaultBuild);
+        SavePitch();
     }
 
     private void SelectRow(int index)
     {
         if (pitcher == null || index >= pitcher.PlaylistCount()) return;
-        int item = pitcher.PlaylistItem(index);
-        BeginEdit(PitchPlaylist.Id(item), PitchPlaylist.Type(item), PitchPlaylist.Mask(item), pitcher.PlaylistBuild(index));
+        FlushParameters();
+        saveToken = 0;
+        saveAgain = false;
+        chosenId = PitchPlaylist.Id(pitcher.PlaylistItem(index));
+        ShowMessage("");
+        RefreshPlaylist();
+        RefreshPitch();
     }
 
     private void MoveRow(int index, int direction)
@@ -631,128 +644,190 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     private void RefreshPlaylist()
     {
         if (pitcher == null) return;
+        FollowChosen();
         int count = pitcher.PlaylistCount();
         int next = pitcher.NextIndex();
-        if (playlistCountText != null) playlistCountText.text = count + " / " + PitchPlaylist.MaxItems;
         if (emptyHint != null) emptyHint.SetActive(count == 0);
         for (int i = 0; i < rows.Length; i++)
         {
             bool shown = i < count;
             if (rows[i] != null && rows[i].activeSelf != shown) rows[i].SetActive(shown);
             if (!shown) continue;
-            int item = pitcher.PlaylistItem(i);
-            bool done = pitcher.PlaylistDone(i);
-            bool isNext = i == next;
+            bool chosen = chosenId != 0 && i == chosenIndex;
             if (i < rowNumberTexts.Length && rowNumberTexts[i] != null) rowNumberTexts[i].text = (i + 1).ToString();
-            if (i < rowTypeTexts.Length && rowTypeTexts[i] != null) rowTypeTexts[i].text = BuildLabel(PitchPlaylist.Type(item), pitcher.PlaylistBuild(i));
-            if (i < rowCourseTexts.Length && rowCourseTexts[i] != null) rowCourseTexts[i].text = CourseLabel(PitchPlaylist.Mask(item));
-            if (i < rowStatusTexts.Length && rowStatusTexts[i] != null) rowStatusTexts[i].text = isNext ? "NEXT" : done ? "DONE" : "";
-            if (i < rowStatusImages.Length && rowStatusImages[i] != null)
-            {
-                rowStatusImages[i].enabled = isNext || done;
-                rowStatusImages[i].color = isNext ? accentColor : doneColor;
-            }
-            if (i < rowImages.Length && rowImages[i] != null)
-                rowImages[i].color = editing && PitchPlaylist.Id(item) == editItemId ? editingRowColor : isNext ? nextColor : rowColor;
+            if (i < rowTypeTexts.Length && rowTypeTexts[i] != null)
+                rowTypeTexts[i].text = texts[TextPitch + PitchType.Safe(PitchPlaylist.Type(pitcher.PlaylistBuild(i)))];
+            if (i < shownMasks.Length) ShowRowCourses(i, PitchPlaylist.Mask(pitcher.PlaylistItem(i)));
+            if (i < rowStatusTexts.Length && rowStatusTexts[i] != null) rowStatusTexts[i].text = i == next && pitcher.IsRunning() ? texts[TextNext] : "";
+            if (i < rowImages.Length && rowImages[i] != null) rowImages[i].color = chosen ? chosenColor : rowColor;
+            if (i < rowMaps.Length && rowMaps[i] != null)
+                rowMaps[i].anchoredPosition = new Vector2(chosen ? rowMapChosenX : rowMapX, rowMaps[i].anchoredPosition.y);
+            if (i < rowTools.Length && rowTools[i] != null && rowTools[i].activeSelf != chosen) rowTools[i].SetActive(chosen);
             if (i < rowUpButtons.Length && rowUpButtons[i] != null) rowUpButtons[i].interactable = i > 0;
             if (i < rowDownButtons.Length && rowDownButtons[i] != null) rowDownButtons[i].interactable = i < count - 1;
         }
+        PlaceAddButton(count);
     }
 
-    // "Slider 20 / 80 / 50": the type and its parameters in percent, so builds of one type differ.
-    public string BuildLabel(int type, int build)
+    // The add button follows the last row; a full list hides it.
+    private void PlaceAddButton(int count)
     {
-        string label = PitchType.Name(type);
-        int count = PitchType.ParameterCount(type);
-        for (int i = 0; i < count; i++)
-            label += (i == 0 ? "  " : " / ") + Percent(PitchPlaylist.Parameter(build, i));
-        return label;
+        if (addButton == null) return;
+        bool shown = count < PitchPlaylist.MaxItems;
+        if (listFrame != null) listFrame.sizeDelta = new Vector2(listFrame.sizeDelta.x, (shown ? count + 1 : count) * rowPitch);
+        if (addButton.gameObject.activeSelf != shown) addButton.gameObject.SetActive(shown);
+        if (!shown || rows.Length == 0 || rows[0] == null) return;
+        RectTransform button = addButton.GetComponent<RectTransform>();
+        Vector2 at = button.anchoredPosition;
+        at.y = rows[0].GetComponent<RectTransform>().anchoredPosition.y - count * rowPitch;
+        button.anchoredPosition = at;
     }
 
-    private int Percent(float value)
+    private void ShowRowCourses(int row, int mask)
     {
-        return Mathf.RoundToInt(value * 100f);
+        if (shownMasks[row] == mask) return;
+        shownMasks[row] = mask;
+        int first = row * PitchPlaylist.CourseCount;
+        int shown = mask == 0 ? PitchPlaylist.CenterMask : mask;
+        for (int i = 0; i < PitchPlaylist.CourseCount && first + i < rowCourseImages.Length; i++)
+            if (rowCourseImages[first + i] != null)
+                rowCourseImages[first + i].color = (shown & (1 << i)) != 0 ? mapColor : InZone(i) ? mapZoneColor : mapOutsideColor;
     }
 
-    // "Zone 5" for one zone, "Zones 1 3 7" for several, "All zones" for all nine.
-    public string CourseLabel(int mask)
+    private Color CourseColor(int mask, int course)
     {
-        int count = PitchPlaylist.CountCourses(mask);
-        if (count == 0) return "Zone 5 (default)";
-        if (count == 9) return "All zones";
-        string label = count == 1 ? "Zone" : "Zones";
-        for (int i = 0; i < 9; i++) if ((mask & (1 << i)) != 0) label += " " + (i + 1);
-        return label;
+        if ((mask & (1 << course)) != 0) return accentColor;
+        return InZone(course) ? idleColor : outsideColor;
     }
 
-    // ---- Pitch editor ----
-
-    private void BeginEdit(int itemId, int type, int mask, int build)
+    // The inner 3 x 3 of the courses is the strike zone.
+    public static bool InZone(int course)
     {
-        editing = true;
-        editItemId = itemId;
-        draftType = PitchType.Safe(type);
-        draftMask = mask & PitchPlaylist.CourseBits;
+        int column = course % PitchPlaylist.CourseSide, row = course / PitchPlaylist.CourseSide;
+        return column > 0 && column < PitchPlaylist.CourseSide - 1 && row > 0 && row < PitchPlaylist.CourseSide - 1;
+    }
+
+    // ---- The chosen pitch ----
+
+    // Finds the chosen pitch again after the list changed. A removed one hands over to the pitch
+    // that took its place. The draft follows the machine unless an edit is still on its way.
+    private void FollowChosen()
+    {
+        int count = pitcher.PlaylistCount();
+        int index = pitcher.IndexOfItem(chosenId);
+        bool waiting = saveToken != 0 || parametersEdited;
+        if (index < 0)
+        {
+            if (waiting && chosenId == 0) return;
+            parametersEdited = false;
+            if (count == 0)
+            {
+                chosenId = 0;
+                chosenIndex = 0;
+                SetDraft(PitchPlaylist.CenterMask, PitchPlaylist.DefaultBuild);
+                return;
+            }
+            index = Mathf.Clamp(chosenIndex, 0, count - 1);
+            chosenId = PitchPlaylist.Id(pitcher.PlaylistItem(index));
+            waiting = false;
+        }
+        chosenIndex = index;
+        if (!waiting) SetDraft(PitchPlaylist.Mask(pitcher.PlaylistItem(index)), pitcher.PlaylistBuild(index));
+    }
+
+    private void SetDraft(int mask, int build)
+    {
+        draftType = PitchType.Safe(PitchPlaylist.Type(build));
+        draftMask = mask == 0 ? PitchPlaylist.CenterMask : mask;
         for (int i = 0; i < PitchType.MaxParameters; i++) draftParameters[i] = PitchPlaylist.Parameter(build, i);
-        saveToken = 0;
-        if (editorMessageText != null) editorMessageText.text = "";
-        ShowEditor(true);
-        RefreshEditor();
-        RefreshPlaylist();
     }
 
-    private void ToggleZone(int index)
+    // Switches one course of the chosen pitch. The last one stays: a pitch goes somewhere.
+    private void ToggleCourse(int index)
     {
-        if (!editing) return;
-        draftMask ^= 1 << index;
-        RefreshEditor();
+        int next = draftMask ^ (1 << index);
+        if (next == 0) return;
+        draftMask = next;
+        SavePitch();
     }
 
 #if VVBC_PROFILING
-    public void _Zone0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone0() { ToggleZone(0); } public void _Zone1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone1() { ToggleZone(1); } public void _Zone2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone2() { ToggleZone(2); }
+    public void _Course0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course0() { ToggleCourse(0); } public void _Course1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course1() { ToggleCourse(1); } public void _Course2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course2() { ToggleCourse(2); }
 #else
-    public void _Zone0() { ToggleZone(0); } public void _Zone1() { ToggleZone(1); } public void _Zone2() { ToggleZone(2); }
+    public void _Course0() { ToggleCourse(0); } public void _Course1() { ToggleCourse(1); } public void _Course2() { ToggleCourse(2); }
 #endif
 #if VVBC_PROFILING
-    public void _Zone3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone3() { ToggleZone(3); } public void _Zone4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone4() { ToggleZone(4); } public void _Zone5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone5() { ToggleZone(5); }
+    public void _Course3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course3() { ToggleCourse(3); } public void _Course4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course4() { ToggleCourse(4); } public void _Course5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course5() { ToggleCourse(5); }
 #else
-    public void _Zone3() { ToggleZone(3); } public void _Zone4() { ToggleZone(4); } public void _Zone5() { ToggleZone(5); }
+    public void _Course3() { ToggleCourse(3); } public void _Course4() { ToggleCourse(4); } public void _Course5() { ToggleCourse(5); }
 #endif
 #if VVBC_PROFILING
-    public void _Zone6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone6() { ToggleZone(6); } public void _Zone7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone7() { ToggleZone(7); } public void _Zone8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Zone8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Zone8() { ToggleZone(8); }
+    public void _Course6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course6() { ToggleCourse(6); } public void _Course7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course7() { ToggleCourse(7); } public void _Course8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course8() { ToggleCourse(8); }
 #else
-    public void _Zone6() { ToggleZone(6); } public void _Zone7() { ToggleZone(7); } public void _Zone8() { ToggleZone(8); }
+    public void _Course6() { ToggleCourse(6); } public void _Course7() { ToggleCourse(7); } public void _Course8() { ToggleCourse(8); }
+#endif
+#if VVBC_PROFILING
+    public void _Course9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course9() { ToggleCourse(9); } public void _Course10() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course10(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course10() { ToggleCourse(10); } public void _Course11() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course11(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course11() { ToggleCourse(11); }
+#else
+    public void _Course9() { ToggleCourse(9); } public void _Course10() { ToggleCourse(10); } public void _Course11() { ToggleCourse(11); }
+#endif
+#if VVBC_PROFILING
+    public void _Course12() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course12(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course12() { ToggleCourse(12); } public void _Course13() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course13(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course13() { ToggleCourse(13); } public void _Course14() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course14(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course14() { ToggleCourse(14); }
+#else
+    public void _Course12() { ToggleCourse(12); } public void _Course13() { ToggleCourse(13); } public void _Course14() { ToggleCourse(14); }
+#endif
+#if VVBC_PROFILING
+    public void _Course15() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course15(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course15() { ToggleCourse(15); } public void _Course16() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course16(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course16() { ToggleCourse(16); } public void _Course17() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course17(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course17() { ToggleCourse(17); }
+#else
+    public void _Course15() { ToggleCourse(15); } public void _Course16() { ToggleCourse(16); } public void _Course17() { ToggleCourse(17); }
+#endif
+#if VVBC_PROFILING
+    public void _Course18() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course18(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course18() { ToggleCourse(18); } public void _Course19() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course19(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course19() { ToggleCourse(19); } public void _Course20() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course20(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course20() { ToggleCourse(20); }
+#else
+    public void _Course18() { ToggleCourse(18); } public void _Course19() { ToggleCourse(19); } public void _Course20() { ToggleCourse(20); }
+#endif
+#if VVBC_PROFILING
+    public void _Course21() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course21(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course21() { ToggleCourse(21); } public void _Course22() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course22(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course22() { ToggleCourse(22); } public void _Course23() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course23(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course23() { ToggleCourse(23); }
+#else
+    public void _Course21() { ToggleCourse(21); } public void _Course22() { ToggleCourse(22); } public void _Course23() { ToggleCourse(23); }
+#endif
+#if VVBC_PROFILING
+    public void _Course24() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Course24(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Course24() { ToggleCourse(24); }
+#else
+    public void _Course24() { ToggleCourse(24); }
 #endif
 
-    public void _ClearZones()
-    {
-        draftMask = 0;
-        RefreshEditor();
-    }
+    public void _Type0() { SelectType(0); } public void _Type1() { SelectType(1); } public void _Type2() { SelectType(2); }
+    public void _Type3() { SelectType(3); } public void _Type4() { SelectType(4); } public void _Type5() { SelectType(5); }
+    public void _Type6() { SelectType(6); } public void _Type7() { SelectType(7); } public void _Type8() { SelectType(8); }
+    public void _Type9() { SelectType(9); }
 
-    // The dropdown lists the types in id order. Another type starts from its standard build.
-    public void _PitchTypeChanged()
-    {
-        if (applying || pitchTypeDropdown == null) return;
-        SelectType(pitchTypeDropdown.value);
-    }
-
+    // Another type starts from its standard build.
     private void SelectType(int type)
     {
-        if (!editing || !PitchType.IsValid(type) || type == draftType) return;
+        if (!PitchType.IsValid(type) || type == draftType) return;
         draftType = type;
         for (int i = 0; i < PitchType.MaxParameters; i++) draftParameters[i] = PitchBuild.DefaultParameter;
-        RefreshEditor();
+        SavePitch();
     }
 
-    // A slider moved: only the local draft changes; nothing is sent until SAVE PITCH.
+    // A movement slider: sent with the other sliders once it has settled.
     public void _ParameterChanged()
     {
-        if (applying || !editing) return;
+        if (applying) return;
         for (int i = 0; i < PitchType.MaxParameters && i < parameterSliders.Length; i++)
             if (parameterSliders[i] != null && PitchType.UsesParameter(draftType, i))
                 draftParameters[i] = Mathf.Clamp01(parameterSliders[i].value);
+        parametersEdited = true;
         RefreshParameterValues();
+        ScheduleCommit();
+    }
+
+    private void FlushParameters()
+    {
+        if (!parametersEdited) return;
+        parametersEdited = false;
+        SavePitch();
     }
 
     private int DraftBuild()
@@ -760,40 +835,31 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         return PitchPlaylist.PackBuild(draftType, draftParameters[0], draftParameters[1], draftParameters[2]);
     }
 
-    public void _CancelEdit()
+    // Sends the chosen pitch as it is shown; with none chosen (an empty list) it is added. An edit
+    // made while the last one is on its way goes out after it.
+    private void SavePitch()
     {
-        editing = false;
-        saveToken = 0;
-        ShowEditorMessage("");
-        ShowEditor(false);
-        RefreshPlaylist();
-    }
-
-    // The draft stays open until the Owner confirms the save; a full list keeps it for another try.
-#if VVBC_PROFILING
-    public void _SaveEdit()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_SaveEdit();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_SaveEdit()
-#else
-    public void _SaveEdit()
-#endif
-    {
-        if (!editing || pitcher == null || saveToken != 0) return;
-        bool exists = editItemId != 0 && pitcher.IndexOfItem(editItemId) >= 0;
-        if (!exists && pitcher.PlaylistCount() >= PitchPlaylist.MaxItems)
+        if (pitcher == null) return;
+        parametersEdited = false;
+        ShowMessage("");
+        if (saveToken != 0)
         {
-            ShowEditorMessage("Playlist is full (10 / 10). Delete a pitch, then save again.");
+            saveAgain = true;
+            RefreshPitch();
             return;
         }
-        ShowEditorMessage("Saving...");
-        saveToken = pitcher.RequestSaveItem(editItemId, draftType, draftMask, DraftBuild());
+        if (chosenId == 0 && pitcher.PlaylistCount() >= PitchPlaylist.MaxItems)
+        {
+            ShowMessage(texts[TextFull]);
+            return;
+        }
+        saveToken = pitcher.RequestSaveItem(chosenId, draftMask, DraftBuild());
         CheckSave();
+        RefreshPlaylist();
+        RefreshPitch();
     }
 
+    // The machine answered: the saved pitch stays chosen, a refused one goes back to what it was.
     private void CheckSave()
     {
         if (saveToken == 0 || pitcher == null) return;
@@ -802,56 +868,62 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         saveToken = 0;
         if (result == BattingPitcherBehaviour.SaveDone)
         {
-            ShowEditorMessage("");
-            editing = false;
-            ShowEditor(false);
+            chosenId = pitcher.SavedItemId();
+            if (!saveAgain) return;
+            saveAgain = false;
+            saveToken = pitcher.RequestSaveItem(chosenId, draftMask, DraftBuild());
             return;
         }
-        ShowEditorMessage(result == BattingPitcherBehaviour.SaveFull
-            ? "Playlist is full (10 / 10). Delete a pitch, then save again."
-            : result == BattingPitcherBehaviour.SaveUnavailable
-            ? "The shared pitcher state has not arrived yet. Save again in a moment."
-            : "Another player changed the playlist first. Save again.");
+        saveAgain = false;
+        ShowMessage(texts[result == BattingPitcherBehaviour.SaveFull ? TextFull :
+            result == BattingPitcherBehaviour.SaveUnavailable ? TextUnavailable : TextConflict]);
     }
 
-    private void ShowEditorMessage(string message)
+    private void ShowMessage(string message)
     {
-        if (editorMessageText != null) editorMessageText.text = message;
+        if (messageText != null) messageText.text = message;
     }
 
-    private void RefreshEditor()
+    private void RefreshPitch()
     {
-        if (!editing) return;
-        if (editorTitleText != null)
-        {
-            int index = editItemId == 0 || pitcher == null ? -1 : pitcher.IndexOfItem(editItemId);
-            editorTitleText.text = editItemId == 0 ? "NEW PITCH" : index >= 0 ? "EDIT PITCH #" + (index + 1) : "EDIT PITCH (REMOVED: SAVE ADDS IT)";
-        }
-        for (int i = 0; i < zoneImages.Length && i < 9; i++)
-            if (zoneImages[i] != null) zoneImages[i].color = (draftMask & (1 << i)) != 0 ? accentColor : idleColor;
-        int zones = PitchPlaylist.CountCourses(draftMask);
-        if (zoneCountText != null) zoneCountText.text = zones == 0 ? "0 selected (pitches to Zone 5)" : zones + " selected";
+        if (!pageShown) return;
+        for (int i = 0; i < courseImages.Length && i < PitchPlaylist.CourseCount; i++)
+            if (courseImages[i] != null) courseImages[i].color = CourseColor(draftMask, i);
+        for (int i = 0; i < courseMarks.Length && i < PitchPlaylist.CourseCount; i++)
+            if (courseMarks[i] != null) courseMarks[i].color = (draftMask & (1 << i)) != 0 ? Color.white : Color.clear;
+        for (int i = 0; i < typeImages.Length; i++)
+            if (typeImages[i] != null) typeImages[i].color = i == draftType ? chosenColor : idleColor;
+        if (pitchTitleText != null)
+            pitchTitleText.text = string.Format(texts[TextPitchTitle], chosenIndex + 1) + "  \u30fb  " + texts[TextPitch + draftType];
         applying = true;
-        if (pitchTypeDropdown != null && pitchTypeDropdown.value != draftType) pitchTypeDropdown.value = draftType;
         int count = PitchType.ParameterCount(draftType);
+        int first = FirstParameter(draftType);
         if (noParameterHint != null) noParameterHint.SetActive(count == 0);
         for (int i = 0; i < parameterRows.Length; i++)
         {
             bool shown = i < count;
             if (parameterRows[i] != null && parameterRows[i].activeSelf != shown) parameterRows[i].SetActive(shown);
             if (!shown) continue;
-            if (i < parameterNameTexts.Length && parameterNameTexts[i] != null) parameterNameTexts[i].text = PitchType.ParameterName(draftType, i);
-            if (i < parameterLowTexts.Length && parameterLowTexts[i] != null) parameterLowTexts[i].text = PitchType.ParameterLow(draftType, i);
-            if (i < parameterHighTexts.Length && parameterHighTexts[i] != null) parameterHighTexts[i].text = PitchType.ParameterHigh(draftType, i);
+            if (i < parameterNameTexts.Length && parameterNameTexts[i] != null) parameterNameTexts[i].text = texts[TextParameter + first + i];
+            if (i < parameterLowTexts.Length && parameterLowTexts[i] != null) parameterLowTexts[i].text = texts[TextLow + first + i];
+            if (i < parameterHighTexts.Length && parameterHighTexts[i] != null) parameterHighTexts[i].text = texts[TextHigh + first + i];
             if (i < parameterSliders.Length && parameterSliders[i] != null) parameterSliders[i].value = draftParameters[i];
         }
         applying = false;
         RefreshParameterValues();
     }
 
+    // Where a type's parameters start in the texts, which list them type by type.
+    public static int FirstParameter(int type)
+    {
+        int first = 0;
+        for (int i = 0; i < type; i++) first += PitchType.ParameterCount(i);
+        return first;
+    }
+
     private void RefreshParameterValues()
     {
         for (int i = 0; i < parameterValueTexts.Length && i < PitchType.MaxParameters; i++)
-            if (parameterValueTexts[i] != null) parameterValueTexts[i].text = Percent(draftParameters[i]) + "%";
+            if (parameterValueTexts[i] != null) parameterValueTexts[i].text = Mathf.RoundToInt(draftParameters[i] * 100f) + "%";
     }
 }

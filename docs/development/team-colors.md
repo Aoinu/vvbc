@@ -58,7 +58,7 @@ The roles are worked out once, outside the world: `node Tools/VVBC.TeamColors/te
 | `TeamColorRules` | `Runtime/Match/` | names, groups, roles; which two patterns can meet |
 | `MatchTeamMetadataBehaviour` | MatchManager | syncs both patterns beside the team names |
 | `StadiumColorsBehaviour` | `MatchManager/TeamColors`, no sync | the colour table; on a change it writes the shaders' global table once and tells the boards |
-| `TeamColorPanelBehaviour` | menu, `Logic/TeamColorPanel`, no sync | the two colours and the list on the Umpire page |
+| `TeamColorPanelBehaviour` | menu, `Logic/TeamColorPanel`, no sync | the two colours and the list on the Umpire page, the colour rows on Match settings, the mark beside each team on the Roster page and the dugout panels |
 | `TeamColorBuilder` | `Editor/` | `VVBC/Match/Set Up Team Colors (MatchManager And Open Scene)` |
 
 ## Sync

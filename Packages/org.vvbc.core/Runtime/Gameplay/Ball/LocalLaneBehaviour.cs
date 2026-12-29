@@ -113,8 +113,6 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
     public ManualPitchPanelBehaviour pitchPanel;
     [Tooltip("The local player's pitching settings: the mound's playerSettings; lists the mound.")]
     public ManualPitchPlayerSettingsBehaviour pitcherSettings;
-    [Tooltip("The summon's location route: lists the mound.")]
-    public MenuLocationRouteBehaviour locationRoute;
     [Tooltip("MainMenuSummonBehaviour: lists the mound as a right-stick user (stickUsers).")]
     public UdonBehaviour menuSummon;
     // Behaviours of a folder this program cannot see: passed on as program variables.
@@ -200,7 +198,7 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
         }
     }
 
-    // The menu's Batting Info page and the player's panel settings, as Connect gives them to the
+    // The menu's Batting result page and the player's panel settings, as Connect gives them to the
     // scene's feedback. Before the parts' Start, where the panel registers with its settings.
     public void _WireFeedback()
     {
@@ -217,7 +215,6 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
         if (mound == null) return;
         if (pitcherSettings != null) pitcherSettings.mounds = WithMound(pitcherSettings.mounds);
         if (pitchPanel != null) pitchPanel.mounds = WithMound(pitchPanel.mounds);
-        if (locationRoute != null) locationRoute.mounds = WithMound(locationRoute.mounds);
         if (menuSummon == null) return;
         UdonBehaviour[] users = (UdonBehaviour[])menuSummon.GetProgramVariable("stickUsers");
         int count = users == null ? 0 : users.Length;

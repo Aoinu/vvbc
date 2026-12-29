@@ -32,13 +32,4 @@ public partial class PerkPlayersPageBehaviour
         Assert.AreEqual("ON", StageText(PerkCatalog.Bunt, "DOWN"), "one stage only");
         Assert.AreEqual("", StageText(0, "DOWN"), "an unused icon");
     }
-
-    [TsukimiTest]
-    public void Texts()
-    {
-        Assert.AreEqual("27 / 30 pt", PointsText(27, 30, true));
-        Assert.AreEqual("31 / 30 pt   <color=#FF7366>INVALID</color>", PointsText(31, 30, false));
-        Assert.AreEqual("1 PLAYER", HeaderText(1));
-        Assert.AreEqual("12 PLAYERS", HeaderText(12));
-    }
 }

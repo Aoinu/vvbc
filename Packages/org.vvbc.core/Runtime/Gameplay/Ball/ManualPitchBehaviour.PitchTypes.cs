@@ -106,7 +106,9 @@ public partial class ManualPitchBehaviour
     {
         int safe = PitchType.Safe(type);
         int build = _pitchBuilds != null && safe < _pitchBuilds.Length ? _pitchBuilds[safe] : PitchPlaylist.DefaultBuild;
-        return PitchPlaylist.Build(PitchPlaylist.Pack(0, safe, 0), build);
+        PitchBuild result = PitchPlaylist.Build(build);
+        result.pitchTypeId = safe;
+        return result;
     }
 
     // ---- Selection ----

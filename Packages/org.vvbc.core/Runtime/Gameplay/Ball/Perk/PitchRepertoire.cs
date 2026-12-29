@@ -41,6 +41,25 @@ public static class PitchRepertoire
         return "Unknown";
     }
 
+    // The two letters of a type, the same in every language.
+    public static string ShortName(int type)
+    {
+        switch (type)
+        {
+            case 0: return "FF";
+            case 1: return "FT";
+            case 2: return "SI";
+            case 3: return "FC";
+            case 4: return "SL";
+            case 5: return "ST";
+            case 6: return "CU";
+            case 7: return "FS";
+            case 8: return "CH";
+            case 9: return "KN";
+        }
+        return "";
+    }
+
     // The slot count of a Pitch Repertoire value (the selected stage's effect value, or none).
     public static int SlotsFor(bool hasPerk, float value)
     {
@@ -66,12 +85,12 @@ public static class PitchRepertoire
     }
 
     // Result of adding `type` (PerkRules codes): Ok, UnknownPitchType, PitchTypeDuplicate or
-    // PitchSlotsFull (no empty usable slot: the next slot is past `slots`, locked). Nothing is changed.
-    public static int CheckAdd(int[] types, int count, int slots, int type)
+    // PitchSlotsFull (all MaxSlots hold a type). A type can go into a locked slot. Nothing is changed.
+    public static int CheckAdd(int[] types, int count, int type)
     {
         if (!IsValidType(type)) return PerkRules.UnknownPitchType;
         if (IndexOf(types, count, type) >= 0) return PerkRules.PitchTypeDuplicate;
-        if (count >= slots || count >= types.Length) return PerkRules.PitchSlotsFull;
+        if (count >= MaxSlots || count >= types.Length) return PerkRules.PitchSlotsFull;
         return PerkRules.Ok;
     }
 

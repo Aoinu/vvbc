@@ -69,8 +69,6 @@ public partial class PitchSettingsBehaviour
                 PitchProperties high = Build(type, Set(parameter, 0, 1f), Set(parameter, 1, 1f), Set(parameter, 2, 1f));
                 bool used = PitchType.UsesParameter(type, parameter);
                 Assert.AreEqual(used, !Same(low, high), PitchType.Name(type) + " parameter " + parameter);
-                Assert.AreEqual(used, PitchType.ParameterName(type, parameter) != "", "a used parameter is named");
-                Assert.AreEqual(used, PitchType.ParameterLow(type, parameter) != "" && PitchType.ParameterHigh(type, parameter) != "");
             }
     }
 

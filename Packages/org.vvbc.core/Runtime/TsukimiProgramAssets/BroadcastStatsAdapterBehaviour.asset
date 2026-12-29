@@ -18,9 +18,7 @@ MonoBehaviour:
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
     %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
-    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
-    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
-    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemInt32Array, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    MaxPas: %SystemInt32, 400\n    MaxPeople: %SystemInt32, 80\n    PickedOffDistance:
     %SystemSingle, 5\n    FlightStep: %SystemSingle, 0.022222223\n    FlightStepsPerFrame:
@@ -6990,7 +6988,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 7afada29c8cdf5e4fb6cb2ec5bb92659, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 2140cbb4fcac180135653e96d162cb35e3ff5c7a9c88596f872f271b179fbc82
+  sourceFingerprint: 6cf345c5ea4dcf97803aad300f95c85d952976e620df48f85cafe372afe94203
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -7421,9 +7419,7 @@ MonoBehaviour:
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
     %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
-    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
-    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
-    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemInt32Array, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    MaxPas: %SystemInt32, 400\n    MaxPeople: %SystemInt32, 80\n    PickedOffDistance:
     %SystemSingle, 5\n    FlightStep: %SystemSingle, 0.022222223\n    FlightStepsPerFrame:
@@ -15324,9 +15320,7 @@ MonoBehaviour:
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
     %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
-    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
-    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
-    %SystemStringArray, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
+    %SystemInt32Array, null\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    MaxPas: %SystemInt32, 400\n    MaxPeople: %SystemInt32, 80\n    PickedOffDistance:
     %SystemSingle, 5\n    FlightStep: %SystemSingle, 0.022222223\n    FlightStepsPerFrame:
@@ -22300,13 +22294,6 @@ MonoBehaviour:
   - "=__sf__X14zBroadcastRules__TipSides\tArrayConst\t=SystemSingleArray\t11\t\t\t\t\t=Single:=0\x01Single:=1\x01Single:=0.7071\x01Single:=-1\x01Single:=-1\x01Single:=-1\x01Single:=-0.7071\x01Single:=0\x01Single:=0.7071\x01Single:=0\x01Single:=0"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
-  - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
-    Run\x01String:=\x01String:=\x01String:=Tempo\x01String:=Direction\x01String:=\x01String:=Flutter
-    Rate\x01String:=Direction\x01String:=Flutter Size"
-  - "=__sf__X9zPitchType__LowLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Small\x01String:=Run\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Slow\x01String:=Small\x01String:=Horizontal\x01String:=Sweep\x01String:=\x01String:=\x01String:=Drop\x01String:=Normal\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Firm\x01String:=Arm
-    Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
-  - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
-    Side\x01String:=Large"
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BroadcastStatsAdapterBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=_personId\tArrayAlloc\t=SystemInt32Array\t80\t\t\t\t\t"
@@ -22380,13 +22367,6 @@ MonoBehaviour:
   - "=__sf__X14zBroadcastRules__TipSides\tArrayConst\t=SystemSingleArray\t11\t\t\t\t\t=Single:=0\x01Single:=1\x01Single:=0.7071\x01Single:=-1\x01Single:=-1\x01Single:=-1\x01Single:=-0.7071\x01Single:=0\x01Single:=0.7071\x01Single:=0\x01Single:=0"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
-  - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
-    Run\x01String:=\x01String:=\x01String:=Tempo\x01String:=Direction\x01String:=\x01String:=Flutter
-    Rate\x01String:=Direction\x01String:=Flutter Size"
-  - "=__sf__X9zPitchType__LowLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Small\x01String:=Run\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Slow\x01String:=Small\x01String:=Horizontal\x01String:=Sweep\x01String:=\x01String:=\x01String:=Drop\x01String:=Normal\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Firm\x01String:=Arm
-    Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
-  - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
-    Side\x01String:=Large"
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BroadcastStatsAdapterBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=_personId\tArrayAlloc\t=SystemInt32Array\t80\t\t\t\t\t"

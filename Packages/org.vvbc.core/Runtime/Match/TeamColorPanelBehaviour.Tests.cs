@@ -7,15 +7,16 @@ public partial class TeamColorPanelBehaviour
     {
         teamNames = null;
         Assert.AreEqual(ListClosed, GetOpenTeam());
+        Draw(true);
         PressTeam(RosterRules.TeamHome);
         Assert.AreEqual(RosterRules.TeamHome, GetOpenTeam());
         PressTeam(RosterRules.TeamAway);
-        Assert.AreEqual(RosterRules.TeamAway, GetOpenTeam(), "the other team's swatch changes over");
+        Assert.AreEqual(RosterRules.TeamAway, GetOpenTeam(), "the other team's row changes over");
         PressTeam(RosterRules.TeamAway);
         Assert.AreEqual(ListClosed, GetOpenTeam());
         PressTeam(RosterRules.TeamHome);
         PressTeam(ListClosed);
-        Assert.AreEqual(ListClosed, GetOpenTeam(), "CLOSE");
+        Assert.AreEqual(ListClosed, GetOpenTeam(), "no team");
         PressTeam(RosterRules.TeamHome);
         Draw(false);
         Assert.AreEqual(ListClosed, GetOpenTeam(), "no longer the umpire");

@@ -125,7 +125,7 @@ namespace VVBC.World
         [Tooltip("The crowds, by model id x 3 + crowd id: moving, still, none.")]
         public GameObject[] crowds = new GameObject[ModelCount * CrowdCount];
 
-        [Header("Page (Config / Stadium)")]
+        [Header("Page (Settings / Ballpark)")]
         [Tooltip("One toggle per model id (sends _ModelToggled).")]
         public Toggle[] modelToggles = new Toggle[ModelCount];
         [Tooltip("One toggle per crowd id (sends _CrowdToggled).")]

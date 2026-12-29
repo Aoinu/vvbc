@@ -10,8 +10,20 @@ public partial class BattingPitcherBehaviour
 
     private int AddBuild(int type, int mask, int build)
     {
-        int token = RequestSaveItem(0, type, mask, build);
+        int token = SaveItem(0, type, mask, build);
         return SaveResult(token) == SaveDone ? SavedItemId() : -1;
+    }
+
+    // Saves an item of this type with the parameters of the build.
+    private int SaveItem(int itemId, int type, int mask, int build)
+    {
+        return RequestSaveItem(itemId, mask, PitchPlaylist.PackBuild(type, PitchPlaylist.Parameter(build, 0),
+            PitchPlaylist.Parameter(build, 1), PitchPlaylist.Parameter(build, 2)));
+    }
+
+    private static int DefaultOf(int type)
+    {
+        return PitchPlaylist.PackBuild(type, PitchBuild.DefaultParameter, PitchBuild.DefaultParameter, PitchBuild.DefaultParameter);
     }
 
     // The item the next preparation takes, or the fallback for an empty list.
@@ -36,21 +48,33 @@ public partial class BattingPitcherBehaviour
     }
 
     [TsukimiTest]
-    public void PackedItemsRoundTripAndKeepTheReservedBitsClear()
+    public void PackedItemsRoundTrip()
     {
-        int item = PitchPlaylist.Pack(65535, 6, 511);
-        Assert.AreEqual(65535, PitchPlaylist.Id(item));
-        Assert.AreEqual(6, PitchPlaylist.Type(item));
-        Assert.AreEqual(511, PitchPlaylist.Mask(item));
-        Assert.AreEqual(0, item >> 29, "bits 29-31 are reserved");
+        int item = PitchPlaylist.Pack(127, PitchPlaylist.CourseBits);
+        Assert.AreEqual(127, PitchPlaylist.Id(item), "the largest id survives the sign bit");
+        Assert.AreEqual(PitchPlaylist.CourseBits, PitchPlaylist.Mask(item));
+        Assert.AreEqual(25, PitchPlaylist.CountCourses(PitchPlaylist.Mask(item)));
         // out-of-range inputs cannot spill into neighbouring fields
-        int clipped = PitchPlaylist.Pack(1, 3, 0xFFFF);
-        Assert.AreEqual(511, PitchPlaylist.Mask(clipped));
-        Assert.AreEqual(3, PitchPlaylist.Type(clipped));
+        int clipped = PitchPlaylist.Pack(1, -1);
+        Assert.AreEqual(PitchPlaylist.CourseBits, PitchPlaylist.Mask(clipped));
         Assert.AreEqual(1, PitchPlaylist.Id(clipped));
+        // the ids wrap inside 1..IdBits
+        int[] items = new int[10];
+        items[0] = PitchPlaylist.Pack(PitchPlaylist.IdBits, 1);
+        Assert.AreEqual(1, PitchPlaylist.FreeId(items, 1, PitchPlaylist.IdBits));
         // unknown pitch types pitch as the 4-Seam
-        Assert.AreEqual(PitchType.FourSeam, PitchPlaylist.Build(PitchPlaylist.Pack(1, 12, 16), PitchPlaylist.DefaultBuild).pitchTypeId);
-        Assert.AreEqual(PitchType.Knuckle, PitchPlaylist.Build(PitchPlaylist.Pack(1, 9, 16), PitchPlaylist.DefaultBuild).pitchTypeId);
+        Assert.AreEqual(PitchType.FourSeam, PitchPlaylist.Build(12 << PitchPlaylist.TypeShift).pitchTypeId);
+        Assert.AreEqual(PitchType.FourSeam, PitchPlaylist.Type(PitchPlaylist.NormalizeBuild(12 << PitchPlaylist.TypeShift)));
+        Assert.AreEqual(PitchType.Knuckle, PitchPlaylist.Build(DefaultOf(PitchType.Knuckle)).pitchTypeId);
+    }
+
+    [TsukimiTest]
+    public void TheCoursesAreFiveByFiveAroundTheStrikeZone()
+    {
+        strikeZone = null;
+        Assert.AreEqual(12, PitchPlaylist.SelectCourse(0, 0), "no course pitches down the middle");
+        Assert.AreEqual(0, PitchPlaylist.SelectCourse(1 | 1 << 24, 0));
+        Assert.AreEqual(24, PitchPlaylist.SelectCourse(1 | 1 << 24, 1));
     }
 
     [TsukimiTest]
@@ -60,9 +84,10 @@ public partial class BattingPitcherBehaviour
         Assert.AreEqual(0f, PitchPlaylist.Parameter(build, 0));
         Assert.AreEqual(0.5f, PitchPlaylist.Parameter(build, 1), "the default is exact");
         Assert.AreEqual(1f, PitchPlaylist.Parameter(build, 2));
-        Assert.AreEqual(0, build >> 30, "bits 30-31 stay clear");
+        Assert.AreEqual(PitchType.Slider, PitchPlaylist.Type(build));
+        Assert.AreEqual(0, build >> 28, "bits 28-31 stay clear");
         float quarter = PitchPlaylist.Parameter(PitchPlaylist.PackBuild(PitchType.Slider, 0.25f, 0f, 0f), 0);
-        Assert.IsTrue(Mathf.Abs(quarter - 0.25f) < 0.001f, "10-bit steps");
+        Assert.IsTrue(Mathf.Abs(quarter - 0.25f) < 0.003f, "8-bit steps");
         Assert.AreEqual(PitchPlaylist.DefaultBuild, PitchPlaylist.PackBuild(PitchType.FourSeam, 0f, 1f, 0.2f),
             "the 4-Seam has no parameters");
         int sinker = PitchPlaylist.PackBuild(PitchType.Sinker, 1f, 0f, 0f);
@@ -70,11 +95,11 @@ public partial class BattingPitcherBehaviour
         Assert.AreEqual(0f, PitchPlaylist.Parameter(sinker, 1));
         Assert.AreEqual(0.5f, PitchPlaylist.Parameter(sinker, 2), "C is unused by the Sinker");
         Assert.AreEqual(PitchPlaylist.PackBuild(PitchType.Sinker, 1f, 0f, 0.5f),
-            PitchPlaylist.NormalizeBuild(PitchType.Sinker, PitchPlaylist.PackBuild(PitchType.Slider, 1f, 0f, 0.9f)));
-        Assert.AreEqual(1f, PitchPlaylist.Parameter(0x3FF, 0), "an out-of-range step is clamped");
+            PitchPlaylist.NormalizeBuild(PitchType.Sinker << PitchPlaylist.TypeShift | 254 | 200 << 16));
+        Assert.AreEqual(1f, PitchPlaylist.Parameter(0xFF, 0), "an out-of-range step is clamped");
         Assert.AreEqual(PitchPlaylist.PackBuild(PitchType.Knuckle, 0.5f, 0.5f, 0.5f),
             PitchPlaylist.PackBuild(PitchType.Knuckle, float.NaN, 0.5f, 0.5f), "a non-finite value is the default");
-        PitchBuild unpacked = PitchPlaylist.Build(PitchPlaylist.Pack(4, PitchType.Knuckle, 16), PitchPlaylist.PackBuild(PitchType.Knuckle, 0f, 1f, 0.5f));
+        PitchBuild unpacked = PitchPlaylist.Build(PitchPlaylist.PackBuild(PitchType.Knuckle, 0f, 1f, 0.5f));
         Assert.AreEqual(PitchType.Knuckle, unpacked.pitchTypeId);
         Assert.AreEqual(0f, unpacked.parameterA);
         Assert.AreEqual(1f, unpacked.parameterB);
@@ -94,10 +119,10 @@ public partial class BattingPitcherBehaviour
         Assert.AreEqual(slow, BuildOf(a));
         Assert.AreEqual(fast, BuildOf(b));
         // editing one replaces its build only; unused parameters are normalized on save
-        int token = RequestSaveItem(a, PitchType.Sinker, 1, PitchPlaylist.PackBuild(PitchType.Slider, 0.25f, 0.75f, 0f));
+        int token = SaveItem(a, PitchType.Sinker, 1, PitchPlaylist.PackBuild(PitchType.Slider, 0.25f, 0.75f, 0f));
         Assert.AreEqual(SaveDone, SaveResult(token));
         Assert.AreEqual(PitchPlaylist.PackBuild(PitchType.Sinker, 0.25f, 0.75f, 0.5f), BuildOf(a));
-        Assert.AreEqual(PitchType.Sinker, PitchPlaylist.Type(PlaylistItem(IndexOfItem(a))));
+        Assert.AreEqual(PitchType.Sinker, PitchPlaylist.Type(PlaylistBuild(IndexOfItem(a))));
         Assert.AreEqual(fast, BuildOf(b), "the other item keeps its build");
     }
 
@@ -123,7 +148,7 @@ public partial class BattingPitcherBehaviour
         RequestDeleteItem(c);
         Assert.AreEqual(0, _playlistBuilds[2], "the freed slot holds no build");
         int d = AddItem(PitchType.Split, 8);
-        Assert.AreEqual(PitchPlaylist.DefaultBuild, BuildOf(d), "a new item never inherits a deleted build");
+        Assert.AreEqual(DefaultOf(PitchType.Split), BuildOf(d), "a new item never inherits a deleted build");
         Assert.AreEqual(buildA, BuildOf(a));
         Assert.AreEqual(buildB, BuildOf(b));
     }
@@ -134,7 +159,7 @@ public partial class BattingPitcherBehaviour
         Mimic.Join();
         _stateKnown = true;
         int[] ids = new int[10];
-        for (int i = 0; i < 10; i++) ids[i] = AddBuild(i, 1 << (i % 9), PitchPlaylist.PackBuild(i, i * 0.1f, 1f - i * 0.1f, 0.05f * i));
+        for (int i = 0; i < 10; i++) ids[i] = AddBuild(i, 1 << (i * 2), PitchPlaylist.PackBuild(i, i * 0.1f, 1f - i * 0.1f, 0.05f * i));
         for (int lap = 0; lap < 3; lap++)
         {
             RequestSequence(true);
@@ -142,7 +167,7 @@ public partial class BattingPitcherBehaviour
             for (int i = 0; i < 10; i++)
             {
                 int index = IndexOfItem(ids[i]);
-                Assert.AreEqual(i, PitchPlaylist.Type(PlaylistItem(index)));
+                Assert.AreEqual(i, PitchPlaylist.Type(PlaylistBuild(index)));
                 Assert.AreEqual(PitchPlaylist.PackBuild(i, i * 0.1f, 1f - i * 0.1f, 0.05f * i), PlaylistBuild(index));
             }
         }
@@ -155,7 +180,7 @@ public partial class BattingPitcherBehaviour
         state = PitchPlaylist.WithFlag(state, PitchPlaylist.TimerFlag, true);
         int[] items = new int[10];
         int[] builds = new int[10];
-        for (int i = 0; i < 10; i++) state = PitchPlaylist.Append(items, builds, state, PitchPlaylist.Pack(i + 1, 0, 16), PitchPlaylist.DefaultBuild);
+        for (int i = 0; i < 10; i++) state = PitchPlaylist.Append(items, builds, state, PitchPlaylist.Pack(i + 1, 16), PitchPlaylist.DefaultBuild);
         state = PitchPlaylist.WithHistory(state, 0x3FF);
         Assert.AreEqual(10, PitchPlaylist.Count(state));
         Assert.AreEqual(0x3FF, PitchPlaylist.History(state));
@@ -172,7 +197,7 @@ public partial class BattingPitcherBehaviour
         _stateKnown = true;
         int item = ChooseNextItem();
         Assert.AreEqual(0, PitchPlaylist.Id(item), "the fallback is not a list item");
-        Assert.AreEqual(PitchType.FourSeam, PitchPlaylist.Type(item));
+        Assert.AreEqual(PitchType.FourSeam, PitchPlaylist.Type(PitchPlaylist.DefaultBuild));
         Assert.AreEqual(PitchPlaylist.CenterMask, PitchPlaylist.Mask(item));
         Assert.AreEqual(0, PlaylistCount());
     }
@@ -182,9 +207,9 @@ public partial class BattingPitcherBehaviour
     {
         Mimic.Join();
         _stateKnown = true;
-        for (int i = 0; i < 10; i++) AddItem(i % 7, 1 << (i % 9));
+        for (int i = 0; i < 10; i++) AddItem(i % 7, 1 << (i * 2));
         Assert.AreEqual(10, PlaylistCount());
-        int token = RequestSaveItem(0, 2, 16, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(0, 2, 16, PitchPlaylist.DefaultBuild);
         Assert.AreEqual(SaveFull, SaveResult(token));
         Assert.AreEqual(10, PlaylistCount());
         // ids are unique
@@ -201,7 +226,7 @@ public partial class BattingPitcherBehaviour
         AddItem(1, 0);
         int item = ChooseNextItem();
         Assert.AreEqual(0, PitchPlaylist.Mask(item), "the item keeps its empty mask");
-        Assert.AreEqual(PitchPlaylist.CenterZone, PitchPlaylist.SelectCourse(PitchPlaylist.Mask(item), 0));
+        Assert.AreEqual(PitchPlaylist.CenterCourse, PitchPlaylist.SelectCourse(PitchPlaylist.Mask(item), 0));
     }
 
     [TsukimiTest]
@@ -272,11 +297,11 @@ public partial class BattingPitcherBehaviour
         int a = AddItem(0, 1);
         AddItem(1, 2);
         Assert.AreEqual(a, PitchNext());
-        int token = RequestSaveItem(a, 5, 0x1F0, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(a, 5, 0x1F00010, PitchPlaylist.DefaultBuild);
         Assert.AreEqual(SaveDone, SaveResult(token));
         Assert.AreEqual(a, PitchPlaylist.Id(PlaylistItem(0)));
-        Assert.AreEqual(5, PitchPlaylist.Type(PlaylistItem(0)));
-        Assert.AreEqual(0x1F0, PitchPlaylist.Mask(PlaylistItem(0)));
+        Assert.AreEqual(5, PitchPlaylist.Type(PlaylistBuild(0)));
+        Assert.AreEqual(0x1F00010, PitchPlaylist.Mask(PlaylistItem(0)));
         Assert.IsTrue(PlaylistDone(0), "editing keeps the history");
         Assert.AreEqual(2, PlaylistCount());
     }
@@ -345,13 +370,13 @@ public partial class BattingPitcherBehaviour
         int a = AddItem(0, 1);
         AddItem(1, 2);
         RequestDeleteItem(a);
-        int token = RequestSaveItem(a, 4, 32, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(a, 4, 32, PitchPlaylist.DefaultBuild);
         Assert.AreEqual(SaveDone, SaveResult(token));
         Assert.AreEqual(2, PlaylistCount());
         int added = PlaylistItem(1);
         Assert.AreNotEqual(a, PitchPlaylist.Id(added), "a deleted id is never revived");
         Assert.AreEqual(SavedItemId(), PitchPlaylist.Id(added));
-        Assert.AreEqual(4, PitchPlaylist.Type(added));
+        Assert.AreEqual(4, PitchPlaylist.Type(PlaylistBuild(1)));
         Assert.AreEqual(32, PitchPlaylist.Mask(added));
     }
 
@@ -429,7 +454,7 @@ public partial class BattingPitcherBehaviour
     {
         Mimic.Join();
         _stateKnown = false;
-        int token = RequestSaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
         RequestRunning(true);
         Assert.AreEqual(SavePending, SaveResult(token));
         Assert.AreEqual(0, PlaylistCount());
@@ -446,8 +471,8 @@ public partial class BattingPitcherBehaviour
     {
         Mimic.Join();
         _stateKnown = false;
-        int first = RequestSaveItem(0, 1, 2, PitchPlaylist.DefaultBuild);
-        int second = RequestSaveItem(0, 2, 4, PitchPlaylist.DefaultBuild);
+        int first = SaveItem(0, 1, 2, PitchPlaylist.DefaultBuild);
+        int second = SaveItem(0, 2, 4, PitchPlaylist.DefaultBuild);
         RequestRunning(true);
         _stateKnown = true;
         ApplyPendingEdits();
@@ -463,10 +488,10 @@ public partial class BattingPitcherBehaviour
     {
         int[] items = new int[10];
         int[] builds = new int[10];
-        items[0] = PitchPlaylist.Pack(3, 0, 16);
-        items[1] = PitchPlaylist.Pack(3, 1, 16);
-        items[2] = PitchPlaylist.Pack(0, 1, 16);
-        items[3] = PitchPlaylist.Pack(7, 2, 16);
+        items[0] = PitchPlaylist.Pack(3, 16);
+        items[1] = PitchPlaylist.Pack(3, 16);
+        items[2] = PitchPlaylist.Pack(0, 16);
+        items[3] = PitchPlaylist.Pack(7, 16);
         int state = PitchPlaylist.WithHistory(15 | PitchPlaylist.RunningFlag, 0x8);
         state = PitchPlaylist.Sanitize(items, builds, state);
         Assert.AreEqual(2, PitchPlaylist.Count(state), "count clamped, duplicate and zero ids removed");

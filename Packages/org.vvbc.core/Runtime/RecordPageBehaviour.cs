@@ -4,10 +4,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
 
-// The Debug / Record page of the VVBC Main Menu (docs/development/play-record.md): the notice that
-// play data may be sent to the umpire's log (a fixed label), the umpire's COLLECT LAST PLAY button,
-// how the last collection went, and the players whose swing judge stopped. It only shows and drives
-// the local player's PlayRecordBehaviour, once a second while the page is shown.
+// The play record part of the main menu's match settings (docs/development/play-record.md): the
+// umpire's button that collects the last play, how the last collection went, and the players whose
+// swing judge stopped. It only shows and drives the local player's PlayRecordBehaviour, once a
+// second while the page is shown.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class RecordPageBehaviour : TsukimiBehaviour
 {
@@ -177,28 +177,31 @@ public partial class RecordPageBehaviour : TsukimiBehaviour
         Show(warningText, WarningText());
     }
 
+    public void _OnTextsChanged() { if (_shown) Draw(); }
+
     private void Show(TextMeshProUGUI label, string text)
     {
         if (label != null && label.text != text) label.text = text;
     }
 
-    private static string ReasonText(bool ready, bool umpire, bool collecting)
+    private string ReasonText(bool ready, bool umpire, bool collecting)
     {
-        if (!ready) return "Not available here.";
-        if (!umpire) return "Only the umpire can collect.";
-        return collecting ? "Collecting..." : "";
+        if (!ready) return texts[TextNotReady];
+        if (!umpire) return texts[TextUmpireOnly];
+        return collecting ? texts[TextCollecting] : "";
     }
 
-    private static string StatusText(int state, bool manual, int pitch, int targets, int complete, int refused)
+    private string StatusText(int state, bool manual, int pitch, int targets, int complete, int refused)
     {
-        if (state == PlayRecordBehaviour.StateNone) return "No record collected yet.";
-        string text = (manual ? "Collected by hand" : "After a correction") + (pitch > 0 ? ", pitch " + pitch : ", no pitch") +
-            "\nReceived " + complete + " of " + targets;
+        if (state == PlayRecordBehaviour.StateNone) return "";
+        string how = manual ? texts[TextByHand] : texts[TextCorrected];
+        string text = (pitch > 0 ? string.Format(texts[TextPitch], how, pitch) : string.Format(texts[TextNoPitch], how)) +
+            "\n" + string.Format(texts[TextReceived], complete, targets);
         int missing = targets - complete - refused;
-        if (refused > 0) text += ", refused " + refused;
-        if (state == PlayRecordBehaviour.StateCollecting) return text + "\nCollecting...";
-        if (missing > 0) text += ", missing " + missing;
-        return text + "\nWritten to this PC's VRChat log.";
+        if (refused > 0) text += ", " + string.Format(texts[TextRefused], refused);
+        if (state == PlayRecordBehaviour.StateCollecting) return text + "\n" + texts[TextCollecting];
+        if (missing > 0) text += ", " + string.Format(texts[TextMissing], missing);
+        return text + "\n" + texts[TextWritten];
     }
 
     private string WarningText()
@@ -211,8 +214,8 @@ public partial class RecordPageBehaviour : TsukimiBehaviour
             if (Utilities.IsValid(player)) names += "\n" + player.displayName;
         }
         string text = "";
-        if (_record.judgeStopped) text = "YOUR SWING JUDGE STOPPED\nRejoin the world to have your swings judged again.";
+        if (_record.judgeStopped) text = texts[TextOwnStopped];
         if (names.Length == 0) return text;
-        return (text.Length > 0 ? text + "\n\n" : "") + "SWING JUDGE STOPPED" + names + "\nAsk them to rejoin the world.";
+        return (text.Length > 0 ? text + "\n" : "") + string.Format(texts[TextOthersStopped], names);
     }
 }

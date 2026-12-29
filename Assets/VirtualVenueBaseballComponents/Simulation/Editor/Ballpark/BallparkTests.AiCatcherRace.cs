@@ -100,9 +100,9 @@ namespace VVBC.Simulation
             Record("roles", "-", $"batter {batterId}, machine owner {ownerId}, AI director host {LocalId}");
             MovePlayer(LocalId, FielderBench, home);
             displays = CountDisplays();
-            yield return OpenBattingPitcherPage(ownerId);
-            yield return SetToggle(PitcherDisplay, true, ownerId);
-            yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.knockShown && !v.pitcherRunning, settle);
+            yield return OpenBattingPage(ownerId);
+            yield return ShowMachine(true, ownerId);
+            yield return Agree("machine on: machine shown", v => v.machineShown && !v.knockShown && !v.pitcherRunning, settle);
             StartObserving();
 
             var findings = new List<string>();

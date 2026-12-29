@@ -2,11 +2,13 @@ using TMPro;
 using Tsukimi;
 using UnityEngine;
 using UnityEngine.UI;
+using VRC.Udon;
 
-// The team colours on the umpire page (docs/development/team-colors.md#the-umpires-controls): a button in
-// each team's colour, one that swaps the two, and the list of the patterns a swatch opens. UmpireConsoleBehaviour
-// passes the presses on after its own check of the umpire and tells when to draw; the choice itself is a request
-// to MatchTeamMetadataBehaviour, so everything shown here is the synced state.
+// The team colours of the menu (docs/development/team-colors.md#the-umpires-controls): each team's swatches on
+// the Umpire page and in the Match settings, and the list of patterns a press on one opens over the page.
+// UmpireConsoleBehaviour passes the presses on after its own check of the umpire; FieldModeMenuBehaviour says
+// whether this client is the umpire. The choice itself is a request to MatchTeamMetadataBehaviour, so
+// everything shown here is the synced state.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class TeamColorPanelBehaviour : TsukimiBehaviour
 {
@@ -91,33 +93,52 @@ public partial class TeamColorPanelBehaviour : TsukimiBehaviour
     }
 #endif
     private const int ListClosed = -1;
-    private const float RefusedAlpha = 0.04f;
-    private const float RefusedNameAlpha = 0.25f;
 
     [Tooltip("The synced patterns (MatchTeamMetadataBehaviour on the MatchManager).")]
     public MatchTeamMetadataBehaviour teamNames;
 
     [Header("Set by the prefab")]
-    [Tooltip("Away, Home: the team's colour on the button that opens the list.")]
+    [Tooltip("Away, Home, .. again: the team's colour on each page, and the stripe beside it (same order).")]
     public Image[] swatches = new Image[2];
-    public GameObject list;
-    public TextMeshProUGUI title;
-    [Tooltip("One per pattern (TeamColorRules).")]
+    public Image[] stripes = new Image[0];
+    [Tooltip("Away, Home: the button of the Match settings, its frame, and the name of its pattern.")]
+    public Button[] rows = new Button[2];
+    public Image[] rowFills = new Image[2];
+    public TextMeshProUGUI[] rowTexts = new TextMeshProUGUI[2];
+    [Tooltip("The list of each page, what it stands in the place of, and its title.")]
+    public GameObject[] lists = new GameObject[0];
+    public GameObject[] behind = new GameObject[0];
+    public TextMeshProUGUI[] titles = new TextMeshProUGUI[0];
+    [Tooltip("One per pattern (TeamColorRules) and list: its button, the ring of the one worn, the lock of one that cannot be chosen, its colours.")]
     public Button[] choices = new Button[0];
-    [Tooltip("One per pattern, in its colour.")]
+    public GameObject[] marks = new GameObject[0];
+    public GameObject[] locks = new GameObject[0];
     public Image[] fills = new Image[0];
-    [Tooltip("One per pattern, its name.")]
-    public TextMeshProUGUI[] names = new TextMeshProUGUI[0];
+    public Image[] fillStripes = new Image[0];
+    public Color rowColor = new Color(0.16f, 0.25f, 0.27f, 1f);
+    public Color openColor = new Color(0.09f, 0.39f, 0.44f, 1f);
 
     // The team whose list is open.
     private int _team = ListClosed;
+    private bool _listShown;
+    private bool _umpire;
+
+    void Start()
+    {
+        if (teamNames != null) teamNames.AddChangeListener((UdonBehaviour)(Component)this);
+        Draw(_umpire);
+    }
+
+    public void _OnTeamNamesChanged() { Draw(_umpire); }
+    public void _OnTextsChanged() { Draw(_umpire); }
 
     public int GetOpenTeam() { return _team; }
 
-    // A swatch opens its team's list, or closes it.
+    // A team's swatch opens its list, or closes it.
     public void PressTeam(int team)
     {
         _team = team == _team || !RosterRules.ValidTeam(team) ? ListClosed : team;
+        Draw(_umpire);
     }
 
     public void PressPattern(int pattern)
@@ -134,42 +155,66 @@ public partial class TeamColorPanelBehaviour : TsukimiBehaviour
         if (teamNames != null) teamNames.SubmitColors(teamNames.GetTeamColor(RosterRules.TeamHome), teamNames.GetTeamColor(RosterRules.TeamAway));
     }
 
-    // Can this pattern be chosen for the open list's team? Its own one is shown in the title instead.
+    // Can this pattern be chosen for the open list's team? Its own one is marked instead.
     public static bool CanChoose(int pattern, int own, int other) { return pattern != own && TeamColorRules.CanMeet(pattern, other); }
 
+#if VVBC_PROFILING
     public void Draw(bool umpire)
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Draw(umpire);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Draw(bool umpire)
+#else
+    public void Draw(bool umpire)
+#endif
+    {
+        _umpire = umpire;
         if (!umpire) _team = ListClosed;
         bool open = _team != ListClosed;
-        if (list != null && list.activeSelf != open) list.SetActive(open);
+        if (open != _listShown) _ShowList();
+        for (int i = 0; i < rows.Length; i++) if (rows[i] != null) rows[i].interactable = umpire;
         if (teamNames == null) return;
         int away = teamNames.GetTeamColor(RosterRules.TeamAway);
         int home = teamNames.GetTeamColor(RosterRules.TeamHome);
-        DrawSwatch(RosterRules.TeamAway, away);
-        DrawSwatch(RosterRules.TeamHome, home);
+        for (int i = 0; i < swatches.Length; i++) DrawSwatch(i, i % 2 == RosterRules.TeamHome ? home : away);
+        for (int i = 0; i < rowTexts.Length; i++)
+            if (rowTexts[i] != null) rowTexts[i].text = texts[TextColor + (i == RosterRules.TeamHome ? home : away)];
+        for (int i = 0; i < rowFills.Length; i++) if (rowFills[i] != null) rowFills[i].color = i == _team ? openColor : rowColor;
         if (!open) return;
-        bool ofHome = _team == RosterRules.TeamHome;
-        int own = ofHome ? home : away;
-        int other = ofHome ? away : home;
-        if (title != null) title.text = (ofHome ? "HOME COLOR: " : "AWAY COLOR: ") + TeamColorRules.PatternName(own);
-        for (int i = 0; i < choices.Length; i++) DrawChoice(i, i == own, CanChoose(i, own, other));
+        string title = string.Format(texts[TextTitle], teamNames.GetTeamName(_team));
+        for (int i = 0; i < titles.Length; i++) if (titles[i] != null) titles[i].text = title;
+        int own = _team == RosterRules.TeamHome ? home : away;
+        int other = _team == RosterRules.TeamHome ? away : home;
+        for (int i = 0; i < choices.Length; i++)
+        {
+            int pattern = i % TeamColorRules.PatternCount;
+            bool free = CanChoose(pattern, own, other) || pattern == own;
+            if (choices[i] != null) choices[i].interactable = free;
+            _ShowMark(i, pattern == own, !free);
+        }
     }
 
-    private void DrawSwatch(int team, int pattern)
+    // SetActive in a method of its own (docs/development/tsharp-performance.md).
+    public void _ShowMark(int i, bool worn, bool locked)
     {
-        if (team >= swatches.Length || swatches[team] == null || pattern >= fills.Length || fills[pattern] == null) return;
-        Color color = fills[pattern].color;
-        color.a = 1f;
-        swatches[team].color = color;
+        if (i < marks.Length && marks[i] != null && marks[i].activeSelf != worn) marks[i].SetActive(worn);
+        if (i < locks.Length && locks[i] != null && locks[i].activeSelf != locked) locks[i].SetActive(locked);
     }
 
-    private void DrawChoice(int pattern, bool own, bool free)
+    // Opens or closes the lists in the place of what is behind them.
+    public void _ShowList()
     {
-        if (choices[pattern] != null) choices[pattern].interactable = free;
+        _listShown = !_listShown;
+        for (int i = 0; i < behind.Length; i++) if (behind[i] != null) behind[i].SetActive(!_listShown);
+        for (int i = 0; i < lists.Length; i++) if (lists[i] != null) lists[i].SetActive(_listShown);
+    }
+
+    private void DrawSwatch(int at, int pattern)
+    {
         if (pattern >= fills.Length || fills[pattern] == null) return;
-        Color color = fills[pattern].color;
-        color.a = own || free ? 1f : RefusedAlpha;
-        fills[pattern].color = color;
-        if (pattern < names.Length && names[pattern] != null) names[pattern].alpha = own || free ? 1f : RefusedNameAlpha;
+        if (swatches[at] != null) swatches[at].color = fills[pattern].color;
+        if (at < stripes.Length && stripes[at] != null && pattern < fillStripes.Length) stripes[at].color = fillStripes[pattern].color;
     }
 }

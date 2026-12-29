@@ -11,12 +11,12 @@ namespace VVBC.Simulation
     // must stay as it is. The choices are saved, so each player ends on the ones the case began with.
     public partial class BallparkTests
     {
-        const string ConfigCategory = MenuScreen + "/CategoryNavigation/CategoryConfig";
-        const string StadiumTab = MenuScreen + "/ContentHost/TabNavigation/ConfigTabs/TabStadium";
+        const string SettingsCategory = MenuScreen + "/CategoryNavigation/CategorySettings";
+        const string StadiumTab = MenuScreen + "/ContentHost/TabNavigation/SettingsTabs/TabStadium";
         const string StadiumPage = MenuScreen + "/ContentHost/PageHost/StadiumPage/Content";
         // By StadiumSettingsBehaviour's ids: the ballpark's objects and the page's buttons.
         static readonly string[] StadiumModels = { "High", "Low" }, StadiumCrowds = { "Crowd_Moving", "Crowd_Still", "Crowd_None" };
-        static readonly string[] ModelButtons = { "Model/HIGHQUALITY", "Model/LIGHT" }, CrowdButtons = { "Crowd/MOVING", "Crowd/STILL", "Crowd/NONE" };
+        static readonly string[] ModelButtons = { "Models/Choice1", "Models/Choice2" }, CrowdButtons = { "Crowds/Choice1", "Crowds/Choice2", "Crowds/Choice3" };
 
         [Category("Stadium")]
         public IEnumerator F6_S1_Stadium_EachPlayerChoosesTheirOwnView()
@@ -27,7 +27,7 @@ namespace VVBC.Simulation
                 int other = id == LocalId ? RemoteId : LocalId;
                 string others = StadiumOf(other);
                 yield return SummonMenu(id);
-                yield return Select(ConfigCategory, id);
+                yield return Select(SettingsCategory, id);
                 yield return Select(StadiumTab, id);
                 yield return ExpectStadium("the choices the page opens on", id, 0, 0);
                 // The first choices of a PC (0, 0) come last.

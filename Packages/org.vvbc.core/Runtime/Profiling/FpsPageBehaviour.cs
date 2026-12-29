@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
 
-// The Debug / FPS page of the VVBC Main Menu (docs/development/fps-page.md): every player's
+// The Settings / FPS page of the VVBC Main Menu (docs/development/fps-page.md): every player's
 // platform, average and lowest frame rate, one row per player in PlayerID order. The graph above
 // the list is a shader's work alone (VVBC/Fps History, VVBC/Fps Graph) and needs nothing here.
 //
@@ -112,7 +112,6 @@ public partial class FpsPageBehaviour : TsukimiBehaviour
     public float barWidth = 400f;
 
     [Header("List")]
-    public TextMeshProUGUI headerText;
     public RectTransform listContent;
     public float rowPitch = 60f;
 
@@ -225,7 +224,6 @@ public partial class FpsPageBehaviour : TsukimiBehaviour
             else if (i < rowNames.Length && rowNames[i] != null) rowNames[i].text = _players[i].displayName;
         }
         FindMissing();
-        if (headerText != null) headerText.text = HeaderText(count);
         _ShowRows();
     }
 
@@ -300,7 +298,7 @@ public partial class FpsPageBehaviour : TsukimiBehaviour
         _drawn[row] = value;
         int average = PlayerFpsRules.Average(value);
         if (row < rowPlatforms.Length && rowPlatforms[row] != null)
-            rowPlatforms[row].text = value == 0 ? "Measuring..." : PlayerFpsRules.PlatformName(PlayerFpsRules.Platform(value));
+            rowPlatforms[row].text = value == 0 ? texts[TextMeasuring] : PlayerFpsRules.PlatformName(PlayerFpsRules.Platform(value));
         if (row < rowAverages.Length && rowAverages[row] != null) rowAverages[row].text = RateText(value, average);
         if (row < rowLowests.Length && rowLowests[row] != null) rowLowests[row].text = RateText(value, PlayerFpsRules.Lowest(value));
         if (row >= rowBars.Length || rowBars[row] == null) return;
@@ -308,6 +306,13 @@ public partial class FpsPageBehaviour : TsukimiBehaviour
         RectTransform bar = rowBars[row].rectTransform;
         bar.sizeDelta = new Vector2(barWidth * fill, bar.sizeDelta.y);
         rowBars[row].color = new Color(BarRed(fill), BarGreen(fill), 0.25f, 1f);
+    }
+
+    // The rows not measured yet say so in the new language.
+    public void _OnTextsChanged()
+    {
+        if (!_shown) return;
+        for (int i = 0; i < _count; i++) if (_drawn[i] == 0) DrawRow(i, 0);
     }
 
     // ---- Pure helpers (tested) ----
@@ -325,9 +330,4 @@ public partial class FpsPageBehaviour : TsukimiBehaviour
     // Red when empty, yellow at half, green when full.
     public static float BarRed(float fill) { return fill < 0.5f ? 1f : 2f - 2f * fill; }
     public static float BarGreen(float fill) { return fill < 0.5f ? 2f * fill : 1f; }
-
-    public static string HeaderText(int players)
-    {
-        return players == 1 ? "1 PLAYER" : players + " PLAYERS";
-    }
 }

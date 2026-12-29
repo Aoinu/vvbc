@@ -18,24 +18,22 @@ MonoBehaviour:
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
     %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
-    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
-    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
-    %SystemStringArray, null\n    ball: %VRCUdonUdonBehaviour, null\n    .export
-    ball\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
-    handTagRadius: %SystemSingle, 0.06\n    .export handTagRadius\n    _localGlove:
-    %VRCUdonUdonBehaviour, null\n    _nextGloveSearch: %SystemSingle, 0\n    HoldFree:
-    %SystemInt32, 0\n    HoldGlove: %SystemInt32, 1\n    HoldHand: %SystemInt32,
-    2\n    HistorySequence: %SystemInt32, 0\n    HistoryPublisher: %SystemInt32,
-    1\n    HistoryIsPossession: %SystemInt32, 2\n    HistoryHold: %SystemInt32, 3\n   
-    HistoryHolder: %SystemInt32, 4\n    HistoryKind: %SystemInt32, 5\n    HistoryPitcher:
-    %SystemInt32, 6\n    HistoryPitchNumber: %SystemInt32, 7\n    HistoryBatter:
-    %SystemInt32, 8\n    HistoryBunt: %SystemInt32, 9\n    HistoryCatch: %SystemInt32,
-    10\n    HistoryFields: %SystemInt32, 11\n    CatchFromPitch: %SystemInt32, 1\n   
-    CatchFromPitchGrounded: %SystemInt32, 2\n    CatchGrounded: %SystemInt32, 3\n   
-    KindStage: %SystemInt32, 1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32,
-    3\n    KindThrow: %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch:
-    %SystemInt32, 6\n    FactGround: %SystemInt32, 1\n    FactObstacle: %SystemInt32,
-    2\n    FactExit: %SystemInt32, 10\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    %SystemInt32Array, null\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n   
+    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n    handTagRadius:
+    %SystemSingle, 0.06\n    .export handTagRadius\n    _localGlove: %VRCUdonUdonBehaviour,
+    null\n    _nextGloveSearch: %SystemSingle, 0\n    HoldFree: %SystemInt32, 0\n   
+    HoldGlove: %SystemInt32, 1\n    HoldHand: %SystemInt32, 2\n    HistorySequence:
+    %SystemInt32, 0\n    HistoryPublisher: %SystemInt32, 1\n    HistoryIsPossession:
+    %SystemInt32, 2\n    HistoryHold: %SystemInt32, 3\n    HistoryHolder: %SystemInt32,
+    4\n    HistoryKind: %SystemInt32, 5\n    HistoryPitcher: %SystemInt32, 6\n   
+    HistoryPitchNumber: %SystemInt32, 7\n    HistoryBatter: %SystemInt32, 8\n   
+    HistoryBunt: %SystemInt32, 9\n    HistoryCatch: %SystemInt32, 10\n    HistoryFields:
+    %SystemInt32, 11\n    CatchFromPitch: %SystemInt32, 1\n    CatchFromPitchGrounded:
+    %SystemInt32, 2\n    CatchGrounded: %SystemInt32, 3\n    KindStage: %SystemInt32,
+    1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32, 3\n    KindThrow:
+    %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch: %SystemInt32,
+    6\n    FactGround: %SystemInt32, 1\n    FactObstacle: %SystemInt32, 2\n    FactExit:
+    %SystemInt32, 10\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -2920,7 +2918,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 308a5d9fa7945b44096f8ef9b2b9927c, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 750f6434ee40fbff5e2dad8883864673890a4293e87c18772cacbb8d72ac34c8
+  sourceFingerprint: 06f8dcfcc64ec8195c4cc70922af4adc8c1e0749b60a8745a2c3ebf2e570ca3d
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -2966,24 +2964,22 @@ MonoBehaviour:
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
     %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
-    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
-    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
-    %SystemStringArray, null\n    ball: %VRCUdonUdonBehaviour, null\n    .export
-    ball\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
-    handTagRadius: %SystemSingle, 0.06\n    .export handTagRadius\n    _localGlove:
-    %VRCUdonUdonBehaviour, null\n    _nextGloveSearch: %SystemSingle, 0\n    HoldFree:
-    %SystemInt32, 0\n    HoldGlove: %SystemInt32, 1\n    HoldHand: %SystemInt32,
-    2\n    HistorySequence: %SystemInt32, 0\n    HistoryPublisher: %SystemInt32,
-    1\n    HistoryIsPossession: %SystemInt32, 2\n    HistoryHold: %SystemInt32, 3\n   
-    HistoryHolder: %SystemInt32, 4\n    HistoryKind: %SystemInt32, 5\n    HistoryPitcher:
-    %SystemInt32, 6\n    HistoryPitchNumber: %SystemInt32, 7\n    HistoryBatter:
-    %SystemInt32, 8\n    HistoryBunt: %SystemInt32, 9\n    HistoryCatch: %SystemInt32,
-    10\n    HistoryFields: %SystemInt32, 11\n    CatchFromPitch: %SystemInt32, 1\n   
-    CatchFromPitchGrounded: %SystemInt32, 2\n    CatchGrounded: %SystemInt32, 3\n   
-    KindStage: %SystemInt32, 1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32,
-    3\n    KindThrow: %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch:
-    %SystemInt32, 6\n    FactGround: %SystemInt32, 1\n    FactObstacle: %SystemInt32,
-    2\n    FactExit: %SystemInt32, 10\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    %SystemInt32Array, null\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n   
+    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n    handTagRadius:
+    %SystemSingle, 0.06\n    .export handTagRadius\n    _localGlove: %VRCUdonUdonBehaviour,
+    null\n    _nextGloveSearch: %SystemSingle, 0\n    HoldFree: %SystemInt32, 0\n   
+    HoldGlove: %SystemInt32, 1\n    HoldHand: %SystemInt32, 2\n    HistorySequence:
+    %SystemInt32, 0\n    HistoryPublisher: %SystemInt32, 1\n    HistoryIsPossession:
+    %SystemInt32, 2\n    HistoryHold: %SystemInt32, 3\n    HistoryHolder: %SystemInt32,
+    4\n    HistoryKind: %SystemInt32, 5\n    HistoryPitcher: %SystemInt32, 6\n   
+    HistoryPitchNumber: %SystemInt32, 7\n    HistoryBatter: %SystemInt32, 8\n   
+    HistoryBunt: %SystemInt32, 9\n    HistoryCatch: %SystemInt32, 10\n    HistoryFields:
+    %SystemInt32, 11\n    CatchFromPitch: %SystemInt32, 1\n    CatchFromPitchGrounded:
+    %SystemInt32, 2\n    CatchGrounded: %SystemInt32, 3\n    KindStage: %SystemInt32,
+    1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32, 3\n    KindThrow:
+    %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch: %SystemInt32,
+    6\n    FactGround: %SystemInt32, 1\n    FactObstacle: %SystemInt32, 2\n    FactExit:
+    %SystemInt32, 10\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -5961,24 +5957,22 @@ MonoBehaviour:
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
     %SystemSingleArray, null\n    __sf__X14zBroadcastRules__TipSides: %SystemSingleArray,
     null\n    __sf__X9zPitchType__Names: %SystemStringArray, null\n    __sf__X9zPitchType__ParameterCounts:
-    %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames: %SystemStringArray,
-    null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray, null\n    __sf__X9zPitchType__HighLabels:
-    %SystemStringArray, null\n    ball: %VRCUdonUdonBehaviour, null\n    .export
-    ball\n    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n   
-    handTagRadius: %SystemSingle, 0.06\n    .export handTagRadius\n    _localGlove:
-    %VRCUdonUdonBehaviour, null\n    _nextGloveSearch: %SystemSingle, 0\n    HoldFree:
-    %SystemInt32, 0\n    HoldGlove: %SystemInt32, 1\n    HoldHand: %SystemInt32,
-    2\n    HistorySequence: %SystemInt32, 0\n    HistoryPublisher: %SystemInt32,
-    1\n    HistoryIsPossession: %SystemInt32, 2\n    HistoryHold: %SystemInt32, 3\n   
-    HistoryHolder: %SystemInt32, 4\n    HistoryKind: %SystemInt32, 5\n    HistoryPitcher:
-    %SystemInt32, 6\n    HistoryPitchNumber: %SystemInt32, 7\n    HistoryBatter:
-    %SystemInt32, 8\n    HistoryBunt: %SystemInt32, 9\n    HistoryCatch: %SystemInt32,
-    10\n    HistoryFields: %SystemInt32, 11\n    CatchFromPitch: %SystemInt32, 1\n   
-    CatchFromPitchGrounded: %SystemInt32, 2\n    CatchGrounded: %SystemInt32, 3\n   
-    KindStage: %SystemInt32, 1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32,
-    3\n    KindThrow: %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch:
-    %SystemInt32, 6\n    FactGround: %SystemInt32, 1\n    FactObstacle: %SystemInt32,
-    2\n    FactExit: %SystemInt32, 10\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
+    %SystemInt32Array, null\n    ball: %VRCUdonUdonBehaviour, null\n    .export ball\n   
+    strikeZone: %VRCUdonUdonBehaviour, null\n    .export strikeZone\n    handTagRadius:
+    %SystemSingle, 0.06\n    .export handTagRadius\n    _localGlove: %VRCUdonUdonBehaviour,
+    null\n    _nextGloveSearch: %SystemSingle, 0\n    HoldFree: %SystemInt32, 0\n   
+    HoldGlove: %SystemInt32, 1\n    HoldHand: %SystemInt32, 2\n    HistorySequence:
+    %SystemInt32, 0\n    HistoryPublisher: %SystemInt32, 1\n    HistoryIsPossession:
+    %SystemInt32, 2\n    HistoryHold: %SystemInt32, 3\n    HistoryHolder: %SystemInt32,
+    4\n    HistoryKind: %SystemInt32, 5\n    HistoryPitcher: %SystemInt32, 6\n   
+    HistoryPitchNumber: %SystemInt32, 7\n    HistoryBatter: %SystemInt32, 8\n   
+    HistoryBunt: %SystemInt32, 9\n    HistoryCatch: %SystemInt32, 10\n    HistoryFields:
+    %SystemInt32, 11\n    CatchFromPitch: %SystemInt32, 1\n    CatchFromPitchGrounded:
+    %SystemInt32, 2\n    CatchGrounded: %SystemInt32, 3\n    KindStage: %SystemInt32,
+    1\n    KindPitch: %SystemInt32, 2\n    KindHit: %SystemInt32, 3\n    KindThrow:
+    %SystemInt32, 4\n    KindPossession: %SystemInt32, 5\n    KindHandPitch: %SystemInt32,
+    6\n    FactGround: %SystemInt32, 1\n    FactObstacle: %SystemInt32, 2\n    FactExit:
+    %SystemInt32, 10\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__phase:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__reason:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__pass:
     %SystemInt32, 0\n    __thisout__G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__BreakTrack__serial:
@@ -8867,13 +8861,6 @@ MonoBehaviour:
   - "=__sf__X14zBroadcastRules__TipSides\tArrayConst\t=SystemSingleArray\t11\t\t\t\t\t=Single:=0\x01Single:=1\x01Single:=0.7071\x01Single:=-1\x01Single:=-1\x01Single:=-1\x01Single:=-0.7071\x01Single:=0\x01Single:=0.7071\x01Single:=0\x01Single:=0"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
-  - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
-    Run\x01String:=\x01String:=\x01String:=Tempo\x01String:=Direction\x01String:=\x01String:=Flutter
-    Rate\x01String:=Direction\x01String:=Flutter Size"
-  - "=__sf__X9zPitchType__LowLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Small\x01String:=Run\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Slow\x01String:=Small\x01String:=Horizontal\x01String:=Sweep\x01String:=\x01String:=\x01String:=Drop\x01String:=Normal\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Firm\x01String:=Arm
-    Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
-  - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
-    Side\x01String:=Large"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-6069816387762805042\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t2\t\t\t\t\t=Int64:=-6069816387762805042\x01Int64:=-3501950183240924131"
   - "=____typeid__has_p_1\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
@@ -8894,13 +8881,6 @@ MonoBehaviour:
   - "=__sf__X14zBroadcastRules__TipSides\tArrayConst\t=SystemSingleArray\t11\t\t\t\t\t=Single:=0\x01Single:=1\x01Single:=0.7071\x01Single:=-1\x01Single:=-1\x01Single:=-1\x01Single:=-0.7071\x01Single:=0\x01Single:=0.7071\x01Single:=0\x01Single:=0"
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
-  - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
-    Run\x01String:=\x01String:=\x01String:=Tempo\x01String:=Direction\x01String:=\x01String:=Flutter
-    Rate\x01String:=Direction\x01String:=Flutter Size"
-  - "=__sf__X9zPitchType__LowLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Small\x01String:=Run\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Slow\x01String:=Small\x01String:=Horizontal\x01String:=Sweep\x01String:=\x01String:=\x01String:=Drop\x01String:=Normal\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Firm\x01String:=Arm
-    Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
-  - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
-    Side\x01String:=Large"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-6069816387762805042\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t2\t\t\t\t\t=Int64:=-6069816387762805042\x01Int64:=-3501950183240924131"
   - "=____typeid__has_p_1\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"

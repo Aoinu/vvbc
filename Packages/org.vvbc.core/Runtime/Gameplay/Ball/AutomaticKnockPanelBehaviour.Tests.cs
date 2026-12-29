@@ -47,14 +47,13 @@ public partial class AutomaticKnockPanelBehaviour
     public void SettingsAndPhasesReadAsTheyShould()
     {
         Assert.AreEqual("95 km/h", FormatSetting(KnockMath.MaxIndex(KnockMath.Speed), 95f));
-        Assert.AreEqual("+12 deg", FormatSetting(KnockMath.MinIndex(KnockMath.LaunchAngle), 12f));
-        Assert.AreEqual("-170 deg", FormatSetting(KnockMath.MaxIndex(KnockMath.SpinRoll), -170f));
-        Assert.AreEqual("0 deg", FormatSetting(KnockMath.MinIndex(KnockMath.Direction), 0f));
+        Assert.AreEqual("+12\u00b0", FormatSetting(KnockMath.MinIndex(KnockMath.LaunchAngle), 12f));
+        Assert.AreEqual("\u2212170\u00b0", FormatSetting(KnockMath.MaxIndex(KnockMath.SpinRoll), -170f));
+        Assert.AreEqual("0\u00b0", FormatSetting(KnockMath.MinIndex(KnockMath.Direction), 0f));
         Assert.AreEqual("2200 rpm", FormatSetting(KnockMath.MinIndex(KnockMath.SpinRate), 2200f));
         Assert.AreEqual("2.0 s", FormatSetting(KnockMath.HoldSeconds, 2f));
-        Assert.AreEqual("READY - LAUNCH IN 1.5 s", PhaseLabel(AutomaticKnockBehaviour.PhaseHolding, 1.5f));
-        Assert.AreEqual("CAUGHT - RESET IN 2.0 s", PhaseLabel(AutomaticKnockBehaviour.PhaseCaught, 2f));
-        Assert.AreEqual("STOPPED", PhaseLabel(AutomaticKnockBehaviour.PhaseStopped, 0f));
-        Assert.AreEqual("PITCH IN FLIGHT - WAITING", PhaseLabel(AutomaticKnockBehaviour.PhasePitchInFlight, 0f));
+        Assert.AreEqual("Ball in play", PhaseLabel(AutomaticKnockBehaviour.PhaseInFlight));
+        Assert.AreEqual("Once you let go of the ball", PhaseLabel(AutomaticKnockBehaviour.PhaseBallHeld));
+        Assert.AreEqual("Stopped", PhaseLabel(AutomaticKnockBehaviour.PhaseStopped));
     }
 }

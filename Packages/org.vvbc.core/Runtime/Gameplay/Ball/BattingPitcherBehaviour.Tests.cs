@@ -180,8 +180,8 @@ public partial class BattingPitcherBehaviour
         Assert.AreEqual(3, PitchPlaylist.SelectCourse(mask, 1));
         Assert.AreEqual(8, PitchPlaylist.SelectCourse(mask, 2));
         Assert.AreEqual(0, PitchPlaylist.CountCourses(0));
-        Assert.AreEqual(4, PitchPlaylist.SelectCourse(0, 0));
-        Assert.AreEqual(0, PitchPlaylist.CountCourses(1 << 12));
+        Assert.AreEqual(PitchPlaylist.CenterCourse, PitchPlaylist.SelectCourse(0, 0));
+        Assert.AreEqual(0, PitchPlaylist.CountCourses(1 << PitchPlaylist.CourseCount));
     }
 
     [TsukimiTest]

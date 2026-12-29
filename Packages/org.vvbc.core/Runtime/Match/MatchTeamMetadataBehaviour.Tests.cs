@@ -64,6 +64,20 @@ public partial class MatchTeamMetadataBehaviour
         Assert.AreEqual(12, GetTeamColor(RosterRules.TeamHome));
     }
 
+    // A VRCUrl cannot be made in tests (VRCUrl.Empty is not modelled either), so only the refusals are checked here.
+    [TsukimiTest]
+    public void OnlyTheUmpireChangesALogo()
+    {
+        Mimic.Join();
+        ResetForTest();
+        int revision = GetRevision();
+        Assert.AreEqual(RejectedDenied, ApplyLogo(false, RosterRules.TeamAway, null, 0, revision), "only the umpire");
+        Assert.AreEqual(RejectedGeneration, ApplyLogo(true, RosterRules.TeamAway, null, 5, revision), "a former umpire's request");
+        Assert.AreEqual(RejectedStale, ApplyLogo(true, RosterRules.TeamAway, null, 0, revision - 1));
+        Assert.AreEqual(RejectedInvalid, ApplyLogo(true, 5, null, 0, revision));
+        Assert.AreEqual(revision, GetRevision(), "a refused request changes nothing");
+    }
+
     [TsukimiTest]
     public void ANewOwnerRecoversTheNewestColors()
     {
@@ -71,8 +85,8 @@ public partial class MatchTeamMetadataBehaviour
         _stateKnown = false;
         _recovering = true;
         _bestRevision = -1;
-        ConsiderState(4, "KITES", "OWLS", 3, 11);
-        ConsiderState(2, "OLD", "OLDER", 1, 2);
+        ConsiderState(4, "KITES", "OWLS", 3, 11, null, null);
+        ConsiderState(2, "OLD", "OLDER", 1, 2, null, null);
         FinishRecovery();
         Assert.AreEqual("KITES", GetTeamName(RosterRules.TeamAway));
         Assert.AreEqual(3, GetTeamColor(RosterRules.TeamAway));
@@ -81,7 +95,7 @@ public partial class MatchTeamMetadataBehaviour
         _stateKnown = false;
         _recovering = true;
         _bestRevision = -1;
-        ConsiderState(4, "KITES", "OWLS", 7, 7);
+        ConsiderState(4, "KITES", "OWLS", 7, 7, null, null);
         FinishRecovery();
         Assert.AreEqual(TeamColorRules.DefaultAway, GetTeamColor(RosterRules.TeamAway), "two equal teams are never taken over");
         Assert.AreEqual(TeamColorRules.DefaultHome, GetTeamColor(RosterRules.TeamHome));

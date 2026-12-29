@@ -152,7 +152,7 @@ VVBCPlayerObjectTemplate
 └── SwingTelemetry (SwingTelemetryBehaviour, Manual Sync)   ← 新規
 Scene
 ├── Telemetry (TelemetrySettingsBehaviour: buildLabel, park)  ← 新規
-└── VVBC Main Menu … Config / Telemetry ページ                ← 新規（ログ出力の ON/OFF）
+└── VVBC Main Menu … 設定 / テレメトリ ページ                ← 新規（ログ出力の ON/OFF）
 ```
 
 | 要素 | 責務 |
@@ -161,7 +161,7 @@ Scene
 | BatContact | 投球開始・確定接触・ゾーン通過で記録係へ通知（既存のリスナー登録と同じ形の小さな呼び出し）。判定処理は変えない |
 | Bat Motion | 既存の接触ポーズリスナーにレコーダーを登録し、同じフレームで呼ぶ。把持状態・プロキシ・Lock オフセットの読み取り getter を追加。判定・履歴は変えない |
 | StrikeZone | 打席の左右を返す getter を追加 |
-| Config / Telemetry ページ | 「テレメトリをログに出力」スイッチ。Config / Ball と同じく PlayerData に保存し、ページ自体が設定の置き場所（`Logic/VVBCTelemetry`） |
+| 設定 / テレメトリ ページ | 「テレメトリをログに出力」スイッチ。設定 / ボール と同じく PlayerData に保存し、ページ自体が設定の置き場所（`Logic/VVBCTelemetry`） |
 
 - **ログ出力の切り替え:** メニューの設定はこのクライアントのログ出力（ローカル・リモート両方）だけを
   切り替える。**計測と同期は常に行う**（他のクライアントがログを出したり、将来ファントムを出したり

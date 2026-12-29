@@ -17,6 +17,7 @@ namespace VVBC.Editor
         internal const string PrefabPath = "Packages/org.vvbc.core/Runtime/Prefabs/DugoutRosterPanel.prefab";
         private const string PanelProgram = "RosterPanelBehaviour";
         private const string SceneRoot = "DugoutRosterPanels";
+        private const string TeamChip = "TeamColor";
 
         // ---- Layout (design units; the canvas is WidthMetres wide) ----
         private const float Pad = 40f, OrderW = 706f;
@@ -42,15 +43,17 @@ namespace VVBC.Editor
                 float orderX = Pad + UnifiedMenuBuilder.RosterPanelW + UnifiedMenuBuilder.RosterColGap;
                 UnifiedMenuBuilder.BuildRosterField(screen, "Field", Pad, Pad, panel, 0, parts);
                 var order = UnifiedMenuBuilder.BuildRosterOrder(screen, "Order", orderX, Pad, OrderW, UnifiedMenuBuilder.RosterBodyH, panel, 0, parts);
-                UnifiedMenuBuilder.Label(order, "Title", 16f, 8f, 420f, 40f, "BATTING ORDER", UnifiedMenuBuilder.FontNormal,
+                UnifiedMenuBuilder.Label(order, "Title", 16f, 8f, 420f, 40f, "@roster.order", UnifiedMenuBuilder.TextButton,
                     UnifiedMenuBuilder.AccentText).alignment = TextAlignmentOptions.MidlineLeft;
-                var heading = UnifiedMenuBuilder.RosterHeading(screen, "Team", Pad, Pad, "AWAY  ·  BATS FIRST", out var chip);
+                var heading = UnifiedMenuBuilder.RosterHeading(screen, "Team", Pad, Pad, "", out var chip);
                 var status = UnifiedMenuBuilder.RosterStatus(screen, Pad, FooterY, W - 2f * Pad);
+                UnifiedMenuBuilder.Set(panel, "lockedBar",
+                    UnifiedMenuBuilder.RosterLockedBar(screen, Pad, FooterY, W - 2f * Pad, UnifiedMenuBuilder.RosterFooterH));
                 foreach (var button in screen.GetComponentsInChildren<Button>(true)) WithoutAnimator(button);
 
                 parts.Assign(panel);
                 UnifiedMenuBuilder.Set(panel, "teamHeaderTexts", new[] { heading });
-                UnifiedMenuBuilder.Set(panel, "teamHeaderImages", new[] { chip });
+                chip.name = TeamChip;
                 UnifiedMenuBuilder.Set(panel, "statusText", status);
                 UnifiedMenuBuilder.RosterColours(panel);
                 UnifiedMenuBuilder.Set(panel, "fixedTeam", RosterRules.TeamAway);
@@ -59,6 +62,9 @@ namespace VVBC.Editor
                 var collider = screen.GetComponent<BoxCollider>();
                 UnifiedMenuBuilder.Set(panel, "panelCanvas", canvas);
                 UnifiedMenuBuilder.Set(panel, "panelCollider", collider);
+                var logic = new GameObject("Logic");
+                logic.transform.SetParent(root.transform, false);
+                MenuTextTable.Apply(root, logic.transform);
                 MenuBuilder.TriggerUiShapeColliders(root);
                 UploadReadiness.ApplySuperSampledUi(root);
                 canvas.enabled = false;
@@ -133,6 +139,8 @@ namespace VVBC.Editor
                     placed.SetPositionAndRotation(zone.position + toWall * WallDistance + Vector3.up * CentreAboveZone, Quaternion.LookRotation(toWall));
                 }
                 var panel = placed.GetComponent<UdonBehaviour>();
+                // The scene keeps the whole variable table as one override: after a rebuild it would hold the old one.
+                if (PrefabUtility.IsPartOfPrefabInstance(panel)) PrefabUtility.RevertObjectOverride(panel, InteractionMode.UserAction);
                 UnifiedMenuBuilder.SetInScene(panel, "fixedTeam", away ? RosterRules.TeamAway : RosterRules.TeamHome);
                 UnifiedMenuBuilder.SetInScene(panel, "manager", manager);
                 UnifiedMenuBuilder.SetInScene(panel, "authority", authority);
@@ -141,8 +149,20 @@ namespace VVBC.Editor
                 panels[i] = panel;
             }
             UnifiedMenuBuilder.SetInScene(voice, "zonePanels", panels);
+            LinkTeamColors(First(nameof(TeamColorPanelBehaviour)));
             EditorSceneManager.MarkSceneDirty(scene);
             Debug.Log("[VVBC] " + panels.Length + " dugout roster panels connected in " + scene.name);
+        }
+
+        // The mark beside each panel's team name follows the team's colour: the menu's colours draw it (team-colors.md).
+        internal static void LinkTeamColors(UdonBehaviour teamColors)
+        {
+            var root = teamColors != null ? teamColors.gameObject.scene.GetRootGameObjects().FirstOrDefault(r => r.name == SceneRoot) : null;
+            if (root == null || !teamColors.publicVariables.TryGetVariableValue("swatches", out Image[] swatches)) return;
+            // Away and Home by turns, after the menu's own.
+            var chips = new[] { "Away", "Home" }.Select(team => root.transform.Find(team))
+                .Select(panel => panel != null ? panel.GetComponentsInChildren<Image>(true).FirstOrDefault(i => i.name == TeamChip) : null).ToArray();
+            UnifiedMenuBuilder.SetInScene(teamColors, "swatches", swatches.Where(s => s != null && !s.transform.IsChildOf(root.transform)).Concat(chips).ToArray());
         }
 
         // From the zone object's position (the dugout's middle, 1.15 m above its floor) to just in front
