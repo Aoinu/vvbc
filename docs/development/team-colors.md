@@ -58,7 +58,7 @@ The roles are worked out once, outside the world: `node Tools/VVBC.TeamColors/te
 | `TeamColorRules` | `Runtime/Match/` | names, groups, roles; which two patterns can meet |
 | `MatchTeamMetadataBehaviour` | MatchManager | syncs both patterns beside the team names |
 | `StadiumColorsBehaviour` | `MatchManager/TeamColors`, no sync | the colour table; on a change it writes the shaders' global table once and tells the boards |
-| `TeamColorPanelBehaviour` | menu, `Logic/TeamColorPanel`, no sync | the two colours and the list on the Umpire page, the colour rows on Match settings, the mark beside each team on the Roster page |
+| `TeamColorPanelBehaviour` | menu, `Logic/TeamColorPanel`, no sync | the two colours and the list on the Umpire page, the colour rows on Match settings, the mark beside each team on the Roster page and the dugout panels |
 | `TeamColorBuilder` | `Editor/` | `VVBC/Match/Set Up Team Colors (MatchManager And Open Scene)` |
 
 ## Sync
@@ -107,7 +107,7 @@ the movie on the centre screen. The motion is worked out in the shader; nothing 
 
 | Event (`BackScreenMovieBehaviour.Band*`) | On the bands |
 |---|---|
-| None | stands: the words in Home's glow; fence: the sponsors, moving; behind home plate: the sponsors, still |
+| None | stands: the words in Home's glow; fence: eight sponsors in turn, one over the whole band for eight seconds; behind home plate: three sponsors, still |
 | Play ball | `PLAY BALL!!` dark on ivory with the ball, the same for every pair of colours |
 | Home run, run | the scoring team's colours and the word |
 | Strikeout | the play's own red, for every pair of colours; stands only |
@@ -120,6 +120,8 @@ the movie on the centre screen. The motion is worked out in the shader; nothing 
 - Behind home plate the picture stands still, and only what stops the game is shown (home run, final, draw): the
   pitcher and the center camera look at that board.
 - `_UdonStadiumEvent.w` above 0 holds the event still at w - 1 seconds, for the Editor's stills.
+- The fence's sponsors are the rows of `TX_LedFence` (`_Rows`, `_Hold`). The turn follows the time since the world was loaded, so two
+  players can see different ones; both sides always show the same.
 - Words and marks are masks (`TX_LedWords`, `TX_LedRibbon`), so another colour needs no other texture.
 
 ## The crowd

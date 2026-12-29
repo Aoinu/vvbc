@@ -506,7 +506,7 @@ namespace VVBC.Editor
                 Stretch((RectTransform)tagText.transform);
                 parts.Teleports[slot] = MenuButton(field, "Teleport" + role, topX + tagW + 6f, y, tpW, topH, "", FontSmall, roster, "_Tp" + slot, out _);
                 ButtonIcon(parts.Teleports[slot], JoinIcon);
-                parts.Roles[slot] = MenuButton(field, "Entry" + role, x, y + topH + rowGap, entryW, entryH, "@RosterPanel.Entry", TextButton, roster, "_Role" + slot, out parts.RoleTexts[slot]);
+                parts.Roles[slot] = MenuButton(field, "Entry" + role, x, y + topH + rowGap, entryW, entryH, "@=RosterPanel.Entry", TextButton, roster, "_Role" + slot, out parts.RoleTexts[slot]);
                 parts.RoleImages[slot] = Indicator(parts.Roles[slot], "Fill");
                 AutoSize(parts.RoleTexts[slot]);
                 var margin = parts.RoleTexts[slot].margin;
@@ -529,7 +529,7 @@ namespace VVBC.Editor
                 int slot = team * RosterRules.OrderCount + row;
                 float y = 56f + row * orderRowH;
                 Label(order, "Number" + row, 16f, y, numberW, orderRowH, (row + 1).ToString(), FontLarge, AccentText);
-                parts.Orders[slot] = MenuButton(order, "Row" + row, nameX, y + 4f, nameW, orderRowH - 8f, "@RosterPanel.Open", TextButton, roster, "_Order" + slot, out parts.OrderNames[slot]);
+                parts.Orders[slot] = MenuButton(order, "Row" + row, nameX, y + 4f, nameW, orderRowH - 8f, "@=RosterPanel.Open", TextButton, roster, "_Order" + slot, out parts.OrderNames[slot]);
                 parts.OrderImages[slot] = Indicator(parts.Orders[slot], "Fill");
                 AutoSize(parts.OrderNames[slot]);
                 parts.OrderLocks[slot] = PlaceLock(order, "Lock" + row, nameX, y + 4f, nameW, orderRowH - 8f);
@@ -707,6 +707,7 @@ namespace VVBC.Editor
             Link(console, "roster", "RosterManagerBehaviour");
             Link(console, "teamNames", "MatchTeamMetadataBehaviour");
             Link(teamColors, "teamNames", "MatchTeamMetadataBehaviour");
+            DugoutRosterPanelBuilder.LinkTeamColors(teamColors);
             Link(teamProfile, "teamNames", "MatchTeamMetadataBehaviour");
             Link(teamProfile, "match", "MatchControllerBehaviour");
             Link(home, "match", "MatchControllerBehaviour");

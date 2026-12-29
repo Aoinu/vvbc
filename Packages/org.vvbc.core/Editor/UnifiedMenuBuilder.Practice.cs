@@ -90,7 +90,7 @@ namespace VVBC.Editor
             string name = PracticeNames[kind];
             parts.Sides[kind] = Flat(bar, "Side", 0f, 0f, SideW, BarH, "", Look.Plain, start, "_Side" + name, out parts.SideTexts[kind], TextRow);
             Wide(parts.Sides[kind], SideW);
-            parts.Mains[kind] = Flat(bar, "Main", 0f, 0f, InnerW - SideW - BarGap, BarH, "@PracticeStart.Start", Look.Main, start, "_Main" + name, out parts.MainTexts[kind], TextMain);
+            parts.Mains[kind] = Flat(bar, "Main", 0f, 0f, InnerW - SideW - BarGap, BarH, "@=PracticeStart.Start", Look.Main, start, "_Main" + name, out parts.MainTexts[kind], TextMain);
             parts.MainImages[kind] = parts.Mains[kind].GetComponent<Image>();
             Wide(parts.Mains[kind], 400f, 1f);
             // It takes the room the others leave.
@@ -394,7 +394,7 @@ namespace VVBC.Editor
                 var row = top.Row("State", 98f);
                 Set(machine, "phaseText", Text(row, "Phase", RowPad, 0f, top.W - 2f * RowPad, 98f, "", TextRow, AccentText));
                 speedRow();
-                var run = Flat(controls, "StartStop", 0f, BarY, InnerW, BarH, "@PitchSettings.Start", Look.Main, machine, "_ToggleRunning", out var runText, TextMain);
+                var run = Flat(controls, "StartStop", 0f, BarY, InnerW, BarH, "@=PitchSettings.Start", Look.Main, machine, "_ToggleRunning", out var runText, TextMain);
                 Set(machine, "startStopImage", run.GetComponent<Image>());
                 Set(machine, "startStopText", runText);
                 var logic = new GameObject("Logic");

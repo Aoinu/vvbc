@@ -206,6 +206,7 @@ PLAY / TIME, BAN / FREE and AUTO are the same in every language.
 
 - A label whose text never changes is written in the builder as `@key`. `MenuTextTable.Apply` (the last step of
   a build) puts the English text there and lists the label in the prefab's `MenuTextsBehaviour`.
+  `@=key` only puts the first text there, for a label that a view writes: the view alone changes it.
 - A view that writes its texts itself has them in `texts[TextXxx]`; the keys are the rows named after the view
   (`PracticeStart.Start` → `PracticeStartBehaviour.TextStart`). `python3 Tools/VVBC.Toolchain/menu_texts.py`
   generates the constants and the English texts (`<View>Behaviour.Texts.cs`, checked in) from the table: run it

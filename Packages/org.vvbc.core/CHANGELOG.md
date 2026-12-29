@@ -50,7 +50,14 @@
   the controllers vibrate stronger and longer (#110).
 - The batter's name on the ground is in front of the batter's boxes, clear of their lines; long names are drawn
   smaller. The cross and TIME / STANDBY stand on the strike zone frame and follow the batter's height (#117).
-- Ballpark: players start in front of the main menu (#111).
+- Ballpark: new signs on the outfield and foul fences and the dugout roofs, larger ones outside the foul poles; the
+  distances and the foul lines on the fence have the colour of the signs' letters.
+- Ballpark: the signs under the balcony are navy blue letters on one pale strip.
+- Ballpark: new signs on the outfield wall, with one large sign in place of two beside the scoreboard.
+- Ballpark: the LED band on the outfield fence shows one advertiser at a time, eight in turn.
+- Ballpark: new flags under the roof, with those of Virtual League Baseball and VRChat in the middle.
+- Ballpark: players start in the clubhouse, a locker room apart from the ballpark; its double door leads to the field,
+  in front of the main menu (#111).
 - Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
 - Broadcast: the shots that follow a batted ball zoom in once and hold their width, no longer out and in again with
@@ -59,6 +66,8 @@
 
 ### Fixed
 
+- On a display of 200 Hz or more, other players' hits and throws were stopped and hidden, so the broadcast's automatic
+  camera did not follow them either; pitching machines and automatic knocks did not launch there.
 - Broadcast: at a change of sides the picture stayed on the batter who was out, with the wipe starting over and over, when
   the next batter was already in the box; the break is shown now. The same after a home run whose batter does not come
   home.

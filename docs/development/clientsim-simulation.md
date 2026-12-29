@@ -50,7 +50,7 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 
 #### F8 プレイヤーと AI 野手の混在試合（AiMatch）
 
-`F8_S1_AiMatch_PlayersAndAiFieldersPlayTogether`（カテゴリ `AiMatch`、メニュー `VVBC/Simulation/Run AI Match Tests`）：試合モードで AI 野手を既定（IF EMPTY）のまま残し、6 人（Away：P＝リモート、LF、1B＝マスター兼審判／Home：P、SS、CF）で 1 回表・1 回裏・2 回表を進める。登録のない守備位置は守備側チームの AI。操作・移動・各ステップの検査（コール、エフェクト、タッチ演出、レビュー 0、確定状態、ライブ/デッド、グローブ、投球数、表示）は F5 と同じで、加えて全クライアントの確定保持者の順と、見えたプラン行（Relay / Backup / Chase）を追う。攻守交替のたびに全クライアントの AI の顔ぶれ（守備側チームの空き位置だけ）と体の表示を確認する。
+`F8_S1_AiMatch_PlayersAndAiFieldersPlayTogether`（カテゴリ `AiMatch`、メニュー `VVBC/Simulation/Run AI Match Tests`）：試合モードで AI 野手を既定（AUTO）のまま残し、6 人（Away：P＝リモート、LF、1B＝マスター兼審判／Home：P、SS、CF）で 1 回表・1 回裏・2 回表を進める。登録のない守備位置は守備側チームの AI。操作・移動・各ステップの検査（コール、エフェクト、タッチ演出、レビュー 0、確定状態、ライブ/デッド、グローブ、投球数、表示）は F5 と同じで、加えて全クライアントの確定保持者の順と、見えたプラン行（Relay / Backup / Chase）を追う。攻守交替のたびに全クライアントの AI の顔ぶれ（守備側チームの空き位置だけ）と体の表示を確認する。
 
 | # | プレー | 確認すること |
 |---|---|---|
@@ -67,6 +67,12 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 | 11 | 右飛、一塁走者は打球で飛び出す | AI 右翼手の捕球で OUT、帰塁前に一塁の AI へ球が届いて OUT（リタッチ）、チェンジ |
 
 最後に、全クライアントが同じプランで終わること、判断とタッチをしたのがホストだけであることを確認する。
+
+#### 開始地点のクラブハウス（Startup）
+
+`F0_S1_Clubhouse_StartAndDoorToTheField`（カテゴリ `Startup`）：参加したプレイヤーが[クラブハウス](clubhouse.md)に立つこと、
+そこでライトプローブの光が当たること、扉のゲートに視線が届くこと、使った本人だけがグラウンドへ移ること、チーム未登録のリスポーンでクラブハウスに戻ることを
+確認する。
 
 #### ダグアウト内の会話（DugoutVoice）
 
@@ -109,7 +115,7 @@ Recall する。どちらも、保持していた側のクライアントが Rec
 
 #### F7 AI 野手（AiFielders）
 
-`F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks`（カテゴリ `AiFielders`）：練習モードで AI 野手を既定（IF EMPTY、Home の C〜RF が AI）のまま残して行う。ほかの流れは `Connect` で AI 野手を OFF にするが、この流れは `aiFielders` を立てて残す。マスターが Director のホストで、2 人ともフィールドの外に立つ。
+`F7_S1/S2_AiFielders_CatchPitchesAndFieldKnocks`（カテゴリ `AiFielders`）：練習モードで AI 野手を既定（AUTO、Home の C〜RF が AI）のまま残して行う。ほかの流れは `Connect` で AI 野手を OFF にするが、この流れは `aiFielders` を立てて残す。マスターが Director のホストで、2 人ともフィールドの外に立つ。
 
 1. 全クライアントがホストのプラン（8 行）を同じ内容で持ち、8 体が定位置に、足元の地面の高さで立っていること。
 2. 打者なしで BP マシンを START：AI 捕手が毎球を捕球し、マシンが次の球に使う前に手放し、全クライアントが同じスケジュールの球を放つこと（捕手の球で投球が止まらない）。

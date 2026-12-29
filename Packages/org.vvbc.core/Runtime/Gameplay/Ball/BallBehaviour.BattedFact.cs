@@ -197,8 +197,7 @@ public partial class BallBehaviour
     {
         if (body == null || body.isKinematic) return;
         float step = Time.fixedDeltaTime;
-        float duration = CatchUpSeconds(HitState, ServerDelta(Networking.GetServerTimeInSeconds(), battedFactTime), step);
-        if (duration < 0f) return;
+        float duration = CatchUpSeconds(HitState, ServerDelta(Networking.GetServerTimeInSeconds(), battedFactTime));
         duration = FreeSeconds(battedFactPosition, _factVelocity, _factSpin, WholeSteps(duration, step), step);
         FactLog("Align", battedFactKind, battedFactPosition, battedFactTime, _factHit, ",\"gap\":" +
             DiagFixed(_ownContactFlight == flightSequence ? (_ownContactPosition - battedFactPosition).magnitude : -1f));

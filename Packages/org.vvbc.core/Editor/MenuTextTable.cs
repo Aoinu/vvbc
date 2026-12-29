@@ -19,6 +19,9 @@ namespace VVBC.Editor
         private const string MenuFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Menu/";
         private const string TextsClass = "MenuTextsBehaviour";
         private const char KeyMark = '@';
+        // "@=key": a label its view writes. MenuTextsBehaviour must not write it too, or a change of language
+        // could put the first text back over what the view shows.
+        private const char ViewMark = '=';
 
         private sealed class Row { internal string Key, Prefix; internal string[] Texts; }
 
@@ -74,13 +77,17 @@ namespace VVBC.Editor
 
             var labels = new List<TextMeshProUGUI>();
             var labelTexts = new List<int>();
+            var written = new HashSet<TextMeshProUGUI>();
             foreach (var label in root.GetComponentsInChildren<TextMeshProUGUI>(true))
             {
                 if (string.IsNullOrEmpty(label.text) || label.text[0] != KeyMark) continue;
-                string key = label.text.Substring(1);
-                int number = Number(key);
-                if (!texts.TryGetValue(key, out var found)) continue;
+                bool byView = label.text.Length > 1 && label.text[1] == ViewMark;
+                string key = label.text.Substring(byView ? 2 : 1);
+                if (!texts.TryGetValue(key, out var found)) { missing.Add(key); continue; }
                 label.text = found[0];
+                written.Add(label);
+                if (byView) continue;
+                int number = Number(key);
                 labels.Add(label);
                 labelTexts.Add(number);
             }
@@ -119,7 +126,7 @@ namespace VVBC.Editor
             Set("viewTexts", viewTexts.ToArray());
 
             // Words left in a label that is not a key: a text that no language changes.
-            var words = root.GetComponentsInChildren<TextMeshProUGUI>(true).Where(l => !labels.Contains(l) && Regex.IsMatch(l.text ?? "", "[A-Za-z]{4,}"))
+            var words = root.GetComponentsInChildren<TextMeshProUGUI>(true).Where(l => !written.Contains(l) && Regex.IsMatch(l.text ?? "", "[A-Za-z]{4,}"))
                 .Select(l => l.text).Distinct().ToArray();
             if (words.Length > 0) Debug.LogWarning("[VVBC] " + root.name + ": texts outside MenuTexts.tsv: " + string.Join(" | ", words));
             Debug.Log("[VVBC] " + root.name + ": " + labels.Count + " labels, " + views.Count + " views, " + used.Count + " texts in 3 languages");

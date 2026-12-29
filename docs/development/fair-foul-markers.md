@@ -104,7 +104,7 @@ known).
 
 | ev | When | Fields |
 |---|---|---|
-| `marker.physics` | at Start and when `Time.fixedDeltaTime` changes (checked at every batted flight) | `dt` |
+| `marker.physics` | at Start and when `Time.fixedDeltaTime` changes (checked at every batted flight) | `dt` (six decimals) |
 | `marker.local` | this client's own landing, fence or crossing | `kind` (`landing` / `fence` / `crossing`), `x` `y` `z`, `t` (server time), `ft` (seconds since this client's flight started), `dt` |
 | `marker.send` | the batter sends a point | `kind`, `x` `y` `z`, `t` |
 | `marker.recv` | a point arrives | `by`, `kind`, `x` `y` `z`, `t`, `result` (`shown` / `waiting` / `stale`) |
