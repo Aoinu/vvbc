@@ -845,7 +845,8 @@ works (text only).
 Every OUT and SAFE is also shown over the player it was about, so everyone sees whom it was for.
 **Whom:** each log entry carries `PlayEvents.LogPlayer` (stride 9), fixed by `PlayRules.Apply` before
 the ruling changes the play (`RulingPlayer`): the runner's playerId, or the batter's for runner id 0
-(pitches, the batter's catch, the batter's out); a stashed ruling applied later takes its runner's.
+(pitches, the batter's catch, the batter's out); a stashed ruling applied later takes its runner's; an award (home run, two bases) takes the batter who
+hit the ball (`LastHitter`), because the FAIR before it already ended the plate appearance.
 Reading the batter later would name the next batter, since a strikeout starts the next plate
 appearance in the same ruling. 0 (none, a virtual runner) shows nothing, as does an id that is no
 player in the instance.
