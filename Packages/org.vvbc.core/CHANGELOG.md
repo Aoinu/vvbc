@@ -30,7 +30,8 @@
   the controllers vibrate stronger and longer (#110).
 - The batter's name on the ground is in front of the batter's boxes, clear of their lines; long names are drawn
   smaller. The cross and TIME / STANDBY stand on the strike zone frame and follow the batter's height (#117).
-- Ballpark: players start in front of the main menu (#111).
+- Ballpark: players start in the clubhouse, a locker room apart from the ballpark; its double door leads to the field,
+  in front of the main menu (#111).
 - Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
 - Broadcast: the shots that follow a batted ball zoom in once and hold their width, no longer out and in again with
