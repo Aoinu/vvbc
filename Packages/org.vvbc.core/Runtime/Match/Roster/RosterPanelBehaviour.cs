@@ -156,8 +156,6 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public Image[] teamHeaderImages = new Image[0];
     public string awayName = "AWAY";
     public string homeName = "HOME";
-    public string awayIndicator = "BATS FIRST";
-    public string homeIndicator = "BATS SECOND";
     public Color awayColor = new Color(0.86f, 0.33f, 0.27f, 1f);
     public Color homeColor = new Color(0.2f, 0.45f, 0.85f, 1f);
 
@@ -178,9 +176,6 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public TextMeshProUGUI statusText;
 
     [Header("Look")]
-    public string entryText = "Entry";
-    public string pendingText = "Pending\u2026";
-    public string syncingText = "Syncing\u2026";
     [Tooltip("Longest name shown before it is cut with an ellipsis; TMP auto-size shrinks it further.")]
     public int nameLimit = 18;
     public Color emptyColor = new Color(0.97f, 0.97f, 0.93f, 1f);
@@ -269,6 +264,12 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         _visible = false;
         _shownEarly = false;
         if (fixedTeam >= 0) ApplyPanel();
+    }
+
+    public void _OnTextsChanged()
+    {
+        ApplyHeaders();
+        Refresh();
     }
 
     // The wall panel's canvas and UI collider. Public so that it stays a small method of its own.
@@ -713,7 +714,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             if (fixedTeam >= 0 && t > 0) return;
             bool away = (fixedTeam >= 0 ? fixedTeam : t) == RosterRules.TeamAway;
             if (t < teamHeaderTexts.Length && teamHeaderTexts[t] != null)
-                teamHeaderTexts[t].text = TeamHeading(away ? awayName : homeName, away ? awayIndicator : homeIndicator);
+                teamHeaderTexts[t].text = TeamHeading(away ? awayName : homeName, texts[away ? TextFirst : TextSecond]);
             if (t < teamHeaderImages.Length && teamHeaderImages[t] != null) teamHeaderImages[t].color = away ? awayColor : homeColor;
         }
     }
@@ -749,7 +750,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             for (int row = 0; row < RosterRules.OrderCount; row++)
                 ShowOrder(team, row, ready, localKey, localRow, isOperator, busy, orderPending && pendingIndex == row);
         }
-        ShowStatus(ready, local, isOperator, busy);
+        ShowStatus(ready, local, busy);
     }
 
     private void ShowRole(int team, int role, bool ready, int local, bool isOperator, bool busy, bool pending)
@@ -758,9 +759,9 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         int state = RoleState(occupant, local, isOperator, ready, pending);
         string text;
         Color color;
-        if (state == StateSyncing) { text = syncingText; color = syncingColor; }
-        else if (state == StatePending) { text = pendingText; color = pendingColor; }
-        else if (state == StateEmpty) { text = entryText; color = emptyColor; }
+        if (state == StateSyncing) { text = texts[TextSyncing]; color = syncingColor; }
+        else if (state == StatePending) { text = texts[TextPending]; color = pendingColor; }
+        else if (state == StateEmpty) { text = texts[TextEntry]; color = emptyColor; }
         else
         {
             text = RosterRules.ShortName(PlayerName(occupant), nameLimit);
@@ -780,9 +781,9 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         string name;
         string roleText = "";
         Color color = (row & 1) == 0 ? rowColor : rowAltColor;
-        if (!ready) { name = syncingText; color = syncingColor; }
-        else if (pending) { name = pendingText; color = pendingColor; }
-        else if (key == RosterRules.NoPlayer) name = entryText;
+        if (!ready) { name = texts[TextSyncing]; color = syncingColor; }
+        else if (pending) { name = texts[TextPending]; color = pendingColor; }
+        else if (key == RosterRules.NoPlayer) name = texts[TextOpen];
         else
         {
             name = RosterRules.ShortName(PlayerName(manager.GetPlayerAtOrder(team, order)), nameLimit);
@@ -805,26 +806,24 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             orderDownButtons[slot].interactable = !busy && MoveAllowed(row, 1, key, below, localKey, isOperator, ready);
     }
 
-    private void ShowStatus(bool ready, int local, bool isOperator, bool busy)
+    private void ShowStatus(bool ready, int local, bool busy)
     {
         if (statusText == null) return;
-        string text;
-        if (!ready) text = "Syncing roster\u2026";
-        else if (manager.IsLiveLocked()) text = "Live play: the roster is locked until Time.";
-        else if (busy) text = "Waiting for the roster owner\u2026";
+        string text = "";
+        if (!ready) text = texts[TextSyncing];
+        else if (manager.IsLiveLocked()) text = texts[TextLocked];
+        else if (busy) text = texts[TextPending];
         else
         {
             int myTeam = manager.GetTeamOfPlayer(local);
             if (RosterRules.ValidTeam(myTeam))
             {
                 int order = manager.GetOrderOfPlayer(local);
-                text = "You: " + (myTeam == RosterRules.TeamAway ? awayName : homeName) + " " + RosterRules.RoleName(manager.GetRoleOfPlayer(local))
-                    + (order > 0 ? "  /  #" + order + "  -  tap an empty row to move" : "  /  the DH bats for you");
+                text = string.Format(texts[order > 0 ? TextMine : TextMinePitcher], myTeam == RosterRules.TeamAway ? awayName : homeName,
+                    RosterRules.RoleName(manager.GetRoleOfPlayer(local)), order);
             }
-            else text = "Tap Entry on a position to join. Your batting order is assigned.";
         }
-        if (manager.GetSerializationFailureStreak() > 0) text += "  (roster send retrying)";
-        if (isOperator) text = "[Operator] " + text;
+        if (manager.GetSerializationFailureStreak() > 0) text = texts[TextRetrying];
         statusText.text = text;
     }
 

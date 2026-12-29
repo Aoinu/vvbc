@@ -26,28 +26,16 @@ public partial class ManualPitchPanelBehaviour
         Assert.IsTrue(Mathf.Abs(seen.x - 0.3f) < 0.0001f, "to the pitcher's right");
         Assert.IsTrue(Mathf.Abs(seen.y - 1.7f) < 0.0001f, "above the mound surface");
         Assert.IsTrue(Mathf.Abs(seen.z - 0.5f) < 0.0001f, "toward the plate");
-        Assert.AreEqual("Height 1.70 m   Right 0.30 m   Forward 0.50 m", ManualPitchMath.ReleaseText(seen));
-        Assert.AreEqual("Height 1.20 m   Left 0.25 m   Back 0.10 m", ManualPitchMath.ReleaseText(new Vector3(-0.25f, 1.2f, -0.1f)));
+        Assert.AreEqual("1.70 m high   0.30 m right   0.50 m forward", ReleaseText(seen));
+        Assert.AreEqual("1.20 m high   0.25 m left   0.10 m back", ReleaseText(new Vector3(-0.25f, 1.2f, -0.1f)));
         Assert.AreEqual(Vector3.zero, ManualPitchMath.FromRubber(centre, centre, plate), "no direction to the plate");
     }
 
     [TsukimiTest]
-    public void TheGuideShowsTheMoundsFirstLineOrHowThePlateIsMoved()
+    public void TheGuideSaysWhyThePlateWentBackOrHowItIsMoved()
     {
-        string stand = "Stand on a mound in VR with the glove on, then grab the release plate to move it.";
-        Assert.AreEqual(stand, GuideText(false, "Release plate set."));
-        Assert.AreEqual(stand, GuideText(false, ""));
-        Assert.AreEqual("Release plate reset.", GuideText(false, "Release plate reset."));
-        Assert.AreEqual("Left the mound: the release plate went back.", GuideText(false, "Left the mound: the release plate went back."));
-        Assert.AreEqual("Release plate set.", GuideText(true, "Release plate set.\nmore"));
-        Assert.AreEqual("Grab the release plate to move it, then hold the trigger to set it.", GuideText(true, ""));
-    }
-
-    [TsukimiTest]
-    public void ThePitcherModeTextSaysWhenTheAvatarHasNoFeet()
-    {
-        Assert.AreEqual(RubberContactText(false, true), RubberContactText(false, false), "feet matter only with Plate");
-        Assert.IsTrue(RubberContactText(true, true) != RubberContactText(true, false));
-        Assert.AreEqual("This avatar has no foot bones: pitcher mode works as with Mound.", RubberContactText(true, false));
+        Assert.AreEqual("Back to the default position", GuideText("Release plate reset."));
+        Assert.AreEqual("You left the mound: it went back", GuideText("Left the mound: the release plate went back."));
+        Assert.AreEqual("On a mound with the glove on, grab the plate to move it (VR)", GuideText("Release plate set.\nmore"));
     }
 }

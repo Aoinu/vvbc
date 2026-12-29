@@ -20,8 +20,6 @@ public partial class FpsPageBehaviour
         Assert.AreEqual("-", RateText(0, 0), "not measured yet");
         Assert.AreEqual("0", RateText(PlayerFpsRules.Pack(1, 0, 0), 0));
         Assert.AreEqual("72", RateText(1, 72));
-        Assert.AreEqual("1 PLAYER", HeaderText(1));
-        Assert.AreEqual("12 PLAYERS", HeaderText(12));
         Assert.AreEqual("PC VR", PlayerFpsRules.PlatformName(PlayerFpsRules.PlatformPcVr));
         Assert.AreEqual("", PlayerFpsRules.PlatformName(0));
     }

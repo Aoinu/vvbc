@@ -5,16 +5,17 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// The main menu's field-mode controls (docs/development/menu.md#practice): the Practice
-// category's Settings tab (PRACTICE / MATCH, the current umpire, CLAIM / RELEASE and why a switch
-// is not possible) and the overlays that cover the pages of the other mode (the Umpire page in
-// practice mode, the batting pitcher and knock tabs in match mode). Local only: every switch and
+// The main menu's field-mode controls (docs/development/menu.md#field-mode): the Umpire
+// category's Match settings (practice / match, the AI fielders, the team colours, taking over as
+// umpire and why a switch is not possible), the overlays that cover the pages of the other mode
+// (the Umpire page in practice mode, the practice pages in match mode) and the mode under the
+// categories. Local only: every switch and
 // claim goes through the Umpire Console (UmpireConsoleBehaviour.RequestFieldMode, the authority
 // press), which the field mode's rules stay with. Drawn on match and authority changes only,
 // one frame later, so the console has taken the same change first.
 //
 // It is also the menu's mode route: on _UpdateMenuRoute it sets menuRouteKind (the kinds of
-// VVBC.Menu.MenuMath) from the field mode; the Roster page opens on its POSITIONS tab by itself.
+// VVBC.Menu.MenuMath) from the field mode and the umpire.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class FieldModeMenuBehaviour : TsukimiBehaviour
 {
@@ -99,22 +100,27 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     }
 #endif
     // Route kinds (VVBC.Menu.MenuMath; that folder is not visible from here).
-    public const int RoutePractice = 3;
-    public const int RouteUmpire = 4;
-    public const int RouteRoster = 5;
+    public const int RouteNone = 0;
+    public const int RoutePractice = 1;
+    public const int RouteUmpire = 2;
 
     [Header("Match (wired by the menu builder)")]
     public MatchControllerBehaviour match;
     public ProductionMatchOperatorAuthorityBehaviour authority;
     public UmpireConsoleBehaviour console;
 
-    [Header("Settings tab")]
+    [Tooltip("The mode, under the menu's categories.")]
+    public TextMeshProUGUI modeText;
+
+    [Header("Match settings")]
+    public TeamColorPanelBehaviour teamColors;
     public Button practiceButton;
     public Image practiceImage;
     public Button matchButton;
     public Image matchImage;
-    public TextMeshProUGUI umpireText;
+    [Tooltip("Take over as umpire: shown to everyone but the umpire.")]
     public Button claimButton;
+    public Image claimImage;
     public TextMeshProUGUI claimText;
     public TextMeshProUGUI reasonText;
 
@@ -124,18 +130,21 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public int[] overlayModes = new int[0];
     public Button[] overlaySwitchButtons = new Button[0];
     public Button[] overlayClaimButtons = new Button[0];
+    public Image[] overlayClaimImages = new Image[0];
     public TextMeshProUGUI[] overlayClaimTexts = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] overlayReasonTexts = new TextMeshProUGUI[0];
 
     [Header("AI fielders (team * 8 + role - 1: Away C .. RF, then Home)")]
     public Button[] aiButtons = new Button[0];
     public TextMeshProUGUI[] aiTexts = new TextMeshProUGUI[0];
-    public Image[] aiImages = new Image[0];
-    public Color aiEmptyColor = new Color(0.1f, 0.38f, 0.3f, 1f);
     public const int AiRoles = 8;
 
-    public Color normalColor = new Color(0.16f, 0.22f, 0.28f, 1f);
-    public Color selectedColor = new Color(0.12f, 0.55f, 0.85f, 1f);
+    public Color normalColor = new Color(0.09f, 0.10f, 0.13f, 1f);
+    public Color selectedColor = new Color(0.09f, 0.39f, 0.44f, 1f);
+    public Color claimColor = new Color(0.17f, 0.67f, 0.76f, 1f);
+    public Color claimAgainColor = new Color(1f, 0.83f, 0.43f, 1f);
+    public Color textColor = new Color(0.93f, 0.95f, 0.96f, 1f);
+    public Color quietColor = new Color(0.66f, 0.72f, 0.75f, 1f);
 
     [Header("Menu route (read by the menu)")]
     public int menuRouteKind;
@@ -173,20 +182,14 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public void _OnMatchChanged() { ScheduleRefresh(); }
 #endif
 #if VVBC_PROFILING
-    public void _OnAuthorityChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnAuthorityChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnAuthorityChanged() { OnAuthorityChange(); }
+    public void _OnAuthorityChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnAuthorityChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnAuthorityChanged() { ScheduleRefresh(); }
 #else
-    public void _OnAuthorityChanged() { OnAuthorityChange(); }
+    public void _OnAuthorityChanged() { ScheduleRefresh(); }
 #endif
 
-    // Draw now, and again when the console's change notice (UMPIRE: new ← old) ends.
-    private void OnAuthorityChange()
-    {
-        ScheduleRefresh();
-        if (console != null) SendCustomEventDelayedSeconds(nameof(_Refresh), console.UmpireNoticeSeconds() + 0.1f);
-    }
-
-    // The Settings tab became visible: draw at once.
+    // The page became visible: draw at once.
     public void _OnPageShown() { Refresh(); }
+    public void _OnTextsChanged() { Refresh(); }
     public void _OnPageHidden() { }
 
     // Drawn behind the other displays of the same change, which take the frames before
@@ -251,7 +254,7 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         Refresh();
     }
 
-    // CLAIM (two presses), as the console's own authority button.
+    // Two presses, as the console's own button.
 #if VVBC_PROFILING
     public void _Claim()
     {
@@ -287,12 +290,7 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     {
         menuRouteKind = RoutePractice;
         if (match == null || !match.IsMatchReady() || match.GetFieldMode() != MatchRules.FieldMatch) return;
-        if (match.IsLocalUmpire())
-        {
-            menuRouteKind = RouteUmpire;
-            return;
-        }
-        menuRouteKind = RouteRoster;
+        menuRouteKind = match.IsLocalUmpire() ? RouteUmpire : RouteNone;
     }
 
     // ---- Display ----
@@ -315,9 +313,13 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         SetInteractable(matchButton, toMatch);
         SetColor(practiceImage, mode == MatchRules.FieldPractice ? selectedColor : normalColor);
         SetColor(matchImage, mode == MatchRules.FieldMatch ? selectedColor : normalColor);
-        SetText(umpireText, console != null ? console.UmpireText() : "UMPIRE: -");
+        SetText(modeText, mode == MatchRules.FieldPractice ? texts[TextPractice] : mode == MatchRules.FieldMatch ? texts[TextMatch] : "");
+        Color claimFill = console != null && console.IsClaimArmed() ? claimAgainColor : claimColor;
         SetInteractable(claimButton, claimable);
+        SetColor(claimImage, claimFill);
         SetText(claimText, claim);
+        if (claimButton != null && claimButton.gameObject.activeSelf == umpire) claimButton.gameObject.SetActive(!umpire);
+        if (teamColors != null) teamColors.Draw(umpire);
         string reason = ReasonText(known, umpire, live, inProgress && mode == MatchRules.FieldMatch, rejection);
         SetText(reasonText, reason);
 
@@ -332,8 +334,8 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
                 int ai = word < 0 ? -1 : (word >> ((RosterRules.RoleC + c) * 2)) & 3;
                 if (i < aiButtons.Length) SetInteractable(aiButtons[i], canAi);
                 SetText(aiTexts[i], AiFieldLabel(ai));
-                if (i < aiImages.Length)
-                    SetColor(aiImages[i], ai == AiActorRules.FieldAlways ? selectedColor : ai == AiActorRules.FieldIfEmpty ? aiEmptyColor : normalColor);
+                // The default is quiet: what the umpire changed stands out.
+                if (aiTexts[i] != null) aiTexts[i].color = ai == AiActorRules.FieldIfEmpty ? quietColor : textColor;
             }
         }
 
@@ -345,28 +347,33 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
             if (!show) continue;
             bool canSwitch = covers == MatchRules.FieldMatch ? toPractice : toMatch;
             if (i < overlaySwitchButtons.Length) SetInteractable(overlaySwitchButtons[i], canSwitch);
-            if (i < overlayClaimButtons.Length) SetInteractable(overlayClaimButtons[i], claimable);
+            if (i < overlayClaimButtons.Length)
+            {
+                SetInteractable(overlayClaimButtons[i], claimable);
+                if (overlayClaimButtons[i].gameObject.activeSelf == umpire) overlayClaimButtons[i].gameObject.SetActive(!umpire);
+            }
+            if (i < overlayClaimImages.Length) SetColor(overlayClaimImages[i], claimFill);
             if (i < overlayClaimTexts.Length) SetText(overlayClaimTexts[i], claim);
             if (i < overlayReasonTexts.Length) SetText(overlayReasonTexts[i], reason);
         }
     }
 
     // A slot's AI field duty as its cell shows it.
-    public static string AiFieldLabel(int mode)
+    public string AiFieldLabel(int mode)
     {
-        if (mode == AiActorRules.FieldIfEmpty) return "IF EMPTY";
-        if (mode == AiActorRules.FieldAlways) return "ALWAYS";
-        if (mode == AiActorRules.FieldOff) return "OFF";
+        if (mode == AiActorRules.FieldIfEmpty) return texts[TextAiIfEmpty];
+        if (mode == AiActorRules.FieldAlways) return texts[TextAiAlways];
+        if (mode == AiActorRules.FieldOff) return texts[TextAiOff];
         return "-";
     }
 
     // Why the field mode cannot be switched now (empty when it can, or the last refusal).
-    public static string ReasonText(bool known, bool umpire, bool live, bool matchInProgress, string rejection)
+    public string ReasonText(bool known, bool umpire, bool live, bool matchInProgress, string rejection)
     {
-        if (!known) return "SYNCING...";
-        if (!umpire) return "UMPIRE AUTHORITY REQUIRED";
-        if (live) return "BALL IS LIVE: CALL TIME FIRST";
-        if (matchInProgress) return "MATCH IN PROGRESS: PRACTICE UNAVAILABLE";
+        if (!known) return texts[TextSyncing];
+        if (!umpire) return texts[TextUmpireOnly];
+        if (live) return texts[TextLive];
+        if (matchInProgress) return texts[TextInProgress];
         return rejection;
     }
 

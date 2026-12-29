@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
 
-// The Glove row of the VVBC Main Menu's Fielding page, and its adjust panel. Buttons call these
+// The wearing rows of the VVBC Main Menu's Glove page, and its adjust panel. Buttons call these
 // public events; every rule and the fitting itself live on the glove (GloveBehaviour), this only
 // displays them and decides when an adjustment is saved (docs/development/fielding-system.md):
 // Save, the autosave after a quiet wait, or the page being hidden. All three use the glove's one
@@ -94,17 +94,13 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     }
 #endif
     [Header("Glove row")]
-    [Tooltip("Left of the row: worn or not, and who decides (the roster or the player).")]
-    public TextMeshProUGUI stateTmp;
-    [Tooltip("Label of the Equip / Unequip button.")]
-    public TextMeshProUGUI equipTmp;
-    [Tooltip("A short hint when an action is not possible now, or a notice (Glove saved).")]
+    [Tooltip("Why a row is off now, or a notice (Saved).")]
     public TextMeshProUGUI hintTmp;
-    [Tooltip("Equip / Unequip: not interactable while the roster equips automatically.")]
-    public Button equipButton;
+    [Tooltip("Wear the glove (sends ToggleEquip): not interactable while the roster equips automatically.")]
+    public Toggle equipToggle;
     [Tooltip("Adjust: opens the adjust panel when adjusting can start.")]
     public Button adjustButton;
-    [Tooltip("CATCH AREA switch (sends _CatchVolumeToggled): shows the glove's catch volume to its owner only.")]
+    [Tooltip("Catch area switch (sends _CatchVolumeToggled): shows the glove's catch volume to its owner only.")]
     public Toggle catchVolumeToggle;
 
     [Header("Adjust panel (shown only while adjusting)")]
@@ -121,10 +117,12 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     public Color selectedColor = new Color(0.12f, 0.55f, 0.85f, 1f);
     [Tooltip("The draft size (percent).")]
     public TextMeshProUGUI scaleTmp;
-    [Tooltip("What to do now, out of range, or the autosave countdown.")]
+    [Tooltip("What to do now, or out of range.")]
     public TextMeshProUGUI adjustStatusTmp;
     [Tooltip("Save: interactable only with a fitting inside the limits.")]
     public Button saveButton;
+    [Tooltip("The Save button's label: counts down to the autosave.")]
+    public TextMeshProUGUI saveTmp;
     public Button cancelButton;
 
     [Header("Autosave")]
@@ -132,7 +130,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     public float autosaveSeconds = 15f;
     [Tooltip("The last seconds of the wait are counted down on the panel.")]
     public float countdownSeconds = 5f;
-    [Tooltip("Seconds the Glove saved notice stays.")]
+    [Tooltip("Seconds the Saved notice stays.")]
     public float noticeSeconds = 3f;
 
     private GloveBehaviour _glove;
@@ -140,8 +138,9 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     private bool _saveRejected;
     // Set while the switch is moved to the glove's state, so its notification is not a press.
     private bool _applying;
-    // The switch position Refresh asks for (applied by ShowCatchVolume, away from Refresh's locals).
+    // The switch positions Refresh asks for (applied by ShowSwitches, away from Refresh's locals).
     private bool _catchVolumeOn;
+    private bool _equippedOn;
     // Autosave: the time it saves (0 = not running) and the draft it was started for.
     private double _deadline;
     private bool _tickPending;
@@ -149,7 +148,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     private bool _armed;
     private bool _restartPending;
     private bool _startPending;
-    private string _countdown = "";
+    private int _countdown;
     private int _timedHand;
     private float _timedScale;
     // A save made while the page was hidden is announced when it is shown again.
@@ -166,7 +165,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         if (_savedWhileHidden)
         {
             _savedWhileHidden = false;
-            ShowNotice("Glove saved");
+            ShowNotice(texts[TextSaved]);
         }
         Refresh();
     }
@@ -209,13 +208,13 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     public void ToggleEquip()
 #endif
     {
-        if (!Bind()) return;
+        if (_applying || !Bind()) return;
         // During a match the roster decides (the glove refuses manual equipping then).
         if (!_glove.IsCalibrating() && !_glove.IsAutomaticEquipment()) _glove.SetEquipped(!_glove.equipped);
         Refresh();
     }
 
-    // The CATCH AREA switch: shows or hides the catch volume to the glove's owner (local display
+    // The catch area switch: shows or hides the catch volume to the glove's owner (local display
     // only; catching is unchanged, and the setting is not saved). Without a glove the switch goes
     // back to the glove's state at the next drawing.
 #if VVBC_PROFILING
@@ -327,7 +326,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
     {
         if (!Bind() || !_glove.IsCalibrating()) return;
         _saveRejected = !SaveDraft();
-        if (!_saveRejected) ShowNotice("Glove saved");
+        if (!_saveRejected) ShowNotice(texts[TextSaved]);
         Refresh();
     }
 
@@ -399,7 +398,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         _armed = false;
         _restartPending = false;
         _deadline = 0.0;
-        _countdown = "";
+        _countdown = 0;
         _timedHand = 0;
         _timedScale = 0f;
     }
@@ -417,7 +416,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         _restartPending = false;
         double now = Time.timeAsDouble;
         _deadline = now + autosaveSeconds;
-        _countdown = "";
+        _countdown = 0;
         ScheduleTick(now);
     }
 
@@ -431,12 +430,12 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         return (float)(step < 0.05 ? 0.05 : step);
     }
 
-    // "Saving in 5s" during the countdown, else empty.
-    public static string CountdownText(double deadline, double now, float countdown)
+    // The seconds left during the countdown, else 0.
+    public static int CountdownSeconds(double deadline, double now, float countdown)
     {
         double left = deadline - now;
-        if (deadline <= 0.0 || left <= 0.0 || left > countdown) return "";
-        return "Saving in " + Mathf.CeilToInt((float)left) + "s";
+        if (deadline <= 0.0 || left <= 0.0 || left > countdown) return 0;
+        return Mathf.CeilToInt((float)left);
     }
 
     // One pending tick at a time; the wait only moves later, so a pending tick is never late.
@@ -464,15 +463,15 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         double now = Time.timeAsDouble;
         if (now < _deadline)
         {
-            _countdown = CountdownText(_deadline, now, countdownSeconds);
+            _countdown = CountdownSeconds(_deadline, now, countdownSeconds);
             ScheduleTick(now);
             Refresh();
             return;
         }
         _deadline = 0.0;
-        _countdown = "";
+        _countdown = 0;
         if (_glove == null || !CanAutosave()) return;
-        if (SaveDraft()) ShowNotice("Glove saved");
+        if (SaveDraft()) ShowNotice(texts[TextSaved]);
         Refresh();
     }
 
@@ -516,18 +515,6 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         return true;
     }
 
-    private static string ReasonName(int reason)
-    {
-        switch (reason)
-        {
-            case GloveBehaviour.AutoReasonDefense: return "Defense";
-            case GloveBehaviour.AutoReasonOffense: return "Offense";
-            case GloveBehaviour.AutoReasonDesignatedHitter: return "DH";
-            case GloveBehaviour.AutoReasonNotRegistered: return "Not registered";
-        }
-        return "-";
-    }
-
     // ---- Drawing ----
 
     private void Refresh()
@@ -535,13 +522,13 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         if (!_visible) return;
         if (_glove == null && !Bind())
         {
-            SetText(stateTmp, "Glove: —");
-            SetText(hintTmp, _notice.Length > 0 ? _notice : "The glove appears once your player objects are ready.");
-            SetInteractable(equipButton, false);
+            SetText(hintTmp, _notice.Length > 0 ? _notice : texts[TextPreparing]);
+            SetInteractable(equipToggle, false);
             SetInteractable(adjustButton, false);
             SetInteractable(catchVolumeToggle, false);
             _catchVolumeOn = false;
-            ShowCatchVolume();
+            _equippedOn = false;
+            ShowSwitches();
             ShowAdjustPanel(false);
             return;
         }
@@ -550,25 +537,21 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         bool equipped = _glove.equipped;
         bool holdsBall = _glove.HoldsBall();
         bool allowed = _glove.IsCalibrationAllowed();
-        string name = _glove.typeCount > 1 ? _glove.wornTypeName : "Glove";
-        SetText(stateTmp, name + (equipped ? ": Equipped" : ": Not equipped") +
-            (automatic ? "\nRoster: " + ReasonName(_glove.AutomaticReason()) : "\nManual"));
-        SetText(equipTmp, equipped ? "Unequip" : "Equip");
-        SetInteractable(equipButton, !automatic && !calibrating && !(equipped && holdsBall));
+        SetInteractable(equipToggle, !automatic && !calibrating && !(equipped && holdsBall));
         SetInteractable(adjustButton, !calibrating && !holdsBall && allowed);
         string hint = _notice;
         if (hint.Length == 0)
         {
-            if (holdsBall) hint = "Release the ball to change the glove.";
-            else if (!allowed) hint = "Adjust: only as a fielder while the ball is dead.";
-            else if (_glove.IsAutomaticPending()) hint = (_glove.AutomaticEquip() ? "Equipping" : "Unequipping") + " once the ball is released.";
-            else if (_glove.pendingTypeName.Length > 0) hint = "Changing to " + _glove.pendingTypeName + " once adjusting ends.";
-            else if (automatic) hint = "The roster equips the glove during a match.";
+            if (_glove.IsAutomaticPending()) hint = texts[_glove.AutomaticEquip() ? TextEquipLater : TextUnequipLater];
+            else if (holdsBall) hint = texts[TextHoldsBall];
+            else if (!allowed) hint = texts[TextNotNow];
+            else if (automatic) hint = texts[TextAutomatic];
         }
         SetText(hintTmp, hint);
         SetInteractable(catchVolumeToggle, true);
         _catchVolumeOn = _glove.showCatchVolume;
-        ShowCatchVolume();
+        _equippedOn = equipped;
+        ShowSwitches();
         ShowAdjustPanel(calibrating);
         if (!calibrating) return;
 
@@ -584,18 +567,12 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         SetInteractable(saveButton, valid);
         SetInteractable(cancelButton, true);
         string status;
-        if (held) status = "Release the glove where it fits.";
-        else if (!valid && !baseGlove) status = "Too far from the base glove (max " + _glove.maxTypeOffsetDistance.ToString("F2") + " m, "
-            + Mathf.RoundToInt(_glove.maxTypeOffsetAngle) + " deg): move it back.";
-        else if (!valid) status = "Too far from the hand (max " + _glove.maxOffsetDistance.ToString("F2") + " m): move it closer.";
-        else if (_saveRejected) status = "Not saved: the fitting is outside the limits.";
-        else
-        {
-            status = _countdown.Length > 0 ? _countdown
-                : _glove.DraftChanged() ? "Save, or it saves by itself shortly."
-                : baseGlove ? "Grab the glove with your throwing hand to move it."
-                : "Fine adjustment of " + _glove.wornTypeName + " only: grab it to move it (hand: base glove; the size is shared by every glove type).";
-        }
+        if (held) status = texts[TextRelease];
+        else if (!valid && !baseGlove) status = string.Format(texts[TextTooFarFine], _glove.maxTypeOffsetDistance.ToString("F2"), Mathf.RoundToInt(_glove.maxTypeOffsetAngle));
+        else if (!valid) status = string.Format(texts[TextTooFar], _glove.maxOffsetDistance.ToString("F2"));
+        else if (_saveRejected) status = texts[TextRejected];
+        else status = texts[baseGlove ? TextGrab : TextGrabFine];
+        SetText(saveTmp, _countdown > 0 ? string.Format(texts[TextSaveIn], _countdown) : texts[TextSave]);
         SetText(adjustStatusTmp, status);
     }
 
@@ -605,15 +582,17 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         if (adjustPanel != null && adjustPanel.activeSelf != on) adjustPanel.SetActive(on);
     }
 
-    // Moves the CATCH AREA switch to the glove's setting. Set with its notification, so the
-    // switch's own animation follows; _applying keeps the notification from coming back as a press.
-    public void ShowCatchVolume()
+    // Moves the switches to the glove's state. Set with their notifications, so their own
+    // animations follow; _applying keeps the notifications from coming back as presses.
+    public void ShowSwitches()
     {
-        if (catchVolumeToggle == null || catchVolumeToggle.isOn == _catchVolumeOn) return;
         _applying = true;
-        catchVolumeToggle.isOn = _catchVolumeOn;
+        if (catchVolumeToggle != null && catchVolumeToggle.isOn != _catchVolumeOn) catchVolumeToggle.isOn = _catchVolumeOn;
+        if (equipToggle != null && equipToggle.isOn != _equippedOn) equipToggle.isOn = _equippedOn;
         _applying = false;
     }
+
+    public void _OnTextsChanged() { Refresh(); }
 
     // The hand buttons (base glove only) and the size buttons in one small method: the refresh above holds many locals, and each
     // interactable write there would save and restore all of them.

@@ -110,11 +110,11 @@ public partial class FieldingPlayerSettingsBehaviour : TsukimiBehaviour
     [Tooltip("The scene's ThrowAim (its Tracker). Empty = the Tracker under the active object named ThrowAim, as the Ball finds it.")]
     public ThrowAimBehaviour throwAim;
 
-    [Header("Page (Fielding / Throwing, Feedback)")]
-    [Tooltip("Throw target: grip for bases (sends _InvertTargetToggled).")]
-    public Toggle invertTargetToggle;
-    [Tooltip("Release with the trigger (sends _TriggerReleaseToggled).")]
-    public Toggle triggerReleaseToggle;
+    [Header("Menu pages (Pitch & throw, Display)")]
+    [Tooltip("What the glove hand's grip aims at: teammates, bases (one ToggleGroup; both send _InvertTargetToggled).")]
+    public Toggle[] targetToggles = new Toggle[0];
+    [Tooltip("What lets the ball go: the grip only, the trigger (one ToggleGroup; both send _TriggerReleaseToggled).")]
+    public Toggle[] releaseToggles = new Toggle[0];
     [Tooltip("OUT / SAFE barrier (sends _BarrierToggled). Optional.")]
     public Toggle barrierToggle;
 
@@ -230,7 +230,7 @@ public partial class FieldingPlayerSettingsBehaviour : TsukimiBehaviour
     public void _InvertTargetToggled()
 #endif
     {
-        if (!_applying && invertTargetToggle != null) SetInvertTarget(invertTargetToggle.isOn);
+        if (!_applying && targetToggles.Length > 1) SetInvertTarget(targetToggles[1].isOn);
     }
 
 #if VVBC_PROFILING
@@ -245,7 +245,7 @@ public partial class FieldingPlayerSettingsBehaviour : TsukimiBehaviour
     public void _TriggerReleaseToggled()
 #endif
     {
-        if (!_applying && triggerReleaseToggle != null) SetTriggerRelease(triggerReleaseToggle.isOn);
+        if (!_applying && releaseToggles.Length > 1) SetTriggerRelease(releaseToggles[1].isOn);
     }
 
 #if VVBC_PROFILING
@@ -267,10 +267,19 @@ public partial class FieldingPlayerSettingsBehaviour : TsukimiBehaviour
     private void Refresh()
     {
         _applying = true;
-        SetOn(invertTargetToggle, _invertTarget);
-        SetOn(triggerReleaseToggle, _triggerRelease);
+        Choose(targetToggles, _invertTarget);
+        Choose(releaseToggles, _triggerRelease);
         SetOn(barrierToggle, barrierShown);
         _applying = false;
+    }
+
+    // On first: the group keeps one on. The other is turned off here too, as the group of a hidden
+    // page does nothing.
+    private static void Choose(Toggle[] pair, bool second)
+    {
+        if (pair.Length < 2) return;
+        SetOn(pair[second ? 1 : 0], true);
+        SetOn(pair[second ? 0 : 1], false);
     }
 
     // Set with its notification, so the switch's own animation follows; _applying keeps the

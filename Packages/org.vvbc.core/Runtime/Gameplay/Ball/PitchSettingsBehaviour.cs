@@ -5,8 +5,10 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// Local UI of the batting pitcher (PitchSettingsPage). Tabs, scroll, drafts and countdowns are
-// local and never synced; only confirmed changes are sent to BattingPitcherBehaviour.
+// Local UI of the batting pitcher: the menu's Batting page and a local lane's panel
+// (docs/development/batting-pitcher.md). Scroll, drafts and countdowns are local and never synced;
+// only confirmed changes are sent to BattingPitcherBehaviour. The pitch editor takes the place of
+// the controls while a pitch is edited.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PitchSettingsBehaviour : TsukimiBehaviour
 {
@@ -96,31 +98,20 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     [Tooltip("Optional LocalLane. START / STOP then go through the lane.")]
     public LocalLaneBehaviour localLane;
 
-    [Header("Header")]
-    public TextMeshProUGUI ownerText;
-    public TextMeshProUGUI runStateText;
-    public Image runStateImage;
+    [Header("State")]
+    [Tooltip("Optional: START / STOP of a panel that has its own button.")]
     public TextMeshProUGUI startStopText;
     public Image startStopImage;
-
-    [Header("Next pitch")]
+    [Tooltip("What the machine is doing, with the seconds left.")]
     public TextMeshProUGUI phaseText;
-    public TextMeshProUGUI phaseSecondsText;
-    public TextMeshProUGUI phaseDetailText;
-    public RectTransform progressFill;
-    public Image progressFillImage;
 
-    [Header("Tabs and mode")]
+    [Header("Controls and the pitch editor")]
     public GameObject controlsPage;
     public GameObject editorPage;
-    public Image controlsTabImage;
-    public Image editorTabImage;
     public Image randomImage;
     public Image sequenceImage;
 
     [Header("Playlist")]
-    public TextMeshProUGUI playlistCountText;
-    public ScrollRect playlistScroll;
     public GameObject emptyHint;
     public GameObject[] rows = new GameObject[0];
     public Image[] rowImages = new Image[0];
@@ -128,7 +119,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     public TextMeshProUGUI[] rowTypeTexts = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] rowCourseTexts = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] rowStatusTexts = new TextMeshProUGUI[0];
-    public Image[] rowStatusImages = new Image[0];
     public Button[] rowUpButtons = new Button[0];
     public Button[] rowDownButtons = new Button[0];
 
@@ -148,7 +138,8 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     public TextMeshProUGUI editorTitleText;
     public Image[] zoneImages = new Image[0];
     public TextMeshProUGUI zoneCountText;
-    public TMP_Dropdown pitchTypeDropdown;
+    [Tooltip("One per pitch type (PitchType id order).")]
+    public Image[] typeImages = new Image[0];
     public TextMeshProUGUI editorMessageText;
 
     [Header("Pitch builder")]
@@ -165,16 +156,14 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     [Header("Look")]
     [Tooltip("Seconds between countdown refreshes while the page is shown.")]
     public float displayInterval = 0.066f;
-    public int ownerNameLimit = 20;
     public Color accentColor = new Color(0.157f, 0.808f, 0.894f, 1f);
     public Color idleColor = new Color(0.137f, 0.18f, 0.247f, 1f);
-    public Color runningColor = new Color(0.18f, 0.74f, 0.42f, 1f);
+    public Color startColor = new Color(0.18f, 0.74f, 0.42f, 1f);
     public Color stopColor = new Color(0.86f, 0.3f, 0.32f, 1f);
-    public Color nextColor = new Color(0.157f, 0.808f, 0.894f, 0.35f);
-    public Color doneColor = new Color(0.36f, 0.42f, 0.5f, 1f);
     public Color rowColor = new Color(0.1f, 0.13f, 0.18f, 1f);
-    public Color editingRowColor = new Color(0.16f, 0.28f, 0.36f, 1f);
+    public Color nextColor = new Color(0.157f, 0.808f, 0.894f, 0.35f);
 
+    private bool pageShown = true;
     private bool applying;
     private bool commitScheduled;
     private float lastEditTime;
@@ -183,15 +172,13 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     private int editItemId;
     private int draftType;
     private int draftMask = 16;
-    // Local draft of parameters A, B and C; sent only with SAVE PITCH.
+    // Local draft of parameters A, B and C; sent only when the pitch is saved.
     private readonly float[] draftParameters = { 0.5f, 0.5f, 0.5f };
     private int saveToken;
     private float nextDisplay;
-    private float nextOwnerRefresh;
     private int shownPhase = -1;
     private int shownTenths = -1;
-    private float phaseSince;
-    // True while the shown phase counts down or animates; static phases wait for a notification.
+    // True while the shown phase counts down; the others wait for a notification.
     private bool animating;
 
 #if VVBC_PROFILING
@@ -213,15 +200,43 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         for (int i = 0; i < parameterSliders.Length; i++)
             if (parameterSliders[i] != null) { parameterSliders[i].minValue = 0f; parameterSliders[i].maxValue = 1f; }
         applying = false;
-        if (pitcher != null) pitcher.RegisterSettingsListener(GetComponent<UdonBehaviour>());
+        if (pitcher != null) pitcher.RegisterSettingsListener((UdonBehaviour)(Component)this);
         ShowEditor(false);
+        _OnPitcherStateChanged();
+    }
+
+    // The menu's Batting page has a choice of places: from here on this page edits that place's
+    // machine. A change waiting to be sent goes to the machine it was made for.
+    public void ShowMachine(BattingPitcherBehaviour machine, HomePlateSetBehaviour set, LocalLaneBehaviour local)
+    {
+        if (machine == pitcher && set == lane && local == localLane) return;
+        UdonBehaviour self = (UdonBehaviour)(Component)this;
+        if (pitcher != null)
+        {
+            if (commitScheduled) SendSettings();
+            pitcher.UnregisterSettingsListener(self);
+        }
+        pitcher = machine;
+        lane = set;
+        localLane = local;
+        if (editing) _CancelEdit();
+        if (pitcher != null) pitcher.RegisterSettingsListener(self);
+        _OnPitcherStateChanged();
+    }
+
+    public void _OnTextsChanged()
+    {
+        shownPhase = -1;
         _OnPitcherStateChanged();
     }
 
     // The lane's state changed (the field mode, the knock, a LocalLane's state).
     public void _OnLaneChanged()
     {
+        if (!pageShown) return;
+        shownPhase = -1;
         RefreshHeader();
+        RefreshProgress();
     }
 
     // Synced state, Ownership or the cycle changed. A pending local draft is not overwritten.
@@ -248,6 +263,7 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
             draftTimer = pitcher.IsResetOnTimer();
         }
         CheckSave();
+        if (!pageShown) return;
         RefreshHeader();
         RefreshControls();
         RefreshPlaylist();
@@ -256,22 +272,22 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         RefreshProgress();
     }
 
-#if VVBC_PROFILING
-    public override void OnPlayerLeft(VRCPlayerApi player)
+    // ---- Menu page (UnifiedMenuNavigationBehaviour); a lane's panel is always shown ----
+
+    public void _OnPageShown()
     {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_OnPlayerLeft(player);
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_OnPlayerLeft(VRCPlayerApi player)
-#else
-    public override void OnPlayerLeft(VRCPlayerApi player)
-#endif
-    {
-        RefreshHeader();
+        pageShown = true;
+        shownPhase = -1;
+        _OnPitcherStateChanged();
     }
 
-    // Countdown and gauge only; runs while the page is active and the phase moves by itself.
+    public void _OnPageHidden()
+    {
+        pageShown = false;
+        animating = false;
+    }
+
+    // Countdown only; runs while the page is shown and the phase moves by itself.
     // Stopped, Ball Held and Syncing change only through _OnPitcherStateChanged.
 #if VVBC_PROFILING
     private void Update()
@@ -288,11 +304,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (pitcher == null || !animating || Time.time < nextDisplay) return;
         nextDisplay = Time.time + Mathf.Max(0.02f, displayInterval);
         RefreshProgress();
-        if (Time.time >= nextOwnerRefresh)
-        {
-            nextOwnerRefresh = Time.time + 2f;
-            RefreshHeader();
-        }
     }
 
     // ---- Header ----
@@ -320,27 +331,9 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     private void RefreshHeader()
     {
         if (pitcher == null) return;
-        if (ownerText != null) ownerText.text = OwnerLabel();
         bool running = pitcher.IsRunning();
-        if (runStateText != null) runStateText.text = running ? "RUNNING" : lane != null && lane.IsFieldMatchMode() ? "MATCH MODE" : "STOPPED";
-        if (runStateImage != null) runStateImage.color = running ? runningColor : doneColor;
-        if (startStopText != null) startStopText.text = running ? "STOP" : "START";
-        if (startStopImage != null) startStopImage.color = running ? stopColor : runningColor;
-    }
-
-    private string OwnerLabel()
-    {
-        if (pitcher.localOnly) return "LOCAL";
-        VRCPlayerApi owner = Networking.GetOwner(pitcher.gameObject);
-        if (!Utilities.IsValid(owner)) return "Connecting...";
-        return Shorten(owner.displayName, ownerNameLimit);
-    }
-
-    private string Shorten(string value, int limit)
-    {
-        if (value == null) return "";
-        if (limit < 2 || value.Length <= limit) return value;
-        return value.Substring(0, limit - 1) + "…";
+        if (startStopText != null) startStopText.text = texts[running ? TextStop : TextStart];
+        if (startStopImage != null) startStopImage.color = running ? stopColor : startColor;
     }
 
     // ---- Next pitch progress ----
@@ -349,41 +342,15 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     {
         if (pitcher == null) return;
         int phase = pitcher.CyclePhase();
-        if (phase != shownPhase)
-        {
-            phaseSince = Time.time;
-            shownPhase = phase;
-            shownTenths = -1;
-            if (phaseText != null) phaseText.text = PhaseTitle(phase);
-            if (phaseDetailText != null) phaseDetailText.text = PhaseDetail(phase);
-            if (progressFillImage != null) progressFillImage.color = phase == BattingPitcherBehaviour.PhaseBallHeld ? stopColor : accentColor;
-        }
-        float remaining = pitcher.PhaseRemaining();
-        float span = pitcher.PhaseSpan();
         bool counting = HasCountdown(phase);
-        bool looping = phase == BattingPitcherBehaviour.PhasePreparing;
-        animating = counting || looping;
-        float elapsed = Time.time - phaseSince;
-        int tenths = counting ? Mathf.CeilToInt(remaining * 10f) : looping ? Mathf.FloorToInt(elapsed * 10f) : -2;
-        if (tenths != shownTenths)
-        {
-            shownTenths = tenths;
-            if (phaseSecondsText != null)
-                phaseSecondsText.text = counting ? (tenths / 10f).ToString("F1") + " s" : looping ? (tenths / 10f).ToString("F1") + " s" : "—";
-        }
-        if (progressFill == null) return;
-        float from = 0f;
-        float to = 0f;
-        if (counting && span > 0f) to = Mathf.Clamp01(1f - remaining / span);
-        else if (looping)
-        {
-            // An indeterminate segment sweeps across, so a long preparation never looks frozen.
-            float t = Mathf.Repeat(elapsed * 0.6f, 1.3f);
-            from = Mathf.Clamp01(t - 0.3f);
-            to = Mathf.Clamp01(t);
-        }
-        progressFill.anchorMin = new Vector2(from, 0f);
-        progressFill.anchorMax = new Vector2(to, 1f);
+        animating = counting;
+        int tenths = counting ? Mathf.CeilToInt(pitcher.PhaseRemaining() * 10f) : -2;
+        if (phase == shownPhase && tenths == shownTenths) return;
+        shownPhase = phase;
+        shownTenths = tenths;
+        if (phaseText == null) return;
+        string title = PhaseTitle(phase);
+        phaseText.text = counting ? title + "  " + (tenths / 10f).ToString("F1") + " s" : title;
     }
 
     private bool HasCountdown(int phase)
@@ -394,58 +361,16 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
 
     private string PhaseTitle(int phase)
     {
-        if (phase == BattingPitcherBehaviour.PhaseAwaitingContact) return "AWAITING CONTACT";
-        if (phase == BattingPitcherBehaviour.PhaseResetting) return "RESET IN PROGRESS";
-        if (phase == BattingPitcherBehaviour.PhaseBallHeld) return "BALL HELD";
-        if (phase == BattingPitcherBehaviour.PhasePreparing) return "PREPARING";
-        if (phase == BattingPitcherBehaviour.PhaseScheduled) return "PITCH SCHEDULED";
-        if (phase == BattingPitcherBehaviour.PhaseSyncing) return "SYNCING";
-        return "STOPPED";
+        if (phase == BattingPitcherBehaviour.PhaseAwaitingContact) return texts[TextAwaiting];
+        if (phase == BattingPitcherBehaviour.PhaseResetting) return texts[TextResetting];
+        if (phase == BattingPitcherBehaviour.PhaseBallHeld) return texts[TextHeld];
+        if (phase == BattingPitcherBehaviour.PhasePreparing) return texts[TextPreparing];
+        if (phase == BattingPitcherBehaviour.PhaseScheduled) return texts[TextScheduled];
+        if (phase == BattingPitcherBehaviour.PhaseSyncing) return texts[TextSyncing];
+        return texts[lane != null && lane.IsFieldMatchMode() ? TextMatch : TextStopped];
     }
 
-    private string PhaseDetail(int phase)
-    {
-        if (phase == BattingPitcherBehaviour.PhaseAwaitingContact) return "Waiting for the first catch or bounce. Resets on its own when the fallback runs out.";
-        if (phase == BattingPitcherBehaviour.PhaseResetting) return "Earliest time the next pitch can be prepared. Preparation adds a moment.";
-        if (phase == BattingPitcherBehaviour.PhaseBallHeld) return "The next pitch waits until the ball is released.";
-        if (phase == BattingPitcherBehaviour.PhasePreparing) return "Staging the ball and solving the aim.";
-        if (phase == BattingPitcherBehaviour.PhaseScheduled) return "The pitching motion is about to start.";
-        if (phase == BattingPitcherBehaviour.PhaseSyncing) return "Restoring the shared pitcher state.";
-        return "Press START to begin pitching.";
-    }
-
-    // ---- Tabs and mode ----
-
-#if VVBC_PROFILING
-    public void _ShowControls()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_ShowControls();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_ShowControls()
-#else
-    public void _ShowControls()
-#endif
-    {
-        editing = false;
-        ShowEditor(false);
-    }
-
-#if VVBC_PROFILING
-    public void _ShowEditor()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_ShowEditor();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_ShowEditor()
-#else
-    public void _ShowEditor()
-#endif
-    {
-        if (!editing) BeginEdit(0, PitchType.FourSeam, PitchPlaylist.CenterMask, PitchPlaylist.DefaultBuild);
-    }
+    // ---- The editor in place of the controls, and the order ----
 
 #if VVBC_PROFILING
     public void _SetRandom() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SetRandom(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SetRandom() { if (pitcher != null) pitcher.RequestSequence(false); }
@@ -462,8 +387,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     {
         if (controlsPage != null) controlsPage.SetActive(!show);
         if (editorPage != null) editorPage.SetActive(show);
-        if (controlsTabImage != null) controlsTabImage.color = show ? idleColor : accentColor;
-        if (editorTabImage != null) editorTabImage.color = show ? accentColor : idleColor;
     }
 
     // ---- Controls ----
@@ -518,6 +441,11 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
             SendCustomEventDelayedSeconds(nameof(_Commit), remaining);
             return;
         }
+        SendSettings();
+    }
+
+    private void SendSettings()
+    {
         commitScheduled = false;
         if (pitcher == null) return;
         pitcher.SubmitSettings(speedSlider != null ? speedSlider.value : pitcher.speedKmh,
@@ -541,16 +469,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     // ---- Playlist ----
 
     public void _AddPitch() { BeginEdit(0, PitchType.FourSeam, PitchPlaylist.CenterMask, PitchPlaylist.DefaultBuild); }
-
-    // Scrolls to the next pitch on request only; a shuffle never moves the list by itself.
-    public void _LocateNext()
-    {
-        if (pitcher == null || playlistScroll == null) return;
-        int next = pitcher.NextIndex();
-        int count = pitcher.PlaylistCount();
-        if (next < 0 || count < 2) return;
-        playlistScroll.verticalNormalizedPosition = 1f - (float)next / (count - 1);
-    }
 
     private void SelectRow(int index)
     {
@@ -633,7 +551,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (pitcher == null) return;
         int count = pitcher.PlaylistCount();
         int next = pitcher.NextIndex();
-        if (playlistCountText != null) playlistCountText.text = count + " / " + PitchPlaylist.MaxItems;
         if (emptyHint != null) emptyHint.SetActive(count == 0);
         for (int i = 0; i < rows.Length; i++)
         {
@@ -641,19 +558,12 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
             if (rows[i] != null && rows[i].activeSelf != shown) rows[i].SetActive(shown);
             if (!shown) continue;
             int item = pitcher.PlaylistItem(i);
-            bool done = pitcher.PlaylistDone(i);
             bool isNext = i == next;
             if (i < rowNumberTexts.Length && rowNumberTexts[i] != null) rowNumberTexts[i].text = (i + 1).ToString();
             if (i < rowTypeTexts.Length && rowTypeTexts[i] != null) rowTypeTexts[i].text = BuildLabel(PitchPlaylist.Type(item), pitcher.PlaylistBuild(i));
             if (i < rowCourseTexts.Length && rowCourseTexts[i] != null) rowCourseTexts[i].text = CourseLabel(PitchPlaylist.Mask(item));
-            if (i < rowStatusTexts.Length && rowStatusTexts[i] != null) rowStatusTexts[i].text = isNext ? "NEXT" : done ? "DONE" : "";
-            if (i < rowStatusImages.Length && rowStatusImages[i] != null)
-            {
-                rowStatusImages[i].enabled = isNext || done;
-                rowStatusImages[i].color = isNext ? accentColor : doneColor;
-            }
-            if (i < rowImages.Length && rowImages[i] != null)
-                rowImages[i].color = editing && PitchPlaylist.Id(item) == editItemId ? editingRowColor : isNext ? nextColor : rowColor;
+            if (i < rowStatusTexts.Length && rowStatusTexts[i] != null) rowStatusTexts[i].text = isNext ? texts[TextNext] : "";
+            if (i < rowImages.Length && rowImages[i] != null) rowImages[i].color = isNext ? nextColor : rowColor;
             if (i < rowUpButtons.Length && rowUpButtons[i] != null) rowUpButtons[i].interactable = i > 0;
             if (i < rowDownButtons.Length && rowDownButtons[i] != null) rowDownButtons[i].interactable = i < count - 1;
         }
@@ -662,7 +572,7 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     // "Slider 20 / 80 / 50": the type and its parameters in percent, so builds of one type differ.
     public string BuildLabel(int type, int build)
     {
-        string label = PitchType.Name(type);
+        string label = texts[TextPitch + PitchType.Safe(type)];
         int count = PitchType.ParameterCount(type);
         for (int i = 0; i < count; i++)
             label += (i == 0 ? "  " : " / ") + Percent(PitchPlaylist.Parameter(build, i));
@@ -674,15 +584,14 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         return Mathf.RoundToInt(value * 100f);
     }
 
-    // "Zone 5" for one zone, "Zones 1 3 7" for several, "All zones" for all nine.
+    // "Zone 5", "Zone 1 3 7", or "All zones"; no zone pitches to the centre.
     public string CourseLabel(int mask)
     {
         int count = PitchPlaylist.CountCourses(mask);
-        if (count == 0) return "Zone 5 (default)";
-        if (count == 9) return "All zones";
-        string label = count == 1 ? "Zone" : "Zones";
-        for (int i = 0; i < 9; i++) if ((mask & (1 << i)) != 0) label += " " + (i + 1);
-        return label;
+        if (count == 9) return texts[TextAllZones];
+        string zones = "";
+        for (int i = 0; i < 9; i++) if ((mask & (1 << i)) != 0) zones += (zones == "" ? "" : " ") + (i + 1);
+        return string.Format(texts[TextZone], count == 0 ? (PitchPlaylist.CenterZone + 1).ToString() : zones);
     }
 
     // ---- Pitch editor ----
@@ -730,13 +639,12 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         RefreshEditor();
     }
 
-    // The dropdown lists the types in id order. Another type starts from its standard build.
-    public void _PitchTypeChanged()
-    {
-        if (applying || pitchTypeDropdown == null) return;
-        SelectType(pitchTypeDropdown.value);
-    }
+    public void _Type0() { SelectType(0); } public void _Type1() { SelectType(1); } public void _Type2() { SelectType(2); }
+    public void _Type3() { SelectType(3); } public void _Type4() { SelectType(4); } public void _Type5() { SelectType(5); }
+    public void _Type6() { SelectType(6); } public void _Type7() { SelectType(7); } public void _Type8() { SelectType(8); }
+    public void _Type9() { SelectType(9); }
 
+    // Another type starts from its standard build.
     private void SelectType(int type)
     {
         if (!editing || !PitchType.IsValid(type) || type == draftType) return;
@@ -745,7 +653,7 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         RefreshEditor();
     }
 
-    // A slider moved: only the local draft changes; nothing is sent until SAVE PITCH.
+    // A slider moved: only the local draft changes; nothing is sent until it is saved.
     public void _ParameterChanged()
     {
         if (applying || !editing) return;
@@ -786,10 +694,10 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         bool exists = editItemId != 0 && pitcher.IndexOfItem(editItemId) >= 0;
         if (!exists && pitcher.PlaylistCount() >= PitchPlaylist.MaxItems)
         {
-            ShowEditorMessage("Playlist is full (10 / 10). Delete a pitch, then save again.");
+            ShowEditorMessage(texts[TextFull]);
             return;
         }
-        ShowEditorMessage("Saving...");
+        ShowEditorMessage(texts[TextSaving]);
         saveToken = pitcher.RequestSaveItem(editItemId, draftType, draftMask, DraftBuild());
         CheckSave();
     }
@@ -808,10 +716,10 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
             return;
         }
         ShowEditorMessage(result == BattingPitcherBehaviour.SaveFull
-            ? "Playlist is full (10 / 10). Delete a pitch, then save again."
+            ? texts[TextFull]
             : result == BattingPitcherBehaviour.SaveUnavailable
-            ? "The shared pitcher state has not arrived yet. Save again in a moment."
-            : "Another player changed the playlist first. Save again.");
+            ? texts[TextUnavailable]
+            : texts[TextConflict]);
     }
 
     private void ShowEditorMessage(string message)
@@ -825,28 +733,37 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (editorTitleText != null)
         {
             int index = editItemId == 0 || pitcher == null ? -1 : pitcher.IndexOfItem(editItemId);
-            editorTitleText.text = editItemId == 0 ? "NEW PITCH" : index >= 0 ? "EDIT PITCH #" + (index + 1) : "EDIT PITCH (REMOVED: SAVE ADDS IT)";
+            editorTitleText.text = editItemId == 0 ? texts[TextNew] : index >= 0 ? string.Format(texts[TextEdit], index + 1) : texts[TextRemoved];
         }
         for (int i = 0; i < zoneImages.Length && i < 9; i++)
             if (zoneImages[i] != null) zoneImages[i].color = (draftMask & (1 << i)) != 0 ? accentColor : idleColor;
-        int zones = PitchPlaylist.CountCourses(draftMask);
-        if (zoneCountText != null) zoneCountText.text = zones == 0 ? "0 selected (pitches to Zone 5)" : zones + " selected";
+        if (zoneCountText != null) zoneCountText.text = draftMask == 0 ? texts[TextNoZone] : "";
+        for (int i = 0; i < typeImages.Length; i++)
+            if (typeImages[i] != null) typeImages[i].color = i == draftType ? accentColor : idleColor;
         applying = true;
-        if (pitchTypeDropdown != null && pitchTypeDropdown.value != draftType) pitchTypeDropdown.value = draftType;
         int count = PitchType.ParameterCount(draftType);
+        int first = FirstParameter(draftType);
         if (noParameterHint != null) noParameterHint.SetActive(count == 0);
         for (int i = 0; i < parameterRows.Length; i++)
         {
             bool shown = i < count;
             if (parameterRows[i] != null && parameterRows[i].activeSelf != shown) parameterRows[i].SetActive(shown);
             if (!shown) continue;
-            if (i < parameterNameTexts.Length && parameterNameTexts[i] != null) parameterNameTexts[i].text = PitchType.ParameterName(draftType, i);
-            if (i < parameterLowTexts.Length && parameterLowTexts[i] != null) parameterLowTexts[i].text = PitchType.ParameterLow(draftType, i);
-            if (i < parameterHighTexts.Length && parameterHighTexts[i] != null) parameterHighTexts[i].text = PitchType.ParameterHigh(draftType, i);
+            if (i < parameterNameTexts.Length && parameterNameTexts[i] != null) parameterNameTexts[i].text = texts[TextParameter + first + i];
+            if (i < parameterLowTexts.Length && parameterLowTexts[i] != null) parameterLowTexts[i].text = texts[TextLow + first + i];
+            if (i < parameterHighTexts.Length && parameterHighTexts[i] != null) parameterHighTexts[i].text = texts[TextHigh + first + i];
             if (i < parameterSliders.Length && parameterSliders[i] != null) parameterSliders[i].value = draftParameters[i];
         }
         applying = false;
         RefreshParameterValues();
+    }
+
+    // Where a type's parameters start in the texts, which list them type by type.
+    public static int FirstParameter(int type)
+    {
+        int first = 0;
+        for (int i = 0; i < type; i++) first += PitchType.ParameterCount(i);
+        return first;
     }
 
     private void RefreshParameterValues()

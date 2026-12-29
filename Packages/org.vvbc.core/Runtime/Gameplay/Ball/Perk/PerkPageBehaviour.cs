@@ -4,19 +4,18 @@ using UnityEngine;
 using UnityEngine.UI;
 using VRC.Udon;
 
-// The Perks tab of the VVBC Main Menu (docs/development/perk-build.md 6.1; docs/development/menu.md):
-// every perk category on one scrolling page, as ability cards in sections (Batting .. Visual Aids)
-// with jump buttons above. A card is one series (its buff stages and its debuff): the icon, the
-// name, the selected stage's effect, the description and a stage selector (DEBUFF / STD / I / II /
-// III, only the stages the series has, each labelled with its points, BAN or FREE), or a switch for
-// an on/off perk. The right side shows every category's abilities as they are used.
+// The Perks page of the VVBC Main Menu (docs/development/perk-build.md 6.1; docs/development/menu.md):
+// the build choices and the points above, the perks of one category as rows on the left (Batting ..
+// Visual Aids, one row per series with a button per stage: weaker, normal, I, II, III, only the
+// stages the series has, each with its points, "banned" or "free"; an on/off perk has normal and
+// ON), and every chosen perk with what it changes on the right, over the button that clears the build.
 //
-// It only shows and requests: every rule and rejection reason comes from the local player's
-// PlayerPerkBehaviour. A stage change is one TryReplacePerk (one commit, one sync). A card whose
-// series is granted by the instance shows the grant while nothing of it is paid; STD (or the
-// switch off) then opts out of the grant and the granted stage opts back in (perk-build.md 5.2).
-// Banned stages cannot be pressed. It sits on the menu's always-active Logic object; nothing is
-// synced here, and the page draws only while it is shown (on _OnPageShown, a press and _OnPerksChanged).
+// It only shows and requests: every rule comes from the local player's PlayerPerkBehaviour. A stage
+// change is one TryReplacePerk (one commit, one sync). A row whose series is granted by the instance
+// shows the grant while nothing of it is paid; its normal stage then opts out of the grant and the
+// granted stage opts back in (perk-build.md 5.2). Banned stages cannot be pressed. It sits on the
+// menu's always-active Logic object; nothing is synced here, and the page draws only while it is
+// shown (on _OnPageShown, a press and _OnPerksChanged).
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PerkPageBehaviour : TsukimiBehaviour
 {
@@ -100,9 +99,6 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    // Cards of one category at most (Batting has the most: six series), cards of the whole page
-    // (every category), and stage slots per card.
-    public const int CardMax = 6;
     public const int PageCardMax = PerkCards.PageCardMax;
     public const int SlotCount = PerkCards.SlotCount;
     public const int SlotDebuff = PerkCards.SlotDebuff;
@@ -110,6 +106,10 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     public const int SlotI = PerkCards.SlotI;
     public const int SlotII = PerkCards.SlotII;
     public const int SlotIII = PerkCards.SlotIII;
+    // The names after the five stages (TextStage + SlotCount): an on/off perk's.
+    private const int StageOn = PerkCards.SlotCount;
+    // Seconds in which the second press of Clear counts.
+    private const float ClearSeconds = 4f;
 
     // What a stage press asks of the selection.
     public const int ActionNone = 0;
@@ -117,49 +117,64 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     public const int ActionRemove = 2;
     public const int ActionReplace = 3;
 
-    [Header("Cards (by card, every category in order; the builder makes AllCards of them)")]
-    public Image[] cardIcons = new Image[0];
-    public TextMeshProUGUI[] cardBadges = new TextMeshProUGUI[0];
-    public TextMeshProUGUI[] cardEffects = new TextMeshProUGUI[0];
-    public TextMeshProUGUI[] cardDescriptions = new TextMeshProUGUI[0];
-    [Tooltip("The switch of an on/off card; empty for a card with stages.")]
-    public Toggle[] cardSwitches = new Toggle[0];
-    [Tooltip("Stage toggles, card x SlotCount + slot (Debuff, Std, I, II, III); empty where the series has no such stage.")]
+    [Header("Rows (by card, every category in order; PerkCards.AllCards)")]
+    [Tooltip("Stage toggles, card x SlotCount + slot (weaker, normal, I, II, III); empty where the series has no such stage.")]
     public Toggle[] stageToggles = new Toggle[0];
-    [Tooltip("The label of each stage toggle (same index): stage and cost, BAN or FREE.")]
+    [Tooltip("The label of each stage toggle (same index): the stage and its points, \"banned\" or \"free\".")]
     public TextMeshProUGUI[] stageLabels = new TextMeshProUGUI[0];
 
-    [Header("Sections")]
-    [Tooltip("The page's scroll view (the cards of every category).")]
-    public ScrollRect scroll;
-    [Tooltip("Vertical normalized position of each category's section (Batting .. Visual Aids).")]
-    public float[] sectionPositions = new float[PerkCatalog.CategoryCount];
+    [Header("Categories (Batting .. Visual Aids)")]
+    public Toggle[] sectionToggles = new Toggle[0];
+    public GameObject[] sections = new GameObject[0];
+
+    [Header("Build")]
+    public Toggle[] buildToggles = new Toggle[0];
+    public Button clearButton;
+    public Image clearFill;
+    public TextMeshProUGUI clearText;
 
     [Header("Page")]
-    public TextMeshProUGUI headerText;
-    [Tooltip("The points used / available (issue #51), green within the budget, red over it.")]
+    [Tooltip("The points used / available (issue #51).")]
     public TextMeshProUGUI pointsText;
+    [Tooltip("How many points are short, while the build is over its points.")]
+    public TextMeshProUGUI shortText;
+    [Tooltip("The last refused press, else why the build is not in force.")]
     public TextMeshProUGUI statusText;
-    public TextMeshProUGUI statsText;
-    [Tooltip("Badge of a selected debuff on its icon.")]
-    public string debuffMark = "DOWN";
+
+    [Header("Chosen perks (a scroll list)")]
+    public GameObject[] chosenRows = new GameObject[0];
+    public TextMeshProUGUI[] chosenNames = new TextMeshProUGUI[0];
+    public TextMeshProUGUI[] chosenEffects = new TextMeshProUGUI[0];
+    public TextMeshProUGUI[] chosenPoints = new TextMeshProUGUI[0];
+    public RectTransform chosenContent;
+    public float chosenPitch = 64f;
 
     [Header("Look")]
-    public Color standardColor = new Color(0.93f, 0.95f, 0.96f, 1f);
-    public Color buffColor = new Color(0.45f, 0.88f, 0.52f, 1f);
-    public Color debuffColor = new Color(1f, 0.45f, 0.40f, 1f);
-    [Tooltip("A paid perk while the build is invalid (not in force).")]
-    public Color invalidColor = new Color(0.55f, 0.58f, 0.60f, 1f);
+    public Color buffColor = new Color(0.35f, 0.81f, 0.58f, 1f);
+    public Color debuffColor = new Color(1f, 0.83f, 0.43f, 1f);
+    public Color badColor = new Color(1f, 0.56f, 0.52f, 1f);
+    [Tooltip("A paid perk while the build is not in force.")]
+    public Color offColor = new Color(0.50f, 0.55f, 0.58f, 1f);
+    public Color clearColor = new Color(0.64f, 0.20f, 0.20f, 1f);
+    public Color clearAgainColor = new Color(1f, 0.83f, 0.43f, 1f);
+    public Color clearTextColor = new Color(0.93f, 0.95f, 0.96f, 1f);
+    public Color clearAgainTextColor = new Color(0.13f, 0.10f, 0.02f, 1f);
 
     private PlayerPerkBehaviour _perks;
-    // The page's cards (AllCards), worked out once on first use.
+    // The page's cards (AllCards) and the card of each series, worked out once on first use.
     private int[] _table;
+    private int[] _seriesCards;
     private int _cards;
+    private int[] _chosen = new int[PerkRules.MaxSelected];
     private bool _shown;
     private bool _applying;
-    private string _status = "";
+    // The last press's result (PerkRules), Ok when there is nothing to say.
+    private int _result = PerkRules.Ok;
     private int _searches;
-    private int _pendingSection = -1;
+    private int _section;
+    private int _rowsShown;
+    private bool _clearAsked;
+    private int _clearAsks;
 
 #if VVBC_PROFILING
     void Start()
@@ -202,45 +217,49 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
 
     // ---- Menu (UnifiedMenuNavigationBehaviour) ----
 
+#if VVBC_PROFILING
     public void _OnPageShown()
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPageShown();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPageShown()
+#else
+    public void _OnPageShown()
+#endif
+    {
         _shown = true;
+        _result = PerkRules.Ok;
         Refresh();
-        if (_pendingSection >= 0) ApplySection();
     }
 
     public void _OnPageHidden()
     {
         _shown = false;
+        _clearAsked = false;
     }
+
+    public void _OnTextsChanged() { Refresh(); }
 
     public bool IsShown() { return _shown; }
 
-    // ---- Sections (perk-build.md 6.1) ----
+    // ---- Categories ----
 
-    // Scrolls to a category's section: now when the page is shown, else when it next is (the
-    // Build tab selects the Perks tab, then asks for the section).
-    public void ShowSection(int category)
+    public void _OnSectionToggle()
     {
-        if (category < 0 || category >= PerkCatalog.CategoryCount) return;
-        _pendingSection = category;
-        if (_shown) ApplySection();
+        if (_applying) return;
+        for (int i = 0; i < sectionToggles.Length; i++)
+            if (sectionToggles[i] != null && sectionToggles[i].isOn) _section = i;
+        ApplySections();
     }
 
-    private void ApplySection()
+    // Shows the chosen category's rows (a public event: only the loop counter is live around SetActive).
+    public void ApplySections()
     {
-        int category = _pendingSection;
-        _pendingSection = -1;
-        if (scroll == null || category >= sectionPositions.Length) return;
-        scroll.StopMovement();
-        scroll.verticalNormalizedPosition = sectionPositions[category];
+        for (int i = 0; i < sections.Length; i++)
+            if (sections[i] != null && sections[i].activeSelf != (i == _section)) sections[i].SetActive(i == _section);
     }
-
-    public void _ShowBatting() { ShowSection(PerkCatalog.CategoryBatting); }
-    public void _ShowPitching() { ShowSection(PerkCatalog.CategoryPitching); }
-    public void _ShowRunning() { ShowSection(PerkCatalog.CategoryRunning); }
-    public void _ShowFielding() { ShowSection(PerkCatalog.CategoryFielding); }
-    public void _ShowVisual() { ShowSection(PerkCatalog.CategoryVisual); }
 
     // ---- Perks (PlayerPerkBehaviour) ----
 
@@ -259,26 +278,72 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         Refresh();
     }
 
-    // The applied values changed without a selection change (a system became ready).
-#if VVBC_PROFILING
-    public void _OnPerkStatsChanged()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_OnPerkStatsChanged();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_OnPerkStatsChanged()
-#else
-    public void _OnPerkStatsChanged()
-#endif
-    {
-        Refresh();
-    }
+    // The applied values changed; the page shows the perks' own.
+    public void _OnPerkStatsChanged() { }
 
     // ---- Presses ----
 
-    // Every stage toggle and card switch sends its change here; the one that differs from the
-    // selection is the press (a ToggleGroup also turns the old stage off, which finds the same).
+    // A build toggle changed: the one turned on that is not in use is loaded.
+#if VVBC_PROFILING
+    public void _OnBuildToggle()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnBuildToggle();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnBuildToggle()
+#else
+    public void _OnBuildToggle()
+#endif
+    {
+        if (_applying) return;
+        _clearAsked = false;
+        _result = PerkRules.Ok;
+        int active = _perks != null ? _perks.GetActiveBuild() : -1;
+        for (int i = 0; i < buildToggles.Length && _perks != null; i++)
+        {
+            if (buildToggles[i] == null || i == active || !buildToggles[i].isOn) continue;
+            _result = _perks._ApplyBuild(i);
+            break;
+        }
+        Refresh();
+    }
+
+    // Clear: the first press asks for a second one.
+#if VVBC_PROFILING
+    public void _Clear()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Clear();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Clear()
+#else
+    public void _Clear()
+#endif
+    {
+        if (_perks == null) return;
+        _result = PerkRules.Ok;
+        if (_clearAsked) _result = _perks._ClearPerks();
+        else
+        {
+            _clearAsks++;
+            SendCustomEventDelayedSeconds(nameof(_ClearForgotten), ClearSeconds);
+        }
+        _clearAsked = !_clearAsked;
+        Refresh();
+    }
+
+    public void _ClearForgotten()
+    {
+        _clearAsks--;
+        if (_clearAsks > 0 || !_clearAsked) return;
+        _clearAsked = false;
+        Refresh();
+    }
+
+    // Every stage toggle sends its change here; the one that differs from the selection is the
+    // press (its ToggleGroup also turns the old stage off, which finds the same).
 #if VVBC_PROFILING
     public void _OnStageToggle()
     {
@@ -292,23 +357,18 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
 #endif
     {
         if (_applying) return;
+        _clearAsked = false;
         if (_perks == null) { Refresh(); return; }
         int cards = Cards();
         for (int card = 0; card < cards; card++)
         {
             int current = ShownPerk(card);
-            Toggle toggle = card < cardSwitches.Length ? cardSwitches[card] : null;
-            if (toggle != null)
-            {
-                if (toggle.isOn != (current != 0)) { Request(current, toggle.isOn ? _table[card * SlotCount + SlotI] : 0); return; }
-                continue;
-            }
-            int currentSlot = current == 0 ? SlotStandard : SlotOf(current);
+            int currentSlot = current == 0 ? SlotStandard : PerkCards.SlotOf(current);
             for (int slot = 0; slot < SlotCount; slot++)
             {
                 int index = card * SlotCount + slot;
                 if (slot == currentSlot || index >= stageToggles.Length) continue;
-                toggle = stageToggles[index];
+                Toggle toggle = stageToggles[index];
                 if (toggle != null && toggle.isOn) { Request(current, _table[index]); return; }
             }
         }
@@ -317,41 +377,31 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     }
 
     // Changes one card from `current` (the shown perk: paid, or a grant in force) to `target`
-    // (0: standard / off). On a granted series (issue #52) the granted stage is idempotent: it
-    // ends up selected, free (a paid stage or debuff of the series is dropped, a declined grant
-    // taken back), and is never bought; STD on the shown grant declines it.
+    // (0: normal). On a granted series (issue #52) the granted stage is idempotent: it ends up
+    // selected, free (a paid stage or debuff of the series is dropped, a declined grant taken
+    // back), and is never bought; the normal stage on the shown grant declines it.
     public void Request(int current, int target)
     {
         if (_perks == null) return;
         int series = PerkCatalog.Series(current != 0 ? current : target);
         bool granted = current != 0 && _perks.IsGranted(current);
-        int grant = _perks.GrantOf(series);
-        if (GrantAction(granted, grant, target) == GrantDecline)
+        int grantAction = GrantAction(granted, _perks.GrantOf(series), target);
+        if (grantAction == GrantDecline) _result = _perks.TrySetOptOut(series, true);
+        else if (grantAction == GrantTake) _result = _perks.TryTakeGrant(series);
+        else
         {
-            _status = OptOutText(_perks.TrySetOptOut(series, true), current, true);
-            Refresh();
-            return;
+            if (granted) current = 0;
+            int action = StageAction(current, target);
+            _result = PerkRules.Ok;
+            if (action == ActionAdd) _result = _perks.TryAddPerk(target);
+            else if (action == ActionRemove) _result = _perks.TryRemovePerk(current);
+            else if (action == ActionReplace) _result = _perks.TryReplacePerk(current, target);
         }
-        if (GrantAction(granted, grant, target) == GrantTake)
-        {
-            _status = OptOutText(_perks.TryTakeGrant(series), grant, false);
-            Refresh();
-            return;
-        }
-        if (granted) current = 0;
-        int action = StageAction(current, target);
-        int result = PerkRules.Ok;
-        if (action == ActionAdd) result = _perks.TryAddPerk(target);
-        else if (action == ActionRemove) result = _perks.TryRemovePerk(current);
-        else if (action == ActionReplace) result = _perks.TryReplacePerk(current, target);
-        int other = 0;
-        if (result == PerkRules.SeriesConflict || result == PerkRules.BuffDebuffConflict) other = _perks.ConflictingPerk(target);
-        _status = StatusText(action, result, current, target, other);
         Refresh();
     }
 
-    // What a press does to a series' grant: nothing (a normal stage change), decline it (STD on
-    // the grant shown), or take it (its own stage, from any state).
+    // What a press does to a series' grant: nothing (a normal stage change), decline it (the
+    // normal stage on the grant shown), or take it (its own stage, from any state).
     public const int GrantNone = 0;
     public const int GrantDecline = 1;
     public const int GrantTake = 2;
@@ -363,13 +413,6 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         return GrantNone;
     }
 
-    public static string OptOutText(int result, int id, bool optOut)
-    {
-        if (result == PerkRules.NothingChanged) return "";
-        if (result != PerkRules.Ok) return PerkRules.ResultText(result, id, 0);
-        return optOut ? PerkCatalog.Name(id) + " (free) declined." : PerkCatalog.Name(id) + " (free) selected.";
-    }
-
     // ---- Display ----
 
     private int Cards()
@@ -378,6 +421,8 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         {
             _table = new int[PageCardMax * SlotCount];
             _cards = PerkCards.AllCards(_table, null);
+            _seriesCards = new int[PerkCards.SeriesMax];
+            PerkCards.FillSeriesCards(_table, _cards, _seriesCards);
         }
         return _cards;
     }
@@ -411,170 +456,179 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     public void Refresh()
     {
         if (!_shown) return;
-        // Edits wait for the saved builds (perk-build.md 11.4: "Loading saved builds").
-        bool editable = _perks != null && _perks.CanEdit() && _perks.AreBuildsRestored();
         bool found = _perks != null;
-        bool valid = !found || _perks.IsBuildValid();
+        // Edits wait for the saved builds (perk-build.md 11.4).
+        bool restored = found && _perks.AreBuildsRestored();
+        bool editable = restored && _perks.CanEdit();
         int cards = Cards();
         _applying = true;
-        for (int card = 0; card < cards; card++) ShowCard(card, ShownPerk(card), editable, valid);
+        for (int card = 0; card < cards; card++) ShowCard(card, ShownPerk(card), editable);
+        int active = found ? _perks.GetActiveBuild() : -1;
+        for (int i = 0; i < buildToggles.Length; i++)
+        {
+            Toggle toggle = buildToggles[i];
+            if (toggle == null) continue;
+            if (toggle.isOn != (i == active)) toggle.isOn = i == active;
+            toggle.interactable = editable;
+        }
         _applying = false;
-        if (headerText != null)
-            headerText.text = found ? HeaderText(true, _perks.GetActiveBuild(), _perks.GetBuffCount(), _perks.GetInvalidText()) : HeaderText(false, 0, 0, "");
+        int used = found ? _perks.GetSpentPoints() : 0;
+        int available = found ? _perks.GetEarnedPoints() : 0;
         if (pointsText != null)
         {
-            int used = found ? _perks.GetSpentPoints() : 0;
-            int available = found ? _perks.GetEarnedPoints() : 0;
-            pointsText.text = found ? PerkCards.PointsText(used, available) : "";
-            pointsText.color = PerkCards.WithinBudget(used, available) ? buffColor : debuffColor;
+            pointsText.text = used + " / " + available;
+            pointsText.color = used > available ? badColor : buffColor;
         }
-        string note = found && !_perks.AreBuildsRestored() ? LoadingText : "";
-        if (statusText != null) statusText.text = _status == "" ? note : note == "" ? _status : _status + "\n" + note;
-        if (statsText != null) statsText.text = found ? AllStatsText(_perks) : "";
+        if (shortText != null) shortText.text = used > available ? string.Format(texts[TextShort], used - available) : "";
+        if (statusText != null)
+            statusText.text = StatusText(_result, restored, found ? _perks.GetValidity() : PerkRules.Ok, found ? _perks.GetInvalidPerk() : 0);
+        bool some = editable && (_perks.GetSelectedCount() > 0 || _perks.GetOptOutCount() > 0);
+        if (!some) _clearAsked = false;
+        if (clearButton != null) clearButton.interactable = some;
+        if (clearFill != null) clearFill.color = _clearAsked ? clearAgainColor : clearColor;
+        if (clearText != null)
+        {
+            clearText.text = texts[_clearAsked ? TextClearAgain : TextClear];
+            clearText.color = _clearAsked ? clearAgainTextColor : clearTextColor;
+        }
+        ShowChosen();
+        ApplySections();
     }
 
-    public const string LoadingText = "Loading saved builds...";
-
-    // `valid`: the build is in force; a paid perk of an invalid one is drawn dimmed.
-    private void ShowCard(int card, int current, bool editable, bool valid)
+    private void ShowCard(int card, int current, bool editable)
     {
-        bool paidOut = current != 0 && !valid && _perks != null && !_perks.IsGranted(current);
-        Color color = current == 0 ? standardColor : paidOut ? invalidColor : PerkCatalog.IsDebuff(current) ? debuffColor : buffColor;
-        if (card < cardIcons.Length && cardIcons[card] != null) cardIcons[card].color = color;
-        if (card < cardBadges.Length && cardBadges[card] != null)
-        {
-            cardBadges[card].text = PerkCards.BadgeText(current, debuffMark);
-            cardBadges[card].color = color;
-        }
-        int first = _table[card * SlotCount + SlotI];
-        Toggle toggle = card < cardSwitches.Length ? cardSwitches[card] : null;
-        if (card < cardEffects.Length && cardEffects[card] != null)
-        {
-            string line = EffectLine(current, toggle != null);
-            if (current != 0 && _perks.IsGranted(current)) line += " (FREE)";
-            else if (current == 0 && toggle != null && _perks != null) line += _perks.IsBanned(first) ? " (banned)" : " (" + PerkCatalog.Points(first) + " pt)";
-            cardEffects[card].text = line;
-            cardEffects[card].color = color;
-        }
-        if (card < cardDescriptions.Length && cardDescriptions[card] != null)
-        {
-            int described = first != 0 ? first : _table[card * SlotCount + SlotDebuff];
-            cardDescriptions[card].text = PerkCatalog.Description(current != 0 ? current : described);
-        }
-        if (toggle != null)
-        {
-            SetOn(toggle, current != 0);
-            toggle.interactable = editable && (current != 0 || !_perks.IsBanned(first));
-        }
-        int currentSlot = current == 0 ? SlotStandard : SlotOf(current);
-        int series = PerkCatalog.Series(first != 0 ? first : _table[card * SlotCount + SlotDebuff]);
-        int grant = _perks != null ? _perks.GrantOf(series) : 0;
+        int currentSlot = current == 0 ? SlotStandard : PerkCards.SlotOf(current);
+        int first = card * SlotCount;
+        int any = _table[first + SlotI] != 0 ? _table[first + SlotI] : _table[first + SlotDebuff];
+        int grant = _perks != null ? _perks.GrantOf(PerkCatalog.Series(any)) : 0;
         for (int slot = 0; slot < SlotCount; slot++)
         {
-            int index = card * SlotCount + slot;
+            int index = first + slot;
             if (index >= stageToggles.Length) break;
-            toggle = stageToggles[index];
+            Toggle toggle = stageToggles[index];
             if (toggle == null) continue;
-            SetOn(toggle, slot == currentSlot);
+            if (toggle.isOn != (slot == currentSlot)) toggle.isOn = slot == currentSlot;
             int id = _table[index];
             bool banned = id != 0 && _perks != null && _perks.IsBanned(id);
             toggle.interactable = editable && (id == 0 || slot == currentSlot || !banned);
             if (index < stageLabels.Length && stageLabels[index] != null)
-                stageLabels[index].text = PerkCards.StageText(slot, id, banned, id != 0 && id == grant);
+                stageLabels[index].text = StageLabel(slot, id, banned, id != 0 && id == grant);
         }
     }
 
-    // Set with its notification, so a switch's own animation follows; _applying ignores it.
-    private static void SetOn(Toggle toggle, bool on)
+    // The paid perks in the order they were chosen, then the grants in force.
+    private void ShowChosen()
     {
-        if (toggle.isOn != on) toggle.isOn = on;
+        int rows = 0;
+        if (_perks != null)
+        {
+            bool valid = _perks.IsBuildValid();
+            int paid = _perks.CopySelected(_chosen);
+            for (int i = 0; i < paid; i++) ShowChosenRow(rows++, _chosen[i], valid, false);
+            int count = _perks.CopyEffective(_chosen);
+            for (int i = _perks.GetEffectivePaidCount(); i < count; i++) ShowChosenRow(rows++, _chosen[i], true, true);
+        }
+        _rowsShown = rows < chosenRows.Length ? rows : chosenRows.Length;
+        if (chosenContent != null) chosenContent.sizeDelta = new Vector2(chosenContent.sizeDelta.x, _rowsShown * chosenPitch);
+        ApplyRows();
     }
+
+    private void ShowChosenRow(int row, int id, bool inForce, bool free)
+    {
+        if (row >= chosenRows.Length) return;
+        chosenNames[row].text = NameOf(id);
+        chosenEffects[row].text = EffectText(id);
+        chosenEffects[row].color = !inForce ? offColor : PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
+        chosenPoints[row].text = free ? texts[TextFree] : Points(id);
+    }
+
+    // Shows the chosen perks' rows (a public event: only the loop counter is live around SetActive).
+    public void ApplyRows()
+    {
+        for (int i = 0; i < chosenRows.Length; i++)
+        {
+            GameObject row = chosenRows[i];
+            if (row != null && row.activeSelf != i < _rowsShown) row.SetActive(i < _rowsShown);
+        }
+    }
+
+    // ---- Texts ----
+
+    public string NameOf(int id)
+    {
+        Cards();
+        int series = PerkCatalog.Series(id);
+        int card = series >= 0 && series < _seriesCards.Length ? _seriesCards[series] : -1;
+        return card < 0 ? PerkCatalog.SeriesName(id) : texts[TextPerk + card];
+    }
+
+    // "II" over its points: "−6", "+4", "banned" or "free".
+    public string StageLabel(int slot, int id, bool banned, bool granted)
+    {
+        if (id == 0) return texts[TextStage + slot];
+        string label = texts[TextStage + (PerkCatalog.Tier(id) == 0 && !PerkCatalog.IsDebuff(id) ? StageOn : slot)];
+        return label + "\n<size=86%>" + (banned ? texts[TextBanned] : granted ? texts[TextFree] : Points(id));
+    }
+
+    private static string Points(int id)
+    {
+        int points = PerkCatalog.Points(id);
+        return points > 0 ? "+" + points : "−" + (-points);
+    }
+
+    // The last refused press, else what the page waits for, else why the build is not in force
+    // (too few points are shown beside the points).
+    public string StatusText(int result, bool restored, int validity, int invalidPerk)
+    {
+        if (result == PerkRules.SlotsFull) return string.Format(texts[TextSlotsFull], PerkRules.SlotLimit);
+        if (result != PerkRules.Ok && result != PerkRules.NothingChanged) return texts[TextRefused];
+        if (!restored) return texts[TextLoading];
+        if (validity == PerkRules.SlotsFull) return string.Format(texts[TextSlotsFull], PerkRules.SlotLimit);
+        if (validity == PerkRules.Banned) return string.Format(texts[TextHasBanned], NameOf(invalidPerk));
+        return "";
+    }
+
+    // What a perk changes: "8.0 → 9.4 m/s", or the stage where the numbers say nothing by themselves.
+    public string EffectText(int id)
+    {
+        // Timing: the window, the last of its three effects.
+        int effect = PerkCatalog.EffectAbility(id, 0) == PerkCatalog.AbilityTimingEarly ? 2 : 0;
+        int ability = PerkCatalog.EffectAbility(id, effect);
+        float value = PerkCatalog.EffectValue(id, effect);
+        switch (ability)
+        {
+            case PerkCatalog.AbilityBunt: case PerkCatalog.AbilityPitchFade: case PerkCatalog.AbilityLandingIndicator:
+                return texts[TextStage + StageOn];
+            case PerkCatalog.AbilitySpin: case PerkCatalog.AbilityControl: case PerkCatalog.AbilitySweetSpot:
+                return texts[TextStage + SlotStandard] + " → " + texts[TextStage + PerkCards.SlotOf(id)];
+            case PerkCatalog.AbilityHoming: return "0 → " + (value * 100f).ToString("F0") + " %";
+            case PerkCatalog.AbilityPitchSlots: return PitchRepertoire.StandardSlots + " → " + value.ToString("F0");
+        }
+        return ValueText(PerkCatalog.Standard(ability), value, ability);
+    }
+
+    public static string ValueText(float from, float to, int ability)
+    {
+        string format = "F0";
+        string unit = "km/h";
+        switch (ability)
+        {
+            case PerkCatalog.AbilityMaxSpeed: case PerkCatalog.AbilityInitialSpeed: case PerkCatalog.AbilityInitialSpeedCap: format = "F1"; unit = "m/s"; break;
+            case PerkCatalog.AbilityAcceleration: format = "F1"; unit = "m/s²"; break;
+            case PerkCatalog.AbilityJumpHeight: format = "F2"; unit = "m"; break;
+            case PerkCatalog.AbilityContactRange: format = "F1"; unit = "cm"; break;
+            case PerkCatalog.AbilityCatchRadius: unit = "cm"; break;
+            case PerkCatalog.AbilityTimingWindow: unit = "ms"; break;
+        }
+        return from.ToString(format) + " → " + to.ToString(format) + " " + unit;
+    }
+
     // ---- Pure helpers (tested) ----
 
-    // Every category's abilities as they are used now, one block per category.
-    public static string AllStatsText(PlayerPerkBehaviour perks)
-    {
-        string text = "";
-        for (int category = 0; category < PerkCatalog.CategoryCount; category++)
-            text += (category == 0 ? "" : "\n\n") + StatsText(perks, category);
-        return text;
-    }
-
-    // Cards are the series of a category in PerkCatalog's listing order (a series' perks are
-    // listed together, debuff first).
-    public static int CardCount(int category)
-    {
-        return PerkCards.CardCount(category);
-    }
-
-    // Every card's perks in one pass: table[card x SlotCount + slot] = the perk of that stage, 0
-    // where the series has none (always 0 for Std; an on/off perk sits in SlotI). Returns the card
-    // count; cards past CardMax are left out.
-    public static int FillCardPerks(int category, int[] table)
-    {
-        for (int i = 0; i < table.Length; i++) table[i] = 0;
-        int cards = 0;
-        string last = "";
-        for (int i = 0; i < PerkCatalog.PerkCount; i++)
-        {
-            int id = PerkCatalog.IdAt(i);
-            if (PerkCatalog.Category(id) != category) continue;
-            string series = PerkCatalog.SeriesName(id);
-            if (series != last)
-            {
-                last = series;
-                cards++;
-            }
-            int index = (cards - 1) * SlotCount + SlotOf(id);
-            if (index < table.Length) table[index] = id;
-        }
-        return cards;
-    }
-
-    // One stage of one card (FillCardPerks; for the builder and tests).
-    public static int CardPerk(int category, int card, int slot)
-    {
-        if (card < 0 || slot < 0 || slot >= SlotCount) return 0;
-        int[] table = new int[(card + 1) * SlotCount];
-        FillCardPerks(category, table);
-        return table[card * SlotCount + slot];
-    }
-
-    // Stage slot of a perk: the debuff, I-III, or SlotI for a single-stage perk.
-    public static int SlotOf(int id)
-    {
-        return PerkCards.SlotOf(id);
-    }
-
-    // An on/off card (Bunt, Pitch Fade, Landing Indicator): a single-stage perk without a debuff,
-    // shown as a switch.
-    public static bool CardIsFlag(int category, int card)
-    {
-        int id = CardPerk(category, card, SlotI);
-        return id != 0 && PerkCatalog.Tier(id) == 0 && CardPerk(category, card, SlotDebuff) == 0;
-    }
-
-    // The perk whose name and description stand for the card while none is selected.
-    public static int DescribedPerk(int category, int card)
-    {
-        int id = CardPerk(category, card, SlotI);
-        return id != 0 ? id : CardPerk(category, card, SlotDebuff);
-    }
-
-    public static string CardTitle(int category, int card)
-    {
-        return PerkCatalog.SeriesName(DescribedPerk(category, card));
-    }
-
-    // The icon asset of a card: the series name without spaces (Runtime/Textures/PerkIcons/<name>.svg).
+    // The icon asset and text key of a card: the series name without spaces.
     public static string IconName(int id)
     {
         return PerkCatalog.SeriesName(id).Replace(" ", "");
-    }
-
-    public static string StageLabel(int slot)
-    {
-        return PerkCards.StageLabel(slot);
     }
 
     public static int StageAction(int current, int target)
@@ -583,164 +637,5 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         if (target == 0) return ActionRemove;
         if (current == 0) return ActionAdd;
         return ActionReplace;
-    }
-
-    // "Homing II: 60%", or the standard while nothing of the card is selected.
-    public static string EffectLine(int current, bool flag)
-    {
-        if (current != 0) return PerkCatalog.Name(current) + ": " + PerkCatalog.EffectText(current);
-        return flag ? "Off" : "Standard (no perk)";
-    }
-
-    public static string BadgeText(int current, string debuffMark)
-    {
-        return PerkCards.BadgeText(current, debuffMark);
-    }
-
-    // "EDITING BUILD 2   SLOTS 3 / 4", then the BUILD INVALID reason in red (perk-build.md 6.1;
-    // the points have a display of their own, issue #51).
-    public static string HeaderText(bool found, int build, int buffs, string invalid)
-    {
-        if (!found) return "WAITING FOR YOUR PLAYER OBJECT";
-        string text = "EDITING BUILD " + (build + 1) + "   SLOTS " + buffs + " / " + PerkRules.SlotLimit;
-        return invalid == "" ? text : text + "   " + PerkCards.InvalidColorTag + invalid + "</color>";
-    }
-
-    public static string StatusText(int action, int result, int current, int target, int other)
-    {
-        if (action == ActionNone) return "";
-        if (result != PerkRules.Ok) return PerkRules.ResultText(result, action == ActionRemove ? current : target, other);
-        if (action == ActionAdd) return PerkCatalog.Name(target) + " selected.";
-        if (action == ActionRemove) return PerkCatalog.Name(current) + " removed.";
-        return PerkCatalog.Name(target) + " selected (was " + PerkCatalog.Name(current) + ").";
-    }
-
-    // The category's abilities as they are used now (applied values where a system reports them).
-    public static string StatsText(PlayerPerkBehaviour perks, int category)
-    {
-        string text = PerkCatalog.CategoryName(category).ToUpper() + " ABILITIES (base -> final)";
-        if (category == PerkCatalog.CategoryBatting) return text + BattingLines(perks);
-        if (category == PerkCatalog.CategoryPitching) return text + PitchingLines(perks);
-        if (category == PerkCatalog.CategoryRunning) return text + RunningLines(perks);
-        if (category == PerkCatalog.CategoryFielding)
-            return text + "\n" + PercentLine("Catch Radius", perks.GetStatBase(PerkCatalog.AbilityCatchRadius) * 100f, perks.GetStatFinal(PerkCatalog.AbilityCatchRadius) * 100f,
-                perks.GetModifier(PerkCatalog.AbilityCatchRadius), "cm", "F1", perks.GetStatState(PerkCatalog.AbilityCatchRadius))
-                + "\nThrow Speed Cap: " + perks.GetValueOrStandard(PerkCatalog.AbilityThrowSpeedCap).ToString("F0") + " km/h";
-        int fade = perks.GetFadeLevel();
-        return text + "\nPitch Fade: " + (fade == 0 ? "Off" : "On (4 rings)")
-            + "\nLanding Indicator: " + (perks.IsFlagOn(PerkCatalog.AbilityLandingIndicator) ? "On" : "Off");
-    }
-
-    // "Name: base -> final unit (+x%)" for a percent ability; the state says whether it is applied.
-    public static string PercentLine(string name, float baseValue, float finalValue, float modifier, string unit, string format, int state)
-    {
-        if (state == PlayerPerkBehaviour.StatNotReported) return name + ": not reported (no PerkEffects for this player)";
-        if (state == PlayerPerkBehaviour.StatUnavailable && !(baseValue > 0f)) return name + ": not available (system not connected)";
-        string line = name + ": " + baseValue.ToString(format) + " -> " + finalValue.ToString(format) + " " + unit + " (" + SignedPercent(modifier) + ")";
-        return state == PlayerPerkBehaviour.StatUnavailable ? line + " - not applied" : line;
-    }
-
-    public static string SignedPercent(float modifier)
-    {
-        float percent = modifier * 100f;
-        if (percent > -0.05f && percent < 0.05f) return "+0.0%";
-        return (percent > 0f ? "+" : "") + percent.ToString("F1") + "%";
-    }
-
-    private static string RunningLines(PlayerPerkBehaviour perks)
-    {
-        string text = "\n" + AppliedLine(perks, "Max Speed", PerkCatalog.AbilityMaxSpeed, "m/s");
-        text += "\n" + AppliedLine(perks, "Acceleration", PerkCatalog.AbilityAcceleration, "m/s²");
-        text += "\n" + AppliedLine(perks, "Initial Speed", PerkCatalog.AbilityInitialSpeed, "m/s");
-        text += "\n" + PercentLine("Jump Height", perks.GetStatBase(PerkCatalog.AbilityJumpHeight), perks.GetStatFinal(PerkCatalog.AbilityJumpHeight),
-            perks.GetModifier(PerkCatalog.AbilityJumpHeight), "m", "F2", perks.GetStatState(PerkCatalog.AbilityJumpHeight));
-        text += "\nFence jump zones: " + (perks.HasEffect(PerkCatalog.AbilityJumpHeight)
-            ? PerkCatalog.JumpFenceHeight.ToString("F2") + " m" : "normal jump (no Jump perk)");
-        return text;
-    }
-
-    private static string BattingLines(PlayerPerkBehaviour perks)
-    {
-        string text = "\nHoming: " + (perks.GetHomingRate() * 100f).ToString("F0") + "%   Bunt: " + (perks.IsFlagOn(PerkCatalog.AbilityBunt) ? "On" : "Off");
-        text += "\n" + BattedSpeedLine(perks.GetValueOrStandard(PerkCatalog.AbilityBattedBallSpeed));
-        text += "\nSweet Spot: gamma 1.00 -> " + perks.GetValueOrStandard(PerkCatalog.AbilitySweetSpot).ToString("F2") + " (exit speed uses quality^gamma)";
-        float offset = perks.GetValueOrStandard(PerkCatalog.AbilityContactRange);
-        text += "\nContact Range: half width " + (offset > 0f ? "+" : "") + offset.ToString("F1") + " cm" + (offset > 0f ? " (outer band: weak contact)" : "");
-        int early = perks.GetStatState(PerkCatalog.AbilityTimingEarly);
-        text += "\nTiming yaw: early " + YawText(perks, PerkCatalog.AbilityTimingEarly) + ", late " + YawText(perks, PerkCatalog.AbilityTimingLate)
-            + (early == PlayerPerkBehaviour.StatApplied ? "" : " - not reported (no Bat)");
-        text += "\nTiming window: " + perks.GetValueOrStandard(PerkCatalog.AbilityTimingWindow).ToString("F0") + " ms each side of the plane crossing";
-        return text;
-    }
-
-    public static string BattedSpeedLine(float value)
-    {
-        float standard = PerkCatalog.Standard(PerkCatalog.AbilityBattedBallSpeed);
-        if (value > standard) return "Batted Ball Speed: up to " + value.ToString("F0") + " km/h (std " + standard.ToString("F0") + "; bonus from Power 0.85 and quality 0.90)";
-        if (value < standard) return "Batted Ball Speed: capped at " + value.ToString("F0") + " km/h (std " + standard.ToString("F0") + ")";
-        return "Batted Ball Speed: " + standard.ToString("F0") + " km/h top (std)";
-    }
-
-    private static string YawText(PlayerPerkBehaviour perks, int ability)
-    {
-        float baseValue = perks.GetStatBase(ability);
-        float finalValue = perks.GetStatFinal(ability);
-        if (perks.GetStatState(ability) != PlayerPerkBehaviour.StatApplied)
-            return perks.GetValueOrStandard(ability).ToString("F0") + " deg";
-        return baseValue.ToString("F0") + " -> " + finalValue.ToString("F0") + " deg";
-    }
-
-    private static string PitchingLines(PlayerPerkBehaviour perks)
-    {
-        string text = "\nPitch Speed Cap (4-Seam): " + perks.GetValueOrStandard(PerkCatalog.AbilityPitchSpeedCap).ToString("F0") + " km/h"
-            + MoundNote(perks, PerkCatalog.AbilityPitchSpeedCap, "mound setting", "F0", " km/h");
-        int spin = perks.GetStage(PerkCatalog.AbilitySpin);
-        text += "\n" + SpinLine(spin);
-        int control = perks.GetStage(PerkCatalog.AbilityControl);
-        float sigma = perks.GetControlSigmaAtZero();
-        text += "\nControl: target " + PerkCatalog.ControlTargetText(control) + "; sigma at score 85 "
-            + (sigma * 0.15f * 100f).ToString("F1") + " cm (at 0: " + (sigma * 100f).ToString("F0") + " cm)";
-        int state = perks.GetStatState(PerkCatalog.AbilityControl);
-        if (state == PlayerPerkBehaviour.StatApplied) text += "\n  last mound: applied";
-        else text += "\n  not used on a mound yet";
-        return text + "\n" + PitchSlotsLine(perks);
-    }
-
-    // "Pitch slots: 2 -> 4 (4-Seam, Slider; choose on the Pitch page)": the usable types only.
-    public static string PitchSlotsLine(PlayerPerkBehaviour perks)
-    {
-        int count = perks.GetUsableRepertoireCount();
-        string types = "";
-        for (int i = 0; i < count; i++) types += (i == 0 ? "" : ", ") + PitchRepertoire.TypeName(perks.GetRepertoireType(i));
-        return "Pitch slots: " + PitchRepertoire.StandardSlots + " -> " + perks.GetPitchSlotCount() + " (" + types + "; choose on the Pitch page)";
-    }
-
-    public static string SpinLine(int stage)
-    {
-        return "Spin: 4S " + PerkCatalog.SpinFourSeamRpm(stage).ToString("F0") + " rpm, breaking x" + PerkCatalog.SpinBreakingMultiplier(stage).ToString("F2")
-            + ", Split " + PerkCatalog.SpinSplitRpm(stage).ToString("F0") + ", Change " + PerkCatalog.SpinChangeRpm(stage).ToString("F0")
-            + " rpm, Knuckle SSW " + PerkCatalog.SpinKnuckleSsw(stage).ToString("F3");
-    }
-
-    // " (mound setting 140 km/h not used)" once a mound reported its own value.
-    private static string MoundNote(PlayerPerkBehaviour perks, int ability, string what, string format, string unit)
-    {
-        if (perks.GetStatState(ability) == PlayerPerkBehaviour.StatNotReported) return "";
-        return " (" + what + " " + perks.GetStatBase(ability).ToString(format) + unit + " not used)";
-    }
-
-    // A running value as Locomotion uses it; the percentage is final / base - 1, because Max
-    // Speed also scales the acceleration and the Max Speed Debuff caps the initial speed.
-    private static string AppliedLine(PlayerPerkBehaviour perks, string name, int ability, string unit)
-    {
-        float baseValue = perks.GetStatBase(ability);
-        float finalValue = perks.GetStatFinal(ability);
-        return PercentLine(name, baseValue, finalValue, RatioModifier(baseValue, finalValue), unit, "F2", perks.GetStatState(ability));
-    }
-
-    public static float RatioModifier(float baseValue, float finalValue)
-    {
-        if (!(baseValue > 0f) || !PerkStats.Finite(finalValue)) return 0f;
-        return finalValue / baseValue - 1f;
     }
 }

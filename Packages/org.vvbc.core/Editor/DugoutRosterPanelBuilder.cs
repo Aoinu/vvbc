@@ -42,7 +42,7 @@ namespace VVBC.Editor
                 float orderX = Pad + UnifiedMenuBuilder.RosterPanelW + UnifiedMenuBuilder.RosterColGap;
                 UnifiedMenuBuilder.BuildRosterField(screen, "Field", Pad, Pad, panel, 0, parts);
                 var order = UnifiedMenuBuilder.BuildRosterOrder(screen, "Order", orderX, Pad, OrderW, UnifiedMenuBuilder.RosterBodyH, panel, 0, parts);
-                UnifiedMenuBuilder.Label(order, "Title", 16f, 8f, 420f, 40f, "BATTING ORDER", UnifiedMenuBuilder.FontNormal,
+                UnifiedMenuBuilder.Label(order, "Title", 16f, 8f, 420f, 40f, "@roster.order", UnifiedMenuBuilder.TextButton,
                     UnifiedMenuBuilder.AccentText).alignment = TextAlignmentOptions.MidlineLeft;
                 var heading = UnifiedMenuBuilder.RosterHeading(screen, "Team", Pad, Pad, "AWAY  ·  BATS FIRST", out var chip);
                 var status = UnifiedMenuBuilder.RosterStatus(screen, Pad, FooterY, W - 2f * Pad);

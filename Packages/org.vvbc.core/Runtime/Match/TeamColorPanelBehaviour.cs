@@ -2,11 +2,13 @@ using TMPro;
 using Tsukimi;
 using UnityEngine;
 using UnityEngine.UI;
+using VRC.Udon;
 
-// The team colours on the umpire page (docs/development/team-colors.md#the-umpires-controls): a button in
-// each team's colour, one that swaps the two, and the list of the patterns a swatch opens. UmpireConsoleBehaviour
-// passes the presses on after its own check of the umpire and tells when to draw; the choice itself is a request
-// to MatchTeamMetadataBehaviour, so everything shown here is the synced state.
+// The team colours of the menu's Match settings (docs/development/team-colors.md#the-umpires-controls): a
+// row per team in its colour, the patterns one of them opens under the rows, and a row that swaps the two.
+// UmpireConsoleBehaviour passes the presses on after its own check of the umpire; FieldModeMenuBehaviour says
+// whether this client is the umpire. The choice itself is a request to MatchTeamMetadataBehaviour, so
+// everything shown here is the synced state.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class TeamColorPanelBehaviour : TsukimiBehaviour
 {
@@ -91,33 +93,52 @@ public partial class TeamColorPanelBehaviour : TsukimiBehaviour
     }
 #endif
     private const int ListClosed = -1;
-    private const float RefusedAlpha = 0.04f;
-    private const float RefusedNameAlpha = 0.25f;
 
     [Tooltip("The synced patterns (MatchTeamMetadataBehaviour on the MatchManager).")]
     public MatchTeamMetadataBehaviour teamNames;
 
     [Header("Set by the prefab")]
-    [Tooltip("Away, Home: the team's colour on the button that opens the list.")]
+    [Tooltip("Away, Home, .. again: the team's colour, on the rows and on the umpire page.")]
     public Image[] swatches = new Image[2];
+    [Tooltip("The stripe beside it (same order).")]
+    public Image[] stripes = new Image[0];
+    [Tooltip("Away, Home: the row, the name of its pattern, and the arrow that turns while the list is open.")]
+    public Button[] rows = new Button[2];
+    public TextMeshProUGUI[] rowTexts = new TextMeshProUGUI[2];
+    public RectTransform[] arrows = new RectTransform[2];
+    public Button swapButton;
     public GameObject list;
-    public TextMeshProUGUI title;
-    [Tooltip("One per pattern (TeamColorRules).")]
+    [Tooltip("What is under the list, and the frame around it all: they give it room while it is open.")]
+    public RectTransform[] below = new RectTransform[0];
+    public RectTransform[] frames = new RectTransform[0];
+    public float listHeight = 260f;
+    [Tooltip("One per pattern (TeamColorRules): its button, the ring of the one worn, its colours.")]
     public Button[] choices = new Button[0];
-    [Tooltip("One per pattern, in its colour.")]
+    public GameObject[] marks = new GameObject[0];
     public Image[] fills = new Image[0];
-    [Tooltip("One per pattern, its name.")]
-    public TextMeshProUGUI[] names = new TextMeshProUGUI[0];
+    public Image[] fillStripes = new Image[0];
 
     // The team whose list is open.
     private int _team = ListClosed;
+    private bool _listShown;
+    private bool _umpire;
+
+    void Start()
+    {
+        if (teamNames != null) teamNames.AddChangeListener((UdonBehaviour)(Component)this);
+        Draw(_umpire);
+    }
+
+    public void _OnTeamNamesChanged() { Draw(_umpire); }
+    public void _OnTextsChanged() { Draw(_umpire); }
 
     public int GetOpenTeam() { return _team; }
 
-    // A swatch opens its team's list, or closes it.
+    // A team's row opens its list, or closes it.
     public void PressTeam(int team)
     {
         _team = team == _team || !RosterRules.ValidTeam(team) ? ListClosed : team;
+        Draw(_umpire);
     }
 
     public void PressPattern(int pattern)
@@ -134,42 +155,64 @@ public partial class TeamColorPanelBehaviour : TsukimiBehaviour
         if (teamNames != null) teamNames.SubmitColors(teamNames.GetTeamColor(RosterRules.TeamHome), teamNames.GetTeamColor(RosterRules.TeamAway));
     }
 
-    // Can this pattern be chosen for the open list's team? Its own one is shown in the title instead.
+    // Can this pattern be chosen for the open list's team? Its own one is marked instead.
     public static bool CanChoose(int pattern, int own, int other) { return pattern != own && TeamColorRules.CanMeet(pattern, other); }
 
+#if VVBC_PROFILING
     public void Draw(bool umpire)
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_Draw(umpire);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_Draw(bool umpire)
+#else
+    public void Draw(bool umpire)
+#endif
+    {
+        _umpire = umpire;
         if (!umpire) _team = ListClosed;
         bool open = _team != ListClosed;
-        if (list != null && list.activeSelf != open) list.SetActive(open);
+        if (open != _listShown) _ShowList();
+        for (int i = 0; i < rows.Length; i++) if (rows[i] != null) rows[i].interactable = umpire;
+        if (swapButton != null) swapButton.interactable = umpire;
         if (teamNames == null) return;
         int away = teamNames.GetTeamColor(RosterRules.TeamAway);
         int home = teamNames.GetTeamColor(RosterRules.TeamHome);
-        DrawSwatch(RosterRules.TeamAway, away);
-        DrawSwatch(RosterRules.TeamHome, home);
+        for (int i = 0; i < swatches.Length; i++) DrawSwatch(i, i % 2 == RosterRules.TeamHome ? home : away);
+        for (int i = 0; i < rowTexts.Length; i++)
+            if (rowTexts[i] != null) rowTexts[i].text = texts[TextColor + (i == RosterRules.TeamHome ? home : away)];
         if (!open) return;
-        bool ofHome = _team == RosterRules.TeamHome;
-        int own = ofHome ? home : away;
-        int other = ofHome ? away : home;
-        if (title != null) title.text = (ofHome ? "HOME COLOR: " : "AWAY COLOR: ") + TeamColorRules.PatternName(own);
-        for (int i = 0; i < choices.Length; i++) DrawChoice(i, i == own, CanChoose(i, own, other));
+        int own = _team == RosterRules.TeamHome ? home : away;
+        int other = _team == RosterRules.TeamHome ? away : home;
+        for (int i = 0; i < choices.Length; i++)
+        {
+            if (choices[i] != null) choices[i].interactable = CanChoose(i, own, other) || i == own;
+            if (i < marks.Length && marks[i] != null) marks[i].SetActive(i == own);
+        }
     }
 
-    private void DrawSwatch(int team, int pattern)
+    // Opens or closes the list and moves what is under it (few locals around SetActive).
+    public void _ShowList()
     {
-        if (team >= swatches.Length || swatches[team] == null || pattern >= fills.Length || fills[pattern] == null) return;
-        Color color = fills[pattern].color;
-        color.a = 1f;
-        swatches[team].color = color;
+        _listShown = !_listShown;
+        float by = _listShown ? listHeight : -listHeight;
+        for (int i = 0; i < below.Length; i++) if (below[i] != null) below[i].anchoredPosition += new Vector2(0f, -by);
+        // A frame grows downwards about its centre.
+        for (int i = 0; i < frames.Length; i++)
+        {
+            if (frames[i] == null) continue;
+            frames[i].sizeDelta += new Vector2(0f, by);
+            frames[i].anchoredPosition += new Vector2(0f, -by * 0.5f);
+        }
+        if (list != null) list.SetActive(_listShown);
     }
 
-    private void DrawChoice(int pattern, bool own, bool free)
+    private void DrawSwatch(int at, int pattern)
     {
-        if (choices[pattern] != null) choices[pattern].interactable = free;
         if (pattern >= fills.Length || fills[pattern] == null) return;
-        Color color = fills[pattern].color;
-        color.a = own || free ? 1f : RefusedAlpha;
-        fills[pattern].color = color;
-        if (pattern < names.Length && names[pattern] != null) names[pattern].alpha = own || free ? 1f : RefusedNameAlpha;
+        if (swatches[at] != null) swatches[at].color = fills[pattern].color;
+        if (at < stripes.Length && stripes[at] != null && pattern < fillStripes.Length) stripes[at].color = fillStripes[pattern].color;
+        if (at < arrows.Length && arrows[at] != null) arrows[at].localScale = new Vector3(1f, _team == at ? -1f : 1f, 1f);
     }
 }

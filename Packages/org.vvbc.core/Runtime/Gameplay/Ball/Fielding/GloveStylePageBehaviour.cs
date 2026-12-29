@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.SDK3.Components;
 
-// The Player / Glove page of the VVBC Main Menu (docs/development/glove-variants.md): the glove
+// The types and looks of the VVBC Main Menu's Glove page (docs/development/glove-variants.md): the glove
 // type, the fine adjustment of the worn type, its preset skins and its custom image URL. It only
 // asks the local player's glove and skin; their rules decide.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
@@ -98,16 +98,15 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
     public TextMeshProUGUI[] typeTexts = new TextMeshProUGUI[0];
     [Tooltip("Fills of the type buttons: the worn type is drawn selected.")]
     public Image[] typeFills = new Image[0];
-    [Tooltip("Which types can be chosen now, and why not.")]
+    [Tooltip("Why the type cannot be changed now (empty when it can).")]
     public TextMeshProUGUI typeHintTmp;
 
     [Header("Fine adjustment")]
-    [Tooltip("Whether the worn type has its own fine adjustment.")]
-    public TextMeshProUGUI offsetTmp;
+    [Tooltip("Interactable only while the worn type has its own fine adjustment.")]
     public Button resetOffsetButton;
 
     [Header("Skins of the worn type (up to 8)")]
-    [Tooltip("The SKIN heading: hidden while the worn type has no preset skin with a texture.")]
+    [Tooltip("The heading of the skins: hidden while the worn type has no preset skin with a texture.")]
     public GameObject skinHeading;
     [Tooltip("A slot is shown only for a preset skin that has a texture; its preview goes with it.")]
     public Button[] skinButtons = new Button[0];
@@ -119,13 +118,18 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
     [Header("Custom skin of the worn type")]
     [Tooltip("Image URL (sends _UrlEntered when the entry ends).")]
     public VRCUrlInputField urlField;
-    [Tooltip("CUSTOM SKIN switch (sends _CustomToggled): use the image instead of the preset.")]
+    [Tooltip("Picture switch (sends _CustomToggled): use the image instead of the preset.")]
     public Toggle customToggle;
     [Tooltip("The image's state on this client, and the URL in use.")]
     public TextMeshProUGUI customStatusTmp;
 
     public Color normalColor = new Color(0.16f, 0.22f, 0.28f, 1f);
     public Color selectedColor = new Color(0.12f, 0.55f, 0.85f, 1f);
+
+    // The glove's and the skin's own (English) names that have a text, in the texts' order from
+    // TextFielderGlove; any other name is shown as it is.
+    [HideInInspector]
+    public string[] knownNames = { "Fielder's Glove", "Catcher's Mitt", "First Base Mitt", "Black", "Tan" };
 
     private GloveBehaviour _glove;
     private GloveAppearanceBehaviour _skin;
@@ -272,7 +276,7 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
         if (!_visible) return;
         if (!Bind())
         {
-            SetText(typeHintTmp, "The glove appears once your player objects are ready.");
+            SetText(typeHintTmp, texts[TextPreparing]);
             _ShowTypeSlots();
             _ShowSkinSlots();
             return;
@@ -280,28 +284,24 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
         int worn = _glove.gloveType;
         int role = _glove.AutomaticRole();
         bool automatic = _glove.IsAutomaticEquipment();
-        string hint;
-        if (_glove.HoldsBall() && _glove.IsTypePending()) hint = "Changes to " + _glove.TypeName(_glove.ResolveType()) + " once the ball is released.";
-        else if (automatic && role < 0) hint = "During a match the glove follows your position.";
-        else if (automatic && !_glove.TypeSelectable(worn)) hint = "Change it while the ball is dead.";
-        else if (automatic) hint = "Gloves of your position. Your choice is kept for the position.";
-        else hint = "Any glove outside a match. A match uses the gloves of your position.";
+        string hint = "";
+        if (_glove.HoldsBall() && _glove.IsTypePending()) hint = string.Format(texts[TextLater], Known(_glove.TypeName(_glove.ResolveType())));
+        else if (automatic && role < 0) hint = texts[TextByPosition];
+        else if (automatic && !_glove.TypeSelectable(worn)) hint = texts[TextDeadBallOnly];
         SetText(typeHintTmp, hint);
         _ShowTypeSlots();
         bool hasOffset = _glove.HasTypeOffset();
-        SetText(offsetTmp, worn == 0 ? "Base glove: Adjust on the Fielding page moves every glove."
-            : hasOffset ? "Fine adjustment saved for this glove." : "No fine adjustment: the base fitting is used.");
         SetInteractable(resetOffsetButton, hasOffset && !_glove.IsCalibrating());
         _ShowSkinSlots();
-        string status = "Paste an image URL (PNG / JPG, up to 2048 x 2048; 1024 x 1024 or less recommended).";
+        string status = texts[TextUrlHint];
         bool hasUrl = false;
         _customOn = false;
         if (_skin != null)
         {
             hasUrl = _skin.HasUrl(worn);
             _customOn = _skin.CustomChosen(worn);
-            if (hasUrl) status = (_customOn ? StatusText(_skin.status, _skin.statusMessage) : "Custom skin off")
-                + "\n" + _skin.UrlText(worn) + "\nOthers see it only if their VRChat allows the image's host.";
+            if (hasUrl) status = (_customOn ? StatusText(_skin.status, _skin.statusMessage) : texts[TextPictureOff])
+                + "\n" + _skin.UrlText(worn);
         }
         SetText(customStatusTmp, status);
         SetInteractable(customToggle, hasUrl);
@@ -316,7 +316,7 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
             bool exists = _glove != null && i < _glove.TypeCount();
             if (typeButtons[i] != null && typeButtons[i].gameObject.activeSelf != exists) typeButtons[i].gameObject.SetActive(exists);
             if (!exists) continue;
-            if (i < typeTexts.Length && typeTexts[i] != null) typeTexts[i].text = _glove.TypeName(i);
+            if (i < typeTexts.Length && typeTexts[i] != null) typeTexts[i].text = Known(_glove.TypeName(i));
             if (i < typeFills.Length && typeFills[i] != null) typeFills[i].color = i == _glove.gloveType ? selectedColor : normalColor;
             bool selectable = _glove.TypeSelectable(i) && !_glove.IsCalibrating();
             if (typeButtons[i] != null && typeButtons[i].interactable != selectable) typeButtons[i].interactable = selectable;
@@ -341,14 +341,14 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
             RawImage preview = i < skinPreviews.Length ? skinPreviews[i] : null;
             if (preview != null && preview.gameObject.activeSelf != exists) preview.gameObject.SetActive(exists);
             if (!exists) continue;
-            if (i < skinTexts.Length && skinTexts[i] != null) skinTexts[i].text = _skin.SkinName(type, i);
+            if (i < skinTexts.Length && skinTexts[i] != null) skinTexts[i].text = Known(_skin.SkinName(type, i));
             if (i < skinFills.Length && skinFills[i] != null) skinFills[i].color = !custom && i == chosen ? selectedColor : normalColor;
             if (preview != null) preview.texture = texture;
         }
         if (skinHeading != null && skinHeading.activeSelf != any) skinHeading.SetActive(any);
     }
 
-    // Moves the CUSTOM SKIN switch; _applying keeps its notification from coming back as a press.
+    // Moves the picture switch; _applying keeps its notification from coming back as a press.
     public void ShowCustom()
     {
         if (customToggle == null || customToggle.isOn == _customOn) return;
@@ -357,18 +357,27 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
         _applying = false;
     }
 
-    public static string StatusText(int value, string message)
+    public string StatusText(int value, string message)
     {
         switch (value)
         {
-            case GloveAppearanceBehaviour.StatusLoading: return "Loading...";
-            case GloveAppearanceBehaviour.StatusLoaded: return "Custom skin loaded";
-            case GloveAppearanceBehaviour.StatusBlocked: return "Blocked: enable \"Allow Untrusted URLs\" in VRChat, or use a trusted image host";
-            case GloveAppearanceBehaviour.StatusFailed: return string.IsNullOrEmpty(message) ? "Failed to load the image" : "Failed: " + message;
-            case GloveAppearanceBehaviour.StatusDropped: return "Custom skin unloaded (too many custom skins)";
+            case GloveAppearanceBehaviour.StatusLoading: return texts[TextLoading];
+            case GloveAppearanceBehaviour.StatusLoaded: return texts[TextLoaded];
+            case GloveAppearanceBehaviour.StatusBlocked: return texts[TextBlocked];
+            case GloveAppearanceBehaviour.StatusFailed: return string.Format(texts[TextFailed], message);
+            case GloveAppearanceBehaviour.StatusDropped: return texts[TextDropped];
         }
-        return "No custom skin";
+        return texts[TextUrlHint];
     }
+
+    // A name in the menu's language.
+    public string Known(string name)
+    {
+        for (int i = 0; i < knownNames.Length; i++) if (knownNames[i] == name) return texts[TextFielderGlove + i];
+        return name;
+    }
+
+    public void _OnTextsChanged() { Refresh(); }
 
     private static void SetText(TextMeshProUGUI text, string value)
     {

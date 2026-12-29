@@ -5,8 +5,8 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// The Pitcher section of the VVBC Main Menu's Fielding page. Display, one button and the
-// PITCHER MODE switch (ManualPitchPlayerSettingsBehaviour keeps the setting) only: every
+// The pitching rows of the VVBC Main Menu's Pitch & throw page. Display, one button and the choice
+// of where a pitch may be thrown from (ManualPitchPlayerSettingsBehaviour keeps it) only: every
 // decision, computation and save is in ManualPitchBehaviour, which calls OnManualPitchChanged.
 //
 // The release plate's position is the player's own, shared by every mound
@@ -106,9 +106,9 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public TextMeshProUGUI guideText;
     [Tooltip("The local player's pitching settings (the menu's PitcherSettings).")]
     public ManualPitchPlayerSettingsBehaviour settings;
-    [Tooltip("PITCHER MODE: off = anywhere on the mound, on = a foot on the pitcher's plate (sends _RubberContactToggled).")]
-    public Toggle rubberToggle;
-    [Tooltip("The PITCHER MODE switch's description.")]
+    [Tooltip("Pitch from: anywhere on the mound, a foot on the pitcher's plate (one ToggleGroup; both send _RubberContactToggled).")]
+    public Toggle[] rubberToggles = new Toggle[0];
+    [Tooltip("Why the choice does nothing for this avatar.")]
     public TextMeshProUGUI rubberText;
 
     private bool _visible = true;
@@ -132,6 +132,8 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     }
 
     public bool IsVisible() { return _visible; }
+
+    public void _OnTextsChanged() { Refresh(); }
 
 #if VVBC_PROFILING
     public void OnManualPitchChanged()
@@ -238,7 +240,7 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         mound.ResetReleasePlate();
     }
 
-    // The PITCHER MODE switch. Its click, too, cancels the trigger press that made it.
+    // Where a pitch may be thrown from. The click, too, cancels the trigger press that made it.
 #if VVBC_PROFILING
     public void _RubberContactToggled()
     {
@@ -251,28 +253,29 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public void _RubberContactToggled()
 #endif
     {
-        if (_applying || rubberToggle == null || settings == null) return;
+        if (_applying || rubberToggles.Length < 2 || settings == null) return;
         ManualPitchBehaviour mound = PitchingMound();
         if (mound != null) mound.CancelTriggerPress();
-        settings.SetRubberContact(rubberToggle.isOn);
+        settings.SetRubberContact(rubberToggles[1].isOn);
         ShowRubberContact();
     }
 
     // ---- Drawing ----
 
-    // The switch shows the setting (its notification moves the switch's own animation; _applying
-    // keeps it from coming back here as a press), the text what it does for this avatar.
+    // On first: the group keeps one on. _applying keeps the notifications from coming back here as
+    // presses.
     private void ShowRubberContact()
     {
         if (settings == null) return;
         bool on = settings.rubberContact;
-        if (rubberToggle != null && rubberToggle.isOn != on)
+        if (rubberToggles.Length > 1)
         {
             _applying = true;
-            rubberToggle.isOn = on;
+            rubberToggles[on ? 1 : 0].isOn = true;
+            rubberToggles[on ? 0 : 1].isOn = false;
             _applying = false;
         }
-        if (rubberText != null) rubberText.text = RubberContactText(on, !on || LocalFeetFound());
+        if (rubberText != null) rubberText.text = on && !LocalFeetFound() ? texts[TextNoFeet] : "";
     }
 
     private static bool LocalFeetFound()
@@ -283,34 +286,31 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
             local.GetBonePosition(HumanBodyBones.RightFoot) != Vector3.zero);
     }
 
-    public static string RubberContactText(bool on, bool feet)
-    {
-        if (!on) return "Mound: every release on the mound can be a pitch. For head and hand tracking only.";
-        if (!feet) return "This avatar has no foot bones: pitcher mode works as with Mound.";
-        return "Plate: a release is a pitch only with a foot on the pitcher's plate. For foot tracking.";
-    }
-
     public void Refresh()
     {
         if (!_visible) return;
         ShowRubberContact();
         ManualPitchBehaviour pitching = PitchingMound();
         ManualPitchBehaviour shown = ShownMound(pitching);
-        string release = "Release plate: —";
-        if (shown != null && shown.ResolveReleasePlate()) release = ManualPitchMath.ReleaseText(shown.releasePlateFromRubber);
+        string release = "—";
+        if (shown != null && shown.ResolveReleasePlate()) release = ReleaseText(shown.releasePlateFromRubber);
         if (releaseText != null) releaseText.text = release;
-        if (guideText != null) guideText.text = GuideText(pitching != null, shown != null ? shown.statusText : "");
+        if (guideText != null) guideText.text = GuideText(shown != null ? shown.statusText : "");
     }
 
-    // The first line of the mound's message about the plate; how the plate is moved when there is
-    // none. Off the mound only the messages that are made there are shown (a reset, a move ended
-    // by leaving).
-    public static string GuideText(bool pitching, string message)
+    // "1.82 m high   0.45 m right   0.50 m forward", from the pitcher's plate.
+    public string ReleaseText(Vector3 fromRubber)
     {
-        if (!pitching && message != "Release plate reset." && message != "Left the mound: the release plate went back.")
-            return "Stand on a mound in VR with the glove on, then grab the release plate to move it.";
-        if (message == "") return "Grab the release plate to move it, then hold the trigger to set it.";
-        int end = message.IndexOf('\n');
-        return end >= 0 ? message.Substring(0, end) : message;
+        return string.Format(texts[TextHeight], fromRubber.y.ToString("F2")) + "   " +
+            string.Format(texts[fromRubber.x < 0f ? TextLeft : TextRight], Mathf.Abs(fromRubber.x).ToString("F2")) + "   " +
+            string.Format(texts[fromRubber.z < 0f ? TextBack : TextForward], Mathf.Abs(fromRubber.z).ToString("F2"));
+    }
+
+    // Why the plate went back (the mound's message), else how it is moved.
+    public string GuideText(string message)
+    {
+        if (message == "Release plate reset.") return texts[TextReset];
+        if (message == "Left the mound: the release plate went back.") return texts[TextLeftMound];
+        return texts[TextHowToMove];
     }
 }

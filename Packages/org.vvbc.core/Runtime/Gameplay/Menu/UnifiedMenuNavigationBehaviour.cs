@@ -9,19 +9,21 @@ namespace VVBC.Menu
     // "Unified menu"). Local only: nothing is synced and switching pages sends nothing.
     //
     // Categories are the left column, pages the tabs above the content. Each page belongs to one
-    // category; each category remembers its last page, so coming back to a category shows the
-    // page it was left on. Closing and reopening the menu keeps the selection (the state lives
-    // here, not in the hidden objects).
+    // category; each category remembers its last tab, so coming back to a category shows the
+    // page it was left on. A few pages have no tab: they open from a row of their parent page
+    // (ParentOf), whose tab stays lit, and _Back returns there. Closing and reopening the menu
+    // keeps the selection (the state lives here, not in the hidden objects).
     //
     // Only the selected page's object is active. A page's view (the Behaviour that draws it) is
     // told when its page becomes visible (_OnPageShown: draw the current state once) and when it
     // stops being visible (_OnPageHidden: stop drawing). The views stay where the features need
-    // them: hiding a page never stops a feature, only its drawing. A page made of sections (the
-    // Fielding page) has a view per section: the first in pageViews, the others in extraViews.
+    // them: hiding a page never stops a feature, only its drawing. A page made of several views
+    // has the first in pageViews and the others in extraViews.
     //
-    // A summon (_OnMenuSummoned, from MainMenuBehaviour) opens the page for where the player is
-    // and the field mode (MenuMath.SummonRoute): the routes are asked by name, since their
-    // folders are not visible from here. Every other way the menu appears keeps the page.
+    // A summon (_OnMenuSummoned, from MainMenuBehaviour) opens the umpire's page for the umpire of
+    // a match, the practice page left open in practice mode, and Home otherwise. The mode route is
+    // asked by name, since its folder is not visible from here. Every other way the menu appears
+    // keeps the page.
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public partial class UnifiedMenuNavigationBehaviour : TsukimiBehaviour
     {
@@ -105,52 +107,45 @@ namespace VVBC.Menu
             return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
         }
 #endif
-        // Category ids (shown Match, Practice, Player, Perks, Pitch, Config, Debug). Config takes the id that
-        // was reserved as System.
-        public const int CategoryMatch = 0;
-        public const int CategoryPlayer = 1;
-        public const int CategoryPractice = 2;
-        public const int CategoryConfig = 3;
-        public const int CategoryPerks = 4;
-        // Pitch: the local player's pitch type repertoire (Pitch Repertoire perk).
-        public const int CategoryPitch = 5;
-        // Debug: how the instance runs (docs/development/fps-page.md).
-        public const int CategoryDebug = 6;
-        public const int CategoryCount = 7;
+        // Category ids, in the order shown.
+        public const int CategoryHome = 0;
+        public const int CategoryMatch = 1;
+        public const int CategoryPrepare = 2;
+        public const int CategoryPractice = 3;
+        public const int CategoryUmpire = 4;
+        public const int CategorySettings = 5;
+        public const int CategoryCount = 6;
 
-        // Page ids.
-        public const int PageUmpire = 0;
+        // Page ids: the tabs of every category in the order shown, then the pages without a tab.
+        public const int PageHome = 0;
         public const int PageRoster = 1;
-        // Fielding: the Pitcher, Throwing, Glove and Feedback sections on one scrolling page.
-        public const int PageFielding = 2;
-        public const int PageBattingInfo = 3;
-        public const int PagePracticeSettings = 4;
-        public const int PageBattingPitcher = 5;
-        public const int PageKnock = 6;
-        public const int PageBallVisibility = 7;
-        // Perks (docs/development/perk-build.md 6.0): the Build, Perks and Players tabs. The Perks
-        // tab is one scrolling page of every perk category; the old per-category ids are
-        // used by other categories.
-        public const int PagePerks = 8;
-        // Glove types and skins (docs/development/glove-variants.md): Player > Glove, Config > Glove.
-        public const int PageGloveStyle = 9;
-        public const int PageGloveDisplay = 10;
-        // Config / Sound: the crowd volumes (CrowdSoundSettingsBehaviour).
-        public const int PageSound = 11;
-        // Debug / FPS (FpsPageBehaviour).
-        public const int PageFps = 12;
-        public const int PagePitchRepertoire = 13;
-        // Match: the umpire's per-instance BAN and free grants.
-        public const int PagePerkRules = 14;
-        public const int PagePerkBuild = 15;
-        public const int PagePerkPlayers = 16;
-        // Config / Stadium: how this client draws the ballpark (StadiumSettingsBehaviour).
+        public const int PagePerkPlayers = 2;
+        public const int PageGlove = 3;
+        public const int PagePitchTypes = 4;
+        public const int PagePerks = 5;
+        public const int PageThrowing = 6;
+        public const int PageBatting = 7;
+        public const int PagePitching = 8;
+        public const int PageKnock = 9;
+        public const int PageBattingInfo = 10;
+        public const int PageUmpire = 11;
+        public const int PageMatchSettings = 12;
+        public const int PagePerkRules = 13;
+        public const int PageLanguage = 14;
+        public const int PageBall = 15;
+        public const int PageSound = 16;
         public const int PageStadium = 17;
-        // Debug / Record: play data for the umpire's log (RecordPageBehaviour).
-        public const int PageRecord = 18;
-        public const int PageCount = 19;
+        public const int PageDisplay = 18;
+        public const int PageFps = 19;
+        // The number of pages with a tab.
+        public const int TabCount = 20;
+        // Opened from Knock.
+        public const int PageKnockDetails = 20;
+        // Opened from FPS (docs/development/play-record.md).
+        public const int PageRecord = 21;
+        public const int PageCount = 22;
 
-        [Header("Pages (by page id: Umpire, Roster, Fielding, Batting Info, Practice Settings, Batting Pitcher, Knock, Ball Visibility, Perks, Glove Style, Glove Display, Sound, FPS, Pitch Repertoire, Perk Rules, Perk Build, Perk Players, Stadium, Record)")]
+        [Header("Pages (by page id)")]
         [Tooltip("The page objects; only the selected one is active.")]
         public GameObject[] pages = new GameObject[PageCount];
         [Tooltip("The Behaviour drawing each page (sent _OnPageShown / _OnPageHidden). Empty entries are allowed.")]
@@ -159,27 +154,25 @@ namespace VVBC.Menu
         public UdonBehaviour[] extraViews = new UdonBehaviour[0];
         [Tooltip("The page id of each extra view (same length as Extra Views).")]
         public int[] extraViewPages = new int[0];
-        [Tooltip("The sub tab of each page (in its category's tab bar).")]
-        public Toggle[] pageToggles = new Toggle[PageCount];
+        [Tooltip("The tab of each page that has one (in its category's tab bar).")]
+        public Toggle[] pageToggles = new Toggle[TabCount];
 
-        [Header("Categories (by category id: Match, Player, Practice, Config, Perks, Pitch, Debug)")]
-        [Tooltip("The category item of each category; empty for categories not shown.")]
+        [Header("Categories (by category id)")]
+        [Tooltip("The category item of each category.")]
         public Toggle[] categoryToggles = new Toggle[CategoryCount];
         [Tooltip("The tab bar of each category; only the selected category's is active.")]
         public GameObject[] categoryTabBars = new GameObject[CategoryCount];
 
-        [Header("Summon routes (asked by name)")]
-        [Tooltip("Sent _UpdateMenuRoute, then read menuRouteKind: pitching on a mound or standing in a batter box.")]
-        public UdonBehaviour locationRoute;
-        [Tooltip("Sent _UpdateMenuRoute, then read menuRouteKind: the field mode (and the umpire).")]
+        [Header("Summon route (asked by name)")]
+        [Tooltip("Sent _UpdateMenuRoute, then read menuRouteKind: the field mode and the umpire.")]
         public UdonBehaviour modeRoute;
 
         [Header("Clicks")]
         [Tooltip("Sent _OnMenuClick on every navigation press (the manual pitch page cancels the trigger press that made it).")]
         public UdonBehaviour clickObserver;
 
-        private int _category = CategoryMatch;
-        private int _page = PageUmpire;
+        private int _category = CategoryHome;
+        private int _page = PageHome;
         private readonly int[] _lastPage = new int[CategoryCount];
         private bool _menuShown = true;
         private int _shownView = -1;
@@ -203,14 +196,14 @@ namespace VVBC.Menu
             Apply();
         }
 
-        // The first page of each category is its page until another is chosen.
+        // The menu starts on Home; the first tab of each category is its page until another is chosen.
         private void Initialize()
         {
             if (_initialized) return;
             _initialized = true;
             for (int c = 0; c < CategoryCount; c++) _lastPage[c] = FirstPageOf(c);
-            _category = CategoryMatch;
-            _page = PageUmpire;
+            _category = CategoryHome;
+            _page = PageHome;
         }
 
         public int CurrentCategory() { return _category; }
@@ -222,63 +215,47 @@ namespace VVBC.Menu
 
         public static int CategoryOfPage(int page)
         {
-            switch (page)
-            {
-                case PageUmpire: return CategoryMatch;
-                case PageRoster: return CategoryMatch;
-                case PageFielding: return CategoryPlayer;
-                case PageBattingInfo: return CategoryPlayer;
-                case PagePracticeSettings: return CategoryPractice;
-                case PageBattingPitcher: return CategoryPractice;
-                case PageKnock: return CategoryPractice;
-                case PageBallVisibility: return CategoryConfig;
-                case PageGloveStyle: return CategoryPlayer;
-                case PageGloveDisplay: return CategoryConfig;
-                case PageSound: return CategoryConfig;
-                case PageFps: return CategoryDebug;
-                case PagePerks: return CategoryPerks;
-                case PagePitchRepertoire: return CategoryPitch;
-                case PagePerkRules: return CategoryMatch;
-                case PagePerkBuild: return CategoryPerks;
-                case PagePerkPlayers: return CategoryPerks;
-                case PageStadium: return CategoryConfig;
-                case PageRecord: return CategoryDebug;
-            }
-            return -1;
+            if (page < 0 || page >= PageCount) return -1;
+            if (page == PageKnockDetails) return CategoryPractice;
+            if (page == PageRecord) return CategorySettings;
+            if (page < PageRoster) return CategoryHome;
+            if (page < PageGlove) return CategoryMatch;
+            if (page < PageBatting) return CategoryPrepare;
+            if (page < PageUmpire) return CategoryPractice;
+            if (page < PageLanguage) return CategoryUmpire;
+            return CategorySettings;
         }
 
-        // The page a summon route opens (-1: keep the page). Practice opens the Practice page the
-        // category was left on (its Settings tab at first).
+        // The page whose tab is lit for a page: itself, or the page that opened it.
+        public static int ParentOf(int page)
+        {
+            if (page == PageKnockDetails) return PageKnock;
+            if (page == PageRecord) return PageFps;
+            return page;
+        }
+
+        // The page a summon opens: the umpire's page, the practice page left open, or Home.
         public int PageForRoute(int route)
         {
             Initialize();
-            switch (route)
-            {
-                case MenuMath.RoutePitcher: return PageFielding;
-                case MenuMath.RouteBatter: return PageBattingInfo;
-                case MenuMath.RoutePractice: return _lastPage[CategoryPractice];
-                case MenuMath.RouteUmpire: return PageUmpire;
-                case MenuMath.RouteRoster: return PageRoster;
-            }
-            return -1;
+            if (route == MenuMath.RouteUmpire) return PageUmpire;
+            if (route == MenuMath.RoutePractice && _category == CategoryPractice) return _page;
+            return PageHome;
         }
 
-        // The first page of a category (its first tab), or -1 when it has none (a reserved category).
+        // The first page of a category (its first tab), or -1.
         public static int FirstPageOf(int category)
         {
-            // Perks: Build is the first tab although its id is not the lowest.
-            if (category == CategoryPerks) return PagePerkBuild;
-            for (int p = 0; p < PageCount; p++)
+            for (int p = 0; p < TabCount; p++)
                 if (CategoryOfPage(p) == category) return p;
             return -1;
         }
 
-        // Selects a category and shows the page it was left on. A category without pages is
-        // ignored. True when the selection is valid.
+        // Selects a category and shows the page it was left on. True when the selection is valid.
         public bool SelectCategory(int category)
         {
             Initialize();
-            if (category < 0 || category >= CategoryCount || FirstPageOf(category) < 0) return false;
+            if (category < 0 || category >= CategoryCount) return false;
             _category = category;
             _page = _lastPage[category];
             Apply();
@@ -293,7 +270,7 @@ namespace VVBC.Menu
             if (category < 0) return false;
             _category = category;
             _page = page;
-            _lastPage[category] = page;
+            _lastPage[category] = ParentOf(page);
             Apply();
             return true;
         }
@@ -339,30 +316,38 @@ namespace VVBC.Menu
         {
             if (_applying) return;
             NotifyClick();
-            for (int p = 0; p < pageToggles.Length && p < PageCount; p++)
+            int lit = ParentOf(_page);
+            for (int p = 0; p < pageToggles.Length && p < TabCount; p++)
             {
                 Toggle toggle = pageToggles[p];
-                if (toggle != null && toggle.isOn && p != _page && CategoryOfPage(p) == _category) { SelectPage(p); return; }
+                if (toggle != null && toggle.isOn && p != lit && CategoryOfPage(p) == _category) { SelectPage(p); return; }
             }
             Apply();
         }
 
-        // Buttons (any press works the same as the toggles).
-        public void _SelectMatch() { NotifyClick(); SelectCategory(CategoryMatch); }
-        public void _SelectPlayer() { NotifyClick(); SelectCategory(CategoryPlayer); }
-        public void _SelectPractice() { NotifyClick(); SelectCategory(CategoryPractice); }
-        public void _SelectConfig() { NotifyClick(); SelectCategory(CategoryConfig); }
-        public void _SelectPerks() { NotifyClick(); SelectCategory(CategoryPerks); }
-        public void _SelectPitch() { NotifyClick(); SelectCategory(CategoryPitch); }
-        public void _SelectPracticeSettings() { NotifyClick(); SelectPage(PagePracticeSettings); }
-        public void _SelectBattingPitcher() { NotifyClick(); SelectPage(PageBattingPitcher); }
-        public void _SelectKnock() { NotifyClick(); SelectPage(PageKnock); }
-        public void _SelectUmpire() { NotifyClick(); SelectPage(PageUmpire); }
-        public void _SelectRoster() { NotifyClick(); SelectPage(PageRoster); }
-        public void _SelectFielding() { NotifyClick(); SelectPage(PageFielding); }
-        public void _SelectBattingInfo() { NotifyClick(); SelectPage(PageBattingInfo); }
-        // The Perks tab (the Build tab's icons open it at a perk's section).
-        public void _SelectPerksTab() { NotifyClick(); SelectPage(PagePerks); }
+        // Rows and buttons that open a page.
+        public void _SelectHome() { Open(PageHome); }
+        public void _SelectRoster() { Open(PageRoster); }
+        public void _SelectGlove() { Open(PageGlove); }
+        public void _SelectPitchTypes() { Open(PagePitchTypes); }
+        public void _SelectPerks() { Open(PagePerks); }
+        public void _SelectThrowing() { Open(PageThrowing); }
+        public void _SelectBatting() { Open(PageBatting); }
+        public void _SelectPitching() { Open(PagePitching); }
+        public void _SelectKnock() { Open(PageKnock); }
+        public void _SelectKnockDetails() { Open(PageKnockDetails); }
+        public void _SelectUmpire() { Open(PageUmpire); }
+        public void _SelectLanguage() { Open(PageLanguage); }
+        public void _SelectStadium() { Open(PageStadium); }
+        public void _SelectRecord() { Open(PageRecord); }
+        // From a page without a tab to the page that opened it.
+        public void _Back() { Open(ParentOf(_page)); }
+
+        private void Open(int page)
+        {
+            NotifyClick();
+            SelectPage(page);
+        }
 
         private void NotifyClick()
         {
@@ -371,8 +356,6 @@ namespace VVBC.Menu
 
         // ---- Summon (MainMenuBehaviour) ----
 
-        // The summon gesture: the page for where the player is, else for the field mode. The
-        // mode route is asked only when no location applies.
 #if VVBC_PROFILING
         public void _OnMenuSummoned()
         {
@@ -385,13 +368,10 @@ namespace VVBC.Menu
         public void _OnMenuSummoned()
 #endif
         {
-            int location = QueryRoute(locationRoute);
-            int mode = location == MenuMath.RoutePitcher || location == MenuMath.RouteBatter ? MenuMath.RouteNone : QueryRoute(modeRoute);
-            int page = PageForRoute(MenuMath.SummonRoute(location, mode));
-            if (page < 0) return;
+            int page = PageForRoute(QueryRoute(modeRoute));
             bool again = page == _shownView;
             SelectPage(page);
-            // The page was shown already: it draws again for the new situation (its mound; the roster on POSITIONS).
+            // The page was shown already: it draws again.
             if (again) SendToView(page, "_OnPageShown");
         }
 
@@ -442,14 +422,15 @@ namespace VVBC.Menu
         private void Apply()
         {
             _applying = true;
+            int lit = ParentOf(_page);
             for (int p = 0; p < pages.Length && p < PageCount; p++)
                 SetActive(pages[p], p == _page);
             for (int c = 0; c < categoryTabBars.Length && c < CategoryCount; c++)
                 SetActive(categoryTabBars[c], c == _category);
             for (int c = 0; c < categoryToggles.Length && c < CategoryCount; c++)
                 SetOn(categoryToggles[c], c == _category);
-            for (int p = 0; p < pageToggles.Length && p < PageCount; p++)
-                if (CategoryOfPage(p) == _category) SetOn(pageToggles[p], p == _page);
+            for (int p = 0; p < pageToggles.Length && p < TabCount; p++)
+                if (CategoryOfPage(p) == _category) SetOn(pageToggles[p], p == lit);
             _applying = false;
             ApplyViews();
         }

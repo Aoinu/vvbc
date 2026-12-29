@@ -1,0 +1,477 @@
+# key	ja	en	ko (see Tools/VVBC.Toolchain/menu_texts.py)
+
+# Frame
+menu.title	メニュー	Menu	메뉴
+menu.reset	位置を戻す	Reset position	위치 초기화
+menu.close	閉じる	Close	닫기
+category.home	ホーム	Home	홈
+category.match	試合	Match	경기
+category.prepare	準備	Prepare	준비
+category.practice	練習	Practice	연습
+category.umpire	審判	Umpire	심판
+category.settings	設定	Settings	설정
+page.roster	登録・打順	Roster	등록·타순
+page.perkPlayers	全員の Perk	All perks	전원 퍼크
+page.glove	グローブ	Glove	글러브
+page.pitchTypes	球種	Pitch types	구종
+page.perks	Perk	Perks	퍼크
+page.throwing	投球・送球	Pitch & throw	투구·송구
+page.batting	打撃練習	Batting	타격 연습
+page.pitching	投球練習	Pitching	투구 연습
+page.fielding	守備練習	Fielding	수비 연습
+page.battingResult	打撃結果	Batting result	타격 결과
+page.umpire	審判	Umpire	심판
+page.matchSettings	試合設定	Match settings	경기 설정
+page.perkRules	Perk 規則	Perk rules	퍼크 규칙
+page.language	言語	Language	언어
+page.ball	ボール	Ball	공
+page.sound	音	Sound	소리
+page.stadium	球場	Ballpark	구장
+page.display	表示	Display	표시
+page.fps	FPS	FPS	FPS
+
+# Settings
+language.auto	自動	Automatic	자동
+language.japanese	日本語	日本語	日本語
+language.english	English	English	English
+language.korean	한국어	한국어	한국어
+ball.path	打球の軌道	Flight path of a hit	타구 궤적
+ball.enlarge	遠いボールの拡大	Enlarge a far ball	먼 공 확대
+ball.marker	目印の輪	Ring around the ball	표시 고리
+ball.outline	黒いふち	Black outline	검은 테두리
+ball.unlit	一定の明るさ	Constant brightness	일정한 밝기
+ball.zoneBorder	ストライクゾーンの黒いふち	Black strike zone border	스트라이크 존 검은 테두리
+ball.distance	始まる距離	From	시작 거리
+ball.width	太さ	Width	두께
+sound.ambient	球場のざわめき	Crowd murmur	관중 소음
+sound.reactions	歓声と拍手	Cheers and applause	환호와 박수
+sound.organ	オルガン	Organ	오르간
+stadium.model	描画	Drawing	그래픽
+stadium.high	高品質	High quality	고품질
+stadium.light	軽量	Light	가벼움
+stadium.crowd	観客	Crowd	관중
+stadium.moving	動く	Moving	움직임
+stadium.still	静止	Still	정지
+stadium.none	なし	None	없음
+display.gloves	グローブ	Gloves	글러브
+display.ownGlove	自分のグローブ	Your glove	내 글러브
+display.otherGloves	ほかの人のグローブ	Other players' gloves	다른 사람의 글러브
+display.otherPictures	ほかの人の画像	Other players' pictures	다른 사람의 이미지
+display.batting	打撃結果	Batting result	타격 결과
+display.besideBox	打席の横に表示	Show beside the batter's box	타석 옆에 표시
+display.misses	空振りも表示	Show misses too	헛스윙도 표시
+display.calls	判定	Calls	판정
+display.barrier	アウト・セーフの演出	Out / safe effect	아웃·세이프 연출
+fps.own	自分	You	나
+fps.now	今	Now	지금
+fps.toStadium	球場の設定	Ballpark settings	구장 설정
+fps.name	名前	Name	이름
+fps.platform	機器	Device	기기
+fps.average	平均	Average	평균
+fps.lowest	最低	Lowest	최저
+FpsPage.Measuring	計測中	Measuring	측정 중
+record.title	プレーの記録について	About play records	플레이 기록 안내
+record.notice	審判が判定を直すと、直前のスイングとプレーのデータが審判のログに送られることがあります。データに名前はなく、選手番号だけが入ります。	When an umpire corrects a call, recent swing and play data may be sent to the umpire's log. The data holds player numbers, no names.	심판이 판정을 고치면 최근 스윙과 플레이 데이터가 심판의 로그로 전송될 수 있습니다. 데이터에는 이름 없이 선수 번호만 들어갑니다.
+RecordPage.NotReady	ここでは使えません	Not available here	여기서는 사용할 수 없습니다
+RecordPage.UmpireOnly	審判のみ	Umpire only	심판만
+RecordPage.Collecting	記録中	Collecting	기록 중
+RecordPage.ByHand	手動で記録	Collected by hand	수동 기록
+RecordPage.Corrected	判定の訂正後に記録	After a correction	판정 정정 후 기록
+RecordPage.Pitch	{0}（{1} 球目）	{0}, pitch {1}	{0}({1}구째)
+RecordPage.NoPitch	{0}（投球なし）	{0}, no pitch	{0}(투구 없음)
+RecordPage.Received	受け取り {0} / {1}	Received {0} of {1}	수신 {0} / {1}
+RecordPage.Refused	拒否 {0}	refused {0}	거부 {0}
+RecordPage.Missing	未着 {0}	missing {0}	미수신 {0}
+RecordPage.Written	この PC の VRChat ログに書きました	Written to this PC's VRChat log	이 PC의 VRChat 로그에 저장했습니다
+RecordPage.OwnStopped	スイングの判定が止まりました。ワールドに入り直してください。	Your swings are not judged any more. Rejoin the world.	스윙 판정이 멈췄습니다. 월드에 다시 들어오세요.
+RecordPage.OthersStopped	スイングの判定が止まった人（ワールドに入り直してもらってください）:{0}	Swings not judged any more (ask them to rejoin the world):{0}	스윙 판정이 멈춘 사람(월드에 다시 들어오게 해 주세요):{0}
+
+# Prepare: the glove
+glove.wear	グローブを着ける	Wear the glove	글러브 착용
+glove.fitting	位置と大きさ	Position and size	위치와 크기
+glove.catchArea	捕球範囲の表示	Show the catch area	포구 범위 표시
+glove.resetOffset	このグローブの微調整を消す	Clear this glove's fine adjustment	이 글러브의 미세 조정 지우기
+glove.type	種類	Type	종류
+glove.look	見た目	Look	외형
+glove.usePicture	画像を使う	Use a picture	이미지 사용
+glove.hand	投げる手	Throwing hand	던지는 손
+glove.left	左	Left	왼손
+glove.right	右	Right	오른손
+glove.size	大きさ	Size	크기
+glove.cancel	やめる	Cancel	취소
+GloveLocker.Saved	保存しました	Saved	저장했습니다
+GloveLocker.Preparing	グローブを準備しています	Your glove is getting ready	글러브를 준비하고 있습니다
+GloveLocker.HoldsBall	ボールを離すと変えられます	Let go of the ball to change it	공을 놓으면 바꿀 수 있습니다
+GloveLocker.NotNow	位置と大きさは、守備の人がタイム中に変えられます	Position and size: fielders only, while the ball is dead	위치와 크기는 수비수가 볼 데드 때 바꿀 수 있습니다
+GloveLocker.EquipLater	ボールを離すと着けます	Goes on once you let go of the ball	공을 놓으면 착용합니다
+GloveLocker.UnequipLater	ボールを離すと外れます	Comes off once you let go of the ball	공을 놓으면 벗습니다
+GloveLocker.Automatic	試合中は登録に合わせて着きます	Follows your roster spot during a match	경기 중에는 등록에 맞춰 착용됩니다
+GloveLocker.Save	保存	Save	저장
+GloveLocker.SaveIn	保存（{0}）	Save ({0})	저장({0})
+GloveLocker.Grab	投げる手でつかんで動かす	Grab it with your throwing hand	던지는 손으로 잡고 움직이기
+GloveLocker.GrabFine	つかんで動かす（このグローブだけの微調整）	Grab it to fine-tune this glove only	잡고 움직이기(이 글러브만 미세 조정)
+GloveLocker.Release	合う位置で離す	Let go where it fits	맞는 위치에서 놓기
+GloveLocker.TooFar	手から離れすぎています（{0} m まで）	Too far from your hand (up to {0} m)	손에서 너무 멉니다({0} m까지)
+GloveLocker.TooFarFine	基本の位置から離れすぎています（{0} m、{1}° まで）	Too far from the base position (up to {0} m, {1}°)	기본 위치에서 너무 멉니다({0} m, {1}°까지)
+GloveLocker.Rejected	保存できませんでした	Could not save	저장하지 못했습니다
+GloveStylePage.FielderGlove	野手用グラブ	Fielder's Glove	야수 글러브
+GloveStylePage.CatcherMitt	キャッチャーミット	Catcher's Mitt	포수 미트
+GloveStylePage.FirstBaseMitt	ファーストミット	First Base Mitt	1루수 미트
+GloveStylePage.Black	ブラック	Black	블랙
+GloveStylePage.Tan	タン	Tan	탄
+GloveStylePage.Preparing	グローブを準備しています	Your glove is getting ready	글러브를 준비하고 있습니다
+GloveStylePage.Later	ボールを離すと {0} に変わります	Changes to {0} once you let go of the ball	공을 놓으면 {0}(으)로 바뀝니다
+GloveStylePage.ByPosition	試合中は守備位置で決まります	Set by your position during a match	경기 중에는 수비 위치로 정해집니다
+GloveStylePage.DeadBallOnly	タイム中に変えられます	Change it while the ball is dead	볼 데드 때 바꿀 수 있습니다
+GloveStylePage.UrlHint	PNG か JPG、縦横 2048 px まで	PNG or JPG, up to 2048 px a side	PNG 또는 JPG, 가로세로 2048 px까지
+GloveStylePage.PictureOff	画像はオフです	The picture is off	이미지가 꺼져 있습니다
+GloveStylePage.Loading	読み込み中	Loading	불러오는 중
+GloveStylePage.Loaded	画像を使っています	Using the picture	이미지를 사용 중입니다
+GloveStylePage.Blocked	VRChat の設定で「信頼されていない URL を許可」をオンにすると使えます	Turn on "Allow Untrusted URLs" in VRChat to use it	VRChat 설정에서 '신뢰할 수 없는 URL 허용'을 켜면 사용할 수 있습니다
+GloveStylePage.Failed	読み込めませんでした {0}	Could not load it {0}	불러오지 못했습니다 {0}
+GloveStylePage.Dropped	画像が多すぎるため外しました	Taken off: too many pictures are in use	이미지가 너무 많아 해제했습니다
+
+# Shared names
+perk.Bunt	バント	Bunt	번트
+perk.Homing	ミート補正	Homing	콘택트 보정
+perk.BattedBallSpeed	打球速度	Batted ball speed	타구 속도
+perk.SweetSpotTolerance	芯の広さ	Sweet spot	스위트 스폿
+perk.ContactRange	ミート範囲	Contact range	콘택트 범위
+perk.TimingTolerance	タイミングの幅	Timing window	타이밍 폭
+perk.PitchSpeed	球速	Pitch speed	구속
+perk.Spin	回転数	Spin	회전수
+perk.Control	制球	Control	제구
+perk.PitchRepertoire	球種の数	Repertoire	구종 수
+perk.MaxSpeed	最高速度	Top speed	최고 속도
+perk.Acceleration	加速	Acceleration	가속
+perk.Jump	ジャンプ	Jump	점프
+perk.CatchRadius	捕球範囲	Catch radius	포구 범위
+perk.ThrowSpeed	送球速度	Throw speed	송구 속도
+perk.PitchFade	投球の軌道	Pitch path	투구 궤적
+perk.LandingIndicator	落下地点	Landing spot	낙하지점
+stage.debuff	弱化	Weaker	약화
+stage.standard	標準	Normal	표준
+stage.one	I	I	I
+stage.two	II	II	II
+stage.three	III	III	III
+stage.on	ON	ON	ON
+pitch.FF	ストレート FF	4-seam FF	직구 FF
+pitch.FT	ツーシーム FT	2-seam FT	투심 FT
+pitch.SI	シンカー SI	Sinker SI	싱커 SI
+pitch.FC	カットボール FC	Cutter FC	커터 FC
+pitch.SL	スライダー SL	Slider SL	슬라이더 SL
+pitch.ST	スイーパー ST	Sweeper ST	스위퍼 ST
+pitch.CU	カーブ CU	Curve CU	커브 CU
+pitch.FS	スプリット FS	Splitter FS	스플리터 FS
+pitch.CH	チェンジアップ CH	Changeup CH	체인지업 CH
+pitch.KN	ナックル KN	Knuckle KN	너클볼 KN
+
+# Prepare: perks and pitch types
+perks.batting	打撃	Batting	타격
+perks.pitching	投球	Pitching	투구
+perks.running	走塁	Running	주루
+perks.fielding	守備	Fielding	수비
+perks.visual	表示	Display	표시
+perks.build1	ビルド 1	Build 1	빌드 1
+perks.build2	ビルド 2	Build 2	빌드 2
+perks.build3	ビルド 3	Build 3	빌드 3
+perks.chosen	選んだ Perk	Chosen perks	선택한 퍼크
+PerkPage.Perk	=perk.
+PerkPage.Stage	=stage.
+PerkPage.Banned	禁止	Banned	금지
+PerkPage.Free	無料	Free	무료
+PerkPage.Short	{0} 不足	{0} short	{0} 부족
+PerkPage.Loading	保存データを読み込み中	Loading your saved data	저장 데이터를 불러오는 중
+PerkPage.SlotsFull	強化は {0} つまでです	Up to {0} upgrades	강화는 {0}개까지입니다
+PerkPage.HasBanned	禁止された Perk があります: {0}	A chosen perk is banned: {0}	금지된 퍼크가 있습니다: {0}
+PerkPage.Refused	変えられませんでした	Could not change it	변경하지 못했습니다
+PerkPage.Clear	空にする	Clear	비우기
+PerkPage.ClearAgain	もう一度押すと空になります	Press again to clear	다시 누르면 비워집니다
+pitches.title	使う球種	Your pitches	사용 구종
+pitches.more	3 つ以上使う	Use 3 or more	3개 이상 사용
+PitchRepertoirePage.Pitch	=pitch.
+PitchRepertoirePage.Loading	保存データを読み込み中	Loading your saved data	저장 데이터를 불러오는 중
+PitchRepertoirePage.Full	{0} 球種まで。どれかを外すと選べます	Up to {0} pitches: take one out first	{0}개까지입니다. 하나를 빼면 선택할 수 있습니다
+PitchRepertoirePage.Locked	球種の数が減ったため {0} つは投げられません	{0} cannot be thrown: your repertoire is smaller now	구종 수가 줄어 {0}개는 던질 수 없습니다
+PitchRepertoirePage.Refused	変えられませんでした	Could not change it	변경하지 못했습니다
+
+# Prepare: pitching and throwing
+throwing.pitching	投球	Pitching	투구
+throwing.pitchFrom	投球できる場所	Pitch from	투구 위치
+throwing.mound	マウンド	Mound	마운드
+throwing.plate	プレート	Plate	투수판
+throwing.release	リリースプレート	Release plate	릴리스 플레이트
+throwing.resetRelease	リリースプレートを最初の位置に戻す	Reset the release plate	릴리스 플레이트를 기본 위치로
+throwing.throwing	送球	Throwing	송구
+throwing.aim	グローブ側グリップの狙い	Glove-hand grip aims at	글러브 쪽 그립 조준
+throwing.teammates	味方	Teammates	동료
+throwing.bases	塁	Bases	베이스
+throwing.letGo	ボールを離す操作	Let go with	공을 놓는 조작
+throwing.trigger	トリガー	Trigger	트리거
+throwing.gripOnly	グリップのみ	Grip only	그립만
+ManualPitchPanel.Height	高さ {0} m	{0} m high	높이 {0} m
+ManualPitchPanel.Right	右 {0} m	{0} m right	오른쪽 {0} m
+ManualPitchPanel.Left	左 {0} m	{0} m left	왼쪽 {0} m
+ManualPitchPanel.Forward	前 {0} m	{0} m forward	앞 {0} m
+ManualPitchPanel.Back	後ろ {0} m	{0} m back	뒤 {0} m
+ManualPitchPanel.NoFeet	アバターに足のボーンがないため、マウンドと同じ動きになります	This avatar has no foot bones: works as with Mound	아바타에 발 본이 없어 마운드와 동일하게 동작합니다
+ManualPitchPanel.Reset	最初の位置に戻しました	Back to the default position	기본 위치로 되돌렸습니다
+ManualPitchPanel.LeftMound	マウンドを離れたため、元の位置に戻りました	You left the mound: it went back	마운드를 벗어나 원래 위치로 돌아갔습니다
+ManualPitchPanel.HowToMove	マウンドでグローブを着け、プレートをつかむと動かせます（VR）	On a mound with the glove on, grab the plate to move it (VR)	마운드에서 글러브를 착용하고 플레이트를 잡으면 움직일 수 있습니다(VR)
+
+# Match
+roster.positions	守備位置	Positions	수비 위치
+roster.order	打順	Batting order	타순
+RosterPanel.Entry	参加	Entry	참가
+RosterPanel.Open	空き	Entry	빈자리
+RosterPanel.Pending	処理中…	Pending…	처리 중…
+RosterPanel.Syncing	同期中…	Syncing…	동기화 중…
+RosterPanel.First	先攻	bats first	선공
+RosterPanel.Second	後攻	bats second	후공
+RosterPanel.Locked	プレー中: タイムまで変更できません	Live play: locked until Time	플레이 중: 타임까지 변경 불가
+RosterPanel.Mine	{0} {1} ・ {2} 番	{0} {1}, batting {2}	{0} {1} · {2}번
+RosterPanel.MinePitcher	{0} {1} ・ 打席には DH が立ちます	{0} {1}, the DH bats for you	{0} {1} · 타석에는 DH가 들어섭니다
+RosterPanel.Retrying	送信し直しています	Sending again	다시 보내는 중
+PerkPlayersPage.Loading	読み込み中	Loading	불러오는 중
+PerkPlayersPage.Off	無効	Not in force	무효
+
+# Umpire: perk rules
+rules.ban	禁止にする	Ban	금지
+rules.grant	無料にする	Make free	무료
+PerkRulesPage.Stage	=stage.
+PerkRulesPage.Banned	禁止	Banned	금지
+PerkRulesPage.Free	無料	Free	무료
+PerkRulesPage.Reset	最初の設定に戻す	Back to defaults	기본값으로
+PerkRulesPage.ResetAgain	もう一度押すと戻ります	Press again to reset	다시 누르면 되돌립니다
+PerkRulesPage.UmpireOnly	審判のみ	Umpire only	심판만
+PerkRulesPage.NotReady	ここでは使えません	Not available here	여기서는 사용할 수 없습니다
+PerkRulesPage.Refused	変えられませんでした	Could not change it	변경하지 못했습니다
+
+# Umpire: the console
+umpire.toPitcher	投手へ返球	Ball to the pitcher	투수에게 공 돌려주기
+umpire.effects	演出	Effects	연출
+umpire.cheer	歓声	Cheer	환호
+umpire.groan	ため息	Groan	탄식
+umpire.applause	拍手	Applause	박수
+umpire.fireworks	花火	Fireworks	불꽃
+umpire.homeRun	ホームラン	Home run	홈런
+umpire.log	経過	Log	경과
+umpire.base1	1塁	1B	1루
+umpire.base2	2塁	2B	2루
+umpire.base3	3塁	3B	3루
+umpire.batter	打者	Batter	타자
+umpire.offBase	塁から外す	Off base	주자 빼기
+umpire.up	上へ	Move up	위로
+umpire.down	下へ	Move down	아래로
+umpire.thisInning	この回にする	Go to this half	이 회로 이동
+UmpireConsole.Play	プレー	Play	플레이
+UmpireConsole.Time	タイム	Time	타임
+UmpireConsole.Umpire	審判: {0}	Umpire: {0}	심판: {0}
+UmpireConsole.UmpireYou	審判: 自分	Umpire: you	심판: 나
+UmpireConsole.UmpireChanged	審判: {0} ← {1}	Umpire: {0} ← {1}	심판: {0} ← {1}
+UmpireConsole.TakeOver	審判を代わる	Take over as umpire	심판 교대
+UmpireConsole.TakeOverAgain	もう一度押すと交代	Press again to take over	다시 누르면 교대
+UmpireConsole.TakingOver	交代中…	Taking over…	교대 중…
+UmpireConsole.Reset	試合をやり直す	Reset the match	경기 초기화
+UmpireConsole.ResetAgain	もう一度押すと初期化	Press again to reset	다시 누르면 초기화
+UmpireConsole.Batting	{0} 攻撃	{0} batting	{0} 공격
+UmpireConsole.Fielding	{0} 守備	{0} fielding	{0} 수비
+UmpireConsole.Pitches	投球数 {0}	Pitches {0}	투구 수 {0}
+UmpireConsole.AtBat	打者	At bat	타자
+UmpireConsole.Next	次	Next	다음
+UmpireConsole.OnFirst	1塁	1B	1루
+UmpireConsole.OnSecond	2塁	2B	2루
+UmpireConsole.OnThird	3塁	3B	3루
+UmpireConsole.PickRuns	{0} {1} 回	{0}, inning {1}	{0} {1}회
+UmpireConsole.PickPitches	{0} 投球数	{0} pitches	{0} 투구 수
+UmpireConsole.PickRow	{0} {1} ・ {2}	{0} {1}, {2}	{0} {1} · {2}
+UmpireConsole.NoRow	選手が選ばれていません	Nobody selected	선택 없음
+UmpireConsole.VirtualRunner	（仮の走者）	(virtual runner)	(가상 주자)
+UmpireConsole.Syncing	同期中…	Syncing…	동기화 중…
+UmpireConsole.WrongBatter	打席の {0} は打者ではありません	{0} in the box is not the batter	타석의 {0} 선수는 타자가 아닙니다
+UmpireConsole.Attention	確認が必要です（{0}）。プレーを押すと続けます	Check the play ({0}). Play goes on with it	확인이 필요합니다({0}). 플레이를 누르면 계속합니다
+UmpireConsole.LockPending	登録の固定を待っています。判定は保留中です	Waiting to lock the roster. Calls are held	등록 고정 대기 중입니다. 판정은 보류됩니다
+UmpireConsole.PastBoard	{0} 回です（表は 12 回まで）	Inning {0} (the board shows 12)	{0}회입니다(표는 12회까지)
+UmpireConsole.NotAnswered	返事がありませんでした。もう一度押してください	No answer. Press again	응답이 없습니다. 다시 눌러 주세요
+UmpireConsole.UmpireOnly	審判のみ	Umpire only	심판만
+UmpireConsole.Stale	先に別の変更がありました。もう一度押してください	Something changed first. Press again	먼저 다른 변경이 있었습니다. 다시 눌러 주세요
+UmpireConsole.OnlyInTime	タイム中だけ変えられます	Only during time	타임 중에만 바꿀 수 있습니다
+UmpireConsole.UmpireChangedDropped	審判が代わったため取り消しました	The umpire changed, so it was dropped	심판이 바뀌어 취소되었습니다
+UmpireConsole.NoPitcher	投手が登録されていません	No pitcher is registered	등록된 투수가 없습니다
+UmpireConsole.EmptyRow	その打順は空きです	That spot in the order is empty	그 타순은 비어 있습니다
+UmpireConsole.BatterOnBase	打者は走者にできません	The batter cannot be a runner	타자는 주자가 될 수 없습니다
+UmpireConsole.NotInOrder	攻撃側の打順にいません	Not in the batting team's order	공격 팀 타순에 없습니다
+UmpireConsole.NeedsUmpire	審判の確認が必要です	The umpire has to check first	심판의 확인이 필요합니다
+UmpireConsole.MatchOver	試合が終わっています。先に試合をやり直してください	The match is over. Reset it first	경기가 끝났습니다. 먼저 초기화하세요
+UmpireConsole.RosterNotReady	登録がまだ同期されていません	The roster is not ready yet	등록이 아직 동기화되지 않았습니다
+UmpireConsole.NoBatter	打者がいません。先に選手を登録してください	No batter. Register players first	타자가 없습니다. 먼저 선수를 등록하세요
+UmpireConsole.LockTimeout	登録を固定できませんでした。もう一度プレーを押してください	The roster did not lock. Press Play again	등록을 고정하지 못했습니다. 플레이를 다시 누르세요
+UmpireConsole.BatterChanged	打者が変わりました。打者を選び直してください	The batter changed. Choose the batter again	타자가 바뀌었습니다. 타자를 다시 선택하세요
+UmpireConsole.Refused	変えられませんでした（{0}）	Could not change it ({0})	변경하지 못했습니다({0})
+UmpireConsole.LogPlay	プレー	Play	플레이
+UmpireConsole.LogEnd	終了	End	종료
+UmpireConsole.LogTouch	触塁	Touch	터치
+UmpireConsole.LogLeave	離塁	Leave	이탈
+UmpireConsole.LogTag	タッチ	Tag	태그
+UmpireConsole.LogCatch	捕球	Catch	포구
+UmpireConsole.LogHomer	本塁打	Homer	홈런
+UmpireConsole.LogNotBatter	打者違い	Not batter	타자 아님
+UmpireConsole.LogBall	ボール	Ball	볼
+UmpireConsole.LogStrike	見逃し	Strike	스트라이크
+UmpireConsole.LogSwing	空振り	Swing	헛스윙
+UmpireConsole.LogFoul	ファウル	Foul	파울
+UmpireConsole.LogTip	チップ	Foul tip	파울팁
+UmpireConsole.LogHitByPitch	死球	HBP	사구
+UmpireConsole.LogWalk	四球	Walk	볼넷
+UmpireConsole.LogStrikeout	三振	K	삼진
+UmpireConsole.LogUncaught	振り逃げ	K, drop	낫아웃
+UmpireConsole.LogFair	フェア	Fair	페어
+UmpireConsole.LogNoCatch	落球	No catch	노캐치
+UmpireConsole.LogOut	アウト	Out	아웃
+UmpireConsole.LogSafe	セーフ	Safe	세이프
+UmpireConsole.LogAdvance	進塁	Advance	진루
+UmpireConsole.LogRun	得点	Run	득점
+UmpireConsole.LogDead	中断	Dead	볼데드
+UmpireConsole.LogAward	進塁権	Award	진루권
+UmpireConsole.LogHit	安打	Hit	안타
+UmpireConsole.LogError	失策	Error	실책
+UmpireConsole.LogHome	本塁	Home	홈
+UmpireConsole.LogBases	{0} 塁分	{0} base	{0}루
+UmpireConsole.LogOutOfPlay	場外	Out of play	볼데드 구역
+UmpireConsole.LogThreeOuts	3 アウト	Three outs	3아웃
+
+# Umpire: match settings
+matchSettings.mode	モード	Mode	모드
+matchSettings.practice	練習	Practice	연습
+matchSettings.match	試合	Match	경기
+matchSettings.colors	チームの色	Team colours	팀 색
+matchSettings.swap	入れ替え	Swap	서로 바꾸기
+matchSettings.collect	直前のプレーを記録	Collect the last play	직전 플레이 기록
+matchSettings.ai	AI の守備	AI fielders	AI 수비
+color.0	オレンジ	Orange	오렌지
+color.1	イエロー	Yellow	옐로
+color.2	レッド	Red	레드
+color.3	クリムゾン	Crimson	크림슨
+color.4	ピンク	Pink	핑크
+color.5	パープル	Purple	퍼플
+color.6	ブルー	Blue	블루
+color.7	ネイビーゴールド	Navy gold	네이비 골드
+color.8	ネイビーレッド	Navy red	네이비 레드
+color.9	オーシャン	Ocean	오션
+color.10	スカイ	Sky	스카이
+color.11	ティール	Teal	틸
+color.12	グリーン	Green	그린
+color.13	フォレスト	Forest	포레스트
+color.14	ゴールド	Gold	골드
+color.15	ブラウン	Brown	브라운
+color.16	ブラック	Black	블랙
+color.17	ホワイト	White	화이트
+TeamColorPanel.Color	=color.
+FieldModeMenu.Practice	練習モード	Practice mode	연습 모드
+FieldModeMenu.Match	試合モード	Match mode	경기 모드
+FieldModeMenu.Syncing	同期中…	Syncing…	동기화 중…
+FieldModeMenu.UmpireOnly	審判のみ	Umpire only	심판만
+FieldModeMenu.Live	プレー中: タイムまで変更できません	Live play: only during time	플레이 중: 타임까지 변경 불가
+FieldModeMenu.InProgress	試合の途中は練習モードにできません	Not while a match is in progress	경기 중에는 연습 모드로 바꿀 수 없습니다
+FieldModeMenu.AiIfEmpty	空きのみ	If empty	빈자리만
+FieldModeMenu.AiAlways	常に	Always	항상
+FieldModeMenu.AiOff	なし	Off	없음
+overlay.notInMatch	試合モードでは使えません	Not in match mode	경기 모드에서는 사용할 수 없습니다
+overlay.notInPractice	練習モードでは使えません	Not in practice mode	연습 모드에서는 사용할 수 없습니다
+overlay.toPractice	練習モードにする	Switch to practice mode	연습 모드로 전환
+overlay.toMatch	試合モードにする	Switch to match mode	경기 모드로 전환
+PerkPlayersPage.Down	弱化	Weak	약화
+
+# Pitching machine
+PitchSettings.Start	始める	Start	시작
+PitchSettings.Stop	停止	Stop	정지
+PitchSettings.Stopped	停止中	Stopped	정지됨
+PitchSettings.Match	試合中	Match in progress	경기 중
+PitchSettings.Awaiting	打球を待っています	Waiting for the hit	타구 대기 중
+PitchSettings.Resetting	次の球まで	Next ball in	다음 공까지
+PitchSettings.Held	ボールを離すと次の球	Let go of the ball	공을 놓으면 다음 공
+PitchSettings.Preparing	準備中	Preparing	준비 중
+PitchSettings.Scheduled	投球	Pitching	투구
+PitchSettings.Syncing	同期中	Syncing	동기화 중
+PitchSettings.Next	次	Next	다음
+PitchSettings.Zone	コース {0}	Zone {0}	코스 {0}
+PitchSettings.AllZones	全コース	All zones	모든 코스
+PitchSettings.New	球を追加	Add a pitch	공 추가
+PitchSettings.Edit	{0} 番の球	Pitch {0}	{0}번 공
+PitchSettings.Removed	削除された球（保存で追加）	Removed (saving adds it)	삭제된 공(저장하면 추가)
+PitchSettings.NoZone	選ばないと 5	None picked: 5	선택 없으면 5
+PitchSettings.Saving	保存中	Saving	저장 중
+PitchSettings.Full	一覧がいっぱいです（10 球）	The list is full (10 pitches)	목록이 가득 찼습니다(10구)
+PitchSettings.Unavailable	データ待ちです。もう一度保存してください	Waiting for data. Save again	데이터 대기 중입니다. 다시 저장하세요
+PitchSettings.Conflict	ほかの人が変更しました。もう一度保存してください	Someone changed the list. Save again	다른 사람이 변경했습니다. 다시 저장하세요
+PitchSettings.Pitch	=pitch.
+PitchSettings.Parameter	=parameter.
+PitchSettings.Low	=parameterLow.
+PitchSettings.High	=parameterHigh.
+machine.speed	球速	Speed	구속
+machine.spin	回転数	Spin	회전수
+machine.order	順番	Order	순서
+machine.random	ランダム	Random	무작위
+machine.inOrder	上から順	In order	순서대로
+machine.next	次の球	Next ball	다음 공
+machine.afterCatch	捕球後	After a catch	포구 후
+machine.onTimer	一定時間	On a timer	일정 시간
+machine.wait	待ち時間	Wait	대기 시간
+machine.pitches	投げる球	Pitches	투구 목록
+machine.empty	球がありません	No pitches	공이 없습니다
+machine.add	球を追加	Add a pitch	공 추가
+machine.type	球種	Pitch type	구종
+machine.zone	コース	Location	코스
+machine.clear	選択を外す	Clear	선택 해제
+machine.shape	変化	Movement	변화
+machine.noShape	調整なし	Nothing to adjust	조정 없음
+machine.save	保存	Save	저장
+machine.cancel	やめる	Cancel	취소
+parameter.FT	変化の大きさ	Run	변화량
+parameter.SI1	変化の大きさ	Break	변화량
+parameter.SI2	変化の向き	Direction	변화 방향
+parameter.FC	変化の大きさ	Cut	변화량
+parameter.SL1	速さ	Velocity	속도
+parameter.SL2	変化の大きさ	Break	변화량
+parameter.SL3	変化の向き	Shape	변화 방향
+parameter.ST	変化の向き	Shape	변화 방향
+parameter.CU1	変化の向き	Axis	변화 방향
+parameter.CU2	速さ	Tempo	속도
+parameter.FS	横の変化	Arm-side run	가로 변화
+parameter.CH1	速さ	Tempo	속도
+parameter.CH2	変化の向き	Direction	변화 방향
+parameter.KN1	揺れの速さ	Flutter rate	흔들림 속도
+parameter.KN2	変化の向き	Direction	변화 방향
+parameter.KN3	揺れの大きさ	Flutter size	흔들림 크기
+parameterLow.FT	小さい	Small	작게
+parameterLow.SI1	小さい	Small	작게
+parameterLow.SI2	横	Run	가로
+parameterLow.FC	小さい	Small	작게
+parameterLow.SL1	遅い	Slow	느리게
+parameterLow.SL2	小さい	Small	작게
+parameterLow.SL3	横	Horizontal	가로
+parameterLow.ST	横	Sweep	가로
+parameterLow.CU1	下	Drop	아래
+parameterLow.CU2	普通	Normal	보통
+parameterLow.FS	小さい	Small	작게
+parameterLow.CH1	速い	Firm	빠르게
+parameterLow.CH2	利き腕側	Arm side	던지는 팔 쪽
+parameterLow.KN1	遅い	Slow	느리게
+parameterLow.KN2	グラブ側	Glove side	글러브 쪽
+parameterLow.KN3	小さい	Small	작게
+parameterHigh.FT	大きい	Large	크게
+parameterHigh.SI1	大きい	Large	크게
+parameterHigh.SI2	下	Sink	아래
+parameterHigh.FC	大きい	Large	크게
+parameterHigh.SL1	速い	Fast	빠르게
+parameterHigh.SL2	大きい	Large	크게
+parameterHigh.SL3	縦	Vertical	세로
+parameterHigh.ST	上	Lift	위
+parameterHigh.CU1	斜め	Slurve	대각선
+parameterHigh.CU2	遅い	Slow	느리게
+parameterHigh.FS	大きい	Large	크게
+parameterHigh.CH1	遅い	Slow	느리게
+parameterHigh.CH2	下	Down	아래
+parameterHigh.KN1	速い	Fast	빠르게
+parameterHigh.KN2	利き腕側	Arm side	던지는 팔 쪽
+parameterHigh.KN3	大きい	Large	크게

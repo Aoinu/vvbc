@@ -26,19 +26,19 @@ public partial class PitchSettingsBehaviour
     [TsukimiTest]
     public void CourseLabelsNameTheZonesInBatterViewOrder()
     {
-        Assert.AreEqual("Zone 5 (default)", CourseLabel(0));
+        Assert.AreEqual("Zone 5", CourseLabel(0));
         Assert.AreEqual("Zone 5", CourseLabel(1 << 4));
-        Assert.AreEqual("Zones 1 3 9", CourseLabel(1 | 4 | 256));
+        Assert.AreEqual("Zone 1 3 9", CourseLabel(1 | 4 | 256));
         Assert.AreEqual("All zones", CourseLabel(511));
     }
 
     [TsukimiTest]
     public void RowsNameTheTypeAndItsParameters()
     {
-        Assert.AreEqual("4-Seam", BuildLabel(PitchType.FourSeam, PitchPlaylist.DefaultBuild));
-        Assert.AreEqual("Slider  0 / 50 / 100", BuildLabel(PitchType.Slider, PitchPlaylist.PackBuild(PitchType.Slider, 0f, 0.5f, 1f)));
-        Assert.AreEqual("Split  25", BuildLabel(PitchType.Split, PitchPlaylist.PackBuild(PitchType.Split, 0.25f, 0f, 0f)));
-        Assert.AreEqual("4-Seam", BuildLabel(12, PitchPlaylist.DefaultBuild), "an unknown type reads as the 4-Seam");
+        Assert.AreEqual("4-seam FF", BuildLabel(PitchType.FourSeam, PitchPlaylist.DefaultBuild));
+        Assert.AreEqual("Slider SL  0 / 50 / 100", BuildLabel(PitchType.Slider, PitchPlaylist.PackBuild(PitchType.Slider, 0f, 0.5f, 1f)));
+        Assert.AreEqual("Splitter FS  25", BuildLabel(PitchType.Split, PitchPlaylist.PackBuild(PitchType.Split, 0.25f, 0f, 0f)));
+        Assert.AreEqual("4-seam FF", BuildLabel(12, PitchPlaylist.DefaultBuild), "an unknown type reads as the 4-Seam");
     }
 
     [TsukimiTest]
@@ -65,11 +65,13 @@ public partial class PitchSettingsBehaviour
     }
 
     [TsukimiTest]
-    public void LongOwnerNamesAreShortened()
+    public void EveryParameterHasItsOwnTexts()
     {
-        Assert.AreEqual("Short", Shorten("Short", 20));
-        Assert.AreEqual("ABCD…", Shorten("ABCDEFGH", 5));
-        Assert.AreEqual("", Shorten(null, 5));
+        Assert.AreEqual(0, FirstParameter(PitchType.TwoSeam), "the 4-Seam has none");
+        Assert.AreEqual("Velocity", texts[TextParameter + FirstParameter(PitchType.Slider)]);
+        Assert.AreEqual("Flutter size", texts[TextParameter + FirstParameter(PitchType.Knuckle) + 2]);
+        Assert.AreEqual(TextLow, TextParameter + FirstParameter(PitchType.Count), "one name per parameter");
+        Assert.AreEqual("Arm side", texts[TextHigh + FirstParameter(PitchType.Knuckle) + 1]);
     }
 
     [TsukimiTest]
@@ -82,8 +84,8 @@ public partial class PitchSettingsBehaviour
         Assert.IsFalse(HasCountdown(BattingPitcherBehaviour.PhaseBallHeld));
         Assert.IsFalse(HasCountdown(BattingPitcherBehaviour.PhaseSyncing));
         Assert.IsFalse(HasCountdown(BattingPitcherBehaviour.PhaseStopped));
-        Assert.AreEqual("AWAITING CONTACT", PhaseTitle(BattingPitcherBehaviour.PhaseAwaitingContact));
-        Assert.AreEqual("PITCH SCHEDULED", PhaseTitle(BattingPitcherBehaviour.PhaseScheduled));
-        Assert.AreEqual("STOPPED", PhaseTitle(BattingPitcherBehaviour.PhaseStopped));
+        Assert.AreEqual("Waiting for the hit", PhaseTitle(BattingPitcherBehaviour.PhaseAwaitingContact));
+        Assert.AreEqual("Pitching", PhaseTitle(BattingPitcherBehaviour.PhaseScheduled));
+        Assert.AreEqual("Stopped", PhaseTitle(BattingPitcherBehaviour.PhaseStopped));
     }
 }
