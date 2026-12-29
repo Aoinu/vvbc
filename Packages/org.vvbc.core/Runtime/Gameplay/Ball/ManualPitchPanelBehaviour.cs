@@ -5,12 +5,13 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// The Pitcher row of the VVBC Main Menu's Fielding page. Display and one button only: every
+// The Pitcher section of the VVBC Main Menu's Fielding page. Display, one button and the
+// PITCHER MODE switch (ManualPitchPlayerSettingsBehaviour keeps the setting) only: every
 // decision, computation and save is in ManualPitchBehaviour, which calls OnManualPitchChanged.
 //
 // The release plate's position is the player's own, shared by every mound
 // (ManualPitchPlayerSettingsBehaviour hands a plate set on one to the others), and it is moved on
-// the mound itself by grabbing the plate, so the page has no mound selection and only one button:
+// the mound itself by grabbing the plate, so the page has no mound selection and only one button for it:
 // Reset puts the plate back on the default position. The row shows where the release plate stands
 // (P0 after the release range) on the mound the local player is pitching on, else the nearest.
 // While the page is hidden nothing is drawn; the mounds never depend on the panel.
@@ -103,9 +104,16 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public TextMeshProUGUI releaseText;
     [Tooltip("Short guidance: how the plate is moved, or the mound's last message about it.")]
     public TextMeshProUGUI guideText;
+    [Tooltip("The local player's pitching settings (the menu's PitcherSettings).")]
+    public ManualPitchPlayerSettingsBehaviour settings;
+    [Tooltip("PITCHER MODE: off = anywhere on the mound, on = a foot on the pitcher's plate (sends _RubberContactToggled).")]
+    public Toggle rubberToggle;
+    [Tooltip("The PITCHER MODE switch's description.")]
+    public TextMeshProUGUI rubberText;
 
     private bool _visible = true;
     private bool _listening;
+    private bool _applying;
 
 #if VVBC_PROFILING
     private void Start()
@@ -230,11 +238,62 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         mound.ResetReleasePlate();
     }
 
+    // The PITCHER MODE switch. Its click, too, cancels the trigger press that made it.
+#if VVBC_PROFILING
+    public void _RubberContactToggled()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_RubberContactToggled();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_RubberContactToggled()
+#else
+    public void _RubberContactToggled()
+#endif
+    {
+        if (_applying || rubberToggle == null || settings == null) return;
+        ManualPitchBehaviour mound = PitchingMound();
+        if (mound != null) mound.CancelTriggerPress();
+        settings.SetRubberContact(rubberToggle.isOn);
+        ShowRubberContact();
+    }
+
     // ---- Drawing ----
+
+    // The switch shows the setting (its notification moves the switch's own animation; _applying
+    // keeps it from coming back here as a press), the text what it does for this avatar.
+    private void ShowRubberContact()
+    {
+        if (settings == null) return;
+        bool on = settings.rubberContact;
+        if (rubberToggle != null && rubberToggle.isOn != on)
+        {
+            _applying = true;
+            rubberToggle.isOn = on;
+            _applying = false;
+        }
+        if (rubberText != null) rubberText.text = RubberContactText(on, !on || LocalFeetFound());
+    }
+
+    private static bool LocalFeetFound()
+    {
+        VRCPlayerApi local = Networking.LocalPlayer;
+        // Zero: the avatar has no such bone.
+        return Utilities.IsValid(local) && (local.GetBonePosition(HumanBodyBones.LeftFoot) != Vector3.zero ||
+            local.GetBonePosition(HumanBodyBones.RightFoot) != Vector3.zero);
+    }
+
+    public static string RubberContactText(bool on, bool feet)
+    {
+        if (!on) return "Mound: every release on the mound can be a pitch. For head and hand tracking only.";
+        if (!feet) return "This avatar has no foot bones: pitcher mode works as with Mound.";
+        return "Plate: a release is a pitch only with a foot on the pitcher's plate. For foot tracking.";
+    }
 
     public void Refresh()
     {
         if (!_visible) return;
+        ShowRubberContact();
         ManualPitchBehaviour pitching = PitchingMound();
         ManualPitchBehaviour shown = ShownMound(pitching);
         string release = "Release plate: —";

@@ -119,8 +119,9 @@ VVBCBroadcast (active)
 │   ├── ProgramCamera   Camera + CinemachineBrain (Late Update; default Cut; EaseInOut 1.2 s for
 │   │                   C2Wide→C2Follow, C5Wide→C5Follow, C3PlateWide→C3Plate, StealC5Wide→StealC5,
 │   │                   StealC2Wide→StealC2)
-│   ├── Targets      Focus, Batter, Pitcher, Fielder, Runner, Plate, SkyAim, PlayBase, PlayRunner (moved
-│   │                by the director) + target groups (Follow, Batter, Pitcher, Fielder, Plate, Runner, Play)
+│   ├── Targets      Focus, Batter, Pitcher, Fielder, Runner, Plate, SkyAim, PlayBase, PlayRunner,
+│   │                FrameTop, FrameBottom (moved by the director) + target groups (Follow, Frame,
+│   │                Batter, Pitcher, Fielder, Plate, Runner, Play)
 │   ├── Shots        30 virtual cameras in BroadcastDirectorBehaviour.Shot* order
 │   │                (priority 100 = on air, else 0; standby update Never); C13 rides a
 │   │                CinemachineDollyCart on a smooth path, C14 a tracked dolly (auto dolly) on a
@@ -371,7 +372,8 @@ smoothly. A shot lasts at least **1.2 s**, except the forced cuts marked ★, wh
 | 16 | **Cutaway** (variety) | 15 / 16 dugout or 12 C6 on a fielder, only during rule 5 when the ball is not with the pitcher on the mound | rule 3 always wins |
 
 The stadium's name wipes over the cut into and out of a break and after a home run (`WantsWipe`,
-0.95 s; the cut is made after 0.4 s, when it covers the picture).
+0.95 s; the cut is made after 0.4 s, when it covers the picture). Once it runs the cut is
+decided: the end of the shot before it, told again meanwhile, does not start the wipe anew.
 
 Practice mode (no match): rules 3–10 on ball events only; no captions.
 
@@ -383,8 +385,8 @@ pitcher / batter, dugouts, wide) do not track except the close-ups below.
 
 | Shot | Targets (weight) | Dead zone / soft zone | Damping (h / v) | Look-ahead | Zoom |
 |---|---|---|---|---|---|
-| 04 / 05 C2 follow | ball (1.0) + focus (0.5) | 10 % / 60 % | 0.3 s / 0.5 s | 0.25 s | group fills 45 % of the frame height; vFOV 8–35°, zoom damping 0.8 s |
-| 11 C5 follow | ball (1.0) + focus (0.5) | 10 % / 60 % | 0.3 s / 0.5 s | 0.25 s | same, vFOV 10–40° |
+| 04 / 05 C2 follow | ball (1.0) + focus (0.5) | 10 % / 60 % | 0.3 s / 0.5 s | 0.25 s | group fills 45 % of the frame height when the width is chosen, then it holds (*Held width*); vFOV 12–35°, zoom damping 2.5 s |
+| 11 C5 follow | ball (1.0) + focus (0.5) | 10 % / 60 % | 0.3 s / 0.5 s | 0.25 s | same, vFOV 12–40° |
 | 12 / 13 / 14 fielder close-up | fielder (1.0) + ball (1.0) | 15 % / 70 % | 0.4 s / 0.4 s | 0.1 s | group 60 % of height, vFOV 3–12°; ball out of frame for 0.5 s → back to the follow shot |
 | 03 C1W | ball (1.0) + target base (1.0) | 15 % / 70 % | 0.5 s / 0.5 s | 0 | vFOV 6–14° |
 | 08 play at the plate | home plate (1.0) + runner (0.7) + ball (0.7) | 20 % / 80 % | 0.3 s / 0.3 s | 0 | vFOV 7–23° (2026-12-27) |
@@ -417,8 +419,16 @@ members every frame while the ball is followed (`_Frame`):
 - **The ball stays in the picture**: the fielder's point is limited to 20° from the ball as seen
   from the camera (8° for C1W), so at the zoom limit the fielder leaves the frame, not the ball.
 - **Lead**: a third point leads the ball by 0.25 s of its smoothed velocity, 8 m at most.
-- **Zoom damping 0.8 s** on the frame size (close-ups 1 s). Cinemachine damping is the time to 1 %
+- **Zoom damping 0.8 s** on the frame size (close-ups 1 s, C2 / C5 follow 2.5 s). Cinemachine damping is the time to 1 %
   of the difference: 0.8 s has a time constant of about 0.17 s, so the fade does most of the smoothing.
+- **Held width** (C2 / C5 follow, 2026-12-28): framed anew every frame, these shots zoomed out with every
+  throw (8° to 16–19°) and in again with its catch, 16 changes of direction in the 17 follow shots of a
+  match. Now the width follows the group for 1 s after the cut (the entry zoom) and then stays. It opens
+  when the ball and the fielders need 1.5 times of it, and narrows only when they have needed less than
+  1/1.8 of it for 1.5 s. The lead moves the picture, not its width. The narrowest angle is 12° (before 8° /
+  10°), so that a throw to the next base mostly stays inside. The director works the width out
+  (`BroadcastDirectorBehaviour.Width.cs`) and hands it to the composer as two points, above and below the
+  middle of the picture, that take half its height. C1W keeps the group framing of every frame.
 - **Weak contact** on C3 (widest vFOV 23°) also hands over to C2Follow when the ball is 27° from
   home plate as seen from C3, before both stop fitting.
 - **A shot starts on its target**: its virtual camera is disabled and enabled just before it goes on
@@ -451,7 +461,7 @@ live play, while a pitch flies and during the shots below.
 | Case | Condition | Shots |
 |---|---|---|
 | Steal | he is 6 m on his way to the next base, or 4.5 m and at least 4 m/s fast; and the pitch reached the catcher (or is over) 0.15 s ago | 2B: 26 C5 wide, 0.6 s later zoomed in on 2B; 3B: the same from 27 C2; home: 28 C3 |
-| Pickoff | the ball leaves the mound or the catcher at 10 m/s or more, within 12° of an occupied base, and comes nearer to it than the mound is | 26 C5 wide, 0.25 s later zoomed in on that base |
+| Pickoff | the ball leaves the mound or the catcher at 10 m/s or more, within 12° of an occupied base, and comes nearer to it than the mound is; from the catcher to 2B only within 8 m of the base (the return throw goes the same way, and is seen to fly on past the pitcher until his catch arrives) | 26 C5 wide, 0.25 s later zoomed in on that base |
 | Two runners at once, a runner who goes on after the ruling, nothing settled after 5 s | — | the ball from C5 (11, follow) |
 | A run | a runner who was on base at the pitch, or the batter, is 11 m from home plate on the third-base side and comes nearer | 28 C3, home plate and the runner, until 1 s after his touch (the winning run 3 s) |
 
@@ -504,8 +514,8 @@ until the ball and the nearest fielder fill the frame:
 3. **Zoom in** over 1.2 s (ease in-out) to the group framing: the ball and the fielder nearest to
    it (to the predicted landing point while a fly is in the air) fill 45 % of the frame height,
    never below the shot's narrowest vFOV.
-4. From then on the normal group framing and damping apply; if the ball and the fielder move
-   apart the shot zooms out again (zoom damping 0.8 s).
+4. From then on the width holds (*Held width*); it opens only when the ball and the fielder move clearly
+   further apart. C3 at the plate keeps the framing of every frame (zoom damping 0.8 s).
 
 The nearest fielder is re-chosen at 10 Hz with a 2 m hysteresis, so the framing does not jump
 between two fielders at similar distances. A change of fielder is faded (see *Follow framing*).
@@ -757,12 +767,18 @@ after the third out.
 ### Drawing
 
 - The cards and boards are plain plates of any size: their colours are the strips of `BroadcastBoards.png` (512², no
-  mipmaps, uncompressed: BC7 lets the picture shine through gradients), stretched by Unity. `export.js` writes both
-  images; with a sheet's name only that one.
+  mipmaps, uncompressed: BC7 lets the picture shine through gradients), stretched by Unity. `export.js` writes all
+  three images; with a sheet's name only that one.
 - Plates, gradients, shadows and marks are sprites of `Runtime/Textures/BroadcastGraphics.png` (2048², twice the
   design's size), written with `BroadcastGraphics.json` from the design by
   `node Tools/VVBC.BroadcastGraphics/export.js` (needs Chrome). Change `parts.js`, export, then **Rebuild Graphics**.
   The plates' outermost pixels go on into the gaps of the image; without that the field shows along their joints.
+- Whatever has a team's colour (name plates, chips, tabs, bands, the lit batter's box, the wipe's outer bands) is a
+  sprite of `BroadcastTeams.png` (1024², not sRGB). It holds amounts instead of colours: red Away's, green Home's,
+  blue white, the rest ink. `VVBC/Broadcast Team Plate` mixes them with the `Row` role of the
+  [team colours](team-colors.md), which white letters can stand on for every pattern. The graphics hear nothing of a
+  change; the shader reads the world's table. In the plates of the score bug these places are open.
+- Red of an out, gold and the pitch types' colours are never a team's.
 - Texts are TextMeshPro (Barlow Semi Condensed Bold; VRChat's fallback for other scripts), set on their base line and
   never cut off: a line of a fallback font is higher than its box and would disappear. The four names are set in bold
   with a material of their own (`BarlowSemiCondensed-Bold SDF Names`), which only thickens the fallback font.

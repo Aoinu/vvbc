@@ -141,6 +141,31 @@ public partial class BroadcastDirectorBehaviour
     }
 
     [TsukimiTest]
+    public void AReturnThrowSeenPastThePitcherIsNoPickOffToSecond()
+    {
+        BeginAt(0f);
+        // 26 m/s; the catch arrives 11 m behind the mound.
+        for (int i = 0; i <= 12; i++)
+        {
+            PutRunner(0, 5, 2f);
+            PutRunner(1, 6, 2f);
+            PutRunner(2, 7, 2f);
+            bool held = i == 0 || i == 12;
+            Assert.IsFalse(BasesStep(i * 0.1f, held, i == 12 ? pitchingPlate : new Vector3(0f, 1.5f, -2.45f * i)));
+        }
+        Assert.AreEqual(PhaseIdle, _phase);
+        // Thrown through to second base.
+        for (int i = 0; i <= 15 && _phase == PhaseIdle; i++)
+        {
+            PutRunner(1, 6, 2f);
+            BasesStep(2f + i * 0.1f, i == 0, new Vector3(0f, 1.5f, -2.5f * i));
+        }
+        Assert.AreEqual(PhaseSteal, _phase);
+        Assert.IsTrue(_pickoff);
+        Assert.AreEqual(2, _stealTarget);
+    }
+
+    [TsukimiTest]
     public void AStealThatIsNotSettledGoesOnWithTheBall()
     {
         BeginAt(0f);

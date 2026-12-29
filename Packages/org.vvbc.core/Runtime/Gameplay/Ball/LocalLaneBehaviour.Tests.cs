@@ -85,6 +85,23 @@ public partial class LocalLaneBehaviour
     }
 
     [TsukimiTest]
+    public void AFeedbackIsWiredOnlyWithTheMenuConnected()
+    {
+        // A scene without the menu, and a lane without parts: nothing is written.
+        feedback = null;
+        battingInfoPage = (UdonBehaviour)(Component)this;
+        battingPanelSettings = (UdonBehaviour)(Component)this;
+        _WireFeedback();
+        Assert.IsTrue(feedback == null);
+        feedback = (UdonBehaviour)(Component)this;
+        battingInfoPage = null;
+        battingPanelSettings = null;
+        _WireFeedback();
+        Assert.IsTrue(battingInfoPage == null);
+        Assert.IsTrue(battingPanelSettings == null);
+    }
+
+    [TsukimiTest]
     public void NobodyStandsInTheBatterBoxWithoutAPlate()
     {
         Mimic.Join();

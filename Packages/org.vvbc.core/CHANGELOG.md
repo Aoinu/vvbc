@@ -4,8 +4,16 @@
 
 ### Added
 
+- Team colours: the umpire gives each team one of 18 colours; the back screen movies, the scoreboards, the
+  line-ups, the LED bands, the spectators' clothes and the broadcast graphics follow (#119).
+- LED bands show play ball, runs, home runs, strikeouts, the change of sides and the end of the game together with the
+  centre screen (#119).
 - Dugout panels: the rear wall of each dugout shows its team's positions and batting order; a player in that dugout can
   register, change the order and move to a position without opening the menu.
+- Fielding / Pitcher: PITCHER MODE. With Plate, for players with foot tracking, a release is a pitch only with a foot on
+  the pitcher's plate; off it the ball is thrown normally, to home and the catcher too. Mound (default) is as before (#127).
+- Bullpen practice lanes show the batting result panel, the bat trail and the contact point, and their results appear on
+  the Batting Info page. RESULT PANEL and SHOW ON MISS cover the lanes too (#112).
 - Broadcast: steals, pickoffs and runs at home plate have their own shots.
 - Broadcast: cards for the batter (today's results), the out, the home run and the pitcher; boards for the home run,
   the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.
@@ -25,10 +33,19 @@
 - Ballpark: players start in front of the main menu (#111).
 - Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
+- Broadcast: the shots that follow a batted ball zoom in once and hold their width, no longer out and in again with
+  every throw and catch; their closest view is a little wider.
 - Broadcast: close-ups of the batter and the pitcher show 2 m of height, so tall avatars keep their heads (#99).
 
 ### Fixed
 
+- Broadcast: at a change of sides the picture stayed on the batter who was out, with the wipe starting over and over, when
+  the next batter was already in the box; the break is shown now. The same after a home run whose batter does not come
+  home.
+- Broadcast: the home run's sequence (stands, batter's close-ups) did not start in Ballpark, and its last shot moved on to
+  the next batter while the runs were shown. Building the broadcast or the back screen movies keeps the other's place
+  among the home run receivers.
+- Broadcast: with a runner on second base every return throw from the catcher to the pitcher was shown as a pickoff.
 - Homing: a pitch that passes behind the grip end no longer hits a bat held still in the stance (#108).
 - Broadcast: the low cameras are farther from the wall, and the close-up of a batter who is out ends when he enters the
   dugout, so the picture no longer fills with the wall (#106).
@@ -40,6 +57,11 @@
 - A ruling that waited for a runner ahead got no call and no crowd reaction once it was applied (#116).
 - A bat waggled in the stance was ruled as a swing (#105).
 - A full swing was ruled as no swing when the bat pointed steeply down or up for a frame (#67).
+- A batted ball flew farther and higher for the other players than for the batter, so a ball at the top of the fence was
+  a home run for some of them and hit the fence for others (#125).
+- Balls fly the same course at every refresh rate (90 Hz is as before; at 72 Hz a fly carries a little farther, at 120 and
+  144 Hz a little less far), and the batter's view of the fence and the first bounce decides for everyone and for the
+  umpire (#125).
 
 ## [0.1.0]
 

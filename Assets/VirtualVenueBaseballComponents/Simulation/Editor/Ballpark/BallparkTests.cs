@@ -119,6 +119,7 @@ namespace VVBC.Simulation
             ("MatchManager/EventLog", "PlayEventLogSyncBehaviour"),
             ("MatchManager/UmpireCall", "UmpireCallBehaviour"),
             ("MatchManager/FieldModeAdapter", "FieldModeAdapterBehaviour"),
+            ("MatchManager/TeamColors", "StadiumColorsBehaviour"),
             ("MatchManager/TagDetector", "TagContactDetectorBehaviour"),
             ("MatchManager/BallQuery", "MatchBallQueryAdapterBehaviour"),
             ("MatchManager/CatcherAdapter", "CatcherAdapterBehaviour"),
@@ -138,7 +139,9 @@ namespace VVBC.Simulation
             ("VVBCMainMenu/Menu/Logic/GloveLocker", "GloveLockerBehaviour"),
             ("VVBCMainMenu/Menu/Logic/RosterPanel", "RosterPanelBehaviour"),
             ("VVBCMainMenu/Menu/Logic/UmpireConsole", "UmpireConsoleBehaviour"),
+            ("VVBCMainMenu/Menu/Logic/TeamColorPanel", "TeamColorPanelBehaviour"),
             ("VVBCMainMenu/Menu/Logic/StadiumSettings", "StadiumSettingsBehaviour"),
+            ("VVBCBroadcast/Logic/Controller", "BroadcastControllerBehaviour"),
             ("VVBCPlayerObjectTemplate/Glove", "GloveBehaviour"),
             ("VVBCPlayerObjectTemplate/Bat", "BatBehaviour"),
         };

@@ -38,4 +38,71 @@ public partial class MatchTeamMetadataBehaviour
         Assert.AreEqual("", CleanName(null, 16));
         Assert.AreEqual("ab", CleanName("abc", 2));
     }
+
+    [TsukimiTest]
+    public void TheUmpireGivesBothTeamsTheirColors()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        ResetForTest();
+        Assert.AreEqual(TeamColorRules.DefaultAway, GetTeamColor(RosterRules.TeamAway));
+        Assert.AreEqual(TeamColorRules.DefaultHome, GetTeamColor(RosterRules.TeamHome));
+        Assert.AreEqual(Applied, ApplyColors(true, 12, 17, 0, GetRevision()));
+        Assert.AreEqual(12, GetTeamColor(RosterRules.TeamAway));
+        Assert.AreEqual(17, GetTeamColor(RosterRules.TeamHome));
+        Assert.AreEqual(Applied, ApplyColors(true, 17, 12, 0, GetRevision()), "a swap is one request");
+        Assert.AreEqual(RejectedDenied, ApplyColors(false, 1, 2, 0, GetRevision()), "only the umpire");
+        Assert.AreEqual(RejectedGeneration, ApplyColors(true, 1, 2, 5, GetRevision()), "a former umpire's request");
+        Assert.AreEqual(RejectedStale, ApplyColors(true, 1, 2, 0, GetRevision() - 1));
+        Assert.AreEqual(RejectedInvalid, ApplyColors(true, 3, 3, 0, GetRevision()), "the same colour");
+        Assert.AreEqual(RejectedInvalid, ApplyColors(true, 6, 8, 0, GetRevision()), "two blues");
+        Assert.AreEqual(RejectedInvalid, ApplyColors(true, TeamColorRules.PatternCount, 0, 0, GetRevision()), "no such pattern");
+        Assert.AreEqual(17, GetTeamColor(RosterRules.TeamAway), "a refused request changes nothing");
+        Mimic.Deliver();
+        VRCPlayerApi late = Mimic.Join();
+        Mimic.Become(late);
+        Assert.AreEqual(17, GetTeamColor(RosterRules.TeamAway), "a late joiner sees it");
+        Assert.AreEqual(12, GetTeamColor(RosterRules.TeamHome));
+    }
+
+    [TsukimiTest]
+    public void ANewOwnerRecoversTheNewestColors()
+    {
+        VRCPlayerApi owner = Mimic.Join();
+        _stateKnown = false;
+        _recovering = true;
+        _bestRevision = -1;
+        ConsiderState(4, "KITES", "OWLS", 3, 11);
+        ConsiderState(2, "OLD", "OLDER", 1, 2);
+        FinishRecovery();
+        Assert.AreEqual("KITES", GetTeamName(RosterRules.TeamAway));
+        Assert.AreEqual(3, GetTeamColor(RosterRules.TeamAway));
+        Assert.AreEqual(11, GetTeamColor(RosterRules.TeamHome));
+
+        _stateKnown = false;
+        _recovering = true;
+        _bestRevision = -1;
+        ConsiderState(4, "KITES", "OWLS", 7, 7);
+        FinishRecovery();
+        Assert.AreEqual(TeamColorRules.DefaultAway, GetTeamColor(RosterRules.TeamAway), "two equal teams are never taken over");
+        Assert.AreEqual(TeamColorRules.DefaultHome, GetTeamColor(RosterRules.TeamHome));
+    }
+
+    [TsukimiTest]
+    public void SomeColorsCannotMeet()
+    {
+        int refused = 0;
+        for (int a = 0; a < TeamColorRules.PatternCount; a++)
+        {
+            Assert.IsTrue(TeamColorRules.PatternName(a).Length > 0, "every pattern has a name");
+            for (int b = 0; b < TeamColorRules.PatternCount; b++)
+            {
+                Assert.AreEqual(TeamColorRules.CanMeet(a, b), TeamColorRules.CanMeet(b, a), "the same both ways");
+                if (!TeamColorRules.CanMeet(a, b)) refused++;
+            }
+        }
+        // Each with itself, the four blues with each other, the three dark ones with each other.
+        Assert.AreEqual(18 + 4 * 3 + 3 * 2, refused);
+        Assert.IsTrue(TeamColorRules.CanMeet(TeamColorRules.DefaultAway, TeamColorRules.DefaultHome), "the first two can");
+        Assert.IsFalse(TeamColorRules.CanMeet(-1, 0), "no pattern");
+    }
 }

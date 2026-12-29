@@ -169,10 +169,10 @@ public partial class ManualPitchBehaviour
     public Vector3 PoseOrigin() { return _plate.centre; }
 
     // In pitcher mode with the plate placed, not while it is moved: with the guide on, or with the
-    // last pitch's palm to lay over it.
+    // last pitch's palm to lay over it (kept after the feet left the pitcher's plate).
     public bool PoseGuideShown()
     {
-        return state != StateInactive && !_adjusting && _plate.valid && (showPoseGuide || PoseFeedbackShown());
+        return state != StateInactive && !_adjusting && _plate.valid && ((showPoseGuide && !offRubber) || PoseFeedbackShown());
     }
 
     // The last pitch's measured palm, until the next hold, while its type is the selected one

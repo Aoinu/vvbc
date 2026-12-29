@@ -688,7 +688,7 @@ range is valid; the local mode allows it
 (`FieldingMath.TargetUsable`: `targetEnabled && (!pitcherMode ||
 allowDuringPitcherMode)`); and the thrower is inside its distance range.
 
-**Pitcher mode.** While the local player is in pitcher mode on a mound (see
+**Pitcher mode.** (With [rubber contact](manual-pitching.md#rubber-contact) only with a foot on the pitcher's plate.) While the local player is in pitcher mode on a mound (see
 [Manual pitching](manual-pitching.md#pitcher-mode)), only targets with
 `allowDuringPitcherMode` on are offered. A held ball whose release is not
 recognized as a pitch falls back to the ordinary throw; with this setting the
@@ -924,7 +924,8 @@ Ball's own flight model; the flight itself is unchanged.
   in the vertical plane and the flight is computed in 2D: Magnus =
   `magnus · ω · (−vy, vx)` in (along, up), ω in rad/s (positive backspin lifts).
   The Ball passes `dragCoefficient`, `magnusCoefficient`, `ThrowSpinHalfLife` (1 s),
-  `−Physics.gravity.y` and `Time.fixedDeltaTime`. The height at the target's
+  `−Physics.gravity.y` and `BallFlightModel.ReferenceStep`
+  ([batted ball agreement](batted-ball-agreement.md#part-1-one-course-for-every-fixed-step)). The height at the target's
   horizontal distance is interpolated between the two fixed steps around it.
   The target point is the TargetBehaviour's Target Point position.
 - **Solver** (`FieldingMath.SolveLaunchElevation`): the closed form gives the

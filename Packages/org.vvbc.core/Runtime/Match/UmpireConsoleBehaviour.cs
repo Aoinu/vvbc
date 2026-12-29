@@ -125,6 +125,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public const int ActBaseIcon = 18;     // base 1..3
     public const int ActResetMatch = 19;
     public const int ActAiField = 20;      // team * 10 + role: the slot's AI field duty, to its next mode
+    public const int ActTeamColor = 21;    // team: opens or closes its list of colours
+    public const int ActPickColor = 22;    // pattern (TeamColorRules)
+    public const int ActSwapColors = 23;
 
     public const int Innings = 12;         // inning columns shown (the data keeps MatchRules.MaxInnings)
     public const int Rows = 9;
@@ -136,6 +139,8 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public ProductionMatchOperatorAuthorityBehaviour authority;
     public RosterManagerBehaviour roster;
     public MatchTeamMetadataBehaviour teamNames;
+    [Tooltip("The team colours of the scoreboard panel (docs/development/team-colors.md).")]
+    public TeamColorPanelBehaviour teamColors;
     public PlayEventLogSyncBehaviour eventLog;
     public MatchPresentationBehaviour presentation;
     [Tooltip("Unused (the review rows are gone). Kept so the variable tables of placed instances keep their object indices.")]
@@ -458,6 +463,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case ActBaseIcon: PressBaseIcon(index); break;
             case ActResetMatch: PressReset(); break;
             case ActAiField: PressAiField(index / RosterRules.RoleCount, index % RosterRules.RoleCount); break;
+            case ActTeamColor: if (teamColors != null) teamColors.PressTeam(index); break;
+            case ActPickColor: if (teamColors != null) teamColors.PressPattern(index); break;
+            case ActSwapColors: if (teamColors != null) teamColors.PressSwap(); break;
         }
         Refresh();
     }
@@ -1258,6 +1266,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             input.interactable = UmpireReady();
             if (!input.isFocused && input.text != name) input.text = name;
         }
+        if (teamColors != null) teamColors.Draw(UmpireReady());
     }
 
     // The entries of the play shown (the live one, else the one committed last) of this match.

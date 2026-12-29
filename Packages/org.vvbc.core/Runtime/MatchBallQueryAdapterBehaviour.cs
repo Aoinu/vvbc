@@ -41,6 +41,15 @@ public partial class MatchBallQueryAdapterBehaviour : MatchBallQueryBehaviour
     public override int BallLineageNumber() { return ball != null ? ball.CurrentLineageNumber() : 0; }
     public override void RegisterBallListener(UdonBehaviour listener) { if (ball != null) ball.RegisterPresentationListener(listener); }
     public override Rigidbody BallBody() { return ball != null ? ball.body : null; }
+    public override bool BallBattedHere() { return ball != null && ball.BattedHere(); }
+    public override void AnnounceBattedExit(int exitKind, bool grounded, Vector3 point, double time)
+    {
+        if (ball != null) ball.SendBattedExit(exitKind, grounded, point, time);
+    }
+    public override int BattedFactKind() { return ball != null ? ball.battedFactKind : 0; }
+    public override bool BattedFactGrounded() { return ball != null && ball.battedFactGrounded; }
+    public override Vector3 BattedFactPosition() { return ball != null ? ball.battedFactPosition : Vector3.zero; }
+    public override double BattedFactTime() { return ball != null ? ball.battedFactTime : 0.0; }
     public override int BatterInBox()
     {
         if (strikeZone == null) return 0;

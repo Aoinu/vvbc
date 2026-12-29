@@ -85,7 +85,7 @@ Shader "VVBC/Back Screen Movie Text"
                 float2 p;
                 bool shown = MovieMove((int)(v.color.a * 255.0 + 0.5), v.vertex.xy, 0.0, (float)(v.id / 4), p, o.movie);
                 o.pos = shown ? UnityObjectToClipPos(float4(p, 0.0, 1.0)) : MOVIE_NOWHERE;
-                o.color = MovieColor(v.color.rgb) * _FaceColor.rgb;
+                o.color = MovieColor(MovieTeamColor((int)(v.color.a * 255.0 + 0.5), v.color.rgb)) * _FaceColor.rgb;
                 float weight = (v.style.y <= 0.0 ? _WeightBold : _WeightNormal) / 4.0;
                 o.uv = float3(v.uv, (weight + _FaceDilate) * _ScaleRatioA * 0.5);
                 return o;

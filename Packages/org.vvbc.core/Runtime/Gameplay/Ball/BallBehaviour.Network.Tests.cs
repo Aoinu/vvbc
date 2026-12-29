@@ -223,7 +223,8 @@ public partial class BallBehaviour
         BallFlightState state = AdvanceSnapshot(Vector3.up * 2f, Vector3.right * 10f,
             Vector3.zero, Vector3.down * 10f, 0f, 0f, 0.03f, 0.02f, 0f);
         Assert.IsTrue(Mathf.Abs(state.position.x - 0.3f) < 0.0001f);
-        Assert.IsTrue(Mathf.Abs(state.position.y - 1.993f) < 0.0001f);
+        // 2 - g (t^2 + t / 90) / 2: the reference step's course, whatever the steps.
+        Assert.IsTrue(Mathf.Abs(state.position.y - 1.993833f) < 0.0001f);
         Assert.IsTrue(Mathf.Abs(state.velocity.y + 0.3f) < 0.0001f);
         Assert.IsTrue(CanCatchUp(3.0, 0.02f));
         Assert.IsFalse(CanCatchUp(3.001, 0.02f));

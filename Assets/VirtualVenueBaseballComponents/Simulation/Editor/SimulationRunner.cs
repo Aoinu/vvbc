@@ -96,6 +96,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run Startup Tests")] static void Startup() => Begin("Ballpark", "Startup");
         [MenuItem("VVBC/Simulation/Run Umpire Tests")] static void Umpire() => Begin("Ballpark", "Umpire");
         [MenuItem("VVBC/Simulation/Run Late Contact Tests")] static void LateContact() => Begin("Ballpark", "LateContact");
+        [MenuItem("VVBC/Simulation/Run Flight Sync Tests")] static void FlightSync() => Begin("Ballpark", "FlightSync");
         [MenuItem("VVBC/Simulation/Run Fielding Tests")] static void BallparkFielding() => Begin("Ballpark", "Fielding");
         [MenuItem("VVBC/Simulation/Run Catcher Tests")] static void BallparkCatcher() => Begin("Ballpark", "Catcher");
         [MenuItem("VVBC/Simulation/Run Match Tests")] static void Match() => Begin("Ballpark", "Match");
@@ -103,6 +104,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run AI Match Tests")] static void AiMatch() => Begin("Ballpark", "AiMatch");
         [MenuItem("VVBC/Simulation/Run Broadcast Tests")] static void Broadcast() => Begin("Ballpark", "Broadcast");
         [MenuItem("VVBC/Simulation/Run Display Tests")] static void Displays() => Begin("Ballpark", "Displays");
+        [MenuItem("VVBC/Simulation/Run Team Color Tests")] static void TeamColors() => Begin("Ballpark", "TeamColors");
         [MenuItem("VVBC/Simulation/Run Dugout Voice Tests")] static void DugoutVoice() => Begin("Ballpark", "DugoutVoice");
         [MenuItem("VVBC/Simulation/Run Stadium Tests")] static void Stadium() => Begin("Ballpark", "Stadium");
         [MenuItem("VVBC/Simulation/Run Play Record Tests")] static void PlayRecord() => Begin("Ballpark", "PlayRecord");

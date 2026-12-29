@@ -126,7 +126,8 @@ public partial class BallBehaviour
         Assert.AreEqual(state.position, same.position);
         BallFlightState later = BallFlightModel.Advance(state, Vector3.zero, Vector3.down * 10f, 0f, 0f, 0.03f, 0.02f);
         Assert.IsTrue(Mathf.Abs(later.position.x - 1.3f) < 0.0001f);
-        Assert.IsTrue(Mathf.Abs(later.position.y - 1.993f) < 0.0001f);
+        // 2 - g (t^2 + t / 90) / 2: the reference step's course, whatever the steps.
+        Assert.IsTrue(Mathf.Abs(later.position.y - 1.993833f) < 0.0001f);
         Assert.IsTrue(Mathf.Abs(later.velocity.y + 0.3f) < 0.0001f);
     }
 

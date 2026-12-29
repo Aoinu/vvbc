@@ -160,7 +160,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
     // before). The result is shown and told with the first sample.
     public void PredictSkippedCrossing(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 spin, float elapsed)
     {
-        PredictSkippedCrossing(releasePosition, releaseVelocity, spin, elapsed, Time.fixedDeltaTime, Physics.gravity);
+        PredictSkippedCrossing(releasePosition, releaseVelocity, spin, elapsed, BallFlightModel.ReferenceStep, Physics.gravity);
     }
 
     private void PredictSkippedCrossing(Vector3 releasePosition, Vector3 releaseVelocity, Vector3 spin, float elapsed,
@@ -291,7 +291,7 @@ public partial class PitchCrossingBehaviour : TsukimiBehaviour
 
     private void PredictCrossings(double time, Vector3 position, Vector3 velocity, Vector3 spin, bool frontOnly)
     {
-        PredictCrossings(time, position, velocity, spin, frontOnly, Time.fixedDeltaTime, Physics.gravity);
+        PredictCrossings(time, position, velocity, spin, frontOnly, BallFlightModel.ReferenceStep, Physics.gravity);
     }
 
     // Steps the Ball's flight model from a state at fixed time `time`, which is at flight

@@ -5,7 +5,7 @@
   {
    "name": "White",
    "x": 336,
-   "y": 442,
+   "y": 144,
    "w": 16,
    "h": 16,
    "border": 0
@@ -20,7 +20,7 @@
   },
   {
    "name": "End_gold",
-   "x": 336,
+   "x": 240,
    "y": 8,
    "w": 98,
    "h": 98,
@@ -60,136 +60,8 @@
   },
   {
    "name": "H_ink2",
-   "x": 172,
-   "y": 144,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "V_away",
-   "x": 240,
-   "y": 8,
-   "w": 16,
-   "h": 128,
-   "border": 0
-  },
-  {
-   "name": "V_away_dk",
-   "x": 264,
-   "y": 8,
-   "w": 16,
-   "h": 128,
-   "border": 0
-  },
-  {
-   "name": "End_away",
    "x": 8,
    "y": 144,
-   "w": 74,
-   "h": 74,
-   "border": 0
-  },
-  {
-   "name": "H_away_title",
-   "x": 8,
-   "y": 226,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "H_away_scored",
-   "x": 8,
-   "y": 250,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "H_away_off",
-   "x": 8,
-   "y": 274,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "H_away_won",
-   "x": 8,
-   "y": 298,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "H_away_homerun",
-   "x": 8,
-   "y": 322,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "V_home",
-   "x": 288,
-   "y": 8,
-   "w": 16,
-   "h": 128,
-   "border": 0
-  },
-  {
-   "name": "V_home_dk",
-   "x": 312,
-   "y": 8,
-   "w": 16,
-   "h": 128,
-   "border": 0
-  },
-  {
-   "name": "End_home",
-   "x": 90,
-   "y": 144,
-   "w": 74,
-   "h": 74,
-   "border": 0
-  },
-  {
-   "name": "H_home_title",
-   "x": 8,
-   "y": 346,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "H_home_scored",
-   "x": 8,
-   "y": 370,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "H_home_off",
-   "x": 8,
-   "y": 394,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "H_home_won",
-   "x": 8,
-   "y": 418,
-   "w": 320,
-   "h": 16,
-   "border": 0
-  },
-  {
-   "name": "H_home_homerun",
-   "x": 8,
-   "y": 442,
    "w": 320,
    "h": 16,
    "border": 0

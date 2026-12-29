@@ -73,6 +73,19 @@ public abstract class MatchBallQueryBehaviour : TsukimiBehaviour
     // listener receives the ball's presentation events (_OnBallPitchReleased, _OnBallGroundContact,
     // _OnBallBattedFlightStarted, _OnBallPresentationChanged) on this client.
     public abstract void RegisterBallListener(UdonBehaviour listener);
+    // The batted ball flying here was hit by this client: its ball is the reference the others follow
+    // (docs/development/batted-ball-agreement.md). Its engine tells them where it left the field.
+    public virtual bool BallBattedHere() { return false; }
+    public virtual void AnnounceBattedExit(int exitKind, bool grounded, Vector3 point, double time) { }
+    // The batter's newest fact of the batted ball, read in _OnBallBattedFact: FactGround /
+    // FactObstacle (its first contact) or FactExit + the exit's kind.
+    public const int FactGround = 1;
+    public const int FactObstacle = 2;
+    public const int FactExit = 10;
+    public virtual int BattedFactKind() { return 0; }
+    public virtual bool BattedFactGrounded() { return false; }
+    public virtual Vector3 BattedFactPosition() { return Vector3.zero; }
+    public virtual double BattedFactTime() { return 0.0; }
     // The ball's Rigidbody (dead-ball zones tell it from other colliders entering them), null when none.
     public virtual Rigidbody BallBody() { return null; }
     // The ball into the local player's glove, whatever its state (the umpire console's ball to the

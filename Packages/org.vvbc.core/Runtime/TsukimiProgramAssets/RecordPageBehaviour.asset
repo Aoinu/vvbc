@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7afd11a42d14b72b998b0778cf2c3e6, type: 3}
   m_Name: RecordPageBehaviour
   m_EditorClassIdentifier: 
-  serializedUdonProgramAsset: {fileID: 11400000, guid: 42b89c6f88fd20849a384d08f1faef7c,
+  serializedUdonProgramAsset: {fileID: 11400000, guid: 35c4293f1a216cf41a22c5bdc63f5e47,
     type: 2}
   udonAssembly: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
@@ -1889,7 +1889,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 4cf2be4f87af95c73970fb6c9cbbb0be, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: e20b4b281baea0d644bc291fe10b2a67b86720f0aca24f6eac1824f8ff1dbf08
+  sourceFingerprint: a302cb075f73eed55ce27cea47f4bfdd99093391d3b4daff7e0b783c3d71ca27
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []

@@ -23,6 +23,9 @@ namespace VVBC.Simulation
         const int MovieLabelRunGain = 6, MovieLabelHomeRunKind = 28;
 
         static readonly string[] MovieNames = { "Hit", "Strikeout", "Run", "Walk", "PlayBall", "Change", "HomeRun", "Final", "Draw" };
+        // BackScreenMovieBehaviour.BandOf, by movie: what the LED bands show with it, 0 = nothing.
+        static readonly int[] MovieBands = { 0, 4, 3, 0, 1, 5, 2, 6, 7 };
+        static int MovieBand(int movie) => movie >= 0 && movie < MovieBands.Length ? MovieBands[movie] : 0;
         static string MovieName(int movie) => movie >= 0 && movie < MovieNames.Length ? MovieNames[movie] : $"movie {movie}";
 
         Dictionary<int, UdonBehaviour> movieScreens;
@@ -61,6 +64,10 @@ namespace VVBC.Simulation
             for (int i = 0; objects != null && i < objects.Length; i++)
                 if (objects[i] && objects[i].activeSelf != (i == lower || i == centre))
                     movieFindings.Add((now, $"player {id}'s {MovieName(i)} movie is {(objects[i].activeSelf ? "on" : "off")} while {MovieName(lower)} / {MovieName(centre)} play"));
+            // The bands show a movie that plays, the centre screen's before the lower one's.
+            int band = (int)Call(screens, "GetBandEvent"), ofCentre = MovieBand(centre), ofLower = MovieBand(lower);
+            if (ofCentre != 0 ? band != ofCentre : band != 0 && band != ofLower)
+                movieFindings.Add((now, $"player {id}'s LED bands show event {band} while {MovieName(lower)} / {MovieName(centre)} play"));
             var counts = MovieCounts(screens);
             for (int i = 0; i < MovieCount; i++)
             {

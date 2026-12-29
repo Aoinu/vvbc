@@ -275,7 +275,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     [Header("Shots")]
     [Tooltip("In the order of the Shot constants.")]
     public CinemachineVirtualCamera[] shots = new CinemachineVirtualCamera[0];
-    [Tooltip("Members of the follow group: the fielder nearest to the ball, the one before him fading out, the ball's lead.")]
+    [Tooltip("Members of the group C1W frames: the fielder nearest to the ball, the one before him fading out, the ball's lead.")]
     public Transform focus;
     public Transform focusOut;
     public Transform ballLead;
@@ -658,6 +658,11 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (ball == null) return;
         Vector3 camera = onAir < shots.Length && shots[onAir] != null ? shots[onAir].transform.position : Vector3.zero;
         FrameStep(camera, ball.position, Time.deltaTime);
+        if (onAir == ShotC2Follow || onAir == ShotC5Follow)
+        {
+            FrameWidth(camera, ball.position, true, Time.deltaTime);
+            return;
+        }
         if (focus != null) focus.position = _focusPoint;
         if (focusOut != null) focusOut.position = _focusOutPoint;
         if (ballLead != null) ballLead.position = _leadPoint;
@@ -1097,8 +1102,11 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
 
     // After a play or a timed shot: runs not shown yet, then what is pending (Go), behind the wipe
     // where one belongs. `forced`: at once, without the minimum shot length and without a wipe.
+    // While the wipe is on its way the shot before it goes on, and its ticks may end it again: the
+    // cut stays where it is, a wipe started anew each tick would never cover the picture.
     private void Next(float now, bool forced)
     {
+        if (_action == ActWiped && !forced) return;
         _action = ActNone;
         if (ShowRuns(now)) return;
         if (WantsWipe(forced) && graphics != null && graphics.StartWipe())
@@ -1236,6 +1244,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (shot != onAir)
         {
             if (onAir >= 0 && onAir < shots.Length && shots[onAir] != null) shots[onAir].Priority = 0;
+            if (shot == ShotC2Follow || shot == ShotC5Follow) StartWidth(shot);
             if (shot >= 0 && shot < shots.Length && shots[shot] != null)
             {
                 // Enabled again it starts on its target (Cinemachine drops the previous state): without
@@ -1344,9 +1353,10 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         }
         // The batter who is out is followed every frame (_Frame).
         if (_phase != PhaseOutBatter && (shot == ShotC1Tight || shot == ShotC3Batter || shot == ShotC4Batter)) UpdateBatter();
-        // C14 by hand outside a home run: the batter of now.
+        // C14 by hand outside a home run: the batter of now. While the runs are shown after one it stays
+        // on him who came home.
         if (shot == ShotC14 && _phase != PhaseBatted && _phase != PhaseWide && _phase != PhaseFollow && _phase != PhaseStands
-            && _phase != PhaseTrot && _phase != PhaseDolly && _phase != PhaseHome && source != null) _runnerId = source.batterId;
+            && _phase != PhaseTrot && _phase != PhaseDolly && _phase != PhaseHome && _phase != PhasePlayOver && source != null) _runnerId = source.batterId;
     }
 
     // The nearest fielder is now `key`. A new one fades in while the one before him fades out; one

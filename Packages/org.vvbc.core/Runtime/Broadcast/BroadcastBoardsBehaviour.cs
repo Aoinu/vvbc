@@ -143,6 +143,7 @@ public partial class BroadcastBoardsBehaviour : TsukimiBehaviour
     public Image breakTitlePlate;
     public Image breakTitleEnd;
     [Tooltip("Away, home.")] public Sprite[] titleSprites = new Sprite[0];
+    [Tooltip("Away, home: the title's slanted end.")] public Sprite[] titleEndSprites = new Sprite[0];
     public TextMeshProUGUI breakTitle;
     [Tooltip("Runs, hits, left on base of the half inning.")] public GameObject[] summaryPlates = new GameObject[0];
     public TextMeshProUGUI[] summaryTexts = new TextMeshProUGUI[0];
@@ -341,11 +342,8 @@ public partial class BroadcastBoardsBehaviour : TsukimiBehaviour
     private void SetTitle(Image plate, Image end, int side)
     {
         if (plate != null) plate.sprite = titleSprites[side];
-        if (end != null) end.color = side == 1 ? HomeDark : AwayDark;
+        if (end != null) end.sprite = titleEndSprites[side];
     }
-
-    private static Color AwayDark { get { return new Color32(0x7E, 0x20, 0x15, 0xFF); } }
-    private static Color HomeDark { get { return new Color32(0x16, 0x3A, 0x80, 0xFF); } }
 
     private void SetSummary(int i, int value)
     {
