@@ -143,6 +143,27 @@ CrowdCheerLarge1–3, `HomeRun` CrowdHomeRun, `Sigh` CrowdSigh, `Applause` Crowd
 are synthetic test sounds: kept in the package for tests, not used by the default config and not
 recommended in a real world.
 
+### Import settings (2026-12-29)
+
+The clips the crowd plays (reactions, ambient, organ) and the umpire calls are imported with
+**`Preload Audio Data` on**, `Load Type` Decompress On Load and `Load In Background` off. With preload
+off, the first `AudioSource.Play()` of each clip loads and decodes the whole clip on the main thread,
+often at the moment of contact ([#126](https://github.com/Aoinu/vvbc/issues/126)). Set it on every new
+clip of these kinds, in `org.vvbc.assets` and in the private assets.
+
+Measured with the 27 reaction, organ and call clips of the Ballpark config (minimal Linux development
+player, Unity 2022.3.22f1; compare the settings, not the absolute times with a VRChat client):
+
+| Settings | First `Play()`, longest | Scene load | Audio memory after loading → all played |
+|---|---|---|---|
+| Decompress, preload off (before) | 39 ms (`SoundManager.LoadFMODSound`) | 26 ms | 1 → 31 MB |
+| **Decompress, preload on** | 0.1 ms | 327 ms, no long frame | 30 → 31 MB |
+| Decompress, load in background only | 0.3 ms, but the sound starts up to about 70 ms later | 33 ms | 1 → 31 MB |
+| Compressed in memory, preload on | 0.1 ms, but it decodes while playing (cost not measured) | 33 ms | 6 → 6 MB |
+
+A clip a scene references but never plays also takes its memory once it is preloaded. Three old crowd
+clips still in the Ballpark's baked config variables therefore keep preload off.
+
 ### Batted-ball play (2026-12-20, two cheers since 2026-12-25)
 
 - Every batted ball heading into fair territory (within 45° of the plate–mound line) is **cheered at
