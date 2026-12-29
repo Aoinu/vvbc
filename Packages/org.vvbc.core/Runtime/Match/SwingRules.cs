@@ -26,9 +26,6 @@ public static class SwingRules
     // How long the bat may be too steep for a yaw before D without ending the attempt: a low-to-high swing
     // points steeply down or up for a frame or two (device logs 2026-12-25 and 12-27). A stance lasts longer.
     public const double SteepHold = 0.030001;
-    // How far behind the plate's rear tip the sweet spot may be at D. A bat waggled in the stance turns past
-    // 45 degrees 0.5 m behind it; the swings of the device logs were 0.15 m or more in front of it.
-    public const float DeepBehind = 0.2f;
     // Largest yaw step between the poses Sweeps tests between two observations.
     public const float SweepStep = 5f;
     // How far in front of the plate (towards the pitcher) a bat held out still offers at the pitch.
@@ -298,7 +295,9 @@ public struct SwingStroke
                 }
                 else { phase = Idle; reason = Check; }
             }
-            if (phase == Started && yaw >= 45f && sweetZ - _readyZ >= 0.2f * length && sweetZ >= -SwingRules.DeepBehind)
+            // The sweet spot has come round in front of the plate's rear tip (z = 0). A bat turned in the stance
+            // passes 45 degrees behind it (0.2 to 0.5 m in the device logs); the swings were 0.22 m or more in front.
+            if (phase == Started && yaw >= 45f && sweetZ - _readyZ >= 0.2f * length && sweetZ >= 0f)
             {
                 phase = Deep;
                 deepAt = time;
