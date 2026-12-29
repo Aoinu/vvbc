@@ -30,6 +30,12 @@
   the controllers vibrate stronger and longer (#110).
 - The batter's name on the ground is in front of the batter's boxes, clear of their lines; long names are drawn
   smaller. The cross and TIME / STANDBY stand on the strike zone frame and follow the batter's height (#117).
+- Ballpark: new signs on the outfield and foul fences and the dugout roofs, larger ones outside the foul poles; the
+  distances and the foul lines on the fence have the colour of the signs' letters.
+- Ballpark: the signs under the balcony are navy blue letters on one pale strip.
+- Ballpark: new signs on the outfield wall, with one large sign in place of two beside the scoreboard.
+- Ballpark: the LED band on the outfield fence shows one advertiser at a time, eight in turn.
+- Ballpark: new flags under the roof, with those of Virtual League Baseball and VRChat in the middle.
 - Ballpark: players start in the clubhouse, a locker room apart from the ballpark; its double door leads to the field,
   in front of the main menu (#111).
 - Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
