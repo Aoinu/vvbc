@@ -94,8 +94,8 @@ public partial class UmpirePitchReporterBehaviour
             0.855f, new Vector2(0.4275f, 0.855f), 0.4318f, 0.4318f);
     }
 
-    // D needs the sweet spot no farther than SwingRules.DeepBehind behind the plate's rear tip: a bat waggled in
-    // the stance turns past 45° too (device logs 2026-12-27). The attempt goes on and is deep once it gets there.
+    // D needs the sweet spot in front of the plate's rear tip: a bat turned in the stance passes 45° too
+    // (device logs 2026-12-27 and 12-29). The attempt goes on and is deep once it gets there.
     [TsukimiTest]
     public void DeepPoseNeedsTheBatNearThePlate()
     {
@@ -104,8 +104,10 @@ public partial class UmpirePitchReporterBehaviour
         SampleSwingFrom(0.06, 50f, 1.1f);
         Assert.AreEqual(SwingStroke.Started, _stroke.phase, "sweet spot 0.36 m behind the rear tip");
         SampleSwingFrom(0.09, 55f, 0.8f);
-        Assert.AreEqual(SwingStroke.Deep, _stroke.phase, "0.03 m behind it");
-        Assert.AreEqual(0.09, _stroke.deepAt);
+        Assert.AreEqual(SwingStroke.Started, _stroke.phase, "0.03 m behind it");
+        SampleSwingFrom(0.12, 58f, 0.75f);
+        Assert.AreEqual(SwingStroke.Deep, _stroke.phase, "0.04 m in front of it");
+        Assert.AreEqual(0.12, _stroke.deepAt);
     }
 
     // A steep pose has no yaw: before D the first one is held, and the stroke goes on from the last measured pose.
