@@ -78,7 +78,7 @@ MeshRenderer 側のフォントマテリアルで行われるので実際には�
   `BattingResultPanelBuilder`、`AiFieldersBuilder`、`MatchBatterBoxBuilder`、`PitchTypeTooltipBuilder`、`BroadcastBuilder`。
 - `UmpireCallEffectBuilder`：Billboard の `allowRoll = false`、テクスチャのミップマップを Kaiser。
   `PitchTypeTooltipBuilder`：テクスチャのミップマップを Kaiser。
-- ビルダーを持たないプレハブ（`HomePlate`、`TagContactFeedback`、`PitchPlaylistRow`、
+- ビルダーを持たないプレハブ（`HomePlate`、`TagContactFeedback`、
   `PitchSettingsPage`）と Ballpark に直接置かれたもの（`Bases/*/TouchBox` の音、AI アイコンなど）は
   2026-12-15 に一度だけ直接修正した。以後の後退はこのテストが検出する。
 

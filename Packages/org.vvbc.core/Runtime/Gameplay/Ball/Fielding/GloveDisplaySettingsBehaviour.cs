@@ -8,7 +8,7 @@ using VRC.Udon;
 // The local player's glove display settings (docs/development/glove-variants.md): hide your own
 // glove, hide everyone else's (AI fielders included), and do not load others' custom skins. Local,
 // kept in PlayerData. Gloves register when they first look for it (by name, VVBCGloveDisplay) and
-// read its fields; AI bodies register through Udon. It is also the Config / Glove page's view.
+// read its fields; AI bodies register through Udon. It is also the Settings / Display page's view.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class GloveDisplaySettingsBehaviour : TsukimiBehaviour
 {
@@ -98,7 +98,7 @@ public partial class GloveDisplaySettingsBehaviour : TsukimiBehaviour
     private const string KeyHideOthers = "vvbc.glove.hideOthers";
     private const string KeyHideOthersCustomSkins = "vvbc.glove.hideOthersCustomSkins";
 
-    [Header("Page (Config / Glove): a switch on = shown")]
+    [Header("Page (Settings / Display): a switch on = shown")]
     [Tooltip("Your own glove (sends _OwnToggled).")]
     public Toggle ownToggle;
     [Tooltip("Other players' and AI fielders' gloves (sends _OthersToggled).")]

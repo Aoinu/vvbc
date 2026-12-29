@@ -418,7 +418,7 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
             if (shotText != null) shotText.text = ShotLabel(k);
         }
         RefreshValues();
-        if (titleText != null) titleText.text = position < 0 ? "" : KnockMath.PositionName(position) + "  " + texts[TextBall + type];
+        if (titleText != null) titleText.text = (position < 0 ? "" : KnockMath.PositionName(position) + "  ") + texts[TextBall + type];
         if (changedMark != null) changedMark.SetActive(changed && position >= 0);
         if (resetButton != null) resetButton.interactable = changed && position >= 0;
         Highlight(positionImages, position, normalColor);

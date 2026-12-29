@@ -27,6 +27,7 @@ public partial class PracticeStartBehaviour
     [TsukimiTest]
     public void AChoiceMadeByHandStaysUntilThePlayerIsSomewhereElse()
     {
+        Mimic.Join();
         localLanes = new LocalLaneBehaviour[0];
         knockSet = null;
         _here = -1;

@@ -143,11 +143,15 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
 
     [Header("Chosen perks (a scroll list)")]
     public GameObject[] chosenRows = new GameObject[0];
+    public Image[] chosenIcons = new Image[0];
+    public TextMeshProUGUI[] chosenStages = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] chosenNames = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] chosenEffects = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] chosenPoints = new TextMeshProUGUI[0];
     public RectTransform chosenContent;
     public float chosenPitch = 64f;
+    [Tooltip("The icon of each perk card (PerkCards.AllCards order).")]
+    public Sprite[] cardSprites = new Sprite[0];
 
     [Header("Look")]
     public Color buffColor = new Color(0.35f, 0.81f, 0.58f, 1f);
@@ -537,8 +541,14 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     {
         if (row >= chosenRows.Length) return;
         chosenNames[row].text = NameOf(id);
+        Color color = !inForce ? offColor : PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
+        int card = CardOf(id);
+        if (card >= 0 && card < cardSprites.Length) chosenIcons[row].sprite = cardSprites[card];
+        chosenIcons[row].color = color;
+        chosenStages[row].text = StageName(id);
+        chosenStages[row].color = color;
         chosenEffects[row].text = EffectText(id);
-        chosenEffects[row].color = !inForce ? offColor : PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
+        chosenEffects[row].color = color;
         chosenPoints[row].text = free ? texts[TextFree] : Points(id);
     }
 
@@ -556,18 +566,28 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
 
     public string NameOf(int id)
     {
+        int card = CardOf(id);
+        return card < 0 ? PerkCatalog.SeriesName(id) : texts[TextPerk + card];
+    }
+
+    private int CardOf(int id)
+    {
         Cards();
         int series = PerkCatalog.Series(id);
-        int card = series >= 0 && series < _seriesCards.Length ? _seriesCards[series] : -1;
-        return card < 0 ? PerkCatalog.SeriesName(id) : texts[TextPerk + card];
+        return series >= 0 && series < _seriesCards.Length ? _seriesCards[series] : -1;
+    }
+
+    // "▼", "II", or "ON" for a perk without stages.
+    public string StageName(int id)
+    {
+        return texts[TextStage + (PerkCatalog.Tier(id) == 0 && !PerkCatalog.IsDebuff(id) ? StageOn : PerkCards.SlotOf(id))];
     }
 
     // "II" over its points: "−6", "+4", "banned" or "free".
     public string StageLabel(int slot, int id, bool banned, bool granted)
     {
         if (id == 0) return texts[TextStage + slot];
-        string label = texts[TextStage + (PerkCatalog.Tier(id) == 0 && !PerkCatalog.IsDebuff(id) ? StageOn : slot)];
-        return label + "\n<size=86%>" + (banned ? texts[TextBanned] : granted ? texts[TextFree] : Points(id));
+        return StageName(id) + "\n<size=86%>" + (banned ? texts[TextBanned] : granted ? texts[TextFree] : Points(id));
     }
 
     private static string Points(int id)
@@ -588,7 +608,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         return "";
     }
 
-    // What a perk changes: "8.0 → 9.4 m/s", or the stage where the numbers say nothing by themselves.
+    // What a perk changes: "8.0 → 9.4 m/s", or nothing where the numbers say nothing by themselves.
     public string EffectText(int id)
     {
         // Timing: the window, the last of its three effects.
@@ -598,9 +618,8 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         switch (ability)
         {
             case PerkCatalog.AbilityBunt: case PerkCatalog.AbilityPitchFade: case PerkCatalog.AbilityLandingIndicator:
-                return texts[TextStage + StageOn];
             case PerkCatalog.AbilitySpin: case PerkCatalog.AbilityControl: case PerkCatalog.AbilitySweetSpot:
-                return texts[TextStage + SlotStandard] + " → " + texts[TextStage + PerkCards.SlotOf(id)];
+                return "";
             case PerkCatalog.AbilityHoming: return "0 → " + (value * 100f).ToString("F0") + " %";
             case PerkCatalog.AbilityPitchSlots: return PitchRepertoire.StandardSlots + " → " + value.ToString("F0");
         }

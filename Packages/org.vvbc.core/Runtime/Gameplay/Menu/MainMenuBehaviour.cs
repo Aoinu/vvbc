@@ -11,8 +11,8 @@ namespace VVBC.Menu
     // States: Placed (kinematic, where it was put), Held (in a VRC Pickup), Flying (thrown: a
     // non-kinematic Rigidbody with gravity, not pickupable), Resetting (the disappear effect has
     // played, the panel is hidden at its start pose until it reappears), Closed (the header's
-    // Close: hidden where it is until summoned). Summon and Reset Position work from every
-    // state and supersede any flight, pending reset or close.
+    // Close: hidden where it is until summoned). A summon works from every
+    // state and supersedes any flight, pending reset or close.
     //
     // Runs on the pickup object itself (VRChat sends OnPickup / OnDrop there). Per-frame work
     // (velocity sampling, the launch one frame after the release) runs only while needed;
@@ -250,24 +250,7 @@ namespace VVBC.Menu
                 vr ? summonDistanceVr : summonDistanceDesktop, vr ? summonHeightVr : summonHeightDesktop);
         }
 
-        // Reset Position button: back to the start pose, without the disappear effect.
-#if VVBC_PROFILING
-        public void _ResetPosition()
-        {
-            double vvbcStart = VvbcBegin(false);
-            VvbcBodyU_ResetPosition();
-            VvbcEnd(vvbcStart);
-        }
-        private void VvbcBodyU_ResetPosition()
-#else
-        public void _ResetPosition()
-#endif
-        {
-            CaptureStart();
-            PlaceAt(_startPosition, _startRotation);
-        }
-
-        // Close button: hidden where it is until the next summon or Reset Position. Any hold,
+        // Close button: hidden where it is until the next summon. Any hold,
         // flight or pending reset ends; the content keeps its selection.
 #if VVBC_PROFILING
         public void _Close()

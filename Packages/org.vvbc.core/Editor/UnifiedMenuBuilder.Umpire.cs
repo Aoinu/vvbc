@@ -44,6 +44,7 @@ namespace VVBC.Editor
 
         // The team colours shown: Away and Home in turn (TeamColorPanelBehaviour.swatches).
         private static readonly List<Image> Swatches = new List<Image>();
+        private static Image[] RosterChips = new Image[0];
         private static readonly List<Image> Stripes = new List<Image>();
         // The lists of the patterns, one for each page with swatches, and what each takes the place of.
         private static readonly List<(GameObject behind, GameObject list)> ColorPages = new List<(GameObject, GameObject)>();
@@ -270,8 +271,8 @@ namespace VVBC.Editor
                 ConsoleButton(area, "Number" + row, pad + 4f, y + 5f, 46f, rowH - 10f, (row + 1).ToString(),
                     UmpireConsoleBehaviour.ActOrderNumber, slot, DeadButtons, out OrderNumbers[slot], 30f);
                 OrderNames[slot] = Text(area, "Name" + row, pad + 58f, y, 168f, rowH, "-", TextButton, TextColor);
-                ConsoleButton(area, "Up" + row, pad + 230f, y + 4f, 36f, arrowH, _up, UmpireConsoleBehaviour.ActOrderUp, slot, OrderMoveButtons, out _, 18f);
-                ConsoleButton(area, "Down" + row, pad + 230f, y + rowH / 2f + 1f, 36f, arrowH, _down, UmpireConsoleBehaviour.ActOrderDown, slot, OrderMoveButtons, out _, 18f);
+                ConsoleButton(area, "Up" + row, pad + 230f, y + 4f, 36f, arrowH, ArrowUp, UmpireConsoleBehaviour.ActOrderUp, slot, OrderMoveButtons, out _, 18f);
+                ConsoleButton(area, "Down" + row, pad + 230f, y + rowH / 2f + 1f, 36f, arrowH, ArrowDown, UmpireConsoleBehaviour.ActOrderDown, slot, OrderMoveButtons, out _, 18f);
                 // A small diamond: 1B right, 2B top, 3B left.
                 Vector2[] at3 = { new Vector2(338f, cy - 6f), new Vector2(313f, cy - 22f), new Vector2(288f, cy - 6f) };
                 for (int b = 0; b < 3; b++)
@@ -294,7 +295,7 @@ namespace VVBC.Editor
             Set(_console, "stateLamp", Box(area, "StateLamp", 74f, 19f, 22f, 22f, AccentText, 11f));
             Set(_console, "stateText", Text(area, "State", 112f, 8f, CentreW - 122f, 44f, "", TextRow, AccentText));
             Set(_console, "playButton", ConsoleButton(area, "Play", pad, 58f, half, 92f, "PLAY", UmpireConsoleBehaviour.ActPlay, 0, null, out _, 44f, null, Look.Main));
-            var time = ConsoleButton(area, "Time", pad + half + 8f, 58f, half, 92f, "TIME", UmpireConsoleBehaviour.ActTime, 0, null, out var timeText, 44f);
+            var time = ConsoleButton(area, "Time", pad + half + 8f, 58f, half, 92f, "TIME", UmpireConsoleBehaviour.ActTime, 0, null, out var timeText, 44f, null, Look.Main);
             time.GetComponent<Image>().color = AccentText;
             timeText.color = OnTimeColor;
             Set(_console, "timeButton", time);
@@ -390,7 +391,6 @@ namespace VVBC.Editor
             Set(fieldMode, "claimText", claimText);
             Set(fieldMode, "claimColor", AccentColor);
             Set(fieldMode, "claimAgainColor", AccentText);
-            Set(fieldMode, "textColor", TextColor);
             Set(fieldMode, "quietColor", SubText);
             Set(fieldMode, "teamColors", _teamColors);
             var why = Text(right, "Reason", RowPad, below, rightW - 440f - RowPad - 12f, 72f, "", TextButton, AccentText);
@@ -541,6 +541,7 @@ namespace VVBC.Editor
         // The swatches of every page built (after them all).
         private static void FinishTeamColors()
         {
+            Swatches.AddRange(RosterChips); // last: they have no stripe
             for (int i = 0; i < Swatches.Count; i++)
             {
                 int pattern = i % 2 == RosterRules.TeamHome ? TeamColorRules.DefaultHome : TeamColorRules.DefaultAway;
@@ -603,14 +604,18 @@ namespace VVBC.Editor
         private static GameObject Overlay(RectTransform page, UdonBehaviour fieldMode, string message, string switchText,
             out Button switchButton, out Button claimButton, out Image claimImage, out TextMeshProUGUI claimText, out TextMeshProUGUI reason)
         {
-            var root = Box(page, "FieldModeOverlay", -PadX, 0f, ContentW, InnerH + PadY, new Color(Ground.r, Ground.g, Ground.b, 0.94f), 1f, true).rectTransform;
+            var root = Box(page, "FieldModeOverlay", -PadX, 0f, ContentW, InnerH + PadY, Ground, 1f, true).rectTransform;
             root.SetAsLastSibling();
             const float bw = 460f, bh = 96f;
-            float cx = ContentW / 2f, cy = InnerH / 2f - 60f;
+            float cy = InnerH / 2f - 60f;
             Text(root, "Message", 0f, cy - 130f, ContentW, 70f, message, 44f, TextColor, TextAlignmentOptions.Center);
-            switchButton = Flat(root, "Switch", cx - bw - 12f, cy, bw, bh, switchText, Look.Plain, fieldMode, "_SwitchMode", out _, 30f);
-            claimButton = Flat(root, "TakeOver", cx + 12f, cy, bw, bh, "", Look.Main, fieldMode, "_Claim", out claimText, 30f);
+            // Side by side, or the one that is there in the middle.
+            var buttons = InLine(root, "Buttons", 0f, cy, ContentW, bh, 24f, TextAnchor.MiddleCenter);
+            switchButton = Flat(buttons, "Switch", 0f, 0f, bw, bh, switchText, Look.Plain, fieldMode, "_SwitchMode", out _, 30f);
+            claimButton = Flat(buttons, "TakeOver", 0f, 0f, bw, bh, "", Look.Main, fieldMode, "_Claim", out claimText, 30f);
             claimImage = claimButton.GetComponent<Image>();
+            Wide(switchButton, bw);
+            Wide(claimButton, bw);
             reason = Text(root, "Reason", 0f, cy + bh + 20f, ContentW, 50f, "", TextButton, AccentText, TextAlignmentOptions.Center);
             root.gameObject.SetActive(false);
             return root.gameObject;

@@ -74,7 +74,7 @@ namespace VVBC.Menu
         {
             _SelectKnockDetails();
             Assert.AreEqual(PageKnockDetails, CurrentPage());
-            Assert.AreEqual(PageKnock, ParentOf(CurrentPage()), "the Knock tab stays lit");
+            Assert.AreEqual(PageKnock, ParentOf(CurrentPage()), "the Fielding tab stays lit");
             _Back();
             Assert.AreEqual(PageKnock, CurrentPage());
             _Back();

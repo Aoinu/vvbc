@@ -145,7 +145,7 @@ perk.CatchRadius	捕球範囲	Catch range	포구 범위
 perk.ThrowSpeed	肩力	Arm strength	어깨 힘
 perk.PitchFade	フェード	Fade	페이드
 perk.LandingIndicator	落下点ガイド	Landing guide	낙하점 가이드
-stage.debuff	弱化	Weaker	약화
+stage.debuff	▼	▼	▼
 stage.standard	標準	Normal	표준
 stage.one	I	I	I
 stage.two	II	II	II
@@ -368,10 +368,10 @@ FieldModeMenu.AiIfEmpty	AUTO	AUTO	AUTO
 FieldModeMenu.AiAlways	常に	Always	항상
 FieldModeMenu.AiOff	なし	Off	없음
 overlay.notInMatch	試合モードでは使えません	Not in match mode	경기 모드에서는 사용할 수 없습니다
-overlay.notInPractice	練習モードでは使えません	Not in practice mode	연습 모드에서는 사용할 수 없습니다
+overlay.notInPractice	練習モードでは使えません	Not available in practice mode	연습 모드에서는 사용할 수 없습니다
 overlay.toPractice	練習モードにする	Switch to practice mode	연습 모드로 전환
 overlay.toMatch	試合モードにする	Switch to match mode	경기 모드로 전환
-PerkPlayersPage.Down	弱化	Weak	약화
+PerkPlayersPage.Down	▼	▼	▼
 
 # Pitching machine
 PitchSettings.Start	始める	Start	시작
@@ -538,7 +538,7 @@ PitchRepertoirePage.Empty	空き	Empty	비어 있음
 pitches.fixed	固定	Fixed	고정
 pitches.remove	外す	Remove	빼기
 pitches.locked	鍵つきのスロットを使う	Use the locked slots	잠긴 슬롯 사용하기
-pitches.lockedPerk	Perk「持ち球」	Perk: Pitch slots	Perk 「보유 구종」
+pitches.lockedPerk	Perk「持ち球」	Perk: Pitch slots	퍼크 「보유 구종」
 
 # Home
 home.join	試合に参加	Join the match	경기 참가

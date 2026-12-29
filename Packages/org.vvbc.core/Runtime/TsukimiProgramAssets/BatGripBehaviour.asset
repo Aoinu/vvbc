@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9a7b89c02db4ea99a275917b647a31c, type: 3}
   m_Name: BatGripBehaviour
   m_EditorClassIdentifier: 
-  serializedUdonProgramAsset: {fileID: 11400000, guid: db4feba63d13514f9ac74b099132a66a,
+  serializedUdonProgramAsset: {fileID: 11400000, guid: bf4c03b960fb23146a09e228a81b7634,
     type: 2}
   udonAssembly: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace VVBC.Menu
 {
-    // Batting Info page of the VVBC Main Menu: the latest swing result measured by the batting
+    // Batting result page of the VVBC Main Menu: the latest swing result measured by the batting
     // feedback (BattingFeedbackBehaviour), one result only, local, never synced.
     //
     // The feedback keeps measuring whether or not the menu is open and hands every new or

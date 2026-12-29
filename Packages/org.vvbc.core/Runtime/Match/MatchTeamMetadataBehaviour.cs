@@ -197,6 +197,8 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
     [UdonSynced] private int _homeColor = TeamColorRules.DefaultHome;
     [UdonSynced] private VRCUrl _awayLogo;
     [UdonSynced] private VRCUrl _homeLogo;
+    // The empty URL, from Start on (a null one cannot be sent). Tests run without it: it is not modelled there.
+    private VRCUrl _noLogo;
 
     private bool _stateKnown;
     private bool _recovering;
@@ -231,6 +233,7 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _noLogo = VRCUrl.Empty;
         if (Networking.IsOwner(gameObject)) BeginRecovery();
     }
 
@@ -255,11 +258,11 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
         return _stateKnown ? _awayColor : TeamColorRules.DefaultAway;
     }
 
-    // The image URL of team's logo; empty without one.
+    // The image URL of team's logo; empty without one, null before Start.
     public VRCUrl GetTeamLogo(int team)
     {
         VRCUrl logo = !_stateKnown ? null : team == RosterRules.TeamHome ? _homeLogo : _awayLogo;
-        return logo != null ? logo : VRCUrl.Empty;
+        return logo != null ? logo : _noLogo;
     }
 
     public void AddChangeListener(UdonBehaviour listener)
@@ -600,8 +603,8 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
             _homeName = CleanName(defaultHomeName, maxNameLength);
             _awayColor = TeamColorRules.DefaultAway;
             _homeColor = TeamColorRules.DefaultHome;
-            _awayLogo = VRCUrl.Empty;
-            _homeLogo = VRCUrl.Empty;
+            _awayLogo = _noLogo;
+            _homeLogo = _noLogo;
         }
         _stateKnown = true;
         _confirmedRevision = 0;

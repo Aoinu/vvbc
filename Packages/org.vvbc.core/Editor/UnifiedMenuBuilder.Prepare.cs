@@ -23,15 +23,15 @@ namespace VVBC.Editor
             Set(glove, "adjustButton", PressRow(card, "Adjust", "@glove.fitting", glove, "BeginAdjust"));
             Set(glove, "catchVolumeToggle", SwitchRow(card, "CatchArea", "@glove.catchArea", glove, "_CatchVolumeToggled"));
             Set(style, "resetOffsetButton", PressRow(card, "ResetOffset", "@glove.resetOffset", style, "_ResetOffset", opens: false));
-            float y = card.End() - CardGap + 6f;
-            Set(glove, "hintTmp", Paragraph(page, "Hint", RowPad, y, HalfW - 2f * RowPad, 68f, "", TextSub, AccentText));
-            y += 68f + 6f;
+            float y = card.End();
             Text(page, "TypeHeading", RowPad, y, 180f, HeadingH, "@glove.type", TextSub, SubText);
             Set(style, "typeHintTmp", Text(page, "TypeHint", 220f, y, HalfW - 220f - RowPad, HeadingH, "", TextSub, AccentText, TextAlignmentOptions.MidlineRight));
             var types = GloveTiles(page, "Type", 0f, y + HeadingH + 6f, style, false, out var typeTexts, out var typeFills, out _);
             Set(style, "typeButtons", types);
             Set(style, "typeTexts", typeTexts);
             Set(style, "typeFills", typeFills);
+            // Under the last of the types.
+            Set(glove, "hintTmp", Paragraph(page, "Hint", RowPad, y + HeadingH + 6f + GloveSlots / 2 * 100f + 6f, HalfW - 2f * RowPad, 68f, "", TextSub, AccentText));
 
             // Right: the look, from the presets or a picture.
             card = Card.At(page, "Picture", RightX, 0f, HalfW);
@@ -166,7 +166,7 @@ namespace VVBC.Editor
         private static GameObject BuildPitchTypesPage(RectTransform host, UdonBehaviour view, UdonBehaviour navigation)
         {
             var page = Page(host, "PitchTypesPage");
-            const float leftW = 800f, rightX = 840f, rightW = InnerW - rightX, slotH = 108f, gap = 14f, frame = 4f;
+            const float leftW = 800f, rightX = 840f, rightW = InnerW - rightX, slotH = 108f, gap = 14f, frame = 3f;
 
             // Left: the slots in order.
             Text(page, "Title", RowPad, 0f, 500f, 46f, "@pitches.title", TextSub, SubText);
@@ -249,8 +249,8 @@ namespace VVBC.Editor
             Set(view, "typeNumbers", typeNumbers);
 
             Set(view, "statusText", Paragraph(page, "Status", RowPad, 59f + slots * (slotH + gap) + 4f, leftW - 2f * RowPad, 90f, "", TextButton, AccentText));
-            var more = Card.At(page, "More", rightX, InnerH - 112f, rightW);
-            PressRow(more, "ToPerks", "@pitches.locked", navigation, "_SelectPerks", out var perk, out _, 112f, icon: LockIcon, nameShare: 0.6f);
+            var more = Card.At(page, "More", rightX, 59f + (types + 1) / 2 * (slotH + gap), rightW);
+            PressRow(more, "ToPerks", "@pitches.locked", navigation, "_SelectPerks", out var perk, out _, slotH, icon: LockIcon, nameShare: 0.6f);
             perk.text = "@pitches.lockedPerk";
             more.End();
             return page.gameObject;
@@ -284,13 +284,18 @@ namespace VVBC.Editor
             const float side = 50f;
             IconImage(row, "Icon", RowPad, (h - side) / 2f, side, MenuIconFolder + key + ".svg").color = TextColor;
             float stagesW = PerkCards.SlotCount * stageW + (PerkCards.SlotCount - 1) * StageGap;
-            float x = card.W - 24f - stagesW;
+            // The stages end at the right edge, whichever the series has.
+            int last = PerkCards.SlotCount - 1;
+            while (table[index * PerkCards.SlotCount + last] == 0) last--;
+            float x = card.W - 24f - stagesW + (PerkCards.SlotCount - 1 - last) * (stageW + StageGap);
             RowName(row, "@perk." + key, x - 106f - 12f, 106f);
             for (int slot = 0; slot < PerkCards.SlotCount; slot++)
             {
                 int at = index * PerkCards.SlotCount + slot;
                 if (table[at] == 0 && (slot != PerkCards.SlotStandard || group == null)) continue;
-                var button = Box(row, "Stage" + slot, x + slot * (stageW + StageGap), (h - StageH) / 2f, stageW, StageH, ButtonColor, ButtonRadius);
+                // The rules have no button for the standard stage: a weaker one closes up to the rest.
+                int place = group == null && slot < PerkCards.SlotStandard ? slot + 1 : slot;
+                var button = Box(row, "Stage" + slot, x + place * (stageW + StageGap), (h - StageH) / 2f, stageW, StageH, ButtonColor, ButtonRadius);
                 var chosen = Chosen(button.transform, stageW, StageH, ButtonRadius);
                 var label = Text(button.transform, "Label", 4f, 0f, stageW - 8f, StageH, "", TextButton, TextColor, TextAlignmentOptions.Center);
                 label.lineSpacing = -18f;
@@ -304,7 +309,7 @@ namespace VVBC.Editor
             }
         }
 
-        private static GameObject BuildPerksPage(RectTransform host, UdonBehaviour view)
+        private static GameObject BuildPerksPage(RectTransform host, UdonBehaviour view, Sprite[] cardSprites)
         {
             var page = Page(host, "PerksPage");
             const float leftW = 1070f, topH = 72f, bodyY = topH + 24f;
@@ -349,34 +354,42 @@ namespace VVBC.Editor
             var content = ScrollArea(list.Root, "List", 0f, 8f, rightW - 12f, listH - 16f, rows * rowH, out _);
             float rowW = rightW - 12f - ScrollbarGap - ScrollbarW;
             var rowObjects = new GameObject[rows];
+            var icons = new Image[rows];
+            var stages = new TextMeshProUGUI[rows];
             var names = new TextMeshProUGUI[rows];
             var effects = new TextMeshProUGUI[rows];
             var costs = new TextMeshProUGUI[rows];
             for (int i = 0; i < rows; i++)
             {
                 var row = Area(content, "Perk" + (i + 1), 0f, i * rowH, rowW, rowH);
-                names[i] = Text(row, "Name", 28f, 0f, 226f, rowH, "", TextButton, TextColor);
-                effects[i] = Text(row, "Effect", 258f, 0f, rowW - 258f - 84f, rowH, "", TextSub, GoodText, TextAlignmentOptions.MidlineRight);
+                icons[i] = IconImage(row, "Icon", 24f, (rowH - 36f) / 2f, 36f, MenuIconFolder + "Bunt.svg");
+                stages[i] = Text(row, "Stage", 64f, 0f, 44f, rowH, "", TextSub, GoodText, TextAlignmentOptions.Center);
+                names[i] = Text(row, "Name", 112f, 0f, 176f, rowH, "", TextButton, TextColor);
+                effects[i] = Text(row, "Effect", 292f, 0f, rowW - 292f - 88f, rowH, "", TextSub, GoodText, TextAlignmentOptions.MidlineRight);
                 costs[i] = Text(row, "Points", rowW - 78f, 0f, 72f, rowH, "", TextSub, SubText, TextAlignmentOptions.MidlineRight);
                 rowObjects[i] = row.gameObject;
                 rowObjects[i].SetActive(false);
             }
             Set(view, "chosenRows", rowObjects);
+            Set(view, "chosenIcons", icons);
+            Set(view, "chosenStages", stages);
+            Set(view, "cardSprites", cardSprites);
             Set(view, "chosenNames", names);
             Set(view, "chosenEffects", effects);
             Set(view, "chosenPoints", costs);
             Set(view, "chosenContent", content);
             Set(view, "chosenPitch", rowH);
-            Set(view, "clearButton", SegmentButton(page, "Clear", rightX, InnerH - clearH, rightW, clearH, "", view, "_Clear", out var clearFill, out var clearText));
+            Box(page, "ClearFrame", rightX, InnerH - clearH, rightW, clearH, LineColor, CardRadius);
+            Set(view, "clearButton", SegmentButton(page, "Clear", rightX + 2f, InnerH - clearH + 2f, rightW - 4f, clearH - 4f, "", view, "_Clear", out var clearFill, out var clearText));
             Set(view, "clearFill", clearFill);
             Set(view, "clearText", clearText);
             Set(view, "buffColor", GoodText);
-            Set(view, "debuffColor", AccentText);
+            Set(view, "debuffColor", BadText);
             Set(view, "badColor", BadText);
             Set(view, "offColor", OffText);
-            Set(view, "clearColor", DangerColor);
+            Set(view, "clearColor", CardColor);
             Set(view, "clearAgainColor", AccentText);
-            Set(view, "clearTextColor", TextColor);
+            Set(view, "clearTextColor", BadText);
             return page.gameObject;
         }
 
@@ -479,14 +492,14 @@ namespace VVBC.Editor
             var release = Text(row, "Value", 470f, 10f, InnerW - 470f - RowPad, 48f, "", 30f, TextColor, TextAlignmentOptions.MidlineRight);
             Set(pitch, "releaseText", release);
             Set(pitch, "guideText", Text(row, "Guide", 470f, 58f, InnerW - 470f - RowPad, 42f, "", TextSub, SubText, TextAlignmentOptions.MidlineRight));
-            PressRow(card, "Reset", "@throwing.resetRelease", pitch, "ResetReleasePlate", h, opens: false);
-            y = card.End() - CardGap + 6f;
-            Set(pitch, "rubberText", Text(page, "NoFeet", RowPad, y, InnerW - 2f * RowPad, 44f, "", TextSub, AccentText));
+            PressRow(card, "Reset", "@throwing.resetRelease", pitch, "ResetReleasePlate", h, opens: false, ink: BadText);
+            Set(pitch, "rubberText", Text(page, "NoFeet", 300f, 0f, InnerW - 300f - RowPad, HeadingH, "", TextSub, AccentText, TextAlignmentOptions.MidlineRight));
+            y = card.End();
             Set(pitch, "settings", pitcherSettings);
             // The restored setting arrives after the page was drawn first.
             Set(pitcherSettings, "changeListener", pitch);
 
-            y = Heading(page, "ThrowingHeading", 0f, y + 56f, InnerW, "@throwing.throwing");
+            y = Heading(page, "ThrowingHeading", 0f, y, InnerW, "@throwing.throwing");
             card = Card.At(page, "Throwing", 0f, y, InnerW);
             Set(fielding, "targetToggles", SegmentRow(card, "Aim", "@throwing.aim", new[] { "@throwing.teammates", "@throwing.bases" },
                 fielding, "_InvertTargetToggled", 0, h: h));

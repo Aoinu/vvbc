@@ -609,7 +609,7 @@ public partial class GloveLockerBehaviour : TsukimiBehaviour
         equipKnob.color = worn && !automatic ? equipKnobOnColor : equipKnobOffColor;
         equipKnob.rectTransform.anchoredPosition = new Vector2(worn || automatic ? equipKnobX : -equipKnobX, 0f);
         equipText.text = automatic ? texts[TextAuto] : worn ? "ON" : "OFF";
-        equipText.rectTransform.anchoredPosition = new Vector2(worn || automatic ? -equipTextX : equipTextX, 0f);
+        ((RectTransform)equipText.transform).anchoredPosition = new Vector2(worn || automatic ? -equipTextX : equipTextX, 0f);
         equipText.color = automatic ? equipKnobOffColor : equipTextColor;
         for (int i = 0; i < equipLabels.Length; i++)
             if (equipLabels[i] != null) equipLabels[i].color = automatic ? equipKnobOffColor : i == 0 ? equipKnobOnColor : equipTextColor;

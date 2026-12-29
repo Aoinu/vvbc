@@ -98,7 +98,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     public Renderer ballRenderer;
     public Transform contactPoint;
     public Renderer contactPointRenderer;
-    [Tooltip("Batting Info page of the VVBC Main Menu: receives the latest result's values. Optional.")]
+    [Tooltip("Batting result page of the VVBC Main Menu: receives the latest result's values. Optional.")]
     public VVBC.Menu.BattingInfoPageBehaviour infoPage;
     [Tooltip("Batting result panel (docs/development/batting-result-panel.md): told of each contact, swing and miss and pitch. Optional.")]
     public BattingResultPanelBehaviour resultPanel;
@@ -545,7 +545,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         if (infoPage != null) UpdateInfoPage();
     }
 
-    // The latest result's values, one per slot of the menu's Batting Info page; values this
+    // The latest result's values, one per slot of the menu's Batting result page; values this
     // result has no measurement for (a miss has no contact or ball values) are left empty.
     private void UpdateInfoPage()
     {

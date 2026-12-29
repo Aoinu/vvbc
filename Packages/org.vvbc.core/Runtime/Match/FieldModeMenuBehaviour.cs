@@ -149,7 +149,6 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public Color selectedColor = new Color(0.09f, 0.39f, 0.44f, 1f);
     public Color claimColor = new Color(0.17f, 0.67f, 0.76f, 1f);
     public Color claimAgainColor = new Color(1f, 0.83f, 0.43f, 1f);
-    public Color textColor = new Color(0.93f, 0.95f, 0.96f, 1f);
     public Color quietColor = new Color(0.66f, 0.72f, 0.75f, 1f);
     public Color playColor = new Color(0.35f, 0.81f, 0.58f, 1f);
     public Color timeColor = new Color(1f, 0.83f, 0.43f, 1f);
@@ -325,8 +324,9 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         bool inProgress = known && match.GetPhase() == MatchRules.PhaseInProgress;
         bool umpire = known && match.IsLocalUmpire();
 
-        SetInteractable(practiceButton, toPractice);
-        SetInteractable(matchButton, toMatch);
+        // The current mode stays bright for the umpire; pressing it does nothing.
+        SetInteractable(practiceButton, toPractice || (umpire && mode == MatchRules.FieldPractice));
+        SetInteractable(matchButton, toMatch || (umpire && mode == MatchRules.FieldMatch));
         SetColor(practiceImage, mode == MatchRules.FieldPractice ? selectedColor : normalColor);
         SetColor(matchImage, mode == MatchRules.FieldMatch ? selectedColor : normalColor);
         DrawState(mode, live, umpire && mode == MatchRules.FieldMatch);
@@ -350,8 +350,6 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
                 int ai = word < 0 ? -1 : (word >> ((RosterRules.RoleC + c) * 2)) & 3;
                 if (i < aiButtons.Length) SetInteractable(aiButtons[i], canAi);
                 SetText(aiTexts[i], AiFieldLabel(ai));
-                // The default is quiet: what the umpire changed stands out.
-                if (aiTexts[i] != null) aiTexts[i].color = ai == AiActorRules.FieldIfEmpty ? quietColor : textColor;
             }
         }
 

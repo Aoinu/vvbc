@@ -53,7 +53,7 @@ namespace VVBC.Editor
         internal static readonly Color AccentText = new Color(1f, 0.83f, 0.43f, 1f);
 
         private static TMP_FontAsset _font;
-        private static string _up = "▲", _down = "▼";
+        private const string ArrowUp = "▲", ArrowDown = "▼";
 
         // Umpire page state while building.
         private static UdonBehaviour _console;
@@ -182,7 +182,7 @@ namespace VVBC.Editor
             var views = new UdonBehaviour[Nav.PageCount];
             // By UnifiedMenuNavigationBehaviour's category ids, shown in that order.
             string[] categoryNames = { "Home", "Match", "Prepare", "Practice", "Umpire", "Settings" };
-            string[] icons = { Icons + "Home.svg", MenuIconFolder + "CategoryMatch.svg", MenuIconFolder + "Glove.svg",
+            string[] icons = { MenuIconFolder + "CategoryHome.svg", MenuIconFolder + "CategoryMatch.svg", MenuIconFolder + "Glove.svg",
                 MenuIconFolder + "CategoryPractice.svg", Icons + "Shield.svg", MenuIconFolder + "CategoryConfig.svg" };
             (int page, string key)[][] tabPages =
             {
@@ -228,7 +228,7 @@ namespace VVBC.Editor
             Add(Nav.PagePerkPlayers, BuildPerkPlayersPage(pageHost, perkPlayers, cardSprites), perkPlayers);
             Add(Nav.PageGlove, BuildGlovePage(pageHost, glove, gloveStyle), gloveStyle);
             Add(Nav.PagePitchTypes, BuildPitchTypesPage(pageHost, repertoire, navigation), repertoire);
-            Add(Nav.PagePerks, BuildPerksPage(pageHost, perks), perks);
+            Add(Nav.PagePerks, BuildPerksPage(pageHost, perks, cardSprites), perks);
             Add(Nav.PageBat, BuildBatPage(pageHost), null);
             Add(Nav.PageThrowing, BuildThrowingPage(pageHost, pitch, pitcherSettings, fielding), pitch);
             Add(Nav.PageBatting, BuildBattingPage(pageHost, machine, practice, start), machine);
@@ -344,7 +344,7 @@ namespace VVBC.Editor
                 scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
                 scrollbar.direction = Scrollbar.Direction.BottomToTop;
                 scroll.verticalScrollbar = scrollbar;
-                scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+                scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
             }
             return content;
         }
@@ -534,8 +534,8 @@ namespace VVBC.Editor
                 AutoSize(parts.OrderNames[slot]);
                 parts.OrderLocks[slot] = PlaceLock(order, "Lock" + row, nameX, y + 4f, nameW, orderRowH - 8f);
                 parts.OrderRoles[slot] = Label(order, "Role" + row, nameX + nameW + 8f, y, roleW, orderRowH, "", TextButton, TextColor);
-                parts.Ups[slot] = MenuButton(order, "Up" + row, panelW - 16f - 2f * arrowW - 8f, y + 4f, arrowW, orderRowH - 8f, _up, FontSmall, roster, "_Up" + slot, out _);
-                parts.Downs[slot] = MenuButton(order, "Down" + row, panelW - 16f - arrowW, y + 4f, arrowW, orderRowH - 8f, _down, FontSmall, roster, "_Down" + slot, out _);
+                parts.Ups[slot] = MenuButton(order, "Up" + row, panelW - 16f - 2f * arrowW - 8f, y + 4f, arrowW, orderRowH - 8f, ArrowUp, FontSmall, roster, "_Up" + slot, out _);
+                parts.Downs[slot] = MenuButton(order, "Down" + row, panelW - 16f - arrowW, y + 4f, arrowW, orderRowH - 8f, ArrowDown, FontSmall, roster, "_Down" + slot, out _);
             }
             return order;
         }
@@ -562,7 +562,6 @@ namespace VVBC.Editor
         internal static void UseVrcUiFont()
         {
             _font = ReadVrcUiFont();
-            ChooseArrows();
         }
 
         internal static void RosterColours(UdonBehaviour roster)
@@ -618,7 +617,8 @@ namespace VVBC.Editor
             Set(roster, "tabToggles", tabToggles);
             Set(roster, "tabRoots", tabRoots);
             Set(roster, "teamHeaderTexts", headerTexts);
-            Set(roster, "teamHeaderImages", headerImages);
+            // The chips wear the teams' chosen colours (TeamColorPanelBehaviour draws them).
+            RosterChips = headerImages;
             parts.Assign(roster);
             Set(roster, "statusText", status);
             Set(roster, "lockedBar", RosterLockedBar(page, 536f, 0f, InnerW - 536f, TabH));
@@ -667,6 +667,12 @@ namespace VVBC.Editor
                 if (value != null) SetInScene(target, symbol, value);
                 else Debug.LogWarning("[VVBC] menu: no " + program + " in the scene for " + symbol);
             }
+
+            // Unity saves the sizes a layout works out, and the texts' derived values, into the scene as
+            // overrides; on a rebuilt prefab they land on other parts. The menu has none of its own.
+            var kept = PrefabUtility.GetPropertyModifications(menuRoot).Where(m => m.target != null && !(m.target is TMP_Text) &&
+                (!(m.target is RectTransform) || m.target == asset.transform)).ToArray();
+            PrefabUtility.SetPropertyModifications(menuRoot, kept);
 
             // The scene keeps each Behaviour's whole variable table as one override, so a table
             // written by an earlier Connect would hide what a rebuilt prefab added or moved. Start
@@ -1104,6 +1110,7 @@ namespace VVBC.Editor
             const float icon = 34f, pad = 24f;
             var rect = Area(parent, name, x, y, w, h);
             var toggle = rect.gameObject.AddComponent<Toggle>();
+            Box(rect, "Fill", 0f, 0f, w, h, CardColor, 20f);
             toggle.graphic = Chosen(rect, w, h, 20f);
             IconImage(rect, "Icon", pad, (h - icon) / 2f, icon, iconPath);
             Text(rect, "Label", pad + icon + 20f, 0f, w - 2f * pad - icon - 12f, h, label, TextRow, TextColor);
@@ -1168,14 +1175,6 @@ namespace VVBC.Editor
             var button = AssetDatabase.LoadAssetAtPath<GameObject>(VrcUi + "Atoms/Buttons/Button.prefab");
             var label = button != null ? button.GetComponentInChildren<TextMeshProUGUI>(true) : null;
             return label != null && label.font != null ? label.font : VVBCFonts.Default;
-        }
-
-        // Arrow glyphs only where the font has them.
-        private static void ChooseArrows()
-        {
-            bool Has(char c) => _font != null && _font.HasCharacter(c, true);
-            _up = Has('▲') ? "▲" : "Up";
-            _down = Has('▼') ? "▼" : "Dn";
         }
     }
 }

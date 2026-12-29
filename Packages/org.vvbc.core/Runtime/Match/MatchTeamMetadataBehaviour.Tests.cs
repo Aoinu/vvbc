@@ -64,21 +64,18 @@ public partial class MatchTeamMetadataBehaviour
         Assert.AreEqual(12, GetTeamColor(RosterRules.TeamHome));
     }
 
+    // A VRCUrl cannot be made in tests (VRCUrl.Empty is not modelled either), so only the refusals are checked here.
     [TsukimiTest]
-    public void TheUmpireGivesATeamItsLogo()
+    public void OnlyTheUmpireChangesALogo()
     {
         Mimic.Join();
         ResetForTest();
-        Assert.AreEqual("", GetTeamLogo(RosterRules.TeamAway).Get(), "none at first");
-        VRCUrl logo = new VRCUrl("https://i.imgur.com/waves.png");
-        Assert.AreEqual(Applied, ApplyLogo(true, RosterRules.TeamAway, logo, 0, GetRevision()));
-        Assert.AreEqual("https://i.imgur.com/waves.png", GetTeamLogo(RosterRules.TeamAway).Get());
-        Assert.AreEqual("", GetTeamLogo(RosterRules.TeamHome).Get());
-        Assert.AreEqual(RejectedDenied, ApplyLogo(false, RosterRules.TeamAway, VRCUrl.Empty, 0, GetRevision()), "only the umpire");
-        Assert.AreEqual(RejectedStale, ApplyLogo(true, RosterRules.TeamAway, VRCUrl.Empty, 0, GetRevision() - 1));
-        Assert.AreEqual(RejectedInvalid, ApplyLogo(true, 5, VRCUrl.Empty, 0, GetRevision()));
-        Assert.AreEqual(Applied, ApplyLogo(true, RosterRules.TeamAway, VRCUrl.Empty, 0, GetRevision()), "an empty URL takes it away");
-        Assert.AreEqual("", GetTeamLogo(RosterRules.TeamAway).Get());
+        int revision = GetRevision();
+        Assert.AreEqual(RejectedDenied, ApplyLogo(false, RosterRules.TeamAway, null, 0, revision), "only the umpire");
+        Assert.AreEqual(RejectedGeneration, ApplyLogo(true, RosterRules.TeamAway, null, 5, revision), "a former umpire's request");
+        Assert.AreEqual(RejectedStale, ApplyLogo(true, RosterRules.TeamAway, null, 0, revision - 1));
+        Assert.AreEqual(RejectedInvalid, ApplyLogo(true, 5, null, 0, revision));
+        Assert.AreEqual(revision, GetRevision(), "a refused request changes nothing");
     }
 
     [TsukimiTest]
@@ -88,13 +85,12 @@ public partial class MatchTeamMetadataBehaviour
         _stateKnown = false;
         _recovering = true;
         _bestRevision = -1;
-        ConsiderState(4, "KITES", "OWLS", 3, 11, new VRCUrl("https://i.imgur.com/kites.png"), VRCUrl.Empty);
-        ConsiderState(2, "OLD", "OLDER", 1, 2, VRCUrl.Empty, VRCUrl.Empty);
+        ConsiderState(4, "KITES", "OWLS", 3, 11, null, null);
+        ConsiderState(2, "OLD", "OLDER", 1, 2, null, null);
         FinishRecovery();
         Assert.AreEqual("KITES", GetTeamName(RosterRules.TeamAway));
         Assert.AreEqual(3, GetTeamColor(RosterRules.TeamAway));
         Assert.AreEqual(11, GetTeamColor(RosterRules.TeamHome));
-        Assert.AreEqual("https://i.imgur.com/kites.png", GetTeamLogo(RosterRules.TeamAway).Get());
 
         _stateKnown = false;
         _recovering = true;

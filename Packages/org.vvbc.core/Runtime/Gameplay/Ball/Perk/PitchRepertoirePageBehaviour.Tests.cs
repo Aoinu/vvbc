@@ -15,6 +15,7 @@ public partial class PitchRepertoirePageBehaviour
     [TsukimiTest]
     public void ASlotIsChosenByItsNumber()
     {
+        Mimic.Join();
         Assert.AreEqual(1, ChosenSlot(), "after the 4-Seam");
         _Slot3();
         Assert.AreEqual(2, ChosenSlot());

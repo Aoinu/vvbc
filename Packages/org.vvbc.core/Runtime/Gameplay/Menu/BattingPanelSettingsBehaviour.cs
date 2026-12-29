@@ -10,7 +10,7 @@ namespace VVBC.Menu
     // The local player's batting result panel settings (docs/development/batting-result-panel.md#settings-main-menu):
     // the panel on or off, and whether a swing and miss shows it. One per scene, on the menu's Logic
     // object named VVBCBattingPanelSettings; local only, nothing synced. It is also the view of the
-    // Player / Batting page's settings row.
+    // Settings / Display page's rows.
     //
     // The settings are kept in PlayerData. The panels read panelEnabled and showMiss (field reads)
     // when a result arrives, and are told of every change (_OnSettingsChanged) so a shown panel
@@ -106,7 +106,7 @@ namespace VVBC.Menu
         private const string KeyPanel = "vvbc.view.battingPanel";
         private const string KeyMiss = "vvbc.view.battingPanelMiss";
 
-        [Header("Page (Player / Batting)")]
+        [Header("Page (Settings / Display)")]
         [Tooltip("RESULT PANEL (sends _PanelToggled).")]
         public Toggle panelToggle;
         [Tooltip("SHOW ON MISS (sends _MissToggled).")]

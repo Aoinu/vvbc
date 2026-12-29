@@ -19,7 +19,7 @@ namespace VVBC.Editor
         internal static readonly Color Ground = Hex("#1C222A"), CardColor = Hex("#252A30"), LineColor = Hex("#3A4149");
         internal static readonly Color ButtonColor = Hex("#284045"), ChosenColor = Hex("#17636F"), TrackColor = Hex("#161A21");
         internal static readonly Color AccentColor = Hex("#2BABC2"), OnAccentColor = Hex("#08181C"), DangerColor = Hex("#A33434");
-        internal static readonly Color SubText = Hex("#A9B7BF"), BadText = Hex("#FF8F84"), GoodText = Hex("#58CF93"), OffText = Hex("#7F8C94");
+        internal static readonly Color SliderColor = Hex("#1F7D88"), SubText = Hex("#A9B7BF"), BadText = Hex("#FF8F84"), GoodText = Hex("#58CF93"), OffText = Hex("#7F8C94");
 
         // Text sizes: rows and buttons, headings above a card, the smallest (auto sizing stops there).
         internal const float TextRow = 32f, TextButton = 28f, TextSub = 26f, TextMin = 24f, TextMain = 40f;
@@ -77,14 +77,22 @@ namespace VVBC.Editor
             var colors = ColorBlock.defaultColorBlock;
             colors.normalColor = new Color(1f, 1f, 1f, 0f);
             colors.selectedColor = colors.normalColor;
-            colors.highlightedColor = new Color(1f, 1f, 1f, 0.08f);
-            colors.pressedColor = new Color(1f, 1f, 1f, 0.16f);
+            colors.highlightedColor = new Color(1f, 1f, 1f, 0.025f);
+            colors.pressedColor = new Color(1f, 1f, 1f, 0.055f);
             colors.disabledColor = new Color(ground.r, ground.g, ground.b, 0.62f);
             colors.fadeDuration = 0.05f;
             part.transition = Selectable.Transition.ColorTint;
             part.targetGraphic = veil;
             part.colors = colors;
             part.navigation = new Navigation { mode = Navigation.Mode.None };
+        }
+
+        // A bright button needs more of the ground over it to look off.
+        private static void DimWell(Selectable part)
+        {
+            var colors = part.colors;
+            colors.disabledColor = new Color(Ground.r, Ground.g, Ground.b, 0.9f);
+            part.colors = colors;
         }
 
         // ---- Buttons ----
@@ -104,6 +112,7 @@ namespace VVBC.Editor
             label = Text(body.transform, "Label", left, 0f, w - left - 12f, h, text, size, ink, TextAlignmentOptions.Center);
             var button = body.gameObject.AddComponent<Button>();
             Veil(button, w, h, ButtonRadius, Ground);
+            if (look == Look.Main) DimWell(button);
             if (target != null) OnClick(button, target, eventName);
             return button;
         }
@@ -168,6 +177,8 @@ namespace VVBC.Editor
                 Place(Root, _x, _y, W, H, 1f);
                 Place(_frame.rectTransform, 0f, 0f, W, H, 1f);
                 Place(_fill.rectTransform, 2f, 2f, W - 4f, H - 4f, 1f);
+                SetCornerRadius(_frame, Mathf.Min(CardRadius, H * 0.5f));
+                SetCornerRadius(_fill, Mathf.Min(CardRadius - 2f, H * 0.5f - 2f));
                 return _y + H + CardGap;
             }
         }
@@ -234,18 +245,15 @@ namespace VVBC.Editor
         internal static Toggle SwitchRow(Card card, string name, string text, UdonBehaviour target, string eventName, float h = RowH, float indent = 0f)
         {
             var row = card.Row(name, h);
-            RowName(row, text, card.W - 2f * RowPad - 170f - indent, RowPad + indent);
-            const float w = 136f, sh = 64f;
-            var rect = Part("Atoms/Toggles/SlideSwitch", row, "Switch", card.W - RowPad - w, (h - sh) / 2f, w, sh);
-            var toggle = rect.GetComponent<Toggle>();
-            toggle.navigation = new Navigation { mode = Navigation.Mode.None };
-            toggle.SetIsOnWithoutNotify(false);
-            UnityEventTools.AddStringPersistentListener(toggle.onValueChanged, target.SendCustomEvent, eventName);
-            // The rest of the row presses the switch too.
-            var hit = Box(rect, "Row", -(card.W - RowPad - w) / PartScale, -(h - sh) / 2f / PartScale, card.W / PartScale, h / PartScale, Color.clear, 1f, true);
-            hit.transform.SetAsFirstSibling();
-            hit.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            return toggle;
+            const float w = 160f, sh = 64f;
+            RowName(row, text, card.W - 2f * RowPad - w - 16f - indent, RowPad + indent);
+            // The ON picture covers the OFF one.
+            float x = card.W - RowPad - w, y = (h - sh) / 2f;
+            PictureImage(row, "Off", x, y, w, sh, "SwitchOff");
+            var toggle = row.gameObject.AddComponent<Toggle>();
+            toggle.graphic = PictureImage(row, "On", x, y, w, sh, "SwitchOn");
+            Veil(toggle, card.W, h, CardRadius, CardColor);
+            return SetUpToggle(toggle, null, target, eventName, false);
         }
 
         // A row of a list of which one is chosen, with a check mark.
@@ -280,7 +288,24 @@ namespace VVBC.Editor
         internal static Slider SliderIn(RectTransform row, string name, float x, float w, float h, float low, float high, bool whole,
             UdonBehaviour target, string eventName, out TextMeshProUGUI value, float valueW = 150f)
         {
-            var slider = Part("Atoms/Sliders/WideSlider", row, name, x, (h - 40f) / 2f, w - valueW - 16f, 40f).GetComponent<Slider>();
+            const float knob = 44f, line = 24f, half = knob / 2f;
+            float sliderW = w - valueW - 16f;
+            var rect = Area(row, name, x, 0f, sliderW, h);
+            Box(rect, "Track", 0f, (h - line) / 2f, sliderW, line, TrackColor, line / 2f, true);
+            // The track takes presses over the row's whole height.
+            rect.Find("Track").GetComponent<Image>().raycastPadding = new Vector4(0f, 1f, 0f, 1f) * -(h - line) / 2f;
+            // Both follow the value over the way of the knob's centre.
+            var way = Area(rect, "Way", half, (h - knob) / 2f, sliderW - knob, knob);
+            var fill = Box(way, "Fill", 0f, 0f, knob, line, SliderColor, line / 2f).rectTransform;
+            fill.sizeDelta = new Vector2(half, line - knob);
+            fill.anchoredPosition = new Vector2(-half / 2f, 0f);
+            var handle = Box(way, "Knob", 0f, 0f, knob, knob, AccentColor, half, true);
+            handle.rectTransform.sizeDelta = new Vector2(knob, 0f);
+            handle.rectTransform.anchoredPosition = Vector2.zero;
+            var slider = rect.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
             slider.minValue = low;
             slider.maxValue = high;
             slider.wholeNumbers = whole;

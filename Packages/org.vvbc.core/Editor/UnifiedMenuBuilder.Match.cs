@@ -49,8 +49,8 @@ namespace VVBC.Editor
             Set(view, "cardSprites", cardSprites);
             Set(view, "listContent", content);
             Set(view, "cardPitch", pitch);
-            Set(view, "buffColor", TextColor);
-            Set(view, "debuffColor", AccentText);
+            Set(view, "buffColor", GoodText);
+            Set(view, "debuffColor", BadText);
             return page.gameObject;
         }
     }

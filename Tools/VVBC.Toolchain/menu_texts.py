@@ -85,7 +85,7 @@ def generate(root, rows, view, entries):
     lines += ['    };', '}']
     if namespace:
         lines = [f'namespace {namespace[1]}', '{'] + [('    ' + l) if l else l for l in lines] + ['}']
-    head = ['// Written by Tools/VVBC.Toolchain/menu_texts.py from Editor/MenuTexts.tsv: change the table, not this file.', '']
+    head = ['// Written by the repository tool menu_texts.py from Editor/MenuTexts.tsv: change the table, not this file.', '']
     return source.with_name(f'{view}Behaviour.Texts.cs'), '\n'.join(head + lines) + '\n'
 
 

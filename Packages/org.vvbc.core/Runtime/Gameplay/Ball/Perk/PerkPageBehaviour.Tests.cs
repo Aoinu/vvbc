@@ -56,12 +56,12 @@ public partial class PerkPageBehaviour
     public void ThePerkNamesFollowTheCards()
     {
         Assert.AreEqual("Bunt", NameOf(PerkCatalog.Bunt));
-        Assert.AreEqual("Batted ball speed", NameOf(PerkCatalog.BattedBallSpeedDebuff));
-        Assert.AreEqual("Pitch speed", NameOf(PerkCatalog.PitchSpeedII));
-        Assert.AreEqual("Repertoire", NameOf(PerkCatalog.PitchRepertoireDebuff));
-        Assert.AreEqual("Top speed", NameOf(PerkCatalog.MaxSpeedI));
-        Assert.AreEqual("Catch radius", NameOf(PerkCatalog.CatchRadiusI));
-        Assert.AreEqual("Landing spot", NameOf(PerkCatalog.LandingIndicator));
+        Assert.AreEqual("Power", NameOf(PerkCatalog.BattedBallSpeedDebuff));
+        Assert.AreEqual("Velocity", NameOf(PerkCatalog.PitchSpeedII));
+        Assert.AreEqual("Pitch slots", NameOf(PerkCatalog.PitchRepertoireDebuff));
+        Assert.AreEqual("Speed", NameOf(PerkCatalog.MaxSpeedI));
+        Assert.AreEqual("Catch range", NameOf(PerkCatalog.CatchRadiusI));
+        Assert.AreEqual("Landing guide", NameOf(PerkCatalog.LandingIndicator));
     }
 
     [TsukimiTest]
@@ -91,10 +91,10 @@ public partial class PerkPageBehaviour
     public void StageLabelsShowPointsBannedAndFree()
     {
         Assert.AreEqual("II\n<size=86%>−14", StageLabel(SlotII, PerkCatalog.PitchSpeedII, false, false));
-        Assert.AreEqual("Weaker\n<size=86%>+4", StageLabel(SlotDebuff, PerkCatalog.PitchSpeedDebuff, false, false));
+        Assert.AreEqual("▼\n<size=86%>+4", StageLabel(SlotDebuff, PerkCatalog.PitchSpeedDebuff, false, false));
         Assert.AreEqual("Normal", StageLabel(SlotStandard, 0, false, false));
-        Assert.AreEqual("II\n<size=86%>Banned", StageLabel(SlotII, PerkCatalog.PitchSpeedII, true, true), "a ban wins over the grant");
-        Assert.AreEqual("I\n<size=86%>Free", StageLabel(SlotI, PerkCatalog.HomingI, false, true));
+        Assert.AreEqual("II\n<size=86%>BAN", StageLabel(SlotII, PerkCatalog.PitchSpeedII, true, true), "a ban wins over the grant");
+        Assert.AreEqual("I\n<size=86%>FREE", StageLabel(SlotI, PerkCatalog.HomingI, false, true));
         Assert.IsTrue(StageLabel(SlotI, PerkCatalog.Bunt, false, false).StartsWith("ON"), "an on / off perk");
     }
 
@@ -108,8 +108,11 @@ public partial class PerkPageBehaviour
         Assert.AreEqual("0.46 → 0.55 m", EffectText(PerkCatalog.JumpI));
         Assert.AreEqual("0 → 20 ms", EffectText(PerkCatalog.TimingII));
         Assert.AreEqual("2 → 4", EffectText(PerkCatalog.PitchRepertoireII));
-        Assert.AreEqual("Normal → Weaker", EffectText(PerkCatalog.SpinDebuff));
-        Assert.AreEqual("ON", EffectText(PerkCatalog.PitchFade));
+        Assert.AreEqual("", EffectText(PerkCatalog.SpinDebuff), "the stage says it");
+        Assert.AreEqual("", EffectText(PerkCatalog.PitchFade));
+        Assert.AreEqual("▼", StageName(PerkCatalog.SpinDebuff));
+        Assert.AreEqual("ON", StageName(PerkCatalog.PitchFade));
+        Assert.AreEqual("II", StageName(PerkCatalog.HomingII));
     }
 
     [TsukimiTest(maxSteps: 5000000)]
@@ -118,7 +121,7 @@ public partial class PerkPageBehaviour
         Assert.AreEqual("", StatusText(PerkRules.Ok, true, PerkRules.Ok, 0));
         Assert.AreEqual("", StatusText(PerkRules.Ok, true, PerkRules.InsufficientPoints, 0), "shown beside the points");
         Assert.AreEqual("Up to 4 upgrades", StatusText(PerkRules.SlotsFull, true, PerkRules.Ok, 0));
-        Assert.AreEqual("A chosen perk is banned: Pitch speed", StatusText(PerkRules.Ok, true, PerkRules.Banned, PerkCatalog.PitchSpeedII));
+        Assert.AreEqual("A chosen perk is BAN: Velocity", StatusText(PerkRules.Ok, true, PerkRules.Banned, PerkCatalog.PitchSpeedII));
         Assert.AreEqual("Could not change it", StatusText(PerkRules.NotEditable, true, PerkRules.Ok, 0));
         Assert.AreEqual("Loading your saved data", StatusText(PerkRules.Ok, false, PerkRules.Ok, 0));
     }

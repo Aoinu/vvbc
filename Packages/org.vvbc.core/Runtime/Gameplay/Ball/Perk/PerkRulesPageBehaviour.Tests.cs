@@ -5,10 +5,10 @@ public partial class PerkRulesPageBehaviour
     [TsukimiTest]
     public void StagesShowBannedAndFreeWithoutPoints()
     {
-        Assert.AreEqual("II\n<size=86%>Banned", StageLabel(PerkCards.SlotII, PerkCatalog.PitchSpeedII, true, false));
-        Assert.AreEqual("I\n<size=86%>Free", StageLabel(PerkCards.SlotI, PerkCatalog.HomingI, false, true));
+        Assert.AreEqual("II\n<size=86%>BAN", StageLabel(PerkCards.SlotII, PerkCatalog.PitchSpeedII, true, false));
+        Assert.AreEqual("I\n<size=86%>FREE", StageLabel(PerkCards.SlotI, PerkCatalog.HomingI, false, true));
         Assert.AreEqual("III", StageLabel(PerkCards.SlotIII, PerkCatalog.HomingIII, false, false));
-        Assert.AreEqual("Weaker", StageLabel(PerkCards.SlotDebuff, PerkCatalog.SpinDebuff, false, false));
+        Assert.AreEqual("▼", StageLabel(PerkCards.SlotDebuff, PerkCatalog.SpinDebuff, false, false));
         Assert.AreEqual("ON", StageLabel(PerkCards.SlotI, PerkCatalog.Bunt, false, false));
     }
 

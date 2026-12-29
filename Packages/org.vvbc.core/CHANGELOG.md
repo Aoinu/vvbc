@@ -10,7 +10,7 @@
 - Main menu: Batting, Pitching and Fielding practice each start with one press, which chooses the place, puts the glove
   on when it is needed and brings the player there; the main field and the bullpens alike (#114).
 - Batting practice: courses outside the strike zone (#114).
-- Pitch types: a slot of its own for each type; the slots that need the Pitch Repertoire perk can be filled in advance
+- Pitch types: a slot of its own for each type; the slots that need the Pitch slots perk can be filled in advance
   (#114).
 - Match settings: the umpire can give each team its name, its logo's address and its colour (#114). The logo is kept and
   sent to everyone, and not drawn anywhere yet.

@@ -39,7 +39,7 @@ namespace VVBC.Editor
             {
                 card.Fill.gameObject.AddComponent<Mask>();
                 var faint = IconImage(card.Fill.transform, "Mark", w - 2f - mark + mark / 9f, h - 2f - mark + mark / 7f, mark, icon);
-                faint.color = new Color(1f, 1f, 1f, 0.13f);
+                faint.color = Color.Lerp(card.Fill.color, Color.white, 0.13f);
             }
             float valueH = valueSize > 0f ? Mathf.Round(valueSize * 1.35f) : 0f;
             float titleH = Mathf.Round(titleSize * 1.3f);

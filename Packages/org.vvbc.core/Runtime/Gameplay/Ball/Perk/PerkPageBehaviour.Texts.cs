@@ -1,4 +1,4 @@
-// Written by Tools/VVBC.Toolchain/menu_texts.py from Editor/MenuTexts.tsv: change the table, not this file.
+// Written by the repository tool menu_texts.py from Editor/MenuTexts.tsv: change the table, not this file.
 
 public partial class PerkPageBehaviour
 {
@@ -34,7 +34,7 @@ public partial class PerkPageBehaviour
         "Arm strength", // perk.ThrowSpeed
         "Fade", // perk.PitchFade
         "Landing guide", // perk.LandingIndicator
-        "Weaker", // stage.debuff
+        "▼", // stage.debuff
         "Normal", // stage.standard
         "I", // stage.one
         "II", // stage.two

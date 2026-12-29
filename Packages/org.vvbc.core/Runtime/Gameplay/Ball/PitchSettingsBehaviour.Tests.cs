@@ -37,6 +37,7 @@ public partial class PitchSettingsBehaviour
     [TsukimiTest]
     public void TheDraftHoldsAPitchAndANewTypeStartsFromTheStandard()
     {
+        Mimic.Join();
         int saved = PitchPlaylist.PackBuild(PitchType.Knuckle, 0.1f, 0.9f, 0.3f);
         SetDraft(1 << 3, saved);
         Assert.AreEqual(PitchType.Knuckle, draftType);
@@ -56,6 +57,7 @@ public partial class PitchSettingsBehaviour
     [TsukimiTest]
     public void TheLastCourseCannotBeTakenAway()
     {
+        Mimic.Join();
         SetDraft(1 << 7, PitchPlaylist.DefaultBuild);
         ToggleCourse(7);
         Assert.AreEqual(1 << 7, draftMask);

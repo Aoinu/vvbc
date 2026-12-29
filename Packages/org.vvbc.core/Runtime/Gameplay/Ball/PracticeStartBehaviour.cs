@@ -17,6 +17,86 @@ using VRC.Udon;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PracticeStartBehaviour : TsukimiBehaviour
 {
+#if VVBC_PROFILING
+    // Runtime profiling (docs/development/runtime-profiling.md), one record per component. T# cannot share a
+    // helper type across module folders, so every profiled Behaviour carries this same block; keep the copies
+    // identical. _vvbcNames: component, sync mode. _vvbcStats: [0] period start, [1] next flush, [2] requests,
+    // [3] serializations, [4] successes, [5] failures, [6] bytes, [7] max bytes, [8] calls, [9] timed calls,
+    // [10] timed seconds, [11] estimated seconds (sampled calls weighted by 16), [12] max seconds,
+    // [13] sampled calls. A call made while another measured call of this Behaviour runs belongs to that call.
+    private string[] _vvbcNames = { "PracticeStartBehaviour", "none" };
+    private double[] _vvbcStats = new double[14];
+    private int _vvbcDepth;
+    private double _vvbcWeight;
+    // Counts an outermost call; returns the start time when it is timed (sampled events: one call in 16), else -1.
+    private double VvbcBegin(bool sampled)
+    {
+        _vvbcDepth++;
+        if (_vvbcDepth > 1) return -1.0;
+        _vvbcStats[8] += 1.0;
+        _vvbcWeight = 1.0;
+        if (sampled)
+        {
+            double count = _vvbcStats[13] + 1.0;
+            _vvbcStats[13] = count;
+            if (((int)count & 15) != 1) return -1.0;
+            _vvbcWeight = 16.0;
+        }
+        return Time.realtimeSinceStartupAsDouble;
+    }
+    private void VvbcEnd(double start)
+    {
+        _vvbcDepth--;
+        if (start < 0.0) return;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - start;
+        _vvbcStats[9] += 1.0;
+        _vvbcStats[10] += elapsed;
+        _vvbcStats[11] += elapsed * _vvbcWeight;
+        if (elapsed > _vvbcStats[12]) _vvbcStats[12] = elapsed;
+        if (_vvbcStats[1] == 0.0)
+        {
+            // First period: spread the flushes of Behaviours that start in the same frame.
+            _vvbcStats[0] = start;
+            _vvbcStats[1] = now + 10.0 + (now * 100000.0) % 10.0;
+        }
+        else if (now >= _vvbcStats[1])
+        {
+            // Log one frame later, outside every measured interval.
+            _vvbcStats[1] = now + 10.0;
+            SendCustomEventDelayedFrames(nameof(_VvbcFlush), 1);
+        }
+    }
+    // Writes one CPU line for the component (and one NET line), then starts the next period.
+    public void _VvbcFlush()
+    {
+        double now = Time.realtimeSinceStartupAsDouble;
+        string head = " t0=" + VvbcFixed(_vvbcStats[0], 3) + " t1=" + VvbcFixed(now, 3) + " component=" + _vvbcNames[0]
+            + " obj=" + gameObject.name.Replace(' ', '_') + " id=" + gameObject.GetInstanceID();
+        double calls = _vvbcStats[8];
+        if (calls > 0.0)
+        {
+            Debug.Log("[VVBC-PROF] type=CPU" + head + " calls=" + (int)calls + " samples=" + (int)_vvbcStats[9]
+                + " total_ms=" + VvbcFixed(_vvbcStats[11] * 1000.0, 3)
+                + " avg_us=" + VvbcFixed(_vvbcStats[11] / calls * 1000000.0, 1)
+                + " max_us=" + VvbcFixed(_vvbcStats[12] * 1000000.0, 1));
+            for (int k = 8; k < 13; k++) _vvbcStats[k] = 0.0;
+        }
+        _vvbcStats[0] = now;
+        _vvbcStats[1] = now + 10.0;
+    }
+    // Culture-independent fixed-point text (a client locale may use a decimal comma).
+    private static string VvbcFixed(double value, int digits)
+    {
+        long scale = digits >= 3 ? 1000L : digits == 2 ? 100L : 10L;
+        bool negative = value < 0.0;
+        long scaled = (long)((negative ? -value : value) * scale + 0.5);
+        long whole = scaled / scale;
+        string fraction = ((int)(scaled - whole * scale)).ToString();
+        while (fraction.Length < digits) fraction = "0" + fraction;
+        return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+#endif
     public const int Batting = 0;
     public const int Pitching = 1;
     public const int Fielding = 2;
@@ -95,7 +175,17 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
 
     // ---- Menu pages ----
 
+#if VVBC_PROFILING
     public void _OnPageShown()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPageShown();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPageShown()
+#else
+    public void _OnPageShown()
+#endif
     {
         _visible = true;
         Listen();
@@ -103,16 +193,42 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void _OnPageHidden()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPageHidden();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPageHidden()
+#else
+    public void _OnPageHidden()
+#endif
     {
         _visible = false;
         _confirmKind = -1;
     }
 
+#if VVBC_PROFILING
+    public void _OnTextsChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnTextsChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnTextsChanged() { Refresh(); }
+#else
     public void _OnTextsChanged() { Refresh(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnPitcherStateChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnPitcherStateChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnPitcherStateChanged() { Refresh(); }
+#else
     public void _OnPitcherStateChanged() { Refresh(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnKnockStateChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnKnockStateChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnKnockStateChanged() { Refresh(); }
+#else
     public void _OnKnockStateChanged() { Refresh(); }
+#endif
+#if VVBC_PROFILING
+    public void _OnPracticeDisplayChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnPracticeDisplayChanged(); VvbcEnd(vvbcStart); } private void VvbcBodyU_OnPracticeDisplayChanged() { Refresh(); }
+#else
     public void _OnPracticeDisplayChanged() { Refresh(); }
+#endif
 
     // The lanes make their machines at Start, so the listeners are added when a page is first shown.
     private void Listen()
@@ -199,8 +315,16 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
 
     private bool IsMatch() { return knockSet != null && knockSet.IsMatchMode(); }
 
+#if VVBC_PROFILING
+    public void _PlaceBullpen() { double vvbcStart = VvbcBegin(false); VvbcBodyU_PlaceBullpen(); VvbcEnd(vvbcStart); } private void VvbcBodyU_PlaceBullpen() { SelectPlace(_bullpen); }
+#else
     public void _PlaceBullpen() { SelectPlace(_bullpen); }
+#endif
+#if VVBC_PROFILING
+    public void _PlaceField() { double vvbcStart = VvbcBegin(false); VvbcBodyU_PlaceField(); VvbcEnd(vvbcStart); } private void VvbcBodyU_PlaceField() { SelectPlace(MainField); }
+#else
     public void _PlaceField() { SelectPlace(MainField); }
+#endif
 
     private void SelectPlace(int place)
     {
@@ -260,12 +384,36 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
 
     // ---- Buttons ----
 
+#if VVBC_PROFILING
+    public void _MainBatting() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainBatting(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainBatting() { Press(Batting, true); }
+#else
     public void _MainBatting() { Press(Batting, true); }
+#endif
+#if VVBC_PROFILING
+    public void _MainPitching() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainPitching(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainPitching() { Press(Pitching, true); }
+#else
     public void _MainPitching() { Press(Pitching, true); }
+#endif
+#if VVBC_PROFILING
+    public void _MainFielding() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainFielding(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainFielding() { Press(Fielding, true); }
+#else
     public void _MainFielding() { Press(Fielding, true); }
+#endif
+#if VVBC_PROFILING
+    public void _SideBatting() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SideBatting(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SideBatting() { Press(Batting, false); }
+#else
     public void _SideBatting() { Press(Batting, false); }
+#endif
+#if VVBC_PROFILING
+    public void _SidePitching() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SidePitching(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SidePitching() { Press(Pitching, false); }
+#else
     public void _SidePitching() { Press(Pitching, false); }
+#endif
+#if VVBC_PROFILING
+    public void _SideFielding() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SideFielding(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SideFielding() { Press(Fielding, false); }
+#else
     public void _SideFielding() { Press(Fielding, false); }
+#endif
 
     // The main button starts and moves, or stops; the side button starts without moving, or moves.
     private void Press(int kind, bool main)
@@ -295,7 +443,17 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
         Refresh();
     }
 
+#if VVBC_PROFILING
     public void _EndConfirm()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_EndConfirm();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_EndConfirm()
+#else
+    public void _EndConfirm()
+#endif
     {
         _confirmWaits--;
         if (_confirmWaits > 0 || _confirmKind < 0) return;
@@ -353,7 +511,17 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
     }
 
     // The chosen mound's Ball, back to the player (the mound decides).
+#if VVBC_PROFILING
     public void _CallBall()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_CallBall();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_CallBall()
+#else
+    public void _CallBall()
+#endif
     {
         LocalLaneBehaviour lane = ChosenLane();
         ManualPitchBehaviour target = lane != null ? lane.mound : mound;

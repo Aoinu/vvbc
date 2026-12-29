@@ -12,7 +12,7 @@ namespace VVBC.Editor
 {
     // The one text table of the menus, MenuTexts.tsv (docs/development/menu.md, "Languages"), and
     // what the menu builders do with it. A line is key, Japanese, English, Korean.
-    // Tools/VVBC.Toolchain/menu_texts.py reads the same table and writes each view's text numbers.
+    // The repository tool menu_texts.py reads the same table and writes each view's text numbers.
     internal static class MenuTextTable
     {
         private const string TablePath = "Packages/org.vvbc.core/Editor/MenuTexts.tsv";

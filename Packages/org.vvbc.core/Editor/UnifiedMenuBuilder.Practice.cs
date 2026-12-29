@@ -501,7 +501,7 @@ namespace VVBC.Editor
             const float cell = 172f, choicesX = rightW - RowPad - 3f * cell - 16f;
             RowName(row, "@practice.ball", choicesX - RowPad - 12f);
             Choices(row, choicesX, cell, rowH, new[] { "Fly", "Liner", "Grounder" },
-                new[] { "@AutomaticKnockPanel.Fly", "@AutomaticKnockPanel.Liner", "@AutomaticKnockPanel.Grounder" }, knock,
+                new[] { "@practiceBall.1", "@practiceBall.2", "@practiceBall.3" }, knock,
                 new[] { "_Fly", "_Liner", "_Grounder" }, out _, out var kinds, out _);
             PressRow(card, "ToDetails", "@practice.fieldingDetails", navigation, "_SelectKnockDetails", rowH);
             float below = card.End();

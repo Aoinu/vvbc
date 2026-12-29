@@ -198,7 +198,7 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
         }
     }
 
-    // The menu's Batting Info page and the player's panel settings, as Connect gives them to the
+    // The menu's Batting result page and the player's panel settings, as Connect gives them to the
     // scene's feedback. Before the parts' Start, where the panel registers with its settings.
     public void _WireFeedback()
     {
