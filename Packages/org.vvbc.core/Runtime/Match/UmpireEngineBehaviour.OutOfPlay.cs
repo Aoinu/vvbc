@@ -64,7 +64,7 @@ public partial class UmpireEngineBehaviour
         _bbAtRest = false;
     }
 
-    // A zone's trigger saw the match ball enter (any client): the Owner samples the ball at once.
+    // A zone's trigger saw the match ball enter (any client): the Owner and the batter sample the ball at once.
     // The sample sweeps from the previous one, so the exit point does not depend on this event.
 #if VVBC_PROFILING
     public void _OnDeadBallZoneEntered()
@@ -78,7 +78,7 @@ public partial class UmpireEngineBehaviour
     public void _OnDeadBallZoneEntered()
 #endif
     {
-        if (!Networking.IsOwner(gameObject) || !TrackingWanted()) return;
+        if (!Tracks() || !TrackingWanted()) return;
         TrackNow();
         Run();
     }

@@ -874,7 +874,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (_perks == null) return;
         ReadPerks();
         bool locked = state == StateSolving || state == StateLockedReady;
-        OnPerksChangedAt(locked ? Physics.gravity : Vector3.zero, locked ? Time.fixedDeltaTime : 0f);
+        OnPerksChangedAt(locked ? Physics.gravity : Vector3.zero, locked ? BallFlightModel.ReferenceStep : 0f);
     }
 
     public void OnPerksChangedAt(Vector3 gravity, float fixedStep)
@@ -1092,7 +1092,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (!Utilities.IsValid(player)) return;
         Transform plate = strikeZone.PlateTransform();
         Vector3 forward = StrikeZoneGeometry.Forward(plate.forward);
-        BeginLockAt(FixedRelease(), PlanePoint(plate, forward), forward, Physics.gravity, Time.fixedDeltaTime);
+        BeginLockAt(FixedRelease(), PlanePoint(plate, forward), forward, Physics.gravity, BallFlightModel.ReferenceStep);
         Notify();
     }
 
@@ -1248,7 +1248,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (!_defaultDirty && (target - _defaultTarget).sqrMagnitude < DefaultCourseMoveMeters * DefaultCourseMoveMeters) return;
         Transform plate = strikeZone.PlateTransform();
         Vector3 forward = StrikeZoneGeometry.Forward(plate.forward);
-        BeginDefaultCourseAt(FixedRelease(), PlanePoint(plate, forward), forward, target, Physics.gravity, Time.fixedDeltaTime);
+        BeginDefaultCourseAt(FixedRelease(), PlanePoint(plate, forward), forward, target, Physics.gravity, BallFlightModel.ReferenceStep);
     }
 
     // Starts the default-course solve toward target with the same inputs a lock snapshots. The
@@ -1450,7 +1450,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (!LockAllowed(release)) return false;
         Transform plate = strikeZone.PlateTransform();
         Vector3 forward = StrikeZoneGeometry.Forward(plate.forward);
-        bool locked = LockToLeadAt(h, v, type, release, PlanePoint(plate, forward), forward, Physics.gravity, Time.fixedDeltaTime);
+        bool locked = LockToLeadAt(h, v, type, release, PlanePoint(plate, forward), forward, Physics.gravity, BallFlightModel.ReferenceStep);
         Notify();
         return locked;
     }

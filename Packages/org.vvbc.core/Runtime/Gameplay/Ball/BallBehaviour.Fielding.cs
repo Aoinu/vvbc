@@ -984,7 +984,7 @@ public partial class BallBehaviour
             throwAim.perkMaxThrowSpeedKmh = LocalThrowSpeedCapKmh();
             throwAim.RefreshMarkers();
             throwAim.ComputeRelease(position, forward, dragCoefficient, magnusCoefficient, ThrowSpinHalfLife,
-                -Physics.gravity.y, Time.fixedDeltaTime, Random.Range(0f, 2f * Mathf.PI), Random.value);
+                -Physics.gravity.y, BallFlightModel.ReferenceStep, Random.Range(0f, 2f * Mathf.PI), Random.value);
             velocity = throwAim.releaseVelocity;
             spin = throwAim.releaseSpin;
             throwAim.ShowReleaseFeedback(Time.time);
@@ -1058,7 +1058,7 @@ public partial class BallBehaviour
         _launchFlight = -1;
         body.isKinematic = false;
         body.position = state.position;
-        body.velocity = state.velocity;
+        body.velocity = BodyVelocity(state.velocity, state.spin);
         body.angularVelocity = state.spin;
         if (pitchSyncDiagnostics && _releasePitch) FlightDiagLog("reassert applied pos=" + body.position.ToString("F3") +
             " v=" + body.velocity.ToString("F3") + " w=" + body.angularVelocity.ToString("F2"));

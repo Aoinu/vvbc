@@ -363,7 +363,7 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
         Rigidbody body = ball.body;
         if (body == null) return;
         Vector3 position = body.position;
-        Vector3 velocity = body.velocity;
+        Vector3 velocity = ball.ReferenceVelocity();
         Vector3 spin = body.angularVelocity;
         float radius = BallRadius(ball.ballCollider);
         float drag = ball.dragCoefficient;
@@ -371,7 +371,7 @@ public partial class LandingIndicatorBehaviour : TsukimiBehaviour
         float halfLife = ball.battedSpinHalfLife;
         SetRunning(true);
         Refresh(sequence, position, velocity, spin, radius, drag, magnus, Physics.gravity, halfLife,
-            Time.fixedDeltaTime, GroundHeight(), now);
+            BallFlightModel.ReferenceStep, GroundHeight(), now);
         if (shown) AdvanceDisplay(now, ball.transform.position.y);
     }
 

@@ -58,8 +58,10 @@
 - A bat waggled in the stance was ruled as a swing (#105).
 - A full swing was ruled as no swing when the bat pointed steeply down or up for a frame (#67).
 - A batted ball flew farther and higher for the other players than for the batter, so a ball at the top of the fence was
-  a home run for some of them and hit the fence for others (#125). Small differences between headsets and monitors with
-  different refresh rates remain.
+  a home run for some of them and hit the fence for others (#125).
+- Balls fly the same course at every refresh rate (90 Hz is as before; at 72 Hz a fly carries a little farther, at 120 and
+  144 Hz a little less far), and the batter's view of the fence and the first bounce decides for everyone and for the
+  umpire (#125).
 
 ## [0.1.0]
 

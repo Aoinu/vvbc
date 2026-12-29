@@ -291,7 +291,7 @@ public partial class PitchFadeBehaviour : TsukimiBehaviour
         // The zone snapshot the strike observer took at this launch.
         SetZone(zone.snapshotOrigin, zone.snapshotForward, zone.snapshotRight, zone.snapshotDepth,
             zone.snapshotWidth, zone.snapshotBottom, zone.snapshotTop, radius);
-        BeginPitch(sequence, position, velocity, spin, wake, drag, magnus, Physics.gravity, Time.fixedDeltaTime, now);
+        BeginPitch(sequence, position, velocity, spin, wake, drag, magnus, Physics.gravity, BallFlightModel.ReferenceStep, now);
         SetRunning(shownRings > 0);
     }
 

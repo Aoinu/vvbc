@@ -47,7 +47,7 @@ No synced field, ownership or network event was added.
 ## Prediction
 
 `Predict` steps `BallFlightModel.Step` from flight time 0 with the Ball's drag and Magnus
-coefficients, `Physics.gravity`, `Time.fixedDeltaTime` and `BallAerodynamics.PrepareWake` of the
+coefficients, `Physics.gravity`, `BallFlightModel.ReferenceStep` and `BallAerodynamics.PrepareWake` of the
 release's profile, as the Ball's own flight does. Each step is tested against every ring plane and
 the judgment plane with the strike observer's cubic Hermite crossing
 (`PitchPathMath.CrossingFraction` / `Hermite`, extracted unchanged from

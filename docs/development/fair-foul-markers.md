@@ -77,8 +77,9 @@ The engine's own "passing a base" uses the perpendicular to each foul line at it
 - Everything clears at the next pitch release (`_OnBallPitchReleased`) and when another batted
   ball starts; a Stage (the ball back to the pitcher) keeps them.
 
-The engine compares the catch with its own (MatchManager Owner's) copy of the ground contact, the
-marker with the batter's: until #64 they can differ, and the logs show it.
+The umpire engine decides from the batter's first contact too
+([batted ball agreement](batted-ball-agreement.md)). The marker keeps its own event: it needs no
+hurry, and `marker.local` against `marker.recv` still measures how the clients differ.
 
 ## Network
 
