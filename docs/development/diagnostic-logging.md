@@ -263,7 +263,7 @@ Owner の playerId）が入る。
 
 | ev | いつ | 内容 |
 |---|---|---|
-| `marker.physics` | Start と、打球の開始時に `Time.fixedDeltaTime` が前回の行から変わったとき | `dt` |
+| `marker.physics` | Start と、打球の開始時に `Time.fixedDeltaTime` が前回の行から変わったとき | `dt`（小数 6 桁） |
 | `marker.local` | 自分のボールの最初の接地・フェンス接触、一三塁線の最初の通過 | `kind`（`landing` / `fence` / `crossing`）、`x` `y` `z`、`t`（サーバー時刻）、`ft`（自分の打球開始からの秒数）、`dt` |
 | `marker.send` | 打者が点を送ったとき | `kind`、`x` `y` `z`、`t` |
 | `marker.recv` | 点が届いたとき | `by`、`kind`、`x` `y` `z`、`t`、`result`（`shown` / `waiting` Hit 未着 / `stale` 別の打球） |

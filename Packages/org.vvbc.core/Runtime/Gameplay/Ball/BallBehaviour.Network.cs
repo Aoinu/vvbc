@@ -60,8 +60,6 @@ public partial class BallBehaviour
     [Header("Network")]
     [Tooltip("Maximum flight time simulated for a received flight snapshot, in seconds. An older automatic pitch is stopped; an older hit, throw or hand pitch is shown from this time (a hand pitch without bat contact). Default 3.")]
     public float maximumCatchupSeconds = 3f;
-    [Tooltip("Smallest fixed timestep allowed for network catch-up, in seconds. Default 0.005.")]
-    public float minimumCatchupStep = 0.005f;
     [Tooltip("A received throw whose path passes within throwReceiverReach of this player's ready glove is caught up only until this much flight time is left before it reaches the glove, in seconds, so that a fielder at close range can react; from there it flies behind the real flight, and a catch of it is stamped at the flight's own time. 0 turns it off. Default 0.3.")]
     public float throwReactionLeadSeconds = 0.3f;
     [Tooltip("How close to this player's ready glove a received throw's path must pass for throwReactionLeadSeconds to apply, in metres. Default 1.5.")]
@@ -273,7 +271,7 @@ public partial class BallBehaviour
             Networking.CalculateServerDeltaTime(_acceptedServerTime, releaseTime) > 0.0) return false;
         double elapsed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), releaseTime);
         if (elapsed < 0.0) elapsed = 0.0;
-        if (!CanCatchUp(elapsed, Time.fixedDeltaTime)) return false;
+        if (!CanCatchUp(elapsed)) return false;
         WakeProfile wake = MakeWake(PitchState, wakeMode, wakeCoefficient, wakeDirection, wakeConeAngle, wakePhase);
         BallFlightState state = AdvanceSnapshot(position, velocity, spin, Physics.gravity,
             dragCoefficient, magnusCoefficient, BallAerodynamics.PrepareWake(wake, spin), (float)elapsed, Time.fixedDeltaTime, 0f);
@@ -296,9 +294,7 @@ public partial class BallBehaviour
         if (IsFieldingKind(_acceptedKind) &&
             Networking.CalculateServerDeltaTime(_acceptedServerTime, launchTime) > 0.0) return false;
         double elapsed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), launchTime);
-        float duration = CatchUpSeconds(HitState, elapsed, Time.fixedDeltaTime);
-        if (duration < 0f) return false;
-        duration = WholeSteps(duration, Time.fixedDeltaTime);
+        float duration = WholeSteps(CatchUpSeconds(HitState, elapsed), Time.fixedDeltaTime);
         BallFlightState state = AdvanceToGround(position, velocity, spin, new BallWake(), duration,
             Time.fixedDeltaTime, battedSpinHalfLife, true);
         _localKnockTime = launchTime;
@@ -1916,7 +1912,7 @@ public partial class BallBehaviour
     // Starts the accepted flight where it is after elapsed seconds, or stops a stale pitch.
     private void LaunchAccepted(double elapsed)
     {
-        float duration = CatchUpSeconds(_acceptedKind, elapsed, Time.fixedDeltaTime);
+        float duration = CatchUpSeconds(_acceptedKind, elapsed);
         if (duration < 0f)
         {
             Debug.LogWarning("BallNetwork: snapshot age outside catch-up range: " + elapsed);
@@ -1981,9 +1977,10 @@ public partial class BallBehaviour
     // ahead of the frame) starts at the snapshot. A free flight (Hit, Throw) older than the
     // window is shown from the window, never hidden: a fielder can still see and field it,
     // and the next state corrects it. A stale pitch must not cross the zone or meet a bat again.
-    private float CatchUpSeconds(int kind, double elapsed, float step)
+    // The fixed step does not matter: VRChat runs it at the display's refresh rate, so it is 5 ms
+    // and less on a display of 200 Hz and more.
+    private float CatchUpSeconds(int kind, double elapsed)
     {
-        if (step < minimumCatchupStep) return -1f;
         if (elapsed <= 0.0) return 0f;
         if (elapsed <= maximumCatchupSeconds) return (float)elapsed;
         return IsPitchKind(kind) ? -1f : Mathf.Max(0f, maximumCatchupSeconds);
@@ -2220,9 +2217,9 @@ public partial class BallBehaviour
         return true;
     }
 
-    private bool CanCatchUp(double elapsed, float step)
+    private bool CanCatchUp(double elapsed)
     {
-        return elapsed >= 0.0 && elapsed <= maximumCatchupSeconds && step >= minimumCatchupStep;
+        return elapsed >= 0.0 && elapsed <= maximumCatchupSeconds;
     }
 
     private BallFlightState AdvanceSnapshot(Vector3 position, Vector3 velocity, Vector3 spin,

@@ -120,8 +120,9 @@ everyone. Step 4 checks for this.
 
 ## Limits
 
-Catch-up defaults to a maximum of three seconds and a fixed time step of at least
-5 ms; both limits are configurable on BallBehaviour. Catch-up models free
+Catch-up defaults to a maximum of three seconds, configurable on BallBehaviour. It runs
+with the client's own fixed time step, however short: VRChat takes it from the display's
+refresh rate, so it is 5 ms and less at 200 Hz and more. Catch-up models free
 flight and stops before the path first meets a `groundLayers` surface. The flight
 time after that contact is not reproduced, so a ball received after its first
 bounce bounces later than on the publisher. Without this a ball advanced past its

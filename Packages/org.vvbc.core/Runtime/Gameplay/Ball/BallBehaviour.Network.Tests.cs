@@ -214,7 +214,7 @@ public partial class BallBehaviour
         Assert.IsFalse(ShouldPlayHitAudio(12, 12, 0.1));
         Assert.IsFalse(ShouldPlayHitAudio(0, 13, 0.1));
         Assert.IsFalse(ShouldPlayHitAudio(12, 13, -0.01));
-        Assert.IsTrue(CanCatchUp(1.0, 0.02f));
+        Assert.IsTrue(CanCatchUp(1.0));
     }
 
     [TsukimiTest]
@@ -226,10 +226,9 @@ public partial class BallBehaviour
         // 2 - g (t^2 + t / 90) / 2: the reference step's course, whatever the steps.
         Assert.IsTrue(Mathf.Abs(state.position.y - 1.993833f) < 0.0001f);
         Assert.IsTrue(Mathf.Abs(state.velocity.y + 0.3f) < 0.0001f);
-        Assert.IsTrue(CanCatchUp(3.0, 0.02f));
-        Assert.IsFalse(CanCatchUp(3.001, 0.02f));
-        Assert.IsFalse(CanCatchUp(-0.01, 0.02f));
-        Assert.IsFalse(CanCatchUp(0.1, 0.001f));
+        Assert.IsTrue(CanCatchUp(3.0));
+        Assert.IsFalse(CanCatchUp(3.001));
+        Assert.IsFalse(CanCatchUp(-0.01));
     }
     [TsukimiTest]
     public void FailedSerializationRetriesOnlyTheCurrentSnapshotUpToTheLimit()
