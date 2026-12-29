@@ -14,8 +14,8 @@ public partial class BallBehaviour
     [TsukimiTest]
     public void AHitWithinTheWindowIsCaughtUpForItsAge()
     {
-        Assert.AreEqual(1f, CatchUpSeconds(HitState, 1.0, 0.02f));
-        Assert.AreEqual(3f, CatchUpSeconds(HitState, 3.0, 0.02f));
+        Assert.AreEqual(1f, CatchUpSeconds(HitState, 1.0));
+        Assert.AreEqual(3f, CatchUpSeconds(HitState, 3.0));
     }
 
     [TsukimiTest]
@@ -23,16 +23,16 @@ public partial class BallBehaviour
     {
         // Two clients' server clock estimates differ, and the contact is stamped up to a
         // physics step ahead of the frame: a fresh hit can arrive with a negative age.
-        Assert.AreEqual(0f, CatchUpSeconds(HitState, -0.03, 0.02f), "launched, not stopped and hidden");
-        Assert.AreEqual(0f, CatchUpSeconds(ThrowState, -0.5, 0.02f));
+        Assert.AreEqual(0f, CatchUpSeconds(HitState, -0.03), "launched, not stopped and hidden");
+        Assert.AreEqual(0f, CatchUpSeconds(ThrowState, -0.5));
     }
 
     [TsukimiTest]
     public void AHitOlderThanTheWindowIsShownNotHidden()
     {
         maximumCatchupSeconds = 3f;
-        Assert.AreEqual(3f, CatchUpSeconds(HitState, 3.5, 0.02f), "a delayed hit stays visible and fieldable");
-        Assert.AreEqual(3f, CatchUpSeconds(ThrowState, 12.0, 0.02f));
+        Assert.AreEqual(3f, CatchUpSeconds(HitState, 3.5), "a delayed hit stays visible and fieldable");
+        Assert.AreEqual(3f, CatchUpSeconds(ThrowState, 12.0));
     }
 
     [TsukimiTest]
@@ -51,9 +51,8 @@ public partial class BallBehaviour
     public void AStalePitchIsStillStopped()
     {
         maximumCatchupSeconds = 3f;
-        Assert.AreEqual(-1f, CatchUpSeconds(PitchState, 3.5, 0.02f), "an old pitch must not cross the zone again");
-        Assert.AreEqual(-1f, CatchUpSeconds(HandPitchState, 3.5, 0.02f));
-        Assert.AreEqual(-1f, CatchUpSeconds(HitState, 1.0, 0.001f), "a too fine step is still refused");
+        Assert.AreEqual(-1f, CatchUpSeconds(PitchState, 3.5), "an old pitch must not cross the zone again");
+        Assert.AreEqual(-1f, CatchUpSeconds(HandPitchState, 3.5));
     }
 
     [TsukimiTest]
@@ -463,5 +462,20 @@ public partial class BallBehaviour
         Networking.SetOwner(batter, gameObject);
         Assert.AreEqual(HitState, _acceptedKind);
         Assert.AreEqual(batter.playerId, _acceptedPublisherId);
+    }
+
+    // Issue #125: whether the physics ran between a flight's start and the next FixedUpdate.
+    [TsukimiTest]
+    public void AFlightThatWasSteppedBeforeItsFirstFixedUpdateIsRecognised()
+    {
+        Vector3 launch = new Vector3(0.1f, 1f, -0.5f);
+        Vector3 hit = new Vector3(3f, 25f, -42f);
+        float step = 1f / 90f;
+        Assert.IsFalse(LaunchStepRan(launch, launch, hit, step), "started in Update: still at the launch");
+        Vector3 moved = launch + hit * step;
+        Assert.IsTrue(LaunchStepRan(moved, launch, hit, step), "one physics step on");
+        Assert.IsTrue(LaunchStepRan(moved + new Vector3(0f, -0.002f, 0.006f), launch, hit, step), "with gravity and the pitch's leftover force");
+        Assert.IsFalse(LaunchStepRan(launch + new Vector3(0.4f, 0.2f, 0f), launch, hit, step), "moved elsewhere (the hand after a release)");
+        Assert.IsFalse(LaunchStepRan(launch, launch, Vector3.zero, step), "a dropped ball that has not moved");
     }
 }

@@ -16,6 +16,17 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 
 試合を通して行うケース（`F5_S1_OfficialMatch`、`F8_S1_AiMatch_PlayersAndAiFieldersPlayTogether`）では、全員の参加が済むとマスターのクライアントで[ライブ配信](broadcast-camera.md)が始まり、その映像（カメラは AUTO）が Game タブ全体に出る。メニューの `VVBC/Simulation/Show Broadcast in Match Tests` のチェックを外すと配信が止まり、マスターの視点に戻る。ケースの実行中にも切り替えられ、選択は Editor に保存される（初期値は ON）。画面なしの実行（`-batchmode`）では配信を始めない。映像を出したかどうかは、結果ファイルの `broadcast in the Game view` に残る。
 
+配信が出ているあいだは、演出も検査する（`BallparkTests.BroadcastWatch.cs`）。マスターの BroadcastDirectorBehaviour と BroadcastBoardsBehaviour を毎フレーム読み、カメラ・場面・表示のどれかが変わるたびに 1 場面として結果ファイルの `on air` に残す。各場面の 1 秒後の画像は `Library/VVBC/Simulation/Ballpark/broadcast/<ケース名>/` に入る（描画の完了を待たない読み出しなので、ケースの時間は止まらない）。検査は次のとおりで、合わなければそのケースの失敗になる。
+
+- **試合開始**：全景（C11）の上にスタメンが出て、登録した全員の名前がある。
+- **攻守交代**：全景の上に 1 ページ目（`MIDDLE OF` / `END OF`、その回の得点）と 2 ページ目（`DUE UP`、先頭は次の回の先頭打者）がそれぞれ最後まで出て、続けて新しい投手のカードが出る。
+- **本塁打**（F5）：スタンドの帯、中堅からの打者走者、二塁を回ってからの内野の打者走者、得点の順に出る。打者走者のカットでは、本人が 8 割以上の時間、画面の中にいる。得点の表示中も、カメラは次の打者へ移らない。
+- **投手への返球**：走者がいても、盗塁・けん制の画に切り替わらない。
+- **試合終了**：全景の上に最終スコアが出て、そのまま残る。
+- **打球を追うカメラ**（C2Follow、C5Follow）：寄り引きの向きが 1 カットで 3 回以上変わらない。毎フレームの画角、カメラの向き、球の位置は、画像と同じフォルダの `camera.csv` に残る。
+
+投球があると配信はすぐ投球の画に戻る（broadcast-camera.md の規則 1）。そのためシナリオは、実際の試合で選手が守備位置へ移動する時間と同じように、これらの演出が終わるのを待ってから次の PLAY に進む。本塁打では打者と走者が実際にベースを回る。配信が OFF のときは待たず、検査もしない。
+
 配信の描画のぶん 1 フレームが重くなる。時間差の検査に影響した疑いがあるときは、OFF で実行し直して比べる。
 
 ### Ballpark のケース
@@ -56,6 +67,12 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 | 11 | 右飛、一塁走者は打球で飛び出す | AI 右翼手の捕球で OUT、帰塁前に一塁の AI へ球が届いて OUT（リタッチ）、チェンジ |
 
 最後に、全クライアントが同じプランで終わること、判断とタッチをしたのがホストだけであることを確認する。
+
+#### 開始地点のクラブハウス（Startup）
+
+`F0_S1_Clubhouse_StartAndDoorToTheField`（カテゴリ `Startup`）：参加したプレイヤーが[クラブハウス](clubhouse.md)に立つこと、
+そこでライトプローブの光が当たること、扉のゲートに視線が届くこと、使った本人だけがグラウンドへ移ること、チーム未登録のリスポーンでクラブハウスに戻ることを
+確認する。
 
 #### ダグアウト内の会話（DugoutVoice）
 
@@ -131,6 +148,20 @@ Recall する。どちらも、保持していた側のクライアントが Rec
 - 本塁打：コールは一切なし（FAIR も失敗）、OUT/SAFE エフェクトなし、カウントは 0-0-0 に戻る。決定事象は打球を追跡する UmpireEngine（Owner）が自分のサンプルから求めた退場時刻（`GetExitTime`）で、退場の種類がセンターは `HomeRunBoundary`、ポールは `FoulPole` であること、退場前に接地していないことを確認する。両スクリーンの BaseRunnerDisplay を毎フレーム追跡し、塁が一瞬でも点灯したら失敗とする。センターは 55 m/s・仰角 30°（Ballpark の中堅フェンス約 120 m を高さ約 12 m で越える）、ポールは 50 m/s でポール軸へ向け、ボールの抗力とスピンなし（Magnus なし）の固定ステップ軌道がフェンス上のポール中間の高さに当たる仰角をテスト内で求める。
 
 打撃は打者のクライアントで、ボールの固定ステップ履歴を補間した判定面からの距離で当てる。リモート打者のバッターボックス進入は、パペットにコライダーがないため打者クライアントのコピーで `_onPlayerTriggerEnter` を実行して補う。
+
+#### F2 打球の軌道の一致（FlightSync）
+
+`F2_S1_FlyBall_SameCourseOnEveryClient`（カテゴリ `FlightSync`、メニュー `VVBC/Simulation/Run Flight Sync Tests`）：フライと、
+打者の画面でフェンスの上端の 8 cm 下に当たる打球が、受信側でも同じ軌道（3 cm 以内）を通り、同じ側に落ちることを確認する
+（[#125](https://github.com/Aoinu/vvbc/issues/125)、[First step of a flight](ball-flight-model.md#first-step-of-a-flight)）。
+VRChat は受信を全 `FixedUpdate` の後、物理計算の前に配信するが、ClientSim Net は `Update` で配信する。このケースは
+`FixedStepHook.AddBeforePhysics` で実機と同じ位置に配信し、受信側の投球が飛行中の場合、止まっている場合、`Update` で配信した
+場合を比べる。ClientSim Net はリモートのワールドの物理を `FixedUpdate` の中で進めるため、受信側はマスターにする。物理の刻みは
+1/90 秒に変える（全クライアント共通。刻みの違うクライアントの差は確認できない）。
+
+`F2_S2_FlyBall_SameCourseAtEveryRate`: 同じ打ち出しを 72 / 90 / 144 Hz の固定ステップで飛ばし、フェンス手前の高さが揃うことを
+調べる。`F2_S3_FenceTop_TheBatterDecides`: 受信側（MatchManager Owner）のボールだけ上下の速さを変えて、打者の直撃を越えさせ、
+打者の柵越えを当てる。どちらも受信側のボールと裁定が打者に従うことを調べる（[打球の一致](batted-ball-agreement.md)）。
 
 #### F4 練習モードの守備（Fielding）
 

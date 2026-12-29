@@ -284,6 +284,8 @@ row above the existing result list.
   and told to the registered panels.
 - **Connect Unified Menu In Open Scene** sets `settings` on every `BattingResultPanelBehaviour`
   in the scene (as it sets the feedback's `infoPage`). A panel with no settings uses the defaults.
+  A local practice lane's panel is not in the scene: Connect sets the lane's `battingPanelSettings` and
+  `battingInfoPage`, and the lane passes them on when it creates its parts.
 
 ## Cost
 
@@ -313,7 +315,11 @@ row above the existing result list.
     and the Bat strip, and a white square for the bars (drawn by the panel builder);
   - the ball dots use the built-in circle. `org.vvbc.assets` unchanged. TextMeshPro with the
     existing font (English only).
-- Local practice lanes ([LocalPracticeLane](local-practice-lane.md)) have no BattingFeedback today, so they get no panel.
+- Local practice lanes ([LocalPracticeLane](local-practice-lane.md#batting-feedback)) carry a `BattingFeedback.prefab` in
+  their parts prefab, so each player's copy of a lane has its own feedback and panel. The lane gives them the
+  Batting Info page and the panel settings at Start; the content, size, placement rule and settings are those of
+  the main field. In Ballpark's bullpens the panel stands about 0.5–1.2 m beside the lane's centre line and
+  1.5–2.2 m in front of the plate, clear of the side walls and nets, the pitch settings panel and the switches.
 
 ## Tests
 

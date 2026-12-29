@@ -42,4 +42,12 @@ public partial class ManualPitchPanelBehaviour
         Assert.AreEqual("Release plate set.", GuideText(true, "Release plate set.\nmore"));
         Assert.AreEqual("Grab the release plate to move it, then hold the trigger to set it.", GuideText(true, ""));
     }
+
+    [TsukimiTest]
+    public void ThePitcherModeTextSaysWhenTheAvatarHasNoFeet()
+    {
+        Assert.AreEqual(RubberContactText(false, true), RubberContactText(false, false), "feet matter only with Plate");
+        Assert.IsTrue(RubberContactText(true, true) != RubberContactText(true, false));
+        Assert.AreEqual("This avatar has no foot bones: pitcher mode works as with Mound.", RubberContactText(true, false));
+    }
 }

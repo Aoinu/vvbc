@@ -214,7 +214,7 @@ public partial class BallBehaviour
         state.position = new Vector3(0f, 1f, 0f);
         state.velocity = new Vector3(0f, 6f, 20f);
         state.spin = Vector3.zero;
-        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.5f, 0.5f, 0.35f, 0.23f, 0.8f, false, 0.02f);
+        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.5f, 0.5f, 0.35f, 0.23f, 0.8f, false);
         Assert.IsTrue(count > 40, "it goes on after landing");
         Assert.IsTrue((points[0] - state.position).magnitude < 0.0001f, "it starts where the ball is");
         // Without drag the first arc is a parabola: after 0.5 s, 10 m on and 1 + 3 - 1.226 m high.
@@ -236,7 +236,7 @@ public partial class BallBehaviour
         // A ball already rolling keeps its line, slows and ends once it has all but stopped.
         state.position = new Vector3(2f, 0.0366f, 5f);
         state.velocity = new Vector3(3f, 0f, 0f);
-        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.5f, 0.5f, 0.35f, 2f, 0.8f, true, 0.02f);
+        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.5f, 0.5f, 0.35f, 2f, 0.8f, true);
         Assert.IsTrue(count > 10 && count < 200, "it stops");
         Assert.IsTrue(Mathf.Abs(points[count - 1].z - 5f) < 0.0001f && points[count - 1].x > 3f && points[count - 1].x < 3.6f, "3 m/s decaying at 2 /s rolls about 1.5 m");
         Assert.IsTrue(points[2].x - points[1].x < points[1].x - points[0].x, "slowing");
@@ -255,7 +255,7 @@ public partial class BallBehaviour
         // A long hit coming down: 25 m/s forward, 20 m/s down (20.49 at the ground).
         state.velocity = new Vector3(0f, -20f, 25f);
         state.spin = Vector3.zero;
-        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false, 0.02f);
+        int count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false);
         Assert.AreEqual(8, count);
         Assert.IsTrue(points[1].y <= 0.0366f + 0.0001f, "the first step lands");
         float forward = (points[2].z - points[1].z) / 0.05f;
@@ -264,7 +264,7 @@ public partial class BallBehaviour
         Assert.IsTrue(rise > 0.27f && rise < 0.30f, "restitution 0.3: 6.15 m/s up");
         // A liner: 30 m/s forward, 8 m/s down (8.49 at the ground). The friction limit is reached first.
         state.velocity = new Vector3(0f, -8f, 30f);
-        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false, 0.02f);
+        count = BallPathPrediction.Fill(points, 0.05f, gravity, state, 0.0366f, 0f, 0f, 1f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false);
         forward = (points[2].z - points[1].z) / 0.05f;
         Assert.IsTrue(Mathf.Abs(forward - (30f - 0.35f * 1.3f * 8.4905f)) < 0.02f, "sliding: the friction limit");
     }
@@ -305,7 +305,7 @@ public partial class BallBehaviour
             longest = Mathf.Max(longest, landed * dt);
             for (int first = 0; first < 9; first++)
             {
-                int count = BallPathPrediction.Fill(points, 0.05f, gravity, states[first], 0.0366f, 0.00622f, 0.00055f, 5f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false, dt);
+                int count = BallPathPrediction.Fill(points, 0.05f, gravity, states[first], 0.0366f, 0.00622f, 0.00055f, 5f, 0.4f, 0.3f, 0.35f, 0.23f, 0.8f, false);
                 int index = 40;
                 while (points[index].y > 2.5f) index += 2;
                 // A sample is 4.5 steps of the ball: the height between two of its steps.

@@ -38,6 +38,7 @@ namespace VVBC.Simulation
         {
             viewedBroadcast = At("VVBCBroadcast/Logic/Controller", "BroadcastControllerBehaviour");
             ApplyBroadcastView();
+            StartBroadcastWatch();
             Record("broadcast in the Game view", "-", BroadcastViewOn ? "on" : "off");
         }
 

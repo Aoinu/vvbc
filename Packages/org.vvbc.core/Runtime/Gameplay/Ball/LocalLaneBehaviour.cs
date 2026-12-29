@@ -3,8 +3,8 @@ using UnityEngine;
 using VRC.Udon;
 
 // A practice lane every client has to itself (docs/development/local-practice-lane.md). Nothing
-// is synced: the lane's machine, Ball, HomePlate and mound are local-only objects instantiated
-// from partsPrefab at Start, and this client's lane state (Off / Batting / Pitching) never leaves
+// is synced: the lane's machine, Ball, HomePlate, mound and batting feedback are local-only objects
+// instantiated from partsPrefab at Start, and this client's lane state (Off / Batting / Pitching) never leaves
 // it. Other players standing in the same lane use their own copy of it.
 // The lane is also its mound's field-mode source: pitching is held unless the state is Pitching.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
@@ -95,7 +95,7 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
     public const int StatePitching = 2;
 
     [Header("Lane (wired inside the prefab)")]
-    [Tooltip("LocalPracticeLaneParts: the lane's machine, HomePlate, Ball and mound. Instantiated under the lane at Start, so VRChat never syncs them (scene objects of a Manual-sync program would receive the instance owner's state on join).")]
+    [Tooltip("LocalPracticeLaneParts: the lane's machine, HomePlate, Ball, mound and batting feedback. Instantiated under the lane at Start, so VRChat never syncs them (scene objects of a Manual-sync program would receive the instance owner's state on join).")]
     public GameObject partsPrefab;
     [Tooltip("The lane's PitchSettingsPage: edits the lane's machine.")]
     public PitchSettingsBehaviour settingsPage;
@@ -117,11 +117,20 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
     public MenuLocationRouteBehaviour locationRoute;
     [Tooltip("MainMenuSummonBehaviour: lists the mound as a right-stick user (stickUsers).")]
     public UdonBehaviour menuSummon;
+    // Behaviours of a folder this program cannot see: passed on as program variables.
+    [Tooltip("BattingInfoPageBehaviour: the batting feedback's infoPage.")]
+    public UdonBehaviour battingInfoPage;
+    [Tooltip("BattingPanelSettingsBehaviour: the batting result panel's settings.")]
+    public UdonBehaviour battingPanelSettings;
+
+    // The batting feedback of the parts: a direct child of the parts root, by name.
+    public const string FeedbackName = "BattingFeedback";
 
     // The instantiated parts, set at Start (null without partsPrefab).
     [HideInInspector] public BattingPitcherBehaviour pitcher;
     [HideInInspector] public StrikeZoneBehaviour homePlate;
     [HideInInspector] public ManualPitchBehaviour mound;
+    [HideInInspector] public UdonBehaviour feedback;
 
     // This client's lane state. Never synced.
     private int _state = StateOff;
@@ -167,7 +176,10 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
         pitcher = parts.GetComponentInChildren<BattingPitcherBehaviour>(true);
         homePlate = parts.GetComponentInChildren<StrikeZoneBehaviour>(true);
         mound = parts.GetComponentInChildren<ManualPitchBehaviour>(true);
+        Transform feedbackTransform = partsTransform.Find(FeedbackName);
+        if (feedbackTransform != null) feedback = feedbackTransform.GetComponent<UdonBehaviour>();
         _WireParts();
+        _WireFeedback();
         _ListMound();
     }
 
@@ -181,7 +193,22 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
         mound.fieldMode = this;
         mound.playerSettings = pitcherSettings;
         if (pitchPanel != null) mound.statusListener = (UdonBehaviour)(Component)pitchPanel;
-        if (pitcherSettings != null) mound.timingScoreCap = pitcherSettings.TimingCap();
+        if (pitcherSettings != null)
+        {
+            mound.timingScoreCap = pitcherSettings.TimingCap();
+            mound.rubberContact = pitcherSettings.rubberContact;
+        }
+    }
+
+    // The menu's Batting Info page and the player's panel settings, as Connect gives them to the
+    // scene's feedback. Before the parts' Start, where the panel registers with its settings.
+    public void _WireFeedback()
+    {
+        if (feedback == null) return;
+        if (battingInfoPage != null) feedback.SetProgramVariable("infoPage", battingInfoPage);
+        if (battingPanelSettings == null) return;
+        UdonBehaviour panel = (UdonBehaviour)feedback.GetProgramVariable("resultPanel");
+        if (panel != null) panel.SetProgramVariable("settings", battingPanelSettings);
     }
 
     // The menu lists the mound like the scene's mounds (Connect lists those).

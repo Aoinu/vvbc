@@ -720,7 +720,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         ball.QueueState(1, _stagePosition, Vector3.zero, Vector3.zero, ServerNow());
         solver.BeginSolveRelativeSpin(_stagePosition, target, -StrikeZoneGeometry.Forward(strikeZone.PlateTransform().forward), _speedSnapshot,
             PitchPropertiesCalculator.LocalSpin(properties), _wakeSnapshot.mode, _wakeSnapshot.coefficient, _wakeSnapshot.direction,
-            _wakeSnapshot.coneAngle, _wakeSnapshot.initialPhase, Physics.gravity, ball.dragCoefficient, ball.magnusCoefficient, Time.fixedDeltaTime);
+            _wakeSnapshot.coneAngle, _wakeSnapshot.initialPhase, Physics.gravity, ball.dragCoefficient, ball.magnusCoefficient, BallFlightModel.ReferenceStep);
         _solving = true;
         NotifyListeners();
     }

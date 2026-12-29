@@ -178,7 +178,7 @@ public partial class BattingFeedbackBehaviour
     {
         _trailEndKnown = false;
         if (!_trailEntered || contact.contactZone == null || !InZone(contact.contactPosition)) return;
-        float step = Time.fixedDeltaTime;
+        float step = BallFlightModel.ReferenceStep;
         if (step <= 0f) return;
         BallFlightState state = new BallFlightState();
         state.position = contact.contactPosition; state.velocity = contact.snapshotIncomingVelocity;

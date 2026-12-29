@@ -340,12 +340,12 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         Rigidbody body = ball.body;
         BallFlightState state = new BallFlightState();
         state.position = body.position;
-        state.velocity = body.velocity;
+        state.velocity = ball.ReferenceVelocity();
         state.spin = body.angularVelocity;
         pathCount = BallPathPrediction.Fill(pathPoints, PathStep, Physics.gravity, state, ground + 0.0366f, ball.dragCoefficient, ball.magnusCoefficient,
             ball.BattedFlight() ? ball.battedSpinHalfLife : ThrowSpinHalfLife, ball.bounceSpinRetention,
             ball.groundRestitution, ball.groundFriction, rollingDecay, rollBelowSpeed, ball.FlightGrounded() && state.velocity.y * state.velocity.y < rollBelowSpeed * rollBelowSpeed
-                && state.position.y < ground + 0.2f, Time.fixedDeltaTime);
+                && state.position.y < ground + 0.2f);
     }
 
     // ---- Throws ----
@@ -370,7 +370,7 @@ public partial class AiAdapterBehaviour : AiGameSourceBehaviour
         float drag = ball != null ? ball.dragCoefficient : 0f;
         float magnus = ball != null ? ball.magnusCoefficient : 0f;
         Vector4 solved = FieldingMath.SolveLaunchElevation(throwSpeed, distance, height, drag, magnus, throwSpinRpm,
-            ThrowSpinHalfLife, -Physics.gravity.y, Time.fixedDeltaTime, maxLaunchElevation, float.NaN);
+            ThrowSpinHalfLife, -Physics.gravity.y, BallFlightModel.ReferenceStep, maxLaunchElevation, float.NaN);
         Vector3 launch = FieldingMath.LaunchDirection(direction, solved.x, 0f);
         throwVelocity = launch * throwSpeed;
         throwSpin = FieldingMath.Backspin(launch, throwSpinRpm);

@@ -29,4 +29,15 @@ public partial class ManualPitchPlayerSettingsBehaviour
         ShareCalibration(null);
         Assert.AreEqual(60f, TimingCap());
     }
+
+    [TsukimiTest]
+    public void RubberContactIsOffUntilThePlayerTurnsItOn()
+    {
+        mounds = new ManualPitchBehaviour[0];
+        Assert.IsFalse(rubberContact);
+        SetRubberContact(true);
+        Assert.IsTrue(rubberContact);
+        SetRubberContact(false);
+        Assert.IsFalse(rubberContact);
+    }
 }

@@ -867,7 +867,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
     {
         if (!eventLogging) return;
         Evt("local", "\"kind\":\"" + KindName(kind) + "\"," + VecFields(position) + ",\"t\":" + Fixed(time) +
-            ",\"ft\":" + Fixed(Delta(_flightStart, time)) + ",\"dt\":" + Fixed(Time.fixedDeltaTime));
+            ",\"ft\":" + Fixed(Delta(_flightStart, time)) + ",\"dt\":" + FixedStep(Time.fixedDeltaTime));
     }
 
     // Logs the fixed time step at Start and whenever it changed.
@@ -875,7 +875,7 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
     {
         if (step == _loggedStep) return;
         _loggedStep = step;
-        Evt("physics", "\"dt\":" + Fixed(step));
+        Evt("physics", "\"dt\":" + FixedStep(step));
     }
 
     private void Evt(string ev, string fields)
@@ -909,6 +909,14 @@ public partial class FairFoulMarkerBehaviour : TsukimiBehaviour
         string fraction = ((int)(scaled - whole * 1000L)).ToString();
         while (fraction.Length < 3) fraction = "0" + fraction;
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
+    }
+
+    // A fixed time step with six decimals: 200 Hz and 200.1 Hz are told apart.
+    private static string FixedStep(float step)
+    {
+        string micros = ((int)(step * 1000000.0 + 0.5)).ToString();
+        while (micros.Length < 7) micros = "0" + micros;
+        return micros.Substring(0, micros.Length - 6) + "." + micros.Substring(micros.Length - 6);
     }
 
     private int LocalId()

@@ -538,7 +538,13 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
             ObserveStart(ObsBatted, pitcher > 0 ? pitcher : PlayRules.KnockPitcher,
                 pitcher > 0 ? ballQuery.BallLineageNumber() : PlayRules.KnockNumber, Networking.GetServerTimeInSeconds());
         }
-        if (!Networking.IsOwner(gameObject)) return;
+        if (!Tracks()) return;
+        if (!Networking.IsOwner(gameObject))
+        {
+            // No pass runs here: the batter's engine reads the field again for every batted ball.
+            _zonesLoaded = false;
+            _frameValid = false;
+        }
         TrackNow();
         Run();
     }
@@ -575,7 +581,8 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     }
 
     // The ball touched a collider that is not the ground (a fence, a wall, a net). Only the
-    // Owner's copy of a batted ball matters: where it touched decides an open fair / foul.
+    // Owner's copy of a batted ball matters: where it touched decides an open fair / foul. The
+    // batter's own copy may find the ball leaving off a pole here.
 #if VVBC_PROFILING
     public void _OnBallObstacleContact()
     {
@@ -588,10 +595,11 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
     public void _OnBallObstacleContact()
 #endif
     {
-        if (ballQuery == null || !Networking.IsOwner(gameObject) || !ballQuery.BallBattedFlight()) return;
+        if (ballQuery == null || !Tracks() || !ballQuery.BallBattedFlight()) return;
         int pitcher = ballQuery.BallLineagePitcher();
         int number = pitcher > 0 ? ballQuery.BallLineageNumber() : PlayRules.KnockNumber;
         ObstacleContact(true, pitcher > 0 ? pitcher : PlayRules.KnockPitcher, number, ballQuery.BallPosition(), Networking.GetServerTimeInSeconds());
+        TellExit();
         Run();
     }
 
@@ -624,7 +632,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
 #endif
     {
         _trackScheduled = false;
-        if (!Networking.IsOwner(gameObject)) return;
+        if (!Tracks()) return;
         TrackNow();
         if (TrackingWanted()) ScheduleTrack();
         Run();
@@ -651,6 +659,7 @@ public partial class UmpireEngineBehaviour : TsukimiBehaviour
         int number = pitcher > 0 ? ballQuery.BallLineageNumber() : PlayRules.KnockNumber;
         TrackSample(ballQuery.BallBattedFlight(), ballQuery.BallFlightGrounded(), pitcher > 0 ? pitcher : PlayRules.KnockPitcher, number,
             ballQuery.BallPosition(), ballQuery.BallVelocity(), Networking.GetServerTimeInSeconds());
+        TellExit();
         if (TrackingWanted()) ScheduleTrack();
     }
 

@@ -443,7 +443,9 @@ namespace VVBC.Simulation
             ToBench(TeamAway, a3, a1);
             yield return Up(a2);
             yield return ReturnByUmpire("#0 Ball to P (Home) before the first PLAY");
+            double started = Networking.GetServerTimeInSeconds();
             yield return PlayBall("#0 PLAY: the match starts");
+            yield return WatchLineups("#0", started);
             yield return AiLineup("#0 Home fields", TeamHome, RoleC, Role1B, Role2B, Role3B, RoleLF, RoleRF);
             int ai1B = AiId(TeamHome, Role1B), aiC = AiId(TeamHome, RoleC);
 
@@ -500,6 +502,7 @@ namespace VVBC.Simulation
                 crowd = new[] { Either(CrowdApplause) },
                 effects = new[] { (EffectOut, a1) },
             });
+            yield return WatchBreak("#3", w.opened, w.wantBefore, h1);
         }
 
         Vector3 AiFeet(int team, int role) => ((Vector3[])AiDirector(LocalId).GetProgramVariable("actorFeet"))[team * 10 + role];
@@ -616,6 +619,7 @@ namespace VVBC.Simulation
                 crowd = new[] { Either(CrowdCheerSmall), Either(CrowdSurprise) },
             });
             Record("#7 AI tags", "1", aiTagTimes.Count.ToString());
+            yield return WatchBreak("#7", w.opened, w.wantBefore, a2);
         }
 
         IEnumerator AiTopSecond()
@@ -711,6 +715,7 @@ namespace VVBC.Simulation
                 crowd = new[] { Either(CrowdApplause, CrowdCheerLarge), Either(CrowdCheerLarge) },
             });
             StopRunners();
+            yield return WatchBreak("#11", w.opened, w.wantBefore, h2);
         }
 
         // A single deep to right with nobody out there but the AI: the right fielder fields it,
