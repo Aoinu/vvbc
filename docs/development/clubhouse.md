@@ -18,7 +18,7 @@ its double door.
 
 | Object | What it is |
 |---|---|
-| `Clubhouse` | root at (1500, 0, 0), no rotation |
+| `Clubhouse` | root at (-1500, 50, -80), no rotation |
 | `Clubhouse/Room` | the prefab `org.vvbc.assets/Runtime/Clubhouse/Prefabs/Clubhouse.prefab`: model, colliders, baked light |
 | `Clubhouse/SpawnPoint` | the only entry of `VRCWorld`'s `spawns` |
 | `Clubhouse/FieldGate` | `TeleportGateBehaviour` (interact) on a trigger box in front of the double door |
@@ -33,6 +33,12 @@ the prefab, not inside it.
   never drawn, without anything to switch on and off.
 - Voices carry 300 m (`WorldSettingsBehaviour`). The clubhouse and the ballpark do not hear each other.
 
+**Why exactly there.** The room's own light is baked into its textures, but avatars take theirs from the
+scene's light probes, and those are all in the ballpark. Outside them Unity continues the light of the
+nearest edge: black or almost black in most directions, an even, soft light (0.30 to 0.32 in the whole
+room) at this place. No real-time light is needed, and every avatar shader gets it. **Check this value again
+after a new light bake of Ballpark** (the simulation case below does) and move the root if it has gone dark.
+
 The room must stay above the respawn height (−100 m) and more than 1000 m from the stadium's outer wall.
 
 **Dugout voice.** The gate has the scene's `DugoutVoice` as `teleportListener`, like every other gate.
@@ -43,7 +49,7 @@ The room must stay above the respawn height (−100 m) and more than 1000 m from
 
 ## Validation
 
-- ClientSim, `F0_S1_Clubhouse_StartAndDoorToTheField` (category `Startup`): a player starts at `SpawnPoint`;
-  the gate, not the door behind it, is what they point at; it moves only the player who used it; a respawn
+- ClientSim, `F0_S1_Clubhouse_StartAndDoorToTheField` (category `Startup`): a player starts at `SpawnPoint`
+  and is lit there; the gate, not the door behind it, is what they point at; it moves only the player who used it; a respawn
   without a team comes back.
 - Real clients: the interaction with the door, the view of avatars in the room, comfort after the teleport.

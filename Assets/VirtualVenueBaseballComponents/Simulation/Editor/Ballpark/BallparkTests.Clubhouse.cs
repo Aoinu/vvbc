@@ -1,6 +1,7 @@
 using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
 using VRC.SDKBase;
 
 namespace VVBC.Simulation
@@ -18,6 +19,13 @@ namespace VVBC.Simulation
             var arrival = Object(ClubhouseArrival).transform;
             var local = Networking.LocalPlayer;
             yield return StandsAt("the master starts in the clubhouse", local, spawn);
+
+            // The room has no light probes of its own. The ballpark's light the avatars in it, and only from this place:
+            // after a new bake or a move of the room they can be black.
+            LightProbes.GetInterpolatedProbe(spawn.position + Vector3.up, null, out var probe);
+            var light = new Color[2];
+            probe.Evaluate(new[] { Vector3.up, Vector3.down }, light);
+            Assert.That(light[0].grayscale + light[1].grayscale, Is.GreaterThan(0.3f), "avatars in the clubhouse are lit: " + light[0] + " " + light[1]);
 
             // In front of the door the gate, not the door behind it, is what a player points at.
             var gate = At(ClubhouseFieldGate, "TeleportGateBehaviour");
