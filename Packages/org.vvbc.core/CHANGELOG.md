@@ -29,6 +29,8 @@
 
 ### Fixed
 
+- The picture froze for 20 to 34 ms when a crowd sound played for the first time, often at the moment of contact; the
+  crowd, organ and umpire call sounds are now loaded when the world loads (#126).
 - Homing: a pitch that passes behind the grip end no longer hits a bat held still in the stance (#108).
 - Broadcast: the low cameras are farther from the wall, and the close-up of a batter who is out ends when he enters the
   dugout, so the picture no longer fills with the wall (#106).

@@ -900,7 +900,8 @@ The WAV files are 48 kHz stereo, imported 3D with normalize (one variation per c
 none, so in a consumer project these references are simply empty.
 
 No Fair, Strike three, Walk or Hit by pitch recording exists; those calls are text only (or
-fall back as listed). Import: 3D, normalize, default load type. The files carry no license
+fall back as listed). Import: 3D, normalize, default load type, `Preload Audio Data` on
+([crowd audio](crowd-audio.md#import-settings-2026-12-29)). The files carry no license
 information; they are referenced only from the development sample scene and are **not** packaged.
 
 ## Scoreboard and displays
