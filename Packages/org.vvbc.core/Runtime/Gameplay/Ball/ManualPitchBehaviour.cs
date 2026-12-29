@@ -388,7 +388,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // The main mound's catcher lead (registered by it at Start; none on bullpens). Reported to on
     // every Notify.
     private CatcherLeadBehaviour _lead;
-    // True in pitcher mode, where the right stick selects the type: the Main Menu summon ignores it.
+    // True on the mound (ready to pitch), where the right stick selects the type: the Main Menu summon ignores it.
     [HideInInspector] public bool rightStickInUse;
     // The type the lock was solved for, its build, speed multiplier and ideal flight (pitch-local).
     private int _lockType;
@@ -607,6 +607,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         if (state == StateInactive) return;
         if (!_markerPlaced && !_adjusting) PlaceReleasePlate();
         SampleThrowingController();
+        // After the sample: a crossing of this frame already holds pitcher mode.
+        if (rubberContact) TrackRubber();
+        else if (offRubber) SetOffRubber(false);
         if (state == StateTargeting) UpdateCursorFromHead();
         else if (state == StateSolving) AdvanceSolve();
         else if (_lockFailureSolving) AdvanceLockFailure();
@@ -615,7 +618,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         // The plate follows its grip while a hand holds it. The grip is there (its collider too)
         // only while the throwing hand holds no ball and no pitch of this mound is being followed.
         if (_adjusting) FollowPlateGrip();
-        ShowGrip(_adjusting || (state != StateInactive && _plate.valid && _frameSession < 0 && !_trackingArrival));
+        ShowGrip(_adjusting || (state != StateInactive && !offRubber && _plate.valid && _frameSession < 0 && !_trackingArrival));
         if (_trackingArrival) FollowArrival();
     }
 
@@ -641,10 +644,10 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     public ReleasePlate CurrentReleasePlate() { return _plate; }
 
-    // Visible (local only) with the release feedback on, and always while it is being moved.
+    // Visible (local only) in pitcher mode with the release feedback on, and always while it is being moved.
     private void ShowReleasePlate()
     {
-        bool shown = (showReleaseFeedback || _adjusting) && state != StateInactive && _plate.valid;
+        bool shown = ((showReleaseFeedback && !offRubber) || _adjusting) && state != StateInactive && _plate.valid;
         if (shown && releasePlate != null)
             releasePlate.SetPositionAndRotation(_plate.centre, Quaternion.LookRotation(_plate.normal, Vector3.up));
         SetActive(releasePlate, shown);
@@ -657,7 +660,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     // throwing hand (-1 when it holds none). The first crossing of a hold toward the batter
     // inside the plate is recorded with this frame, the arm motion just sampled and the
     // controller rotation, and arms the auto release. A sample of another hold, after a gap
-    // or while the plate is moved is never joined to the previous one. A new hold clears the previous
+    // or while the plate is moved is never joined to the previous one, and off the pitcher's plate
+    // (offRubber) no sample is kept, so the first one back on it joins nothing. A new hold clears the previous
     // release's crossing and trail. Returns true when this sample recorded the crossing.
     public bool TrackPlateAt(double time, int frame, Vector3 hand, Quaternion rotation, int session)
     {
@@ -669,7 +673,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         bool joined = _platePrevValid && session >= 0 && session == _platePrevSession && !_adjusting &&
             time - _platePrevTime <= Mathf.Max(0.0001f, armSampleMaxGapSeconds) && time >= _platePrevTime;
         Vector3 previous = _platePrev;
-        _platePrevValid = ManualPitchMath.FiniteVector(hand) && time >= -double.MaxValue && time <= double.MaxValue;
+        _platePrevValid = !offRubber && ManualPitchMath.FiniteVector(hand) && time >= -double.MaxValue && time <= double.MaxValue;
         _platePrev = hand;
         _platePrevTime = time;
         _platePrevSession = session;
@@ -753,7 +757,9 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         Evaluate();
     }
 
-    // Enters or leaves pitcher mode. Leaving clears the lock and the cursor; it never touches
+    // The local player becomes ready to pitch on this mound (state) or stops being so. Being ready
+    // is pitcher mode itself, except with rubber contact, where a foot on the pitcher's plate
+    // decides it (ManualPitchBehaviour.Rubber.cs, offRubber). Leaving clears the lock and the cursor; it never touches
     // the ball, whether held or flying.
     public void Evaluate()
     {
@@ -773,6 +779,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
                 BindPerks();
                 state = StateTargeting;
                 _hasCursor = false;
+                BeginRubber();
                 _ball.SetManualPitcher(this);
             }
         }
@@ -780,6 +787,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
         {
             if (CancelAdjust("Left the mound: the release plate went back.")) EndAdjustView();
             state = StateInactive;
+            offRubber = false;
             _rayValid = false;
             if (cursor != null) cursor.gameObject.SetActive(false);
             ShowGrip(false);

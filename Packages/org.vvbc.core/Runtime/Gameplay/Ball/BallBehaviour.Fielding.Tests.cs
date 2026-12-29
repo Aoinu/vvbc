@@ -534,6 +534,31 @@ public partial class BallBehaviour
         Assert.IsFalse(throwAim.PitcherMode(), "not aiming: nothing is sent");
     }
 
+    // Rubber contact: a mound with no foot on the pitcher's plate offers every target, and a release
+    // is not given to it (PitcherModeOn). The runner has no Rigidbody, so no throw is launched here;
+    // what the throw does to the mound is in ManualPitchBehaviour.Rubber.Tests.cs.
+    [TsukimiTest]
+    public void OffTheRubberTheBallIsNotInPitcherMode()
+    {
+        ManualPitchBehaviour mound = manualPitcher;
+        Assert.IsNotNull(mound, "the runner wires the mound of this folder");
+        Assert.IsTrue(PitcherModeOn(), "without the setting");
+        mound.offRubber = true;
+        _aimActive = true;
+        SetManualPitcher(mound);
+        Assert.IsFalse(PitcherModeOn());
+        Assert.IsFalse(throwAim.PitcherMode(), "home and the catcher are offered");
+        mound.offRubber = false;
+        _UpdateAimPitcherMode();
+        Assert.IsTrue(PitcherModeOn());
+        Assert.IsTrue(throwAim.PitcherMode(), "a foot took the pitcher's plate");
+        mound.offRubber = true;
+        _UpdateAimPitcherMode();
+        Assert.IsFalse(throwAim.PitcherMode());
+        ClearManualPitcher(mound);
+        Assert.IsFalse(PitcherModeOn(), "no mound");
+    }
+
     [TsukimiTest]
     public void ThrowAimSearchesAreBoundedAndAMissingOneFallsBack()
     {

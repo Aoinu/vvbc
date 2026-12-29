@@ -21,7 +21,8 @@ public partial class BallBehaviour
     private float fallbackThrowSpeedKmh = 90f;
     // Multiplier on the glove's catch capsule radius (perk included) for a Throw flight.
     private float throwCatchRadiusMultiplier = 2f;
-    // The mound whose pitcher mode is active for the local player; set and cleared by it.
+    // The mound the local player is ready to pitch from; set and cleared by it. While its offRubber
+    // is on (rubber contact, no foot on the pitcher's plate) a release is an ordinary throw.
     [HideInInspector] public ManualPitchBehaviour manualPitcher;
 
     // Diagnostics for catch-check frequency: broad-phase tests and those that reached the narrow phase.
@@ -924,20 +925,23 @@ public partial class BallBehaviour
     public void SetManualPitcher(ManualPitchBehaviour pitcher)
     {
         manualPitcher = pitcher;
-        UpdateAimPitcherMode();
+        _UpdateAimPitcherMode();
     }
 
     public void ClearManualPitcher(ManualPitchBehaviour pitcher)
     {
         if (manualPitcher == pitcher) manualPitcher = null;
-        UpdateAimPitcherMode();
+        _UpdateAimPitcherMode();
     }
 
+    private bool PitcherModeOn() { return manualPitcher != null && !manualPitcher.offRubber; }
+
     // ThrowAim offers only the targets allowed in pitcher mode (no throw home) while a mound
-    // has this Ball. Passed while aiming; BeginAim and the release pass it again.
-    private void UpdateAimPitcherMode()
+    // has this Ball in pitcher mode. Passed while aiming (the mound calls it when a foot takes or
+    // leaves the pitcher's plate); BeginAim and the release pass it again.
+    public void _UpdateAimPitcherMode()
     {
-        if (_aimActive && throwAim != null) throwAim.SetPitcherMode(manualPitcher != null);
+        if (_aimActive && throwAim != null) throwAim.SetPitcherMode(PitcherModeOn());
     }
 
     // ---- Release ----
@@ -959,7 +963,8 @@ public partial class BallBehaviour
         bool aiming = throwAim != null && _aimActive;
         // The throwing controller's motion (never the ball's Transform) is sampled once more.
         if (aiming) throwAim.SampleController(Time.timeAsDouble);
-        bool pitched = manualPitcher != null && manualPitcher.ResolveRelease(position, input, _handSession);
+        bool pitcherMode = PitcherModeOn();
+        bool pitched = pitcherMode && manualPitcher.ResolveRelease(position, input, _handSession);
         if (pitched)
         {
             position = manualPitcher.releasePosition;
@@ -975,7 +980,7 @@ public partial class BallBehaviour
         else if (aiming)
         {
             // A recognition that failed in pitcher mode falls back to a throw without HomePlate.
-            throwAim.SetPitcherMode(manualPitcher != null);
+            throwAim.SetPitcherMode(pitcherMode);
             throwAim.perkMaxThrowSpeedKmh = LocalThrowSpeedCapKmh();
             throwAim.RefreshMarkers();
             throwAim.ComputeRelease(position, forward, dragCoefficient, magnusCoefficient, ThrowSpinHalfLife,
@@ -991,7 +996,9 @@ public partial class BallBehaviour
             spin = Vector3.zero;
         }
         // The mound shows the point and speed this release is launched with, pitch or throw.
-        if (manualPitcher != null) manualPitcher.RecordLaunch(position, velocity);
+        // A throw off the pitcher's plate only frees its lock.
+        if (pitcherMode) manualPitcher.RecordLaunch(position, velocity);
+        else if (manualPitcher != null) manualPitcher.ReleasedOffRubber();
         LaunchRelease(position, velocity, spin, pitched, wake, Networking.GetServerTimeInSeconds(), Time.timeAsDouble);
     }
 
@@ -1048,6 +1055,7 @@ public partial class BallBehaviour
             _wakeTime = state.time;
             _wakeSampleTime = state.time;
         }
+        _launchFlight = -1;
         body.isKinematic = false;
         body.position = state.position;
         body.velocity = state.velocity;
@@ -1082,7 +1090,7 @@ public partial class BallBehaviour
         if (throwAim == null) return;
         _aimActive = true;
         throwAim.gameObject.SetActive(true);
-        throwAim.SetPitcherMode(manualPitcher != null);
+        throwAim.SetPitcherMode(PitcherModeOn());
         throwAim.BeginHold(transform, LocalThrowHand());
     }
 

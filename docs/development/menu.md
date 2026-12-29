@@ -43,7 +43,7 @@ summon repeatedly. The window is a deadline compared on each input, not a delaye
 nothing left from an earlier flick can cancel a later one. The gesture follows the right-stick flick
 of SylanTroh's GMMenu (`GMMenuToggle`, MIT: down then up, -0.65 / 0.5, 0.75 s, Tab on desktop).
 A completed flick summons nothing while one of `stickUsers` holds the right stick (its
-`rightStickInUse`): every mound in pitcher mode and the [catcher lead](catcher-lead.md) in catcher
+`rightStickInUse`): every mound the player is ready to pitch on and the [catcher lead](catcher-lead.md) in catcher
 mode, where the stick selects the pitch type. Connect Unified Menu In Open Scene wires the list;
 a local practice lane adds its runtime mound at Start.
 
@@ -348,7 +348,7 @@ glove the switch is off and not interactable.
 The glove is still found once among the local PlayerObjects and the locker is its one listener;
 the glove's own rules decide every operation.
 
-**Pitcher.** One row (`ManualPitchPanelBehaviour`): where the release plate stands, a short guide
+**Pitcher.** One row and a switch (`ManualPitchPanelBehaviour`). The row: where the release plate stands, a short guide
 and one **Reset** button. The position is the plate the pitch
 leaves from (`P0`, after the release range): height above the mound
 surface, and left / right and forward / back from the pitcher's plate (`MoundCenter`), shown for
@@ -364,6 +364,13 @@ Every mound tells the page when its state changes (`statusListener`). The button
 press first cancel the trigger press that made the click. Recall Ball is the mound's world switch
 behind the pitcher's plate; the last release, its analysis, Record Pose and the mound name are
 no longer on the menu.
+
+Under the row, **PITCHER MODE** (issue #127): a vrcui `TextLSlideSwitch` row, Off / On texts `Mound` / `Plate`
+(`rubberToggle`, `_RubberContactToggled`). Mound (default): pitcher mode anywhere on the mound. Plate: only with a foot on
+the pitcher's plate ([rubber contact](manual-pitching.md#rubber-contact)). It is the player's own setting
+for every mound, bullpens included, kept in PlayerData (`vvbc.pitching.rubberContact`,
+`ManualPitchPlayerSettingsBehaviour`). With Plate and an avatar without foot bones its description says that it works
+as with Mound. The row is 100 units high (the others 110), so that the page holds its sections. A menu built before it gets the row from **VVBC > Menu > Add Pitcher Mode Switch To Main Menu**.
 
 **Throwing.** Two vrcui `TextLSlideSwitch`es, the value inside each (its Off / On texts): **Glove grip throws to**
 Players / Bases (`vvbc.throw.invertTarget`, default Players) and **Release the ball with** Trigger

@@ -28,7 +28,10 @@ the release mark in `EndRelease`, the click forwarded by `CancelTriggerPress`). 
 
 The pitcher who entered pitcher mode on the main mound first holds the lead's authority (Owner
 of the CatcherLead and its occupied bit) until they leave pitcher mode. A second pitcher does not
-take it; they take it when it is freed. A new holder starts FREE, with no lead of the previous one.
+take it; they take it when it is freed. With [rubber contact](manual-pitching.md#rubber-contact) pitcher
+mode here means standing ready on the mound, with or without a foot on the pitcher's plate: the catcher leads,
+cancels and is refused before the pitcher takes the plate, the lock outlives stepping off, and the feet
+never change the authority or cause a send. A new holder starts FREE, with no lead of the previous one.
 When the holder leaves the instance, the new Owner keeps it if they are in pitcher mode, else frees
 it. Without a holder nobody leads and no lead is kept.
 

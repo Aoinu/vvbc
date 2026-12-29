@@ -97,15 +97,37 @@ All of them call one `ClearWake`. Stage time never enables a wake.
 
 The strike observer (`PitchCrossingBehaviour.SetPitchWake`) receives the profile after
 `BeginPitch`, which always ends the previous pitch's wake, and continues it in its contact
-and ground-contact predictions. A launch runs outside the fixed step (a delayed event, a
-deserialization or an ownership callback), so the first FixedUpdate sample of the launched
-state is at `Time.fixedTime + fixedDeltaTime`; the Ball passes that time with the flight
+and ground-contact predictions. The first FixedUpdate sample of a launched state is normally
+at `Time.fixedTime + fixedDeltaTime`; the Ball passes that time with the flight
 time `elapsed`, and a state at fixed time `t` is at flight time `elapsed + (t - sampleTime)`.
+A launch between FixedUpdate and the physics has already flown one step by then: the
+[first step](#first-step-of-a-flight) is done again and the observer gets the later flight time.
 In the Ball itself `_wakeTime` is the flight time of the next FixedUpdate step and
 `_wakeSampleTime` that of the newest motion sample, which contact extrapolation and the
 ground-contact reconstruction read. The batting
 feedback trail (`BattingFeedbackBehaviour.PredictTrailExit`) still predicts the incoming
 pitch through the zone without the wake (visual only, a few centimetres at most).
+
+## First step of a flight
+
+Issue #125. VRChat hands a client its network events and deserializations between the
+Behaviours' FixedUpdate and the physics of the same fixed step (every reception in the device
+logs of 2026-12-27; ClientSim Net delivers in Update). A flight started there runs its first
+step before the Ball has added its aerodynamic force, and a pitch still in flight has already
+queued its own: the batted ball got the pitch's force and not its own, so the receivers' ball
+flew farther and higher than the batter's, by 0.45-0.6 m at the centre fence in the simulation
+(90 Hz, 50 m/s). A ball just over the fence for one client hit it for another.
+
+Every flight start (`StartFlight`, `ApplyPendingContact`, a bounce at the start) keeps its
+state (`WatchLaunchStep`). The next FixedUpdate compares the ball with it: still there, the
+flight starts as usual; where one physics step takes it, that step is done again from the kept
+state with `BallFlightModel.Step`, wake included (`RedoLaunchStep`). A collision in that step,
+or a release restored by `ReassertRelease`, leaves the step as it is. Nothing is sent and
+nothing runs after the first FixedUpdate of a flight.
+
+This makes the courses the same for clients with the same fixed step. The courses of clients
+with different steps still differ by the semi-implicit Euler error (Limits in
+[ball network](ball-network-prototype.md)).
 
 ## Ground bounce
 
