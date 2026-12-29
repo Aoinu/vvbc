@@ -389,6 +389,12 @@ public partial class BallBehaviour
     {
         _pendingHitOnLocalPitch = _hasLocalPitch && _localPitchFlight == flightSequence;
         _pendingHitRelease = _localPitchTime;
+        // An automatic knock has no contact: its Owner is the batter of the shot it launched here.
+        if (IsLocalKnock(serverTime))
+        {
+            BeginBatted(LocalId(), serverTime, _lineage);
+            _battedHereFlight = flightSequence;
+        }
         QueueSnapshot(HitState, position, velocity, spin, serverTime, batterId, HitSoundCode(strength, bunt), HoldFree, 0);
     }
 
@@ -1864,10 +1870,23 @@ public partial class BallBehaviour
         }
         if (!IsPitchKind(_acceptedKind) && _acceptedKind != HitState && _acceptedKind != ThrowState) return;
         if (_acceptedKind == PitchState && IsLocalPitch(_acceptedServerTime)) return;
-        if (_acceptedKind == HitState && IsLocalKnock(_acceptedServerTime)) return;
+        if (_acceptedKind == HitState)
+        {
+            // Before the flight starts: the fact that came first is used when it does.
+            BeginBatted(_acceptedPublisherId, _acceptedServerTime, _acceptedLineage);
+            if (SameHit(_factBy, _factHit)) _factPending = true;
+        }
+        if (_acceptedKind == HitState && IsLocalKnock(_acceptedServerTime))
+        {
+            _TakeFact();
+            return;
+        }
         if (body == null && (_acceptedKind != HitState || _acceptedBatterId <= 0)) return;
         double elapsed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), _acceptedServerTime);
         if (body != null) LaunchAccepted(elapsed);
+        // This client's own Hit started again: its ball stays the reference.
+        if (_acceptedKind == HitState && _acceptedPublisherId == LocalId()) _battedHereFlight = flightSequence;
+        if (_factPending) _TakeFact();
         VRCPlayerApi localPlayer = Networking.LocalPlayer;
         if (_acceptedKind == HitState && localPlayer != null &&
             ShouldPlayHitAudio(_acceptedBatterId, localPlayer.playerId, elapsed < 0.0 ? 0.0 : elapsed))

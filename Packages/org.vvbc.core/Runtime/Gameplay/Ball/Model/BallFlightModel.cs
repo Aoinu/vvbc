@@ -1,8 +1,30 @@
 using UnityEngine;
 
 // Gravity is included in prediction; Rigidbody applies it separately at runtime.
+//
+// The course of a flight is the one semi-implicit Euler steps of ReferenceStep give; Step returns
+// that course for any step, so clients whose physics run at different rates fly the same one
+// (docs/development/batted-ball-agreement.md). state.velocity is the reference velocity: the
+// velocity a Rigidbody stepped at ReferenceStep has. With another step the Rigidbody holds
+// BodyVelocity of it.
 public static class BallFlightModel
 {
+    public const float ReferenceStep = 1f / 90f;
+    // A step this close to ReferenceStep needs no correction, in seconds.
+    private const float SameStep = 0.00001f;
+
+    // The Rigidbody velocity that flies the reference course with fixed steps of `step`.
+    public static Vector3 BodyVelocity(Vector3 velocity, Vector3 spin, Vector3 gravity, float drag, float magnus, float step)
+    {
+        return velocity + (gravity + BallAerodynamics.Acceleration(velocity, spin, drag, magnus)) * ((ReferenceStep - step) * 0.5f);
+    }
+
+    // The reference velocity of a flying Rigidbody stepped by `step`.
+    public static Vector3 ReferenceVelocity(Vector3 body, Vector3 spin, Vector3 gravity, float drag, float magnus, float step)
+    {
+        return body + (gravity + BallAerodynamics.Acceleration(body, spin, drag, magnus)) * ((step - ReferenceStep) * 0.5f);
+    }
+
     // Rigidbody applies gravity itself, so this returns only the aerodynamic force per unit mass.
     public static Vector3 AerodynamicAcceleration(Vector3 velocity, Vector3 spin, float drag, float magnus)
     {
@@ -18,9 +40,7 @@ public static class BallFlightModel
     public static BallFlightState Step(BallFlightState state, Vector3 spin, Vector3 gravity,
         float drag, float magnus, float dt)
     {
-        state.velocity += (gravity + AerodynamicAcceleration(state.velocity, spin, drag, magnus)) * dt;
-        state.position += state.velocity * dt;
-        return state;
+        return Step(state, spin, gravity, drag, magnus, new BallWake(), dt);
     }
 
     // The wake is evaluated at state.time, the start of the step, as the Ball's FixedUpdate
@@ -29,16 +49,28 @@ public static class BallFlightModel
     public static BallFlightState Step(BallFlightState state, Vector3 spin, Vector3 gravity,
         float drag, float magnus, BallWake wake, float dt)
     {
-        Vector3 acceleration = BallAerodynamics.Acceleration(state.velocity, spin, drag, magnus);
+        Vector3 acceleration = gravity + BallAerodynamics.Acceleration(state.velocity, spin, drag, magnus);
         if (wake.mode != BallAerodynamics.WakeNone)
             acceleration += BallAerodynamics.WakeAcceleration(wake, state.velocity, state.time);
-        state.velocity += (gravity + acceleration) * dt;
-        state.position += state.velocity * dt;
+        float shift = (dt - ReferenceStep) * 0.5f;
+        if (shift < SameStep && shift > -SameStep)
+        {
+            state.velocity += acceleration * dt;
+            state.position += state.velocity * dt;
+            state.time += dt;
+            return state;
+        }
+        Vector3 sampled = state.velocity + acceleration * shift;
+        acceleration = gravity + BallAerodynamics.Acceleration(sampled, spin, drag, magnus);
+        if (wake.mode != BallAerodynamics.WakeNone)
+            acceleration += BallAerodynamics.WakeAcceleration(wake, sampled, state.time);
+        state.velocity += acceleration * dt;
+        state.position += (state.velocity - acceleration * shift) * dt;
         state.time += dt;
         return state;
     }
 
-    // Semi-implicit Euler with the original fixed and final partial step order.
+    // Whole steps of fixedStep and a final partial one.
     public static BallFlightState Advance(BallFlightState state, Vector3 spin, Vector3 gravity,
         float drag, float magnus, float duration, float fixedStep)
     {

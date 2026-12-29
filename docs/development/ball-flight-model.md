@@ -10,9 +10,11 @@ a = g - kD |v| v + kM (w x v) + aWake(t)
 
 `v` is the velocity (m/s), `w` the angular velocity (rad/s), `kD` the Ball's
 `dragCoefficient` and `kM` its `magnusCoefficient`. The Rigidbody applies `g` itself at
-runtime; prediction adds it. Integration is the existing semi-implicit Euler step
-(`BallFlightModel.Step`): the acceleration is taken from the velocity at the start of the
-step, as PhysX integrates the force added in `FixedUpdate`.
+runtime; prediction adds it. The course is the one of semi-implicit Euler steps of
+`BallFlightModel.ReferenceStep` (1/90 s): the acceleration is taken from the velocity at the start
+of the step, as PhysX integrates the force added in `FixedUpdate`. `BallFlightModel.Step` and the
+Ball's Rigidbody reproduce that course with any other fixed step
+([batted ball agreement](batted-ball-agreement.md#part-1-one-course-for-every-fixed-step)).
 
 ## Seam-shifted wake (SSW)
 
@@ -125,9 +127,9 @@ state with `BallFlightModel.Step`, wake included (`RedoLaunchStep`). A collision
 or a release restored by `ReassertRelease`, leaves the step as it is. Nothing is sent and
 nothing runs after the first FixedUpdate of a flight.
 
-This makes the courses the same for clients with the same fixed step. The courses of clients
-with different steps still differ by the semi-implicit Euler error (Limits in
-[ball network](ball-network-prototype.md)).
+With the common course of all fixed steps
+([batted ball agreement](batted-ball-agreement.md)) every client's flight is the same up to its
+first contact.
 
 ## Ground bounce
 
@@ -177,8 +179,9 @@ velocity and spin after each bounce agree whichever PhysX branch a client took. 
 (simulation, latency 0 / 100 / 300 ms and a join in mid-flight): at every ground bounce every
 remote ball within 0.1 m of the sender's at the same flight time and within 0.5 m/s right after
 the bounce. Unit tests cover the function and the equal result for a sender and a receiver of one
-snapshot; the simulation criterion has not been run yet. If it is not met, the fallback is one
-snapshot of the first bounce from the sender (not built; it adds traffic and needs approval).
+snapshot; the simulation criterion has not been run yet. The first
+contact of a batted ball is also sent by its batter, and a ball that made another one follows it
+([batted ball agreement](batted-ball-agreement.md#part-2-the-batters-contact-decides)).
 
 The AI's path prediction (`BallPathPrediction.Fill`) calls the same function with the Ball's
 `groundRestitution` and `groundFriction` on the level of home plate.

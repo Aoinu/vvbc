@@ -927,11 +927,10 @@ left to players as before.
 
 ### Where the fielder waits
 
-- **The prediction allows for the ball's own steps.** `BallPathPrediction.Fill` computes in steps
-  of 0.025 s, the ball flies in steps of `Time.fixedDeltaTime` (about 0.011 s at 90 Hz). Both move
-  with the velocity at the end of a step, so the longer steps put a high fly 0.4 to 0.6 m too low
-  where it comes down. `Fill` takes that difference out again at every sample, in the position and
-  in the velocity (the air's force lags in the same way); about 5 mm is left after a flight of 6 s.
+- **The prediction flies the ball's own course.** `BallPathPrediction.Fill` computes in steps of
+  half a sample; `BallFlightModel.Step` gives the Ball's course with them too
+  ([batted ball agreement](batted-ball-agreement.md#part-1-one-course-for-every-fixed-step)). Before,
+  the longer steps put a high fly 0.4 to 0.6 m too low where it comes down (#113).
 - **It waits where the ball has come down to `catchShoulder` (1.5 m)**, not where it first comes
   within the catch range (2.5 m). Whether a fielder can meet the ball is still decided at 2.5 m, so
   no ball is given up. One that cannot reach the lower point in time goes as far on as it can.

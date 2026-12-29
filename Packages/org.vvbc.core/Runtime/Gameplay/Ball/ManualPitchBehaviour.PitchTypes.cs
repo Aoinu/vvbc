@@ -199,7 +199,7 @@ public partial class ManualPitchBehaviour
     public void SelectPitchType(int type)
     {
         bool locked = state == StateSolving || state == StateLockedReady;
-        SelectPitchTypeAt(type, locked ? Physics.gravity : Vector3.zero, locked ? Time.fixedDeltaTime : 0f);
+        SelectPitchTypeAt(type, locked ? Physics.gravity : Vector3.zero, locked ? BallFlightModel.ReferenceStep : 0f);
     }
 
     // The same with the solve's gravity and step given (tests; read only while locked).

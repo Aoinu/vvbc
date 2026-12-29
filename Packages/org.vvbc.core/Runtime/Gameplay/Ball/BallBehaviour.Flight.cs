@@ -168,7 +168,7 @@ public partial class BallBehaviour
         // catcher's glove and was caught again).
         transform.position = position;
         body.isKinematic = false;
-        body.velocity = velocity;
+        body.velocity = BodyVelocity(velocity, angularVelocity);
         body.angularVelocity = angularVelocity;
         WatchLaunchStep(position, velocity, angularVelocity);
         _nextSample = 0;
@@ -207,6 +207,20 @@ public partial class BallBehaviour
     // Farthest the wrong forces of one step move the ball (some 40 m/s^2 over 0.02 s), with room.
     private const float LaunchStepTolerance = 0.05f;
 
+    // The velocity the Rigidbody needs to fly the flight model's course at this client's fixed
+    // step, and the flight model's velocity of the flying Rigidbody
+    // (docs/development/batted-ball-agreement.md#part-1-one-course-for-every-fixed-step).
+    private Vector3 BodyVelocity(Vector3 velocity, Vector3 spin)
+    {
+        return BallFlightModel.BodyVelocity(velocity, spin, Physics.gravity, dragCoefficient, magnusCoefficient, Time.fixedDeltaTime);
+    }
+
+    public Vector3 ReferenceVelocity()
+    {
+        return BallFlightModel.ReferenceVelocity(body.velocity, body.angularVelocity, Physics.gravity, dragCoefficient,
+            magnusCoefficient, Time.fixedDeltaTime);
+    }
+
     private void WatchLaunchStep(Vector3 position, Vector3 velocity, Vector3 spin)
     {
         _launchFlight = flightSequence;
@@ -237,7 +251,7 @@ public partial class BallBehaviour
         state.time = _wakeTime;
         state = BallFlightModel.Step(state, _launchSpin, Physics.gravity, dragCoefficient, magnusCoefficient, _wake, Time.fixedDeltaTime);
         body.position = state.position;
-        body.velocity = state.velocity;
+        body.velocity = BodyVelocity(state.velocity, _launchSpin);
         if (_wake.mode == BallAerodynamics.WakeNone) return;
         _wakeTime = state.time;
         _wakeSampleTime = state.time;
@@ -289,7 +303,8 @@ public partial class BallBehaviour
         }
         RecordMotion(Time.fixedTimeAsDouble, position, body.velocity, body.angularVelocity);
         if (!contactConsumed && motionObserver != null) motionObserver.AcceptSample(Time.fixedTimeAsDouble, position, body.velocity);
-        Vector3 velocity = body.velocity;
+        // The force of the reference course's velocity, whatever this client's fixed step.
+        Vector3 velocity = ReferenceVelocity();
         Vector3 acceleration = BallFlightModel.AerodynamicAcceleration(velocity, body.angularVelocity,
             dragCoefficient, magnusCoefficient);
         if (_wake.mode != BallAerodynamics.WakeNone)
@@ -370,6 +385,7 @@ public partial class BallBehaviour
         }
         else body.angularVelocity *= bounceSpinRetention;
         body.angularDrag = rollingAngularDrag;
+        NoteBattedContact(FactGround);
         NotifyGroundContactListeners();
     }
 
@@ -428,6 +444,7 @@ public partial class BallBehaviour
     // read where the ball is; at most MaxObstacleNotices per flight.
     private void NoteObstacleContact()
     {
+        NoteBattedContact(FactObstacle);
         if (_obstacleFlight != flightSequence)
         {
             _obstacleFlight = flightSequence;
@@ -500,8 +517,10 @@ public partial class BallBehaviour
         _pendingSpin = spin;
         PitchFact("_OnPitchContact", position);
         if (motionObserver != null) motionObserver.NotifyContact(time, position, incomingVelocity, incomingSpin);
-        if (Time.fixedTimeAsDouble >= time) ApplyPendingContact(Time.fixedTimeAsDouble);
         double eventTime = FoldServerTime(VRC.SDKBase.Networking.GetServerTimeInSeconds() - (Time.timeAsDouble - time));
+        BeginBatted(LocalId(), eventTime, _lineage);
+        _battedHereFlight = sequence;
+        if (Time.fixedTimeAsDouble >= time) ApplyPendingContact(Time.fixedTimeAsDouble);
         QueueHit(position, velocity, spin, eventTime, batterId, strength, bunt);
         // The same Hit once more over a path that needs no ownership (issue #19).
         AnnounceHit(position, velocity, spin, eventTime, HitSoundCode(strength, bunt));
@@ -526,7 +545,7 @@ public partial class BallBehaviour
         body.angularDrag = BallFlightModel.AngularDragForHalfLife(battedSpinHalfLife);
         body.maxAngularVelocity = Mathf.Max(body.maxAngularVelocity, _pendingSpin.magnitude + 1f);
         body.position = state.position;
-        body.velocity = state.velocity;
+        body.velocity = BodyVelocity(state.velocity, state.spin);
         body.angularVelocity = state.spin;
         WatchLaunchStep(state.position, state.velocity, state.spin);
         _flightOrigin = HitState;

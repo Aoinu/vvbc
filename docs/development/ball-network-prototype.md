@@ -149,7 +149,10 @@ A catch-up that starts touching the ground and moving into it applies the bounce
 once. Pitches keep their own timing and stop touching the ground. A snapshot applied
 between FixedUpdate and the physics, as VRChat delivers it, flies its first step on the
 flight model too ([first step](ball-flight-model.md#first-step-of-a-flight), issue #125).
-The grid holds only while clients run the same fixed time step. A negative age (server clock estimates of two clients differ, or the
+Clients with different
+fixed time steps fly the same course but meet a contact at another phase of the step; for a
+batted ball the batter's first contact then decides ([batted ball agreement](batted-ball-agreement.md)).
+A negative age (server clock estimates of two clients differ, or the
 contact was stamped slightly ahead of the frame) starts at the snapshot. A Hit or
 Throw older than the window is shown from the window and logs a warning: it is
 never hidden, so it can still be seen and fielded, and the next state corrects

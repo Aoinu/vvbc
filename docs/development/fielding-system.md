@@ -924,7 +924,8 @@ Ball's own flight model; the flight itself is unchanged.
   in the vertical plane and the flight is computed in 2D: Magnus =
   `magnus · ω · (−vy, vx)` in (along, up), ω in rad/s (positive backspin lifts).
   The Ball passes `dragCoefficient`, `magnusCoefficient`, `ThrowSpinHalfLife` (1 s),
-  `−Physics.gravity.y` and `Time.fixedDeltaTime`. The height at the target's
+  `−Physics.gravity.y` and `BallFlightModel.ReferenceStep`
+  ([batted ball agreement](batted-ball-agreement.md#part-1-one-course-for-every-fixed-step)). The height at the target's
   horizontal distance is interpolated between the two fixed steps around it.
   The target point is the TargetBehaviour's Target Point position.
 - **Solver** (`FieldingMath.SolveLaunchElevation`): the closed form gives the
