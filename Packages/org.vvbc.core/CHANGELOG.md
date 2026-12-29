@@ -40,6 +40,8 @@
 - A ruling that waited for a runner ahead got no call and no crowd reaction once it was applied (#116).
 - A bat waggled in the stance was ruled as a swing (#105).
 - A full swing was ruled as no swing when the bat pointed steeply down or up for a frame (#67).
+- Back screen: the home run movie named the next batter, or nobody in practice, instead of the batter who hit it; the
+  umpire console's record of the play did the same.
 
 ## [0.1.0]
 
