@@ -68,6 +68,12 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 
 最後に、全クライアントが同じプランで終わること、判断とタッチをしたのがホストだけであることを確認する。
 
+#### 開始地点のクラブハウス（Startup）
+
+`F0_S1_Clubhouse_StartAndDoorToTheField`（カテゴリ `Startup`）：参加したプレイヤーが[クラブハウス](clubhouse.md)に立つこと、
+扉のゲートに視線が届くこと、使った本人だけがグラウンドへ移ること、チーム未登録のリスポーンでクラブハウスに戻ることを
+確認する。
+
 #### ダグアウト内の会話（DugoutVoice）
 
 `F6_S1/S2_DugoutVoice_HeardInTheSameDugoutOnly`（カテゴリ `DugoutVoice`）：ブルペンのドア、ダグアウト間とグラウンドへの

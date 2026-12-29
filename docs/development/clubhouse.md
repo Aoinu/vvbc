@@ -1,0 +1,49 @@
+# Clubhouse (start room)
+
+Players start in a room of their own, the clubhouse (a locker room), and enter the ballpark through
+its double door.
+
+## Rule
+
+- A player who joins stands at the clubhouse's `SpawnPoint`, facing the room: the signs of both doors
+  (FIELD and TUTORIAL) are in view.
+- The double door under the FIELD sign (interact text `To Field`) moves the player to `FieldArrival`, the
+  place where players started before: in front of the main menu.
+- A respawn goes to the clubhouse, except for a player registered in a team: `RosterPanelBehaviour` moves
+  them on to their team's dugout ([locomotion](locomotion.md), [dugout voice](dugout-voice.md)).
+- There is no door back from the field. Respawn is the way.
+- The door under the TUTORIAL sign does nothing yet. The tutorial space is a separate task.
+
+## Ballpark
+
+| Object | What it is |
+|---|---|
+| `Clubhouse` | root at (1500, 0, 0), no rotation |
+| `Clubhouse/Room` | the prefab `org.vvbc.assets/Runtime/Clubhouse/Prefabs/Clubhouse.prefab`: model, colliders, baked light |
+| `Clubhouse/SpawnPoint` | the only entry of `VRCWorld`'s `spawns` |
+| `Clubhouse/FieldGate` | `TeleportGateBehaviour` (interact) on a trigger box in front of the double door |
+| `Clubhouse/FieldArrival` | the gate's destination, on the field |
+
+The assets package holds no VRChat components, so the spawn point and the gate are scene objects beside
+the prefab, not inside it.
+
+**Why 1500 m away.**
+
+- Players' cameras draw up to 1000 m (the scene's reference camera). From either place the other one is
+  never drawn, without anything to switch on and off.
+- Voices carry 300 m (`WorldSettingsBehaviour`). The clubhouse and the ballpark do not hear each other.
+
+The room must stay above the respawn height (−100 m) and more than 1000 m from the stadium's outer wall.
+
+**Dugout voice.** The gate has the scene's `DugoutVoice` as `teleportListener`, like every other gate.
+
+## Known limits
+
+- The crowd's ambient sound and the umpire's calls are mostly 2D and are heard in the clubhouse too.
+
+## Validation
+
+- ClientSim, `F0_S1_Clubhouse_StartAndDoorToTheField` (category `Startup`): a player starts at `SpawnPoint`;
+  the gate, not the door behind it, is what they point at; it moves only the player who used it; a respawn
+  without a team comes back.
+- Real clients: the interaction with the door, the view of avatars in the room, comfort after the teleport.
