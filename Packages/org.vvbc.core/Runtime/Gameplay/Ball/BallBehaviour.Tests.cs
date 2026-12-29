@@ -364,8 +364,20 @@ public partial class BallBehaviour
     [TsukimiTest]
     public void SenderAndReceiverComputeTheSameBounceFromTheSameSnapshot()
     {
+        SenderAndReceiverAgreeAtStep(1f / 90f);
+    }
+
+    // A display just above 200 Hz has a step just below 5 ms: hits and throws were refused there.
+    [TsukimiTest]
+    public void SenderAndReceiverComputeTheSameBounceOnAFastDisplay()
+    {
+        SenderAndReceiverAgreeAtStep(1f / 200.01f);
+        SenderAndReceiverAgreeAtStep(1f / 240f);
+    }
+
+    private void SenderAndReceiverAgreeAtStep(float step)
+    {
         Vector3 gravity = new Vector3(0f, -9.81f, 0f);
-        float step = 1f / 90f;
         bounceSpinRetention = 0.4f;
         scriptedBounceMinSpeed = 1f;
         Vector3 position = new Vector3(0.2f, 0.9f, 0.4f);
@@ -374,7 +386,7 @@ public partial class BallBehaviour
         for (int late = 0; late < 3; late++)
         {
             // The sender: n steps from the contact, one at a time, as its physics steps run.
-            int steps = 40;
+            int steps = Mathf.RoundToInt(0.444f / step);
             BallFlightState sender = new BallFlightState();
             sender.position = position;
             sender.velocity = velocity;
