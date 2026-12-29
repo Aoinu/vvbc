@@ -107,7 +107,7 @@ the movie on the centre screen. The motion is worked out in the shader; nothing 
 
 | Event (`BackScreenMovieBehaviour.Band*`) | On the bands |
 |---|---|
-| None | stands: the words in Home's glow; fence: the sponsors, moving; behind home plate: the sponsors, still |
+| None | stands: the words in Home's glow; fence: eight sponsors in turn, one over the whole band for eight seconds; behind home plate: three sponsors, still |
 | Play ball | `PLAY BALL!!` dark on ivory with the ball, the same for every pair of colours |
 | Home run, run | the scoring team's colours and the word |
 | Strikeout | the play's own red, for every pair of colours; stands only |
@@ -120,6 +120,8 @@ the movie on the centre screen. The motion is worked out in the shader; nothing 
 - Behind home plate the picture stands still, and only what stops the game is shown (home run, final, draw): the
   pitcher and the center camera look at that board.
 - `_UdonStadiumEvent.w` above 0 holds the event still at w - 1 seconds, for the Editor's stills.
+- The fence's sponsors are the rows of `TX_LedFence` (`_Rows`, `_Hold`). The turn follows the time since the world was loaded, so two
+  players can see different ones; both sides always show the same.
 - Words and marks are masks (`TX_LedWords`, `TX_LedRibbon`), so another colour needs no other texture.
 
 ## The crowd
