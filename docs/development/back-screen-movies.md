@@ -26,6 +26,8 @@ colours, no team marks. They cover the boards behind them for a few seconds and 
 - The match state (score) and the rulings are two synced objects: on every client but the owner's they can arrive
   in either order. Runs therefore wait 0.5 s for the ruling of a home run that made them, and the home run movie
   counts its runs from the score at the last pitch and corrects its text when the score arrives after it.
+- The home run is the batter's who hit it: the player logged with the award, or, for the umpire's button, the
+  batter of the last fair ball. The next batter is already up once the fair ball is ruled.
 - A pitch ends every movie: nothing moves in centre field while the ball is on its way to the batter.
 - What the umpire corrects by hand (`CorrectionRevision`) is only remembered. A client that joins later
   shows nothing of the past.

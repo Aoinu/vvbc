@@ -138,6 +138,25 @@ public partial class BackScreenMovieBehaviour
         Assert.AreEqual("3-RUN HOMER", HomeRunKind(RunsSincePitch()));
     }
 
+    // The umpire's HOMER button has no ruling: once the FAIR is ruled the next batter is already up.
+    [TsukimiTest]
+    public void TheHomeRunIsItsBatters()
+    {
+        MatchForTest();
+        Assert.AreEqual(0, HomeRunHitter(), "nothing ruled yet: the batter up is taken");
+        Ruled(PlayRules.JudgeFairBall, PlayRules.ResultApplied, 0, 0, 12, false, 2f);
+        Assert.AreEqual(12, HomeRunHitter(), "the button after the fair ball");
+        _tm[MatchRules.Hits + RosterRules.TeamAway] = 1;
+        LookForTest(3f);
+        Assert.AreEqual(12, HomeRunHitter(), "also when its hit was counted");
+        Ruled(PlayRules.JudgeOutOfPlayAward, PlayRules.ResultEndsLive, 0, RunnerRules.Scored, 14, false, 4f);
+        Assert.AreEqual(14, HomeRunHitter(), "the award says whose it is");
+        OnPitch(21, 140);
+        Assert.AreEqual(0, HomeRunHitter(), "forgotten with the next pitch");
+        Ruled(PlayRules.JudgeFairBall, PlayRules.ResultApplied, 0, 0, 15, true, 5f);
+        Assert.AreEqual(15, HomeRunHitter(), "practice too");
+    }
+
     [TsukimiTest]
     public void AHomeRunTakesTheScoreThatComesLater()
     {

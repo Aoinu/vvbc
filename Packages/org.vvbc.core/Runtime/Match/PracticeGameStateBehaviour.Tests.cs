@@ -194,6 +194,19 @@ public partial class PracticeGameStateBehaviour
         Assert.AreEqual(11, GetBase(2), "the forced runner on second");
     }
 
+    // Practice has no next batter: the award still names the batter who hit the ball.
+    [TsukimiTest]
+    public void APracticeHomeRunNamesItsBatter()
+    {
+        Mimic.Join();
+        ResetForTest();
+        StartForPitch(5, 1, 100.0, 12);
+        RuleForTest(PlayRules.JudgeFairBall, 101.0);
+        Assert.AreEqual(PlayRules.ResultEndsLive, RuleForTest(PlayRules.JudgeOutOfPlayAward, 0, RunnerRules.Scored, 104.0));
+        Assert.AreEqual(PlayRules.JudgeOutOfPlayAward, GetHistoryEntry(0, 0, PlayEvents.LogCode));
+        Assert.AreEqual(12, GetHistoryEntry(0, 0, PlayEvents.LogPlayer));
+    }
+
     // ---- Knock shots ----
 
     // A knock shot begins its own play: the play before is committed, the knock play takes only a
