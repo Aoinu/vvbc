@@ -193,7 +193,11 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
         mound.fieldMode = this;
         mound.playerSettings = pitcherSettings;
         if (pitchPanel != null) mound.statusListener = (UdonBehaviour)(Component)pitchPanel;
-        if (pitcherSettings != null) mound.timingScoreCap = pitcherSettings.TimingCap();
+        if (pitcherSettings != null)
+        {
+            mound.timingScoreCap = pitcherSettings.TimingCap();
+            mound.rubberContact = pitcherSettings.rubberContact;
+        }
     }
 
     // The menu's Batting Info page and the player's panel settings, as Connect gives them to the

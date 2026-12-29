@@ -52,7 +52,7 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
 - After instantiating, the lane wires what crosses the prefab boundary (`_WireParts`): the
   HomePlate's `occupantOnlyObjects` = the lane's `batSwitches`, the page's machine, the mound's
   `fieldMode` (the lane), `playerSettings`, `statusListener` (the menu's pitcher page) and
-  `timingScoreCap`. It then adds the mound to the menu's lists (`_ListMound`):
+  `timingScoreCap` and `rubberContact`. It then adds the mound to the menu's lists (`_ListMound`):
   `ManualPitchPlayerSettingsBehaviour.mounds`, `ManualPitchPanelBehaviour.mounds`,
   `MenuLocationRouteBehaviour.mounds` and `MainMenuSummonBehaviour.stickUsers`.
 - The lane's menu references (`pitchPanel`, `pitcherSettings`, `locationRoute`, `menuSummon`,

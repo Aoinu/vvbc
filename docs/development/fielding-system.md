@@ -688,7 +688,7 @@ range is valid; the local mode allows it
 (`FieldingMath.TargetUsable`: `targetEnabled && (!pitcherMode ||
 allowDuringPitcherMode)`); and the thrower is inside its distance range.
 
-**Pitcher mode.** While the local player is in pitcher mode on a mound (see
+**Pitcher mode.** (With [rubber contact](manual-pitching.md#rubber-contact) only with a foot on the pitcher's plate.) While the local player is in pitcher mode on a mound (see
 [Manual pitching](manual-pitching.md#pitcher-mode)), only targets with
 `allowDuringPitcherMode` on are offered. A held ball whose release is not
 recognized as a pitch falls back to the ordinary throw; with this setting the

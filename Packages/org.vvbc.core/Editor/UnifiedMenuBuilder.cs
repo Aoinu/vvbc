@@ -215,7 +215,7 @@ namespace VVBC.Editor
 
             pages[0] = BuildUmpirePage(pageHost);
             pages[1] = BuildRosterPage(pageHost, roster, mainMenu);
-            pages[2] = BuildFieldingPage(pageHost, pitch, glove, fielding);
+            pages[2] = BuildFieldingPage(pageHost, pitch, pitcherSettings, glove, fielding);
             pages[3] = BuildBattingPage(pageHost, batting, panelSettings);
             pages[4] = BuildPracticeSettingsPage(pageHost, fieldMode);
             pages[5] = BuildBattingPitcherPage(pageHost, equipment);
@@ -1867,12 +1867,12 @@ namespace VVBC.Editor
         private const float SectionHeadingH = 56f, SectionGap = 32f, FieldingRowH = 120f;
         private const string TextLSlideSwitchPart = "Molecules/Toggle/TextLSlideSwitch";
 
-        private static GameObject BuildFieldingPage(RectTransform host, UdonBehaviour pitch, UdonBehaviour glove, UdonBehaviour fielding)
+        private static GameObject BuildFieldingPage(RectTransform host, UdonBehaviour pitch, UdonBehaviour pitcherSettings, UdonBehaviour glove, UdonBehaviour fielding)
         {
             var page = Page(host, "FieldingPage");
             float y = 0f;
             y = BuildGloveSection(Section(page, "Glove", "GLOVE", y), glove) + SectionGap;
-            y = BuildPitchSection(Section(page, "Pitcher", "PITCHER", y), pitch) + SectionGap;
+            y = BuildPitchSection(Section(page, "Pitcher", "PITCHER", y), pitch, pitcherSettings) + SectionGap;
             y = BuildThrowingSection(Section(page, "Throwing", "THROWING", y), fielding);
             if (y > InnerH) throw new InvalidOperationException("The Fielding page needs " + y + " of " + InnerH + " design units.");
             BuildGloveAdjustPanel(page, glove);
@@ -1931,8 +1931,8 @@ namespace VVBC.Editor
         }
 
         // Pitcher (ManualPitchPanelBehaviour): where the release plate stands, a short guide, and
-        // Reset (the plate is moved on the mound itself, by grabbing it).
-        private static float BuildPitchSection(RectTransform section, UdonBehaviour pitch)
+        // Reset (the plate is moved on the mound itself, by grabbing it); under it PITCHER MODE.
+        private static float BuildPitchSection(RectTransform section, UdonBehaviour pitch, UdonBehaviour pitcherSettings)
         {
             const float top = SectionHeadingH, h = FieldingRowH, gap = 20f, buttonW = 440f;
             float panelW = SectionW - buttonW - gap;
@@ -1946,7 +1946,50 @@ namespace VVBC.Editor
             MenuButton(section, "Reset", panelW + gap, top, buttonW, h, "Reset", FontLarge, pitch, "ResetReleasePlate", out _);
             Set(pitch, "releaseText", release);
             Set(pitch, "guideText", guide);
-            return SectionEnd(section, top + h);
+            return BuildPitcherModeRow(section, pitch, pitcherSettings);
+        }
+
+        // PITCHER MODE (issue #127): anywhere on the mound, or only with a foot on the pitcher's
+        // plate. Lower than the other switch rows, so that the page still holds its three sections.
+        private const float PitcherModeGap = 12f, PitcherModeH = 100f;
+
+        private static float BuildPitcherModeRow(RectTransform section, UdonBehaviour pitch, UdonBehaviour pitcherSettings)
+        {
+            const float y = SectionHeadingH + FieldingRowH + PitcherModeGap;
+            var toggle = TextSwitchRow(section, "PitcherMode", y, PitcherModeH, "PITCHER MODE",
+                ManualPitchPanelBehaviour.RubberContactText(false, true), "Mound", "Plate", pitch, "_RubberContactToggled");
+            Set(pitch, "settings", pitcherSettings);
+            Set(pitch, "rubberToggle", toggle);
+            Set(pitch, "rubberText", section.Find("PitcherModeDescription").GetComponent<TextMeshProUGUI>());
+            // The restored setting arrives after the page was drawn first.
+            Set(pitcherSettings, "changeListener", pitch);
+            return SectionEnd(section, y + PitcherModeH);
+        }
+
+        // Adds PITCHER MODE to a menu prefab built before it existed, as Build makes it, moves the
+        // section below down and leaves everything else of the prefab as it is.
+        [MenuItem("VVBC/Menu/Add Pitcher Mode Switch To Main Menu")]
+        internal static void AddPitcherModeSwitch()
+        {
+            const string path = "Packages/org.vvbc.core/Runtime/Prefabs/VVBCMainMenu.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                Transform Named(string name) => root.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+                var page = Named("FieldingPage");
+                RectTransform InPage(string name) => (RectTransform)page.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+                var section = InPage("PitcherSection");
+                if (section.Find("PitcherModeSwitch") != null) { Debug.Log("[VVBC] the main menu has the PITCHER MODE switch already"); return; }
+                _font = ReadVrcUiFont();
+                BuildPitcherModeRow(section, Named("ManualPitchPanel").GetComponent<UdonBehaviour>(), Named("PitcherSettings").GetComponent<UdonBehaviour>());
+                var throwing = InPage("ThrowingSection");
+                throwing.anchoredPosition += Vector2.down * (PitcherModeGap + PitcherModeH);
+                float end = -throwing.anchoredPosition.y + throwing.sizeDelta.y;
+                if (end > InnerH) throw new InvalidOperationException("The Fielding page needs " + end + " of " + InnerH + " design units.");
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                Debug.Log("[VVBC] the PITCHER MODE switch was added to the main menu");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         // Throwing (FieldingPlayerSettingsBehaviour): two vrcui TextLSlideSwitches, the setting's

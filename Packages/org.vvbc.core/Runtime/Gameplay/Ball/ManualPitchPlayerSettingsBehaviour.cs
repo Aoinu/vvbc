@@ -11,6 +11,10 @@ using VRC.Udon;
 // (0..100, step 5, default 60), kept in PlayerData. It is handed to every mound when it changes,
 // so a release reads its mound's copy and never another Behaviour.
 //
+// Pitcher mode: whether it is on anywhere on the mound (off, the default) or only while a foot
+// touches the pitcher's plate (rubberContact, for players with foot tracking), kept in PlayerData
+// and handed to every mound in the same way.
+//
 // Calibration: every mound restores the same PlayerData calibration when the player joins; a
 // calibration saved on one mound is handed to every other mound at once.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
@@ -99,13 +103,16 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
     public const float CapStep = 5f;
     public const float DefaultCap = 60f;
     private const string KeyTimingCap = "vvbc.pitching.timingCap";
+    private const string KeyRubberContact = "vvbc.pitching.rubberContact";
 
     [Tooltip("Every mound of the scene (wired by the menu's Connect).")]
     public ManualPitchBehaviour[] mounds = new ManualPitchBehaviour[0];
-    [Tooltip("Sent OnManualPitchChanged when the timing cap changes (the menu's Pitcher page). Optional.")]
+    [Tooltip("Sent OnManualPitchChanged when a setting changes (the menu's Pitcher page). Optional.")]
     public UdonBehaviour changeListener;
 
     private float _timingCap = DefaultCap;
+    // Pitcher mode only with a foot on the pitcher's plate. Read by the menu; written here only.
+    [HideInInspector] public bool rubberContact;
     // The local player's PlayerData has been restored (this behaviour received OnPlayerRestored).
     // A mound instantiated after that event reads it at Start and restores its own calibration.
     [HideInInspector] public bool restored;
@@ -123,6 +130,7 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
 #endif
     {
         PushTimingCap();
+        PushRubberContact();
     }
 
     public float TimingCap() { return _timingCap; }
@@ -136,6 +144,16 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
         _timingCap = next;
         PushTimingCap();
         if (restored) PlayerData.SetFloat(KeyTimingCap, next);
+        Notify();
+    }
+
+    // Sets where pitcher mode is on and saves it; before the stored value is read, as the cap.
+    public void SetRubberContact(bool on)
+    {
+        if (on == rubberContact) return;
+        rubberContact = on;
+        PushRubberContact();
+        if (restored) PlayerData.SetBool(KeyRubberContact, on);
         Notify();
     }
 
@@ -159,6 +177,12 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
             PushTimingCap();
             Notify();
         }
+        if (PlayerData.TryGetBool(player, KeyRubberContact, out bool contact) && contact != rubberContact)
+        {
+            rubberContact = contact;
+            PushRubberContact();
+            Notify();
+        }
     }
 
     // A mound saved a calibration: every other mound takes it as it is.
@@ -177,6 +201,12 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
     {
         for (int i = 0; i < mounds.Length; i++)
             if (mounds[i] != null) mounds[i].timingScoreCap = _timingCap;
+    }
+
+    private void PushRubberContact()
+    {
+        for (int i = 0; i < mounds.Length; i++)
+            if (mounds[i] != null) mounds[i].rubberContact = rubberContact;
     }
 
     private void Notify()
