@@ -27,8 +27,11 @@ namespace VVBC.Menu
         public const int ChoiceKorean = 3;
         public const int ChoiceCount = 4;
 
-        [Tooltip("Auto, Japanese, English, Korean (each sends _ChoiceToggled).")]
+        [Tooltip("The flags in the menu's header: Japanese, English, Korean (each sends _ChoiceToggled). The language shown is on, chosen or not.")]
         public Toggle[] choiceToggles = new Toggle[0];
+        [Tooltip("The picture of each flag: the ones not shown are dimmed.")]
+        public Graphic[] flags = new Graphic[0];
+        public float dimmed = 0.62f;
 
         [HideInInspector] public int language = English;
         // Set by a MenuTextsBehaviour just before it sends _Register.
@@ -114,6 +117,7 @@ namespace VVBC.Menu
         {
             if (value == language) return;
             language = value;
+            Refresh();
             Notify();
         }
 
@@ -124,16 +128,19 @@ namespace VVBC.Menu
                 if (_listeners[i] != null) _listeners[i].SendCustomEvent("_OnLanguageSet");
         }
 
-        // ---- Page (Settings / Language) ----
+        // ---- Flags (the menu's header) ----
 
-        public void _OnPageShown() { Refresh(); }
-        public void _OnPageHidden() { }
+        public static int FlagOf(int shown)
+        {
+            return shown == Japanese ? 0 : shown == Korean ? 2 : 1;
+        }
+
 
         public void _ChoiceToggled()
         {
             if (_applying) return;
             for (int i = 0; i < choiceToggles.Length; i++)
-                if (i != _choice && choiceToggles[i] != null && choiceToggles[i].isOn) { SetChoice(i); return; }
+                if (i != FlagOf(language) && choiceToggles[i] != null && choiceToggles[i].isOn) { SetChoice(i + ChoiceJapanese); return; }
             Refresh();
         }
 
@@ -141,7 +148,9 @@ namespace VVBC.Menu
         {
             _applying = true;
             for (int i = 0; i < choiceToggles.Length; i++)
-                if (choiceToggles[i] != null && choiceToggles[i].isOn != (i == _choice)) choiceToggles[i].isOn = i == _choice;
+                if (choiceToggles[i] != null && choiceToggles[i].isOn != (i == FlagOf(language))) choiceToggles[i].isOn = i == FlagOf(language);
+            for (int i = 0; i < flags.Length; i++)
+                if (flags[i] != null) flags[i].color = new Color(1f, 1f, 1f, i == FlagOf(language) ? 1f : dimmed);
             _applying = false;
         }
     }

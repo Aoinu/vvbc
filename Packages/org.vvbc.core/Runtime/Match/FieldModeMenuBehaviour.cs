@@ -8,10 +8,9 @@ using VRC.Udon;
 // The main menu's field-mode controls (docs/development/menu.md#field-mode): the Umpire
 // category's Match settings (practice / match, the AI fielders, the team colours, taking over as
 // umpire and why a switch is not possible), the overlays that cover the pages of the other mode
-// (the Umpire page in practice mode, the practice pages in match mode) and the mode under the
-// categories. Local only: every switch and
-// claim goes through the Umpire Console (UmpireConsoleBehaviour.RequestFieldMode, the authority
-// press), which the field mode's rules stay with. Drawn on match and authority changes only,
+// (the Umpire page in practice mode, the practice pages in match mode) and, in the menu's header,
+// whether it is PLAY or TIME now and the umpire's two buttons. Local only: every switch, claim, PLAY
+// and TIME goes through the Umpire Console (UmpireConsoleBehaviour), which the rules stay with. Drawn on match and authority changes only,
 // one frame later, so the console has taken the same change first.
 //
 // It is also the menu's mode route: on _UpdateMenuRoute it sets menuRouteKind (the kinds of
@@ -109,8 +108,15 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public ProductionMatchOperatorAuthorityBehaviour authority;
     public UmpireConsoleBehaviour console;
 
-    [Tooltip("The mode, under the menu's categories.")]
-    public TextMeshProUGUI modeText;
+    [Header("Header: PLAY or TIME now, and the umpire's buttons")]
+    public TextMeshProUGUI stateText;
+    public Image stateLamp;
+    [Tooltip("In the lamp's place in practice mode.")]
+    public GameObject practiceIcon;
+    [Tooltip("Both buttons: shown to the umpire in match mode.")]
+    public GameObject callButtons;
+    public Button playButton;
+    public Button timeButton;
 
     [Header("Match settings")]
     public TeamColorPanelBehaviour teamColors;
@@ -145,6 +151,8 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
     public Color claimAgainColor = new Color(1f, 0.83f, 0.43f, 1f);
     public Color textColor = new Color(0.93f, 0.95f, 0.96f, 1f);
     public Color quietColor = new Color(0.66f, 0.72f, 0.75f, 1f);
+    public Color playColor = new Color(0.35f, 0.81f, 0.58f, 1f);
+    public Color timeColor = new Color(1f, 0.83f, 0.43f, 1f);
 
     [Header("Menu route (read by the menu)")]
     public int menuRouteKind;
@@ -254,6 +262,14 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         Refresh();
     }
 
+    public void _Play() { Call(UmpireConsoleBehaviour.ActPlay); }
+    public void _Time() { Call(UmpireConsoleBehaviour.ActTime); }
+
+    private void Call(int action)
+    {
+        if (console != null) console.Press(action, 0);
+    }
+
     // Two presses, as the console's own button.
 #if VVBC_PROFILING
     public void _Claim()
@@ -313,7 +329,7 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
         SetInteractable(matchButton, toMatch);
         SetColor(practiceImage, mode == MatchRules.FieldPractice ? selectedColor : normalColor);
         SetColor(matchImage, mode == MatchRules.FieldMatch ? selectedColor : normalColor);
-        SetText(modeText, mode == MatchRules.FieldPractice ? texts[TextPractice] : mode == MatchRules.FieldMatch ? texts[TextMatch] : "");
+        DrawState(mode, live, umpire && mode == MatchRules.FieldMatch);
         Color claimFill = console != null && console.IsClaimArmed() ? claimAgainColor : claimColor;
         SetInteractable(claimButton, claimable);
         SetColor(claimImage, claimFill);
@@ -356,6 +372,26 @@ public partial class FieldModeMenuBehaviour : TsukimiBehaviour
             if (i < overlayClaimTexts.Length) SetText(overlayClaimTexts[i], claim);
             if (i < overlayReasonTexts.Length) SetText(overlayReasonTexts[i], reason);
         }
+    }
+
+    // The header: the state for everyone, the buttons for the umpire. The state's own button is off.
+    private void DrawState(int mode, bool live, bool calls)
+    {
+        bool playing = mode == MatchRules.FieldMatch;
+        Color color = !playing ? quietColor : live ? playColor : timeColor;
+        SetText(stateText, playing ? texts[live ? TextLiveNow : TextDeadNow] : mode == MatchRules.FieldPractice ? texts[TextPractice] : "");
+        if (stateText != null) stateText.color = color;
+        if (stateLamp != null)
+        {
+            stateLamp.color = color;
+            if (stateLamp.gameObject.activeSelf != playing) stateLamp.gameObject.SetActive(playing);
+        }
+        bool practice = mode == MatchRules.FieldPractice;
+        if (practiceIcon != null && practiceIcon.activeSelf != practice) practiceIcon.SetActive(practice);
+        if (callButtons != null && callButtons.activeSelf != calls) callButtons.SetActive(calls);
+        bool playable = calls && match.GetPhase() != MatchRules.PhaseEnded;
+        SetInteractable(playButton, playable && !live);
+        SetInteractable(timeButton, playable && live);
     }
 
     // A slot's AI field duty as its cell shows it.

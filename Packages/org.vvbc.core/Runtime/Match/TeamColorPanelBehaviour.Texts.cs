@@ -3,6 +3,7 @@
 public partial class TeamColorPanelBehaviour
 {
     public const int TextColor = 0;
+    public const int TextTitle = 18;
 
     [UnityEngine.HideInInspector]
     public string[] texts =
@@ -25,5 +26,6 @@ public partial class TeamColorPanelBehaviour
         "Brown", // color.15
         "Black", // color.16
         "White", // color.17
+        "{0} colours",
     };
 }

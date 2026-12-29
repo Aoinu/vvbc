@@ -53,7 +53,7 @@ namespace VVBC.Simulation
         }
 
         // UmpireConsoleBehaviour.Act*, MatchEditRules.Op* / Stat* / Count*, UmpireCallBehaviour.Call*, RosterRules.Role*.
-        const int ActSelectCell = 3, ActStatPlus = 4, ActStatMinus = 5, ActPlayTime = 13, ActBallToPitcher = 14, ActAuthority = 16, ConsoleInnings = 12;
+        const int ActSelectCell = 3, ActStatPlus = 4, ActStatMinus = 5, ActPlay = 13, ActTime = 24, ActBallToPitcher = 14, ActAuthority = 16, ConsoleInnings = 12;
         const int OpAddRuns = 1, OpSelectHalf = 2, OpAddStat = 3, OpSetCount = 4, OpSetRunner = 6, OpClearAttention = 9;
         const int StatHits = 0, StatErrors = 1, StatWalks = 2;
         const int CountBalls = 0, CountStrikes = 1, CountOuts = 2;
@@ -880,7 +880,7 @@ namespace VVBC.Simulation
             failures.Add($"{name}: the umpire corrected the state to the scenario's (was {StateKey(StateOf(LocalId))})");
             if (Live(LocalId))
             {
-                Call(console, "Press", ActPlayTime, 0);
+                Call(console, "Press", ActTime, 0);
                 yield return Await($"{name}: correction TIME", () => Clients.All(c => !Live(c)), null, Settle(condition));
             }
             for (int round = 0; round < 3; round++)
@@ -926,7 +926,7 @@ namespace VVBC.Simulation
                     Call(console, "Press", ActBallToPitcher, 0);
                     yield return Await($"{name}: correction Ball to P", () => Clients.All(c => Holder(c) == pitcher), Holders, Settle(condition));
                 }
-                Call(console, "Press", ActPlayTime, 0);
+                Call(console, "Press", ActPlay, 0);
                 yield return Await($"{name}: correction PLAY", () => Clients.All(c => Live(c)),
                     () => $"start rejection {Call(Match(LocalId), "GetLastStartRejection")}", Settle(condition));
             }
@@ -946,7 +946,7 @@ namespace VVBC.Simulation
         IEnumerator PlayBall(string name)
         {
             var w = OpenStep();
-            yield return Press($"{name}: the umpire presses PLAY", ActPlayTime, 0, () => Clients.All(c => Live(c)));
+            yield return Press($"{name}: the umpire presses PLAY", ActPlay, 0, () => Clients.All(c => Live(c)));
             double start = (double)Call(Match(LocalId), "GetPlayStartServerTime");
             // The first play of the match is called PLAY BALL.
             int call = want[St.Phase] == St.NotStarted ? CallPlayBall : CallPlay;
@@ -961,7 +961,7 @@ namespace VVBC.Simulation
         {
             var w = OpenStep();
             double dead = 0;
-            yield return Press($"{name}: the umpire presses TIME", ActPlayTime, 0, () =>
+            yield return Press($"{name}: the umpire presses TIME", ActTime, 0, () =>
             {
                 if (dead == 0 && !Live(LocalId)) dead = Networking.GetServerTimeInSeconds();
                 return Clients.All(c => !Live(c));

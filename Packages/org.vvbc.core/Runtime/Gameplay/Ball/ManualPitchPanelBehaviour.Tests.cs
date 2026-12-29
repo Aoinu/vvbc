@@ -26,8 +26,8 @@ public partial class ManualPitchPanelBehaviour
         Assert.IsTrue(Mathf.Abs(seen.x - 0.3f) < 0.0001f, "to the pitcher's right");
         Assert.IsTrue(Mathf.Abs(seen.y - 1.7f) < 0.0001f, "above the mound surface");
         Assert.IsTrue(Mathf.Abs(seen.z - 0.5f) < 0.0001f, "toward the plate");
-        Assert.AreEqual("1.70 m high   0.30 m right   0.50 m forward", ReleaseText(seen));
-        Assert.AreEqual("1.20 m high   0.25 m left   0.10 m back", ReleaseText(new Vector3(-0.25f, 1.2f, -0.1f)));
+        Assert.AreEqual("1.70 m high ・ 0.30 m right ・ 0.50 m forward", ReleaseText(seen));
+        Assert.AreEqual("1.20 m high ・ 0.25 m left ・ 0.10 m back", ReleaseText(new Vector3(-0.25f, 1.2f, -0.1f)));
         Assert.AreEqual(Vector3.zero, ManualPitchMath.FromRubber(centre, centre, plate), "no direction to the plate");
     }
 

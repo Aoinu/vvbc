@@ -2,7 +2,6 @@
 
 # Frame
 menu.title	メニュー	Menu	메뉴
-menu.reset	位置を戻す	Reset position	위치 초기화
 menu.close	閉じる	Close	닫기
 category.home	ホーム	Home	홈
 category.match	試合	Match	경기
@@ -15,6 +14,7 @@ page.perkPlayers	全員の Perk	All perks	전원 퍼크
 page.glove	グローブ	Glove	글러브
 page.pitchTypes	球種	Pitch types	구종
 page.perks	Perk	Perks	퍼크
+page.bat	バット	Bat	배트
 page.throwing	投球・送球	Pitch & throw	투구·송구
 page.batting	打撃練習	Batting	타격 연습
 page.pitching	投球練習	Pitching	투구 연습
@@ -23,18 +23,14 @@ page.battingResult	打撃結果	Batting result	타격 결과
 page.umpire	審判	Umpire	심판
 page.matchSettings	試合設定	Match settings	경기 설정
 page.perkRules	Perk 規則	Perk rules	퍼크 규칙
-page.language	言語	Language	언어
 page.ball	ボール	Ball	공
 page.sound	音	Sound	소리
 page.stadium	球場	Ballpark	구장
 page.display	表示	Display	표시
 page.fps	FPS	FPS	FPS
+page.licences	ライセンス情報	Licences	라이선스 정보
 
 # Settings
-language.auto	自動	Automatic	자동
-language.japanese	日本語	日本語	日本語
-language.english	English	English	English
-language.korean	한국어	한국어	한국어
 ball.path	打球の軌道	Flight path of a hit	타구 궤적
 ball.enlarge	遠いボールの拡大	Enlarge a far ball	먼 공 확대
 ball.marker	目印の輪	Ring around the ball	표시 고리
@@ -55,8 +51,8 @@ stadium.still	静止	Still	정지
 stadium.none	なし	None	없음
 display.gloves	グローブ	Gloves	글러브
 display.ownGlove	自分のグローブ	Your glove	내 글러브
-display.otherGloves	ほかの人のグローブ	Other players' gloves	다른 사람의 글러브
-display.otherPictures	ほかの人の画像	Other players' pictures	다른 사람의 이미지
+display.otherGloves	他人のグローブ	Other players' gloves	타인의 글러브
+display.otherPictures	他人のカスタムスキン	Other players' custom skins	타인의 커스텀 스킨
 display.batting	打撃結果	Batting result	타격 결과
 display.besideBox	打席の横に表示	Show beside the batter's box	타석 옆에 표시
 display.misses	空振りも表示	Show misses too	헛스윙도 표시
@@ -87,7 +83,6 @@ RecordPage.OwnStopped	スイングの判定が止まりました。ワールド�
 RecordPage.OthersStopped	スイングの判定が止まった人（ワールドに入り直してもらってください）:{0}	Swings not judged any more (ask them to rejoin the world):{0}	스윙 판정이 멈춘 사람(월드에 다시 들어오게 해 주세요):{0}
 
 # Prepare: the glove
-glove.wear	グローブを着ける	Wear the glove	글러브 착용
 glove.fitting	位置と大きさ	Position and size	위치와 크기
 glove.catchArea	捕球範囲の表示	Show the catch area	포구 범위 표시
 glove.resetOffset	このグローブの微調整を消す	Clear this glove's fine adjustment	이 글러브의 미세 조정 지우기
@@ -99,10 +94,11 @@ glove.left	左	Left	왼손
 glove.right	右	Right	오른손
 glove.size	大きさ	Size	크기
 glove.cancel	やめる	Cancel	취소
+GloveLocker.Auto	自動	Auto	자동
 GloveLocker.Saved	保存しました	Saved	저장했습니다
 GloveLocker.Preparing	グローブを準備しています	Your glove is getting ready	글러브를 준비하고 있습니다
 GloveLocker.HoldsBall	ボールを離すと変えられます	Let go of the ball to change it	공을 놓으면 바꿀 수 있습니다
-GloveLocker.NotNow	位置と大きさは、守備の人がタイム中に変えられます	Position and size: fielders only, while the ball is dead	위치와 크기는 수비수가 볼 데드 때 바꿀 수 있습니다
+GloveLocker.NotNow	位置と大きさは、守備の人が TIME 中に変えられます	Position and size: fielders only, during TIME	위치와 크기는 수비수가 TIME 중에 바꿀 수 있습니다
 GloveLocker.EquipLater	ボールを離すと着けます	Goes on once you let go of the ball	공을 놓으면 착용합니다
 GloveLocker.UnequipLater	ボールを離すと外れます	Comes off once you let go of the ball	공을 놓으면 벗습니다
 GloveLocker.Automatic	試合中は登録に合わせて着きます	Follows your roster spot during a match	경기 중에는 등록에 맞춰 착용됩니다
@@ -122,7 +118,7 @@ GloveStylePage.Tan	タン	Tan	탄
 GloveStylePage.Preparing	グローブを準備しています	Your glove is getting ready	글러브를 준비하고 있습니다
 GloveStylePage.Later	ボールを離すと {0} に変わります	Changes to {0} once you let go of the ball	공을 놓으면 {0}(으)로 바뀝니다
 GloveStylePage.ByPosition	試合中は守備位置で決まります	Set by your position during a match	경기 중에는 수비 위치로 정해집니다
-GloveStylePage.DeadBallOnly	タイム中に変えられます	Change it while the ball is dead	볼 데드 때 바꿀 수 있습니다
+GloveStylePage.DeadBallOnly	TIME 中に変えられます	Change it during TIME	TIME 중에 바꿀 수 있습니다
 GloveStylePage.UrlHint	PNG か JPG、縦横 2048 px まで	PNG or JPG, up to 2048 px a side	PNG 또는 JPG, 가로세로 2048 px까지
 GloveStylePage.PictureOff	画像はオフです	The picture is off	이미지가 꺼져 있습니다
 GloveStylePage.Loading	読み込み中	Loading	불러오는 중
@@ -133,22 +129,22 @@ GloveStylePage.Dropped	画像が多すぎるため外しました	Taken off: too
 
 # Shared names
 perk.Bunt	バント	Bunt	번트
-perk.Homing	ミート補正	Homing	콘택트 보정
-perk.BattedBallSpeed	打球速度	Batted ball speed	타구 속도
-perk.SweetSpotTolerance	芯の広さ	Sweet spot	스위트 스폿
+perk.Homing	ミート補正	Contact assist	콘택트 보정
+perk.BattedBallSpeed	パワー	Power	파워
+perk.SweetSpotTolerance	スイートスポット	Sweet spot	스위트 스폿
 perk.ContactRange	ミート範囲	Contact range	콘택트 범위
-perk.TimingTolerance	タイミングの幅	Timing window	타이밍 폭
-perk.PitchSpeed	球速	Pitch speed	구속
-perk.Spin	回転数	Spin	회전수
+perk.TimingTolerance	タイミング許容度	Timing tolerance	타이밍 허용도
+perk.PitchSpeed	球速	Velocity	구속
+perk.Spin	キレ・ノビ	Movement	무브먼트
 perk.Control	制球	Control	제구
-perk.PitchRepertoire	球種の数	Repertoire	구종 수
-perk.MaxSpeed	最高速度	Top speed	최고 속도
-perk.Acceleration	加速	Acceleration	가속
-perk.Jump	ジャンプ	Jump	점프
-perk.CatchRadius	捕球範囲	Catch radius	포구 범위
-perk.ThrowSpeed	送球速度	Throw speed	송구 속도
-perk.PitchFade	投球の軌道	Pitch path	투구 궤적
-perk.LandingIndicator	落下地点	Landing spot	낙하지점
+perk.PitchRepertoire	持ち球	Pitch slots	보유 구종
+perk.MaxSpeed	走力	Speed	주력
+perk.Acceleration	スタート	Quick start	스타트
+perk.Jump	ジャンプ力	Jump	점프력
+perk.CatchRadius	捕球範囲	Catch range	포구 범위
+perk.ThrowSpeed	肩力	Arm strength	어깨 힘
+perk.PitchFade	フェード	Fade	페이드
+perk.LandingIndicator	落下点ガイド	Landing guide	낙하점 가이드
 stage.debuff	弱化	Weaker	약화
 stage.standard	標準	Normal	표준
 stage.one	I	I	I
@@ -178,21 +174,18 @@ perks.build3	ビルド 3	Build 3	빌드 3
 perks.chosen	選んだ Perk	Chosen perks	선택한 퍼크
 PerkPage.Perk	=perk.
 PerkPage.Stage	=stage.
-PerkPage.Banned	禁止	Banned	금지
-PerkPage.Free	無料	Free	무료
+PerkPage.Banned	BAN	BAN	BAN
+PerkPage.Free	FREE	FREE	FREE
 PerkPage.Short	{0} 不足	{0} short	{0} 부족
 PerkPage.Loading	保存データを読み込み中	Loading your saved data	저장 데이터를 불러오는 중
 PerkPage.SlotsFull	強化は {0} つまでです	Up to {0} upgrades	강화는 {0}개까지입니다
-PerkPage.HasBanned	禁止された Perk があります: {0}	A chosen perk is banned: {0}	금지된 퍼크가 있습니다: {0}
+PerkPage.HasBanned	BAN の Perk があります: {0}	A chosen perk is BAN: {0}	BAN된 퍼크가 있습니다: {0}
 PerkPage.Refused	変えられませんでした	Could not change it	변경하지 못했습니다
 PerkPage.Clear	空にする	Clear	비우기
 PerkPage.ClearAgain	もう一度押すと空になります	Press again to clear	다시 누르면 비워집니다
 pitches.title	使う球種	Your pitches	사용 구종
-pitches.more	3 つ以上使う	Use 3 or more	3개 이상 사용
 PitchRepertoirePage.Pitch	=pitch.
 PitchRepertoirePage.Loading	保存データを読み込み中	Loading your saved data	저장 데이터를 불러오는 중
-PitchRepertoirePage.Full	{0} 球種まで。どれかを外すと選べます	Up to {0} pitches: take one out first	{0}개까지입니다. 하나를 빼면 선택할 수 있습니다
-PitchRepertoirePage.Locked	球種の数が減ったため {0} つは投げられません	{0} cannot be thrown: your repertoire is smaller now	구종 수가 줄어 {0}개는 던질 수 없습니다
 PitchRepertoirePage.Refused	変えられませんでした	Could not change it	변경하지 못했습니다
 
 # Prepare: pitching and throwing
@@ -228,7 +221,7 @@ RosterPanel.Pending	処理中…	Pending…	처리 중…
 RosterPanel.Syncing	同期中…	Syncing…	동기화 중…
 RosterPanel.First	先攻	bats first	선공
 RosterPanel.Second	後攻	bats second	후공
-RosterPanel.Locked	プレー中: タイムまで変更できません	Live play: locked until Time	플레이 중: 타임까지 변경 불가
+RosterPanel.Locked	PLAY 中は登録・ポジション・打順を変更できません	No roster changes during PLAY	PLAY 중에는 등록·포지션·타순을 변경할 수 없습니다
 RosterPanel.Mine	{0} {1} ・ {2} 番	{0} {1}, batting {2}	{0} {1} · {2}번
 RosterPanel.MinePitcher	{0} {1} ・ 打席には DH が立ちます	{0} {1}, the DH bats for you	{0} {1} · 타석에는 DH가 들어섭니다
 RosterPanel.Retrying	送信し直しています	Sending again	다시 보내는 중
@@ -236,11 +229,11 @@ PerkPlayersPage.Loading	読み込み中	Loading	불러오는 중
 PerkPlayersPage.Off	無効	Not in force	무효
 
 # Umpire: perk rules
-rules.ban	禁止にする	Ban	금지
-rules.grant	無料にする	Make free	무료
+rules.ban	BAN にする	Set to BAN	BAN으로 설정
+rules.grant	FREE にする	Set to FREE	FREE로 설정
 PerkRulesPage.Stage	=stage.
-PerkRulesPage.Banned	禁止	Banned	금지
-PerkRulesPage.Free	無料	Free	무료
+PerkRulesPage.Banned	BAN	BAN	BAN
+PerkRulesPage.Free	FREE	FREE	FREE
 PerkRulesPage.Reset	最初の設定に戻す	Back to defaults	기본값으로
 PerkRulesPage.ResetAgain	もう一度押すと戻ります	Press again to reset	다시 누르면 되돌립니다
 PerkRulesPage.UmpireOnly	審判のみ	Umpire only	심판만
@@ -248,54 +241,43 @@ PerkRulesPage.NotReady	ここでは使えません	Not available here	여기서�
 PerkRulesPage.Refused	変えられませんでした	Could not change it	변경하지 못했습니다
 
 # Umpire: the console
-umpire.toPitcher	投手へ返球	Ball to the pitcher	투수에게 공 돌려주기
-umpire.effects	演出	Effects	연출
+umpire.toPitcher	投手へ返球	Ball to the pitcher	투수에게 반구
 umpire.cheer	歓声	Cheer	환호
 umpire.groan	ため息	Groan	탄식
 umpire.applause	拍手	Applause	박수
 umpire.fireworks	花火	Fireworks	불꽃
 umpire.homeRun	ホームラン	Home run	홈런
-umpire.log	経過	Log	경과
-umpire.base1	1塁	1B	1루
-umpire.base2	2塁	2B	2루
-umpire.base3	3塁	3B	3루
-umpire.batter	打者	Batter	타자
-umpire.offBase	塁から外す	Off base	주자 빼기
-umpire.up	上へ	Move up	위로
-umpire.down	下へ	Move down	아래로
-umpire.thisInning	この回にする	Go to this half	이 회로 이동
-UmpireConsole.Play	プレー	Play	플레이
-UmpireConsole.Time	タイム	Time	타임
+umpire.time	時刻	Time	시각
+umpire.event	出来事	Event	이벤트
+umpire.by	選手	By	선수
+umpire.target	対象	Target	대상
+umpire.swapColors	色を\n交換	Swap\ncolors	색\n교환
+UmpireConsole.Live	PLAY 中	In PLAY	PLAY 중
+UmpireConsole.Dead	TIME 中	In TIME	TIME 중
+UmpireConsole.Top	{0} 回表	Top {0}	{0}회초
+UmpireConsole.Bottom	{0} 回裏	Bottom {0}	{0}회말
+UmpireConsole.Practice	練習（アウトは手で数えます）	Practice (count outs by hand)	연습(아웃은 직접 셉니다)
+UmpireConsole.Pitcher	投手 {0}	P {0}	투수 {0}
+UmpireConsole.Sending	送信中… {0}	Sending… {0}	전송 중… {0}
 UmpireConsole.Umpire	審判: {0}	Umpire: {0}	심판: {0}
 UmpireConsole.UmpireYou	審判: 自分	Umpire: you	심판: 나
 UmpireConsole.UmpireChanged	審判: {0} ← {1}	Umpire: {0} ← {1}	심판: {0} ← {1}
 UmpireConsole.TakeOver	審判を代わる	Take over as umpire	심판 교대
 UmpireConsole.TakeOverAgain	もう一度押すと交代	Press again to take over	다시 누르면 교대
 UmpireConsole.TakingOver	交代中…	Taking over…	교대 중…
-UmpireConsole.Reset	試合をやり直す	Reset the match	경기 초기화
-UmpireConsole.ResetAgain	もう一度押すと初期化	Press again to reset	다시 누르면 초기화
-UmpireConsole.Batting	{0} 攻撃	{0} batting	{0} 공격
-UmpireConsole.Fielding	{0} 守備	{0} fielding	{0} 수비
-UmpireConsole.Pitches	投球数 {0}	Pitches {0}	투구 수 {0}
-UmpireConsole.AtBat	打者	At bat	타자
-UmpireConsole.Next	次	Next	다음
-UmpireConsole.OnFirst	1塁	1B	1루
-UmpireConsole.OnSecond	2塁	2B	2루
-UmpireConsole.OnThird	3塁	3B	3루
-UmpireConsole.PickRuns	{0} {1} 回	{0}, inning {1}	{0} {1}회
-UmpireConsole.PickPitches	{0} 投球数	{0} pitches	{0} 투구 수
-UmpireConsole.PickRow	{0} {1} ・ {2}	{0} {1}, {2}	{0} {1} · {2}
-UmpireConsole.NoRow	選手が選ばれていません	Nobody selected	선택 없음
+UmpireConsole.Umpiring	審判中	You are the umpire	심판 중
+UmpireConsole.Reset	やり直す	Reset	다시 시작
+UmpireConsole.ResetAgain	もう一度\n押すと消去	Press again\nto clear	다시 누르면\n초기화
 UmpireConsole.VirtualRunner	（仮の走者）	(virtual runner)	(가상 주자)
 UmpireConsole.Syncing	同期中…	Syncing…	동기화 중…
 UmpireConsole.WrongBatter	打席の {0} は打者ではありません	{0} in the box is not the batter	타석의 {0} 선수는 타자가 아닙니다
-UmpireConsole.Attention	確認が必要です（{0}）。プレーを押すと続けます	Check the play ({0}). Play goes on with it	확인이 필요합니다({0}). 플레이를 누르면 계속합니다
+UmpireConsole.Attention	確認が必要です（{0}）。PLAY を押すと続けます	Check the play ({0}). PLAY goes on with it	확인이 필요합니다({0}). PLAY를 누르면 계속합니다
 UmpireConsole.LockPending	登録の固定を待っています。判定は保留中です	Waiting to lock the roster. Calls are held	등록 고정 대기 중입니다. 판정은 보류됩니다
 UmpireConsole.PastBoard	{0} 回です（表は 12 回まで）	Inning {0} (the board shows 12)	{0}회입니다(표는 12회까지)
 UmpireConsole.NotAnswered	返事がありませんでした。もう一度押してください	No answer. Press again	응답이 없습니다. 다시 눌러 주세요
 UmpireConsole.UmpireOnly	審判のみ	Umpire only	심판만
 UmpireConsole.Stale	先に別の変更がありました。もう一度押してください	Something changed first. Press again	먼저 다른 변경이 있었습니다. 다시 눌러 주세요
-UmpireConsole.OnlyInTime	タイム中だけ変えられます	Only during time	타임 중에만 바꿀 수 있습니다
+UmpireConsole.OnlyInTime	TIME 中だけ変えられます	Only during TIME	TIME 중에만 바꿀 수 있습니다
 UmpireConsole.UmpireChangedDropped	審判が代わったため取り消しました	The umpire changed, so it was dropped	심판이 바뀌어 취소되었습니다
 UmpireConsole.NoPitcher	投手が登録されていません	No pitcher is registered	등록된 투수가 없습니다
 UmpireConsole.EmptyRow	その打順は空きです	That spot in the order is empty	그 타순은 비어 있습니다
@@ -305,10 +287,9 @@ UmpireConsole.NeedsUmpire	審判の確認が必要です	The umpire has to check
 UmpireConsole.MatchOver	試合が終わっています。先に試合をやり直してください	The match is over. Reset it first	경기가 끝났습니다. 먼저 초기화하세요
 UmpireConsole.RosterNotReady	登録がまだ同期されていません	The roster is not ready yet	등록이 아직 동기화되지 않았습니다
 UmpireConsole.NoBatter	打者がいません。先に選手を登録してください	No batter. Register players first	타자가 없습니다. 먼저 선수를 등록하세요
-UmpireConsole.LockTimeout	登録を固定できませんでした。もう一度プレーを押してください	The roster did not lock. Press Play again	등록을 고정하지 못했습니다. 플레이를 다시 누르세요
+UmpireConsole.LockTimeout	登録を固定できませんでした。もう一度 PLAY を押してください	The roster did not lock. Press PLAY again	등록을 고정하지 못했습니다. PLAY를 다시 누르세요
 UmpireConsole.BatterChanged	打者が変わりました。打者を選び直してください	The batter changed. Choose the batter again	타자가 바뀌었습니다. 타자를 다시 선택하세요
 UmpireConsole.Refused	変えられませんでした（{0}）	Could not change it ({0})	변경하지 못했습니다({0})
-UmpireConsole.LogPlay	プレー	Play	플레이
 UmpireConsole.LogEnd	終了	End	종료
 UmpireConsole.LogTouch	触塁	Touch	터치
 UmpireConsole.LogLeave	離塁	Leave	이탈
@@ -316,6 +297,8 @@ UmpireConsole.LogTag	タッチ	Tag	태그
 UmpireConsole.LogCatch	捕球	Catch	포구
 UmpireConsole.LogHomer	本塁打	Homer	홈런
 UmpireConsole.LogNotBatter	打者違い	Not batter	타자 아님
+UmpireConsole.LogTheBall	ボール	Ball	공
+UmpireConsole.LogPitch	投球	Pitch	투구
 UmpireConsole.LogBall	ボール	Ball	볼
 UmpireConsole.LogStrike	見逃し	Strike	스트라이크
 UmpireConsole.LogSwing	空振り	Swing	헛스윙
@@ -344,8 +327,6 @@ UmpireConsole.LogThreeOuts	3 アウト	Three outs	3아웃
 matchSettings.mode	モード	Mode	모드
 matchSettings.practice	練習	Practice	연습
 matchSettings.match	試合	Match	경기
-matchSettings.colors	チームの色	Team colours	팀 색
-matchSettings.swap	入れ替え	Swap	서로 바꾸기
 matchSettings.collect	直前のプレーを記録	Collect the last play	직전 플레이 기록
 matchSettings.ai	AI の守備	AI fielders	AI 수비
 color.0	オレンジ	Orange	오렌지
@@ -367,13 +348,23 @@ color.15	ブラウン	Brown	브라운
 color.16	ブラック	Black	블랙
 color.17	ホワイト	White	화이트
 TeamColorPanel.Color	=color.
+TeamColorPanel.Title	{0} のカラー	{0} colours	{0} 색
+matchSettings.name	チーム名	Team name	팀 이름
+matchSettings.logo	ロゴ URL	Logo URL	로고 URL
+matchSettings.color	カラー	Colours	색
+matchSettings.similar	相手と似ているので選べない色	Too close to the other team's	상대와 비슷해 선택할 수 없는 색
+TeamProfilePanel.None	なし	None	없음
+TeamProfilePanel.Loading	読み込み中	Loading	불러오는 중
+TeamProfilePanel.Blocked	URL が許可されていません	URL not allowed	허용되지 않은 URL
+TeamProfilePanel.Failed	読み込めません	Could not load	불러오지 못함
 FieldModeMenu.Practice	練習モード	Practice mode	연습 모드
-FieldModeMenu.Match	試合モード	Match mode	경기 모드
+FieldModeMenu.LiveNow	PLAY 中	In PLAY	PLAY 중
+FieldModeMenu.DeadNow	TIME 中	In TIME	TIME 중
 FieldModeMenu.Syncing	同期中…	Syncing…	동기화 중…
 FieldModeMenu.UmpireOnly	審判のみ	Umpire only	심판만
-FieldModeMenu.Live	プレー中: タイムまで変更できません	Live play: only during time	플레이 중: 타임까지 변경 불가
+FieldModeMenu.Live	PLAY 中は変えられません	Not during PLAY	PLAY 중에는 바꿀 수 없습니다
 FieldModeMenu.InProgress	試合の途中は練習モードにできません	Not while a match is in progress	경기 중에는 연습 모드로 바꿀 수 없습니다
-FieldModeMenu.AiIfEmpty	空きのみ	If empty	빈자리만
+FieldModeMenu.AiIfEmpty	AUTO	AUTO	AUTO
 FieldModeMenu.AiAlways	常に	Always	항상
 FieldModeMenu.AiOff	なし	Off	없음
 overlay.notInMatch	試合モードでは使えません	Not in match mode	경기 모드에서는 사용할 수 없습니다
@@ -394,16 +385,14 @@ PitchSettings.Preparing	準備中	Preparing	준비 중
 PitchSettings.Scheduled	投球	Pitching	투구
 PitchSettings.Syncing	同期中	Syncing	동기화 중
 PitchSettings.Next	次	Next	다음
-PitchSettings.Zone	コース {0}	Zone {0}	코스 {0}
-PitchSettings.AllZones	全コース	All zones	모든 코스
-PitchSettings.New	球を追加	Add a pitch	공 추가
-PitchSettings.Edit	{0} 番の球	Pitch {0}	{0}번 공
-PitchSettings.Removed	削除された球（保存で追加）	Removed (saving adds it)	삭제된 공(저장하면 추가)
-PitchSettings.NoZone	選ばないと 5	None picked: 5	선택 없으면 5
-PitchSettings.Saving	保存中	Saving	저장 중
 PitchSettings.Full	一覧がいっぱいです（10 球）	The list is full (10 pitches)	목록이 가득 찼습니다(10구)
-PitchSettings.Unavailable	データ待ちです。もう一度保存してください	Waiting for data. Save again	데이터 대기 중입니다. 다시 저장하세요
-PitchSettings.Conflict	ほかの人が変更しました。もう一度保存してください	Someone changed the list. Save again	다른 사람이 변경했습니다. 다시 저장하세요
+PitchSettings.Unavailable	変えられませんでした（データ待ち）	Could not change it (waiting for data)	변경하지 못했습니다(데이터 대기 중)
+PitchSettings.Conflict	他人が先に変えました	Someone else changed it first	타인이 먼저 변경했습니다
+PitchSettings.PitchTitle	{0} 番の球	Pitch {0}	{0}번 공
+PitchSettings.Random	ランダム	Random	무작위
+PitchSettings.InOrder	上から順	In order	순서대로
+PitchSettings.AfterCatch	捕球後 {0} s	{0} s after a catch	포구 후 {0} s
+PitchSettings.OnTimer	{0} s ごと	Every {0} s	{0} s마다
 PitchSettings.Pitch	=pitch.
 PitchSettings.Parameter	=parameter.
 PitchSettings.Low	=parameterLow.
@@ -418,15 +407,10 @@ machine.afterCatch	捕球後	After a catch	포구 후
 machine.onTimer	一定時間	On a timer	일정 시간
 machine.wait	待ち時間	Wait	대기 시간
 machine.pitches	投げる球	Pitches	투구 목록
-machine.empty	球がありません	No pitches	공이 없습니다
 machine.add	球を追加	Add a pitch	공 추가
 machine.type	球種	Pitch type	구종
 machine.zone	コース	Location	코스
-machine.clear	選択を外す	Clear	선택 해제
-machine.shape	変化	Movement	변화
 machine.noShape	調整なし	Nothing to adjust	조정 없음
-machine.save	保存	Save	저장
-machine.cancel	やめる	Cancel	취소
 parameter.FT	変化の大きさ	Run	변화량
 parameter.SI1	変化の大きさ	Break	변화량
 parameter.SI2	変化の向き	Direction	변화 방향
@@ -475,3 +459,129 @@ parameterHigh.CH2	下	Down	아래
 parameterHigh.KN1	速い	Fast	빠르게
 parameterHigh.KN2	利き腕側	Arm side	던지는 팔 쪽
 parameterHigh.KN3	大きい	Large	크게
+
+# Practice pages
+practice.place	場所	Place	장소
+practice.field	本球場	Main field	본 구장
+practice.callBall	球を呼ぶ	Call the ball	공 부르기
+practice.vrOnly	VR のみ	VR only	VR 전용
+practice.zoneNote	枠の外はボール球	Outside the box: balls	테두리 밖은 볼
+practice.details	くわしい設定	Details	상세 설정
+practice.fieldingDetails	詳細	Details	상세
+practice.allPitches	全部の球	All pitches	모든 공
+practice.pitchTypes	使う球種	Your pitches	사용 구종
+practice.controls	操作	Controls	조작
+practice.typeHow	右スティックを上下	Right stick up / down	오른쪽 스틱 위아래
+practice.courseHow	顔を向けて、グローブ側のトリガー	Look at it, glove-hand trigger	바라보고 글러브 쪽 트리거
+practice.pitch	投球	Pitch	투구
+practice.pitchHow	リリースプレートを通して振る	Swing through the release plate	릴리스 플레이트를 통과하게 휘두르기
+practice.next	次の球	Next ball	다음 공
+practice.lastBall	直前の打球	Last ball	직전 타구
+practice.ball	打球	Ball	타구
+practice.changed	変更あり	Changed	변경됨
+practice.min	最小	Min	최소
+practice.max	最大	Max	최대
+practice.speed	速さ	Speed	속도
+practice.angle	角度	Angle	각도
+practice.direction	方向	Direction	방향
+practice.spin	回転数	Spin	회전수
+practice.roll	回転の傾き	Spin tilt	회전 기울기
+practice.untilHit	打つまで	Before the hit	타격까지
+practice.afterCatch	捕球後	After a catch	포구 후
+practice.afterBounce	バウンド後	After a bounce	바운드 후
+practice.giveUp	打ち切り	Give up after	중단
+practice.reset	最初の値に戻す	Reset the values	기본값으로 되돌리기
+PracticeStart.Bullpen	ブルペン {0}	Bullpen {0}	불펜 {0}
+PracticeStart.Field	本球場	Main field	본 구장
+PracticeStart.Here	今いる場所	You are here	현재 위치
+PracticeStart.InMatch	本球場は試合中	Main field: match on	본 구장은 경기 중
+PracticeStart.InUse	{0} が使用中	In use by {0}	{0} 사용 중
+PracticeStart.TakeOver	もう一度押すと {0} の練習を止めます	Press again to stop {0}'s practice	한 번 더 누르면 {0}의 연습이 중지됩니다
+PracticeStart.Start	始める	Start	시작
+PracticeStart.Stop	停止	Stop	정지
+PracticeStart.StartHere	移動せずに始める	Start without moving	이동 없이 시작
+PracticeStart.ToBox	打席へ移動	Go to the box	타석으로 이동
+PracticeStart.ToMound	マウンドへ移動	Go to the mound	마운드로 이동
+PracticeStart.ToSpot	{0} へ移動	Go to {0}	{0}(으)로 이동
+AutomaticKnockPanel.Ball	=practiceBall.
+AutomaticKnockPanel.Stopped	停止中	Stopped	정지됨
+AutomaticKnockPanel.Syncing	同期中	Syncing	동기화 중
+AutomaticKnockPanel.Preparing	準備中	Preparing	준비 중
+AutomaticKnockPanel.InPlay	打球中	Ball in play	타구 진행 중
+AutomaticKnockPanel.Held	ボールを離すと出ます	Once you let go of the ball	공을 놓으면 나옵니다
+AutomaticKnockPanel.Pitch	投球が終わるまで待っています	Waiting for the pitch	투구가 끝나기를 기다리는 중
+practiceBall.1	フライ	Fly	플라이
+practiceBall.2	ライナー	Liner	라이너
+practiceBall.3	ゴロ	Grounder	땅볼
+
+# Batting result page
+result.ball	打球	Ball	타구
+result.exitSpeed	打球速度	Exit speed	타구 속도
+result.launchAngle	打球角度	Launch angle	발사 각도
+result.direction	方向	Direction	방향
+result.spin	回転数	Spin	회전수
+result.contact	当たり	Contact	타격
+result.quality	当たりのよさ	Contact quality	타격의 질
+result.timing	タイミング	Timing	타이밍
+result.offCentre	芯からのずれ	Off the sweet spot	스위트 스폿에서 벗어남
+result.power	力の伝わり	Power transfer	힘 전달
+result.swing	スイング	Swing	스윙
+result.batSpeed	バットの速さ	Bat speed	배트 속도
+result.turnSpeed	回転の速さ	Rotation speed	회전 속도
+BattingInfoPage.Early	{0} ms 早い	{0} ms early	{0} ms 빠름
+BattingInfoPage.Late	{0} ms 遅い	{0} ms late	{0} ms 늦음
+BattingInfoPage.Left	左 {0}°	{0}° left	왼쪽 {0}°
+BattingInfoPage.Right	右 {0}°	{0}° right	오른쪽 {0}°
+
+# Pitch slots
+PitchRepertoirePage.Empty	空き	Empty	비어 있음
+pitches.fixed	固定	Fixed	고정
+pitches.remove	外す	Remove	빼기
+pitches.locked	鍵つきのスロットを使う	Use the locked slots	잠긴 슬롯 사용하기
+pitches.lockedPerk	Perk「持ち球」	Perk: Pitch slots	Perk 「보유 구종」
+
+# Home
+home.join	試合に参加	Join the match	경기 참가
+home.umpire	審判	Umpire	심판
+home.pitches	球種	Pitches	구종
+home.bat	バット	Bat	배트
+home.glove	グローブ	Glove	글러브
+home.practiceOnly	練習モードのみ	Practice mode only	연습 모드에서만
+home.locked	PLAY 中は参加できません	No joining during PLAY	PLAY 중에는 참가할 수 없습니다
+HomePage.Open	空き {0}	{0} open	빈자리 {0}
+HomePage.Place	{0} ・ {1} 番	{0}, batting {1}	{0} · {1}번
+HomePage.Off	無効	Not in force	무효
+HomePage.OffShort	無効 ・ {0} 不足	Not in force, {0} short	무효 · {0} 부족
+
+# Prepare: the bat (its place in the menu; nothing on it works yet)
+bat.lock	ロック	Lock	고정
+bat.canLock	バットをロックできる	Can lock the bat	배트를 고정할 수 있음
+bat.leftHand	左手の位置	Left hand	왼손 위치
+bat.rightHand	右手の位置	Right hand	오른손 위치
+bat.resetLock	ロック位置をリセット	Reset lock positions	고정 위치 초기화
+bat.sweetSpot	芯の位置	Sweet spot	스위트 스폿 위치
+bat.fromTip	先端から	From the tip	끝에서부터
+bat.resetSpot	最初の位置に戻す	Back to the first position	처음 위치로 되돌리기
+bat.shape	形	Shape	모양
+bat.standard	標準	Standard	표준
+bat.thin	細め	Thin	가늘게
+bat.thick	太め	Thick	굵게
+bat.short	短め	Short	짧게
+bat.look	柄	Look	무늬
+bat.wood	木目	Wood	나뭇결
+bat.black	ブラック	Black	블랙
+bat.red	レッド	Red	레드
+bat.silver	シルバー	Silver	실버
+bat.usePicture	画像を使う	Use a picture	이미지 사용
+bat.pictureUrl	画像の URL	Picture URL	이미지 URL
+bat.soon	準備中	Coming soon	준비 중
+
+# The switches at a bullpen
+LocalLaneSwitch.Batting	打撃練習	BATTING	타격 연습
+LocalLaneSwitch.Pitching	投球練習	PITCHING	투구 연습
+LocalLaneSwitch.Start	始める	START	시작
+LocalLaneSwitch.Stop	停止	STOP	정지
+LocalLaneSwitch.StartBatting	打撃練習を始める	Start batting practice	타격 연습 시작
+LocalLaneSwitch.StopBatting	打撃練習をやめる	Stop batting practice	타격 연습 종료
+LocalLaneSwitch.StartPitching	投球練習を始める	Start pitching practice	투구 연습 시작
+LocalLaneSwitch.StopPitching	投球練習をやめる	Stop pitching practice	투구 연습 종료

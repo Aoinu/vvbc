@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.UI;
 using VRC.Udon;
@@ -10,7 +11,7 @@ namespace VVBC.Editor
     // umpire-console.md), and the overlay of a page that belongs to the other field mode.
     internal static partial class UnifiedMenuBuilder
     {
-        private const string ReturnIcon = Icons + "Return.svg", ExpandIcon = Icons + "Down.svg";
+        private static readonly Color OnTimeColor = Hex("#221A05");
 
         // A flat button that sends one action to the umpire console.
         private static Button ConsoleButton(Transform parent, string name, float x, float y, float w, float h, string text, int action, int index,
@@ -44,37 +45,56 @@ namespace VVBC.Editor
         // The team colours shown: Away and Home in turn (TeamColorPanelBehaviour.swatches).
         private static readonly List<Image> Swatches = new List<Image>();
         private static readonly List<Image> Stripes = new List<Image>();
+        // The lists of the patterns, one for each page with swatches, and what each takes the place of.
+        private static readonly List<(GameObject behind, GameObject list)> ColorPages = new List<(GameObject, GameObject)>();
+        private static readonly List<TextMeshProUGUI> ColorTitles = new List<TextMeshProUGUI>();
+        private static readonly List<Button> ColorChoices = new List<Button>();
+        private static readonly List<GameObject> ColorMarks = new List<GameObject>(), ColorLocks = new List<GameObject>();
+        private static readonly List<Image> ColorFills = new List<Image>(), ColorStripes = new List<Image>();
+
+        private static void ClearTeamColors()
+        {
+            Swatches.Clear();
+            Stripes.Clear();
+            ColorPages.Clear();
+            ColorTitles.Clear();
+            ColorChoices.Clear();
+            ColorMarks.Clear();
+            ColorLocks.Clear();
+            ColorFills.Clear();
+            ColorStripes.Clear();
+        }
 
         // ---- Umpire (docs/development/umpire-console.md) ----
 
-        private const float BoardH = 172f, BoardW = 1204f, NoteH = 56f, RowBarH = 96f, PartGap = 12f;
-        private const float OrdersY = BoardH + NoteH + 2f * PartGap, OrdersH = InnerH - OrdersY - RowBarH - PartGap;
-        private const float OrderW = 392f, CentreW = 420f, ColGap = 16f;
+        // Left: scoreboard on top, then the away order, the centre (PLAY, TIME, count, authority,
+        // effects) and the home order. Right: the event log.
+        private const float BoardW = 1100f, BoardH = 280f, PartGap = 12f;
+        private const float OrdersY = BoardH + PartGap, OrdersH = InnerH - OrdersY;
+        private const float OrderW = 380f, CentreW = BoardW - 2f * (OrderW + PartGap);
+        private const float LogX = BoardW + 16f, LogW = InnerW - LogX;
+        private static readonly Color CellColor = Hex("#141F29"), LampOff = Hex("#2E3842"), BaseOff = Hex("#3C4853");
 
         private static GameObject BuildUmpirePage(RectTransform host)
         {
             var page = Page(host, "UmpirePage");
             DeadButtons.Clear();
+            OrderMoveButtons.Clear();
             UmpireButtons.Clear();
             BuildScoreboard(page);
-            BuildPick(page);
-            BuildNotes(page);
-            BuildOrders(page);
-            BuildCentre(page, OrderW + ColGap);
-            BuildLog(page, 2f * (OrderW + ColGap) + CentreW + ColGap);
-            BuildRowActions(page);
+            // The list of a team's colours takes the place of what is under the scoreboard.
+            var orders = Area(page, "Orders", 0f, OrdersY, BoardW, OrdersH);
+            BuildOrder(orders, 0, 0f);
+            BuildCentre(orders, OrderW + PartGap);
+            BuildOrder(orders, 1, OrderW + CentreW + 2f * PartGap);
+            var list = ColorList(page, 0f, OrdersY, BoardW, 6, 170f);
+            ColorPages.Add((orders.gameObject, list.gameObject));
+            BuildLog(page);
             Set(_console, "deadButtons", DeadButtons.ToArray());
+            Set(_console, "orderMoveButtons", OrderMoveButtons.ToArray());
             Set(_console, "umpireButtons", UmpireButtons.ToArray());
             Set(_console, "plainColor", ButtonColor);
-            Set(_console, "pickedColor", ChosenColor);
-            Set(_console, "cellColor", Ground);
-            Set(_console, "playColor", AccentColor);
-            Set(_console, "timeColor", AccentText);
-            Set(_console, "runnerColor", AccentColor);
-            Set(_console, "noteColor", AccentText);
             Set(_console, "textColor", TextColor);
-            Set(_console, "subColor", SubText);
-            Set(_console, "onAccentColor", OnAccentColor);
             return page.gameObject;
         }
 
@@ -85,243 +105,262 @@ namespace VVBC.Editor
             return card.Root;
         }
 
+        // A square on its corner, coloured by its view.
+        private static Image Diamond(Transform parent, string name, float x, float y, float side, int action, int index)
+        {
+            var button = ConsoleButton(parent, name, x, y, side, side, "", action, index, DeadButtons, out _);
+            button.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var image = button.GetComponent<Image>();
+            SetCornerRadius(image, 4f);
+            return image;
+        }
+
+        // A team's name on the scoreboard: written by the umpire.
+        private static TMP_InputField InputBox(Transform parent, string name, float x, float y, float w, float h, int team)
+        {
+            var input = TextField(parent, name, x, y, w, h, team == 0 ? "Away" : "Home", 16);
+            var relay = AddUdon(input.gameObject, "UmpireConsoleButtonBehaviour", MatchFolder);
+            Set(relay, "console", _console);
+            Set(relay, "action", UmpireConsoleBehaviour.ActTeamName);
+            Set(relay, "index", team);
+            Set(relay, "input", input);
+            UnityEventTools.AddStringPersistentListener(input.onEndEdit, relay.SendCustomEvent, "_Submit");
+            return input;
+        }
+
         private static void BuildScoreboard(RectTransform page)
         {
             var area = Panel(page, "Scoreboard", 0f, 0f, BoardW, BoardH);
-            const float top = 10f, headH = 34f, rowH = 58f, cellH = 52f, teamX = 14f, teamW = 186f, statW = 84f;
-            const float inningsX = teamX + teamW + 6f, inningsW = 612f, totalX = inningsX + inningsW + 12f;
-            const int shown = UmpireConsoleBehaviour.BaseColumns, innings = UmpireConsoleBehaviour.Innings;
+            // Inning columns: nine shown (more in extra innings, up to 12) share the inning area;
+            // the current inning's is wider and alone has the run buttons
+            // (UmpireConsoleBehaviour.LayoutInnings moves them when the inning or the count changes).
+            const float pad = 8f, teamW = 156f, runsW = 52f, statW = 86f, statButtonW = 40f, headerH = 32f, rowH = 76f;
+            const float inningsW = BoardW - 2f * pad - teamW - runsW - 3f * statW;
+            const float currentW = 120f, plusW = 44f, smallH = rowH / 2f - 3f, x0 = pad + teamW;
+            const int innings = UmpireConsoleBehaviour.Innings;
+            float cellW = UmpireConsoleBehaviour.NarrowColumnWidth(inningsW, currentW, UmpireConsoleBehaviour.BaseColumns);
             var headers = new TextMeshProUGUI[innings];
-            var columns = new RectTransform[innings];
             var cellTexts = new TextMeshProUGUI[2 * innings];
             var cellImages = new Image[2 * innings];
-            float w = inningsW / shown;
+            var columns = new RectTransform[innings];
+            var cellRects = new RectTransform[2 * innings];
+            var runButtons = new GameObject[innings];
+            var stats = new TextMeshProUGUI[6];
+            var runs = new TextMeshProUGUI[2];
+            var inputs = new TMP_InputField[2];
+            void Small(Transform parent, string name, float x, float y, float w, string text, int action, int index)
+            {
+                ConsoleButton(parent, name, x, y, w, smallH, text, action, index, DeadButtons, out _, TextSub);
+            }
             for (int c = 0; c < innings; c++)
             {
-                var column = columns[c] = Area(area, "Inning" + (c + 1), inningsX + c * w, top, w, headH + 2f * rowH);
-                headers[c] = Text(column, "Number", 0f, 0f, w, headH, (c + 1).ToString(), TextSub, SubText, TextAlignmentOptions.Center);
+                float w = c == 0 ? currentW : cellW;
+                columns[c] = Area(area, "InningColumn" + (c + 1), UmpireConsoleBehaviour.ColumnLeft(x0, cellW, currentW, c, 0), pad, w, headerH + 2f * rowH);
+                headers[c] = Text(columns[c], "Inning", 0f, 0f, w, headerH, (c + 1).ToString(), TextMin, SubText, TextAlignmentOptions.Center);
                 FollowWidth(headers[c], 0f, 0f);
                 for (int team = 0; team < 2; team++)
                 {
                     int at = team * innings + c;
-                    var cell = ConsoleButton(column, "Cell" + team, 3f, headH + team * rowH, w - 6f, cellH, "", UmpireConsoleBehaviour.ActPick, at,
-                        DeadButtons, out cellTexts[at], TextRow);
+                    var cell = ConsoleButton(columns[c], "Cell" + team, 1f, headerH + team * rowH + 2f, w - 2f - (c == 0 ? plusW : 0f), rowH - 4f, "",
+                        UmpireConsoleBehaviour.ActSelectCell, at, DeadButtons, out cellTexts[at], TextRow);
                     cellImages[at] = cell.GetComponent<Image>();
-                    FollowWidth(cell, 3f, 3f);
-                    FollowWidth(cellTexts[at], 0f, 0f);
+                    cellImages[at].color = CellColor;
+                    cellRects[at] = (RectTransform)cell.transform;
+                    cellTexts[at].fontSizeMin = TextRow * 0.5f;
+                    FollowWidth(cellTexts[at], 1f, 1f);
                     FollowWidth(cell.targetGraphic, 0f, 0f);
                 }
-                column.gameObject.SetActive(c < shown);
+                var group = Area(columns[c], "RunButtons", w - plusW - 1f, headerH, plusW, 2f * rowH);
+                group.anchorMin = group.anchorMax = new Vector2(1f, 1f);
+                group.anchoredPosition = new Vector2(-plusW / 2f - 1f, -(headerH + rowH));
+                runButtons[c] = group.gameObject;
+                for (int team = 0; team < 2; team++)
+                {
+                    int at = team * innings + c;
+                    Small(group, "Plus" + team, 0f, team * rowH + 2f, plusW, "+", UmpireConsoleBehaviour.ActRunsPlus, at);
+                    Small(group, "Minus" + team, 0f, team * rowH + rowH / 2f + 1f, plusW, "−", UmpireConsoleBehaviour.ActRunsMinus, at);
+                }
+                group.gameObject.SetActive(c == 0);
+                columns[c].gameObject.SetActive(c < UmpireConsoleBehaviour.BaseColumns);
             }
-            string[] totals = { "R", "H", "E", "BB" };
-            for (int s = 0; s < totals.Length; s++)
-                Text(area, totals[s], totalX + s * statW, top, statW - 6f, headH, totals[s], TextButton, s == 0 ? TextColor : SubText, TextAlignmentOptions.Center);
-            var runs = new TextMeshProUGUI[2];
-            var statTexts = new TextMeshProUGUI[6];
-            var statImages = new Image[6];
-            var inputs = new TMP_InputField[2];
+            const float rx = x0 + inningsW;
+            Text(area, "R", rx, pad, runsW, headerH, "R", TextMin, SubText, TextAlignmentOptions.Center);
+            string[] statNames = { "H", "E", "BB" };
+            for (int s = 0; s < 3; s++)
+                Text(area, statNames[s], rx + runsW + s * statW, pad, statW - statButtonW, headerH, statNames[s], TextMin, SubText, TextAlignmentOptions.Center);
             for (int team = 0; team < 2; team++)
             {
-                float y = top + headH + team * rowH;
-                Swatches.Add(Box(area, "TeamColor" + team, teamX + 6f, y + 13f, 26f, 26f, Color.white, 6f));
-                inputs[team] = InputBox(area, "TeamName" + team, teamX + 42f, y, teamW - 42f, cellH, team);
-                runs[team] = Text(area, "Runs" + team, totalX, y, statW - 6f, cellH, "", 38f, TextColor, TextAlignmentOptions.Center);
+                float y = pad + headerH + team * rowH;
+                inputs[team] = InputBox(area, "TeamName" + team, pad, y + 4f, teamW - 8f, rowH - 8f, team);
+                runs[team] = Text(area, "Runs" + team, rx, y, runsW, rowH, "", 34f, AccentText, TextAlignmentOptions.Center);
                 for (int s = 0; s < 3; s++)
                 {
+                    float sx = rx + runsW + s * statW, bx = sx + statW - statButtonW - 1f;
                     int at = team * 3 + s;
-                    statImages[at] = ConsoleButton(area, "Stat" + at, totalX + (s + 1) * statW, y, statW - 6f, cellH, "", UmpireConsoleBehaviour.ActPick,
-                        UmpireConsoleBehaviour.PickStats + at, DeadButtons, out statTexts[at], TextRow).GetComponent<Image>();
+                    stats[at] = Text(area, "Stat" + at, sx, y, statW - statButtonW - 2f, rowH, "", TextRow, TextColor, TextAlignmentOptions.Center);
+                    Small(area, "StatPlus" + at, bx, y + 2f, statButtonW, "+", UmpireConsoleBehaviour.ActStatPlus, at);
+                    Small(area, "StatMinus" + at, bx, y + rowH / 2f + 1f, statButtonW, "−", UmpireConsoleBehaviour.ActStatMinus, at);
                 }
             }
-            Set(_console, "inningHeaders", headers);
-            Set(_console, "inningColumns", columns);
-            Set(_console, "inningColumnsLeft", inningsX);
-            Set(_console, "inningAreaWidth", inningsW);
-            Set(_console, "cellTexts", cellTexts);
-            Set(_console, "cellImages", cellImages);
-            Set(_console, "runsTotals", runs);
-            Set(_console, "statTexts", statTexts);
-            Set(_console, "statImages", statImages);
-            Set(_console, "teamNameInputs", inputs);
-        }
-
-        // The number picked on the board, and what corrects it.
-        private static void BuildPick(RectTransform page)
-        {
-            const float x = BoardW + ColGap, w = InnerW - x, pad = 22f, bw = 126f, bh = 76f, by = BoardH - pad - bh;
-            var area = Panel(page, "Correct", x, 0f, w, BoardH);
-            Set(_console, "pickNameText", Text(area, "Name", pad, 10f, w - 2f * pad - 212f, 56f, "", 30f, TextColor));
-            var half = ConsoleButton(area, "GoToHalf", w - pad - 204f, 12f, 204f, 52f, "@umpire.thisInning", UmpireConsoleBehaviour.ActPickHalf, 0, DeadButtons, out _, TextSub);
-            half.gameObject.SetActive(false);
-            Set(_console, "pickHalfButton", half.gameObject);
-            ConsoleButton(area, "Minus", pad, by, bw, bh, "−", UmpireConsoleBehaviour.ActPickMinus, 0, DeadButtons, out _, TextMain);
-            Set(_console, "pickValueText", Text(area, "Value", pad + bw, by, w - 2f * (pad + bw), bh, "", 46f, TextColor, TextAlignmentOptions.Center));
-            ConsoleButton(area, "Plus", w - pad - bw, by, bw, bh, "+", UmpireConsoleBehaviour.ActPickPlus, 0, DeadButtons, out _, TextMain);
-        }
-
-        // What the umpire has to know, who that is, and the reset or taking over (one shows).
-        private static void BuildNotes(RectTransform page)
-        {
-            const float y = BoardH + PartGap, bw = 420f, nameW = 360f;
-            Set(_console, "statusText", Text(page, "Status", 16f, y, InnerW - 16f - bw - nameW - 40f, NoteH, "", TextButton, AccentText));
-            Set(_console, "umpireNameText", Text(page, "UmpireName", InnerW - bw - 20f - nameW, y, nameW, NoteH, "", TextButton, SubText, TextAlignmentOptions.MidlineRight));
-            var reset = ConsoleButton(page, "Reset", InnerW - bw, y, bw, NoteH, "", UmpireConsoleBehaviour.ActResetMatch, 0, null, out var resetText);
-            var claim = ConsoleButton(page, "TakeOver", InnerW - bw, y, bw, NoteH, "", UmpireConsoleBehaviour.ActAuthority, 0, null, out var claimText);
-            reset.gameObject.SetActive(false);
-            Set(_console, "resetButton", reset);
-            Set(_console, "resetImage", reset.GetComponent<Image>());
-            Set(_console, "resetLabel", resetText);
-            Set(_console, "authorityButton", claim);
-            Set(_console, "authorityImage", claim.GetComponent<Image>());
-            Set(_console, "authorityText", claimText);
-        }
-
-        private static void BuildOrders(RectTransform page)
-        {
-            const int rows = UmpireConsoleBehaviour.Rows;
-            const float headH = 50f, tagW = 84f, tagH = 36f, roleW = 48f;
-            float pitch = (OrdersH - headH - 4f) / rows, rowH = pitch - 4f;
-            var teams = new TextMeshProUGUI[2];
-            var counts = new TextMeshProUGUI[2];
-            var countImages = new Image[2];
-            var images = new Image[2 * rows];
-            var names = new TextMeshProUGUI[2 * rows];
-            var roles = new TextMeshProUGUI[2 * rows];
-            var tagImages = new Image[2 * rows];
-            var tagTexts = new TextMeshProUGUI[2 * rows];
+            // The bases (diamond: 2B top, 3B left, 1B right), the status line, the team colours and the reset.
+            const float by = pad + headerH + 2f * rowH + 6f, lowH = BoardH - by - pad;
+            var bases = new Image[3];
+            Vector2[] at3 = { new Vector2(72f, 30f), new Vector2(42f, 2f), new Vector2(12f, 30f) };
+            for (int b = 0; b < 3; b++) bases[b] = Diamond(area, "Base" + (b + 1), at3[b].x, by + at3[b].y, 30f, UmpireConsoleBehaviour.ActBaseIcon, b + 1);
+            const float colorW = 92f, colorGap = 4f, resetW = 140f, colorsX = BoardW - resetW - 2f * pad - 3f * colorW - 2f * colorGap;
+            string[] teams = { "Away", "Home" };
             for (int team = 0; team < 2; team++)
             {
-                var area = Area(page, team == 0 ? "AwayOrder" : "HomeOrder", team * (OrderW + CentreW + 2f * ColGap), OrdersY, OrderW, OrdersH);
-                Swatches.Add(Box(area, "TeamColor", 4f, 12f, 26f, 26f, Color.white, 6f));
-                teams[team] = Text(area, "Team", 42f, 0f, 156f, headH, "", TextButton, TextColor);
-                countImages[team] = ConsoleButton(area, "PitchCount", OrderW - 186f, 0f, 186f, headH, "", UmpireConsoleBehaviour.ActPick,
-                    UmpireConsoleBehaviour.PickPitches + team, DeadButtons, out counts[team], TextSub).GetComponent<Image>();
-                for (int r = 0; r < rows; r++)
-                {
-                    int slot = team * rows + r;
-                    var row = ConsoleButton(area, "Row" + (r + 1), 0f, headH + 6f + r * pitch, OrderW, rowH, "", UmpireConsoleBehaviour.ActPickRow, slot, UmpireButtons, out names[slot]);
-                    images[slot] = row.GetComponent<Image>();
-                    Place(names[slot].rectTransform, 50f, 0f, OrderW - 50f - tagW - roleW - 32f, rowH, 1f);
-                    names[slot].alignment = TextAlignmentOptions.MidlineLeft;
-                    Text(row.transform, "Number", 12f, 0f, 34f, rowH, (r + 1).ToString(), TextButton, AccentText);
-                    tagImages[slot] = Box(row.transform, "Tag", OrderW - tagW - roleW - 20f, (rowH - tagH) / 2f, tagW, tagH, Color.clear, 8f);
-                    tagTexts[slot] = Text(tagImages[slot].transform, "Label", 4f, 0f, tagW - 8f, tagH, "", TextMin, OnAccentColor, TextAlignmentOptions.Center);
-                    roles[slot] = Text(row.transform, "Position", OrderW - roleW - 12f, 0f, roleW, rowH, "", TextSub, SubText, TextAlignmentOptions.MidlineRight);
-                    row.targetGraphic.transform.SetAsLastSibling();
-                }
-            }
-            Set(_console, "headerTeamTexts", teams);
-            Set(_console, "pitchCountTexts", counts);
-            Set(_console, "pitchCountImages", countImages);
-            Set(_console, "orderRowImages", images);
-            Set(_console, "orderNameTexts", names);
-            Set(_console, "orderRoleTexts", roles);
-            Set(_console, "orderTagImages", tagImages);
-            Set(_console, "orderTagTexts", tagTexts);
-        }
-
-        private static void BuildCentre(RectTransform page, float x)
-        {
-            var area = Area(page, "Centre", x, OrdersY, CentreW, OrdersH);
-            var play = ConsoleButton(area, "PlayTime", 0f, 0f, CentreW, 124f, "", UmpireConsoleBehaviour.ActPlayTime, 0, null, out var playText, 58f, null, Look.Main);
-            Set(_console, "playTimeButton", play);
-            Set(_console, "playTimeText", playText);
-            Set(_console, "playTimeImage", play.GetComponent<Image>());
-            ConsoleButton(area, "BallToPitcher", 0f, 136f, CentreW, 76f, "@umpire.toPitcher", UmpireConsoleBehaviour.ActBallToPitcher, 0, DeadButtons, out _, 30f, ReturnIcon);
-
-            var lamps = new Image[UmpireConsoleBehaviour.Lamps];
-            string[] counts = { "B", "S", "O" };
-            int[] sizes = { 3, 2, 2 };
-            var at = new[] { new Vector2(0f, 224f), new Vector2(0f, 288f), new Vector2(220f, 288f) };
-            const float lampW = 74f, lampH = 56f, dot = 34f;
-            int lamp = 0;
-            for (int k = 0; k < counts.Length; k++)
-            {
-                Text(area, counts[k], at[k].x, at[k].y, 36f, lampH, counts[k], 34f, TextColor);
-                for (int i = 0; i < sizes[k]; i++, lamp++)
-                {
-                    var button = ConsoleButton(area, counts[k] + (i + 1), at[k].x + 40f + i * (lampW + 8f), at[k].y, lampW, lampH, "",
-                        UmpireConsoleBehaviour.ActCountLamp, lamp, DeadButtons, out _);
-                    lamps[lamp] = Box(button.transform, "Lamp", (lampW - dot) / 2f, (lampH - dot) / 2f, dot, dot, LineColor, dot / 2f);
-                    button.targetGraphic.transform.SetAsLastSibling();
-                }
-            }
-            Set(_console, "lampImages", lamps);
-
-            var bases = new Image[3];
-            const float baseW = (CentreW - 16f) / 3f;
-            for (int b = 0; b < 3; b++)
-            {
-                var button = ConsoleButton(area, "Base" + (b + 1), b * (baseW + 8f), 352f, baseW, lampH, "@umpire.base" + (b + 1),
-                    UmpireConsoleBehaviour.ActBaseIcon, b + 1, DeadButtons, out var label);
-                Place(label.rectTransform, 50f, 0f, baseW - 56f, lampH, 1f);
-                bases[b] = Box(button.transform, "Bag", 20f, 17f, 22f, 22f, LineColor, 3f);
-                bases[b].transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                var button = ConsoleButton(area, "TeamColor" + team, colorsX + team * 2f * (colorW + colorGap), by, colorW, lowH, teams[team],
+                    UmpireConsoleBehaviour.ActTeamColor, team, UmpireButtons, out var name, TextMin);
+                Place(name.rectTransform, 4f, lowH - 38f, colorW - 8f, 34f, 1f);
+                Swatches.Add(TwoColors(button.transform, "Colors", 10f, 8f, colorW - 20f, lowH - 48f, 8f, out var stripe));
+                Stripes.Add(stripe);
                 button.targetGraphic.transform.SetAsLastSibling();
             }
+            var swap = ConsoleButton(area, "SwapColors", colorsX + colorW + colorGap, by, colorW, lowH, "@umpire.swapColors",
+                UmpireConsoleBehaviour.ActSwapColors, 0, UmpireButtons, out var swapText, TextMin);
+            swapText.enableWordWrapping = true;
+            var status = Text(area, "Status", 130f, by, colorsX - 130f - pad, lowH, "", TextSub, TextColor);
+            status.enableWordWrapping = true;
+            var reset = ConsoleButton(area, "Reset", BoardW - resetW - pad, by + 6f, resetW, 60f, "", UmpireConsoleBehaviour.ActResetMatch, 0, null, out var resetLabel, TextMin);
+            resetLabel.enableWordWrapping = true;
+            Set(_console, "inningHeaders", headers);
+            Set(_console, "cellTexts", cellTexts);
+            Set(_console, "cellImages", cellImages);
+            Set(_console, "inningColumns", columns);
+            Set(_console, "inningCellRects", cellRects);
+            Set(_console, "inningRunButtons", runButtons);
+            Set(_console, "inningColumnsLeft", x0);
+            Set(_console, "inningAreaWidth", inningsW);
+            Set(_console, "currentInningColumnWidth", currentW);
+            Set(_console, "inningRunButtonsWidth", plusW);
+            Set(_console, "runsTotals", runs);
+            Set(_console, "statTexts", stats);
+            Set(_console, "teamNameInputs", inputs);
             Set(_console, "baseIcons", bases);
+            Set(_console, "statusText", status);
+            Set(_console, "resetButton", reset);
+            Set(_console, "resetImage", reset.GetComponent<Image>());
+            Set(_console, "resetLabel", resetLabel);
+        }
 
-            float y = OrdersH - 152f;
-            Text(area, "Effects", 4f, y, CentreW - 8f, 32f, "@umpire.effects", TextSub, SubText);
+        private static readonly TextMeshProUGUI[] OrderNumbers = new TextMeshProUGUI[18];
+        private static readonly Image[] OrderRows = new Image[18];
+        private static readonly TextMeshProUGUI[] OrderNames = new TextMeshProUGUI[18];
+        private static readonly Image[] RowBases = new Image[54];
+        private static readonly TextMeshProUGUI[] HeaderTeams = new TextMeshProUGUI[2];
+        private static readonly TextMeshProUGUI[] Pitchers = new TextMeshProUGUI[2];
+        private static readonly TextMeshProUGUI[] PitchCounts = new TextMeshProUGUI[2];
+
+        private static void BuildOrder(RectTransform parent, int team, float x)
+        {
+            var area = Panel(parent, team == 0 ? "AwayOrder" : "HomeOrder", x, 0f, OrderW, OrdersH);
+            const float pad = 8f, headerH = 92f, inner = OrderW - 2f * pad, rowH = (OrdersH - headerH - 2f * pad) / 9f;
+            HeaderTeams[team] = Text(area, "Team", pad + 4f, pad, inner - 8f, 34f, "", TextButton, AccentText);
+            Pitchers[team] = Text(area, "Pitcher", pad + 4f, pad + 40f, 196f, 46f, "", TextSub, TextColor);
+            PitchCounts[team] = Text(area, "PitchCount", pad + 204f, pad + 40f, 68f, 46f, "", TextRow, TextColor, TextAlignmentOptions.Center);
+            ConsoleButton(area, "PitchPlus", pad + 276f, pad + 40f, 42f, 46f, "+", UmpireConsoleBehaviour.ActPitchPlus, team, DeadButtons, out _);
+            ConsoleButton(area, "PitchMinus", pad + 320f, pad + 40f, 42f, 46f, "−", UmpireConsoleBehaviour.ActPitchMinus, team, DeadButtons, out _);
+            for (int row = 0; row < 9; row++)
+            {
+                int slot = team * 9 + row;
+                float y = pad + headerH + row * rowH, cy = y + rowH / 2f, arrowH = rowH / 2f - 5f;
+                OrderRows[slot] = Box(area, "Row" + row, pad, y + 1f, inner, rowH - 2f, CellColor, 10f);
+                ConsoleButton(area, "Number" + row, pad + 4f, y + 5f, 46f, rowH - 10f, (row + 1).ToString(),
+                    UmpireConsoleBehaviour.ActOrderNumber, slot, DeadButtons, out OrderNumbers[slot], 30f);
+                OrderNames[slot] = Text(area, "Name" + row, pad + 58f, y, 168f, rowH, "-", TextButton, TextColor);
+                ConsoleButton(area, "Up" + row, pad + 230f, y + 4f, 36f, arrowH, _up, UmpireConsoleBehaviour.ActOrderUp, slot, OrderMoveButtons, out _, 18f);
+                ConsoleButton(area, "Down" + row, pad + 230f, y + rowH / 2f + 1f, 36f, arrowH, _down, UmpireConsoleBehaviour.ActOrderDown, slot, OrderMoveButtons, out _, 18f);
+                // A small diamond: 1B right, 2B top, 3B left.
+                Vector2[] at3 = { new Vector2(338f, cy - 6f), new Vector2(313f, cy - 22f), new Vector2(288f, cy - 6f) };
+                for (int b = 0; b < 3; b++)
+                    RowBases[slot * 3 + b] = Diamond(area, "Base" + row + "_" + (b + 1), at3[b].x, at3[b].y, 20f, UmpireConsoleBehaviour.ActRowBase, slot * 3 + b);
+            }
+            if (team == 0) return;
+            Set(_console, "headerTeamTexts", HeaderTeams);
+            Set(_console, "pitcherTexts", Pitchers);
+            Set(_console, "pitchCountTexts", PitchCounts);
+            Set(_console, "orderNumberTexts", OrderNumbers);
+            Set(_console, "orderRowImages", OrderRows);
+            Set(_console, "orderNameTexts", OrderNames);
+            Set(_console, "rowBaseImages", RowBases);
+        }
+
+        private static void BuildCentre(RectTransform parent, float x)
+        {
+            var area = Panel(parent, "Centre", x, 0f, CentreW, OrdersH);
+            const float pad = 10f, inner = CentreW - 2f * pad, half = (inner - 8f) / 2f;
+            Set(_console, "stateLamp", Box(area, "StateLamp", 74f, 19f, 22f, 22f, AccentText, 11f));
+            Set(_console, "stateText", Text(area, "State", 112f, 8f, CentreW - 122f, 44f, "", TextRow, AccentText));
+            Set(_console, "playButton", ConsoleButton(area, "Play", pad, 58f, half, 92f, "PLAY", UmpireConsoleBehaviour.ActPlay, 0, null, out _, 44f, null, Look.Main));
+            var time = ConsoleButton(area, "Time", pad + half + 8f, 58f, half, 92f, "TIME", UmpireConsoleBehaviour.ActTime, 0, null, out var timeText, 44f);
+            time.GetComponent<Image>().color = AccentText;
+            timeText.color = OnTimeColor;
+            Set(_console, "timeButton", time);
+            ConsoleButton(area, "BallToPitcher", pad, 160f, inner, 56f, "@umpire.toPitcher", UmpireConsoleBehaviour.ActBallToPitcher, 0, DeadButtons, out _);
+            var lamps = new Image[UmpireConsoleBehaviour.Lamps];
+            string[] rows = { "B", "S", "O" };
+            int[] counts = { 3, 2, 2 };
+            int lamp = 0;
+            for (int r = 0; r < 3; r++)
+            {
+                float y = 228f + r * 48f;
+                Text(area, rows[r], pad, y, 44f, 44f, rows[r], TextRow, SubText, TextAlignmentOptions.Center);
+                for (int i = 0; i < counts[r]; i++, lamp++)
+                    lamps[lamp] = ConsoleButton(area, rows[r] + (i + 1), 62f + i * 58f, y + 2f, 46f, 40f, "", UmpireConsoleBehaviour.ActCountLamp, lamp, DeadButtons, out _).GetComponent<Image>();
+            }
+            Set(_console, "lampImages", lamps);
+            Set(_console, "umpireNameText", Text(area, "Umpire", pad, 380f, inner, 36f, "", TextSub, TextColor, TextAlignmentOptions.Center));
+            var authority = ConsoleButton(area, "Authority", pad, 420f, inner, 56f, "", UmpireConsoleBehaviour.ActAuthority, 0, null, out var authorityText);
+            Set(_console, "authorityText", authorityText);
+            Set(_console, "authorityImage", authority.GetComponent<Image>());
+            Set(_console, "authorityButton", authority);
             string[] effects = { "cheer", "groan", "applause", "fireworks", "homeRun" };
-            float third = (CentreW - 16f) / 3f, half = (CentreW - 8f) / 2f;
+            const float effectH = (OrdersH - 488f - pad - 16f) / 3f;
             for (int e = 0; e < effects.Length; e++)
-            {
-                bool first = e < 3;
-                ConsoleButton(area, "Effect" + (e + 1), first ? e * (third + 8f) : (e - 3) * (half + 8f), y + (first ? 38f : 98f), first ? third : half, 52f,
-                    "@umpire." + effects[e], UmpireConsoleBehaviour.ActEffect, e + 1, UmpireButtons, out _, TextSub);
-            }
+                ConsoleButton(area, "Effect" + (e + 1), pad + e % 2 * (half + 8f), 488f + e / 2 * (effectH + 8f), half, effectH, "@umpire." + effects[e],
+                    UmpireConsoleBehaviour.ActEffect, e + 1, UmpireButtons, out _, TextSub);
         }
 
-        private static void BuildLog(RectTransform page, float x)
+        private static void BuildLog(RectTransform page)
         {
-            const int rows = 28; // UmpireConsoleBehaviour.logCapacity
-            const float headH = 50f, rowH = 42f, timeW = 82f, eventW = 118f;
-            float w = InnerW - x;
-            var area = Panel(page, "EventLog", x, OrdersY, w, OrdersH);
-            Text(area, "Heading", 20f, 4f, w - 40f, headH, "@umpire.log", TextButton, SubText);
-            var content = ScrollArea(area, "Rows", 16f, headH + 6f, w - 24f, OrdersH - headH - 18f, rows * rowH, out _);
-            float rowW = w - 24f - ScrollbarGap - ScrollbarW;
-            var times = new TextMeshProUGUI[rows];
-            var events = new TextMeshProUGUI[rows];
-            var actors = new TextMeshProUGUI[rows];
-            for (int r = 0; r < rows; r++)
+            // The rows are the log's capacity (PlayEventLogSyncBehaviour.SetCapacity).
+            const int rows = 28;
+            const float pad = 8f, headH = 36f, inner = LogW - 2f * pad, rowH = (InnerH - headH - 2f * pad) / rows;
+            var area = Panel(page, "EventLog", LogX, 0f, LogW, InnerH);
+            float[] widths = { 0.22f, 0.24f, 0.27f, 0.27f };
+            string[] heads = { "@umpire.time", "@umpire.event", "@umpire.by", "@umpire.target" };
+            string[] fields = { "logTimes", "logEvents", "logActors", "logTargets" };
+            Box(area, "Line", pad, pad + headH - 2f, inner, 2f, LineColor, 1f);
+            float x = pad + 4f;
+            for (int k = 0; k < heads.Length; k++)
             {
-                times[r] = Text(content, "Time" + r, 0f, r * rowH, timeW - 6f, rowH, "", TextMin, SubText);
-                events[r] = Text(content, "Event" + r, timeW, r * rowH, eventW - 6f, rowH, "", TextMin, TextColor);
-                actors[r] = Text(content, "Who" + r, timeW + eventW, r * rowH, rowW - timeW - eventW, rowH, "", TextMin, TextColor);
+                float w = inner * widths[k];
+                Text(area, "Head" + k, x, pad, w - 8f, headH - 2f, heads[k], TextMin, SubText);
+                var cells = new TextMeshProUGUI[rows];
+                for (int r = 0; r < rows; r++)
+                {
+                    cells[r] = Text(area, "Log" + r + "_" + k, x, pad + headH + r * rowH, w - 8f, rowH, "", TextMin, k == 0 ? SubText : TextColor);
+                    cells[r].fontSizeMin = 16f;
+                }
+                Set(_console, fields[k], cells);
+                x += w;
             }
-            Set(_console, "logTimes", times);
-            Set(_console, "logEvents", events);
-            Set(_console, "logActors", actors);
-        }
-
-        // What can be done with the batting row picked.
-        private static void BuildRowActions(RectTransform page)
-        {
-            var area = Panel(page, "RowActions", 0f, InnerH - RowBarH, InnerW, RowBarH);
-            const float nameW = 300f, left = 24f + nameW + 12f, gap = 10f, h = RowBarH - 20f;
-            Set(_console, "rowNameText", Text(area, "Name", 24f, 0f, nameW, RowBarH, "", 30f, TextColor));
-            string[] texts = { "@umpire.batter", "@umpire.base1", "@umpire.base2", "@umpire.base3", "@umpire.offBase", "@umpire.up", "@umpire.down" };
-            float w = (InnerW - left - 16f - gap * (texts.Length - 1)) / texts.Length;
-            var buttons = new Button[texts.Length];
-            for (int i = 0; i < texts.Length; i++)
-                buttons[i] = ConsoleButton(area, "Do" + i, left + i * (w + gap), 10f, w, h, texts[i], UmpireConsoleBehaviour.ActRow, i, null, out _);
-            Set(_console, "rowButtons", buttons);
         }
 
         // ---- Match settings ----
 
-        private static GameObject BuildMatchSettingsPage(RectTransform host, UdonBehaviour fieldMode, UdonBehaviour record)
+        private static GameObject BuildMatchSettingsPage(RectTransform host, UdonBehaviour fieldMode, UdonBehaviour record, UdonBehaviour profile)
         {
             var page = Page(host, "MatchSettingsPage");
-            const float rightW = 700f, leftW = InnerW - rightW - CardGap, rowH = 84f;
+            const float rightW = 700f, leftW = InnerW - rightW - CardGap, gap = 16f;
 
             var card = Card.At(page, "Mode", 0f, 0f, leftW);
-            var row = card.Row("Mode", 100f);
-            const float modeW = 480f, half = (modeW - 12f) / 2f;
+            var row = card.Row("Mode", 92f);
+            const float modeW = 472f, half = (modeW - 12f) / 2f;
             RowName(row, "@matchSettings.mode", leftW - 2f * RowPad - modeW - 16f);
-            var track = Box(row, "Choices", leftW - RowPad - modeW, 16f, modeW, 68f, TrackColor, 16f);
+            var track = Box(row, "Choices", leftW - RowPad - modeW, 12f, modeW, 68f, TrackColor, 16f);
             var practice = SegmentButton(track.transform, "Practice", 4f, 4f, half, 60f, "@matchSettings.practice", fieldMode, "_SetPractice", out var practiceFill, out _);
             var match = SegmentButton(track.transform, "Match", 8f + half, 4f, half, 60f, "@matchSettings.match", fieldMode, "_SetMatch", out var matchFill, out _);
             Set(fieldMode, "practiceButton", practice);
@@ -330,22 +369,22 @@ namespace VVBC.Editor
             Set(fieldMode, "matchImage", matchFill);
             Set(fieldMode, "normalColor", TrackColor);
             Set(fieldMode, "selectedColor", ChosenColor);
-            float y = Heading(page, "ColorsHeading", 0f, card.End(), leftW, "@matchSettings.colors");
-            y = BuildTeamColors(page, y, leftW, rowH, out var colors, out var swapRow);
+            float y = BuildTeams(page, card.End() - CardGap + gap, leftW, gap, profile);
 
             // The play record (docs/development/play-record.md).
             var collect = Card.At(page, "Record", 0f, y, leftW);
-            Set(record, "collectButton", PressRow(collect, "Collect", "@matchSettings.collect", record, "_CollectPressed", out var reason, out _, rowH, false, null, AccentColor));
+            Set(record, "collectButton", PressRow(collect, "Collect", "@matchSettings.collect", record, "_CollectPressed", out var reason, out _, 84f, false, null, AccentColor));
             Set(record, "reasonText", reason);
             y = collect.End() - 12f;
-            var told = Area(page, "RecordTold", RowPad, y, leftW - 2f * RowPad, 150f);
-            Set(record, "statusText", Paragraph(told, "Status", 0f, 0f, leftW - 2f * RowPad, 74f, "", TextMin, SubText));
-            Set(record, "warningText", Paragraph(told, "Warning", 0f, 76f, leftW - 2f * RowPad, 74f, "", TextMin, AccentText));
-            Set(_teamColors, "below", new[] { swapRow, collect.Root, told });
-            Set(_teamColors, "frames", new[] { colors.Root, colors.Frame, colors.Fill });
+            const float toldW = leftW - 2f * RowPad;
+            float toldH = (InnerH - y) / 2f;
+            Set(record, "statusText", Paragraph(page, "RecordStatus", RowPad, y, toldW, toldH, "", TextMin, SubText));
+            Set(record, "warningText", Paragraph(page, "RecordWarning", RowPad, y + toldH, toldW, toldH, "", TextMin, AccentText));
 
+            var right = Area(page, "AiColumn", InnerW - rightW, 0f, rightW, InnerH);
+            float below = BuildAiTable(right, fieldMode, rightW);
             // Everyone but the umpire can take over; the reason nothing can be changed stands beside it.
-            var claim = Flat(page, "TakeOver", 0f, BarY + 8f, 460f, BarH - 16f, "", Look.Main, fieldMode, "_Claim", out var claimText, 30f);
+            var claim = Flat(right, "TakeOver", rightW - 440f, below, 440f, 72f, "", Look.Main, fieldMode, "_Claim", out var claimText, 30f);
             Set(fieldMode, "claimButton", claim);
             Set(fieldMode, "claimImage", claim.GetComponent<Image>());
             Set(fieldMode, "claimText", claimText);
@@ -354,17 +393,74 @@ namespace VVBC.Editor
             Set(fieldMode, "textColor", TextColor);
             Set(fieldMode, "quietColor", SubText);
             Set(fieldMode, "teamColors", _teamColors);
-            Set(fieldMode, "reasonText", Text(page, "Reason", InnerW - rightW, InnerH - 90f, rightW, 74f, "", TextButton, AccentText, TextAlignmentOptions.Center));
+            var why = Text(right, "Reason", RowPad, below, rightW - 440f - RowPad - 12f, 72f, "", TextButton, AccentText);
+            why.enableWordWrapping = true;
+            Set(fieldMode, "reasonText", why);
 
-            BuildAiTable(page, fieldMode, InnerW - rightW, rightW);
+            var list = ColorList(page, InnerW - rightW, 0f, rightW, 3, 126f);
+            ColorPages.Add((right.gameObject, list.gameObject));
             return page.gameObject;
         }
 
-        // One cell per team and role: a press steps its duty (docs/development/ai-fielders.md#settings).
-        private static void BuildAiTable(RectTransform page, UdonBehaviour fieldMode, float x, float w)
+        // Both teams' logo, name and colour (TeamProfilePanelBehaviour, TeamColorPanelBehaviour).
+        private static float BuildTeams(RectTransform page, float y, float w, float gap, UdonBehaviour profile)
         {
-            const float headH = 60f, rowH = 84f, cellW = 210f, cellH = 64f;
-            var card = Card.At(page, "AiFielders", x, 0f, w);
+            const float pad = 20f, side = 208f, fieldH = 64f, labelW = 140f, left = 28f + side + 28f;
+            string[] teams = { "Away", "Home" };
+            var names = new TMP_InputField[2];
+            var urls = new VRC.SDK3.Components.VRCUrlInputField[2];
+            var logos = new RawImage[2];
+            var logoTexts = new TextMeshProUGUI[2];
+            var rows = new Button[2];
+            var fills = new Image[2];
+            var texts = new TextMeshProUGUI[2];
+            for (int team = 0; team < 2; team++)
+            {
+                y = Heading(page, teams[team] + "Heading", 0f, y, w, teams[team]);
+                var card = Card.At(page, teams[team], 0f, y, w);
+                var row = card.Row("Team", side + 2f * pad);
+                var frame = Box(row, "Logo", 28f, pad, side, side, LineColor, 16f);
+                Box(frame.transform, "Inside", 2f, 2f, side - 4f, side - 4f, TrackColor, 14f);
+                logoTexts[team] = Text(frame.transform, "Text", 12f, 12f, side - 24f, side - 24f, "", TextButton, OffText, TextAlignmentOptions.Center);
+                logoTexts[team].enableWordWrapping = true;
+                logos[team] = Area(frame.transform, "Picture", 8f, 8f, side - 16f, side - 16f).gameObject.AddComponent<RawImage>();
+                logos[team].raycastTarget = false;
+                logos[team].enabled = false;
+                float x = left + labelW + 20f, fieldW = w - x - 28f;
+                string[] labels = { "@matchSettings.name", "@matchSettings.logo", "@matchSettings.color" };
+                for (int i = 0; i < labels.Length; i++)
+                    Text(row, "Label" + i, left, pad + i * (fieldH + 8f), labelW, fieldH, labels[i], TextButton, SubText);
+                names[team] = TextField(row, "TeamName", x, pad, fieldW, fieldH, teams[team], 16);
+                UnityEventTools.AddStringPersistentListener(names[team].onEndEdit, profile.SendCustomEvent, "_NameEdited" + team);
+                urls[team] = UrlField(row, "LogoUrl", x, pad + fieldH + 8f, fieldW, fieldH, "https://");
+                UnityEventTools.AddStringPersistentListener(urls[team].onEndEdit, profile.SendCustomEvent, "_LogoEdited" + team);
+                fills[team] = Box(row, "Color", x, pad + 2f * (fieldH + 8f), fieldW, fieldH, ButtonColor, 12f);
+                Swatches.Add(TwoColors(fills[team].transform, "Colors", 12f, 10f, 76f, 44f, 10f, out var stripe));
+                Stripes.Add(stripe);
+                texts[team] = Text(fills[team].transform, "Label", 108f, 0f, fieldW - 170f, fieldH, "", TextButton, TextColor);
+                IconImage(fills[team].transform, "Arrow", fieldW - 48f, 19f, 26f, ChevronIcon).color = SubText;
+                rows[team] = fills[team].gameObject.AddComponent<Button>();
+                Veil(rows[team], fieldW, fieldH, 12f, CardColor);
+                Relay(rows[team], UmpireConsoleBehaviour.ActTeamColor, team);
+                y = card.End() - CardGap + gap;
+            }
+            Set(profile, "nameInputs", names);
+            Set(profile, "logoInputs", urls);
+            Set(profile, "logoImages", logos);
+            Set(profile, "logoTexts", logoTexts);
+            Set(_teamColors, "rows", rows);
+            Set(_teamColors, "rowFills", fills);
+            Set(_teamColors, "rowTexts", texts);
+            Set(_teamColors, "rowColor", ButtonColor);
+            Set(_teamColors, "openColor", ChosenColor);
+            return y;
+        }
+
+        // One cell per team and role: a press steps its duty (docs/development/ai-fielders.md#settings).
+        private static float BuildAiTable(RectTransform page, UdonBehaviour fieldMode, float w)
+        {
+            const float headH = 60f, rowH = 82f, cellW = 210f, cellH = 64f;
+            var card = Card.At(page, "AiFielders", 0f, 0f, w);
             var head = card.Row("Head", headH);
             Text(head, "Name", RowPad, 0f, 230f, headH, "@matchSettings.ai", TextButton, SubText);
             string[] teams = { "Away", "Home" };
@@ -386,76 +482,51 @@ namespace VVBC.Editor
                         UmpireConsoleBehaviour.ActAiField, team * RosterRules.RoleCount + role, null, out texts[i]);
                 }
             }
-            card.End();
             Set(fieldMode, "aiButtons", buttons);
             Set(fieldMode, "aiTexts", texts);
+            return card.End();
         }
 
-        // Both teams' rows, the patterns one of them opens, and the swap (docs/development/team-colors.md).
-        private static float BuildTeamColors(RectTransform page, float y, float w, float rowH, out Card card, out RectTransform swapRow)
+        // A page's list of the colour patterns (docs/development/team-colors.md): its title, the
+        // patterns with the ones too close to the other team's locked, and what the lock means.
+        private static RectTransform ColorList(RectTransform page, float x, float y, float w, int perRow, float ch)
         {
-            card = Card.At(page, "TeamColors", 0f, y, w);
-            var rows = new Button[2];
-            var texts = new TextMeshProUGUI[2];
-            var arrows = new RectTransform[2];
-            string[] teams = { "Away", "Home" };
-            for (int team = 0; team < 2; team++)
-            {
-                var row = card.Row(teams[team], rowH);
-                RowName(row, teams[team], 260f);
-                float x = w - RowPad - 26f;
-                var arrow = IconImage(row, "Arrow", x, (rowH - 26f) / 2f, 26f, ExpandIcon);
-                arrow.color = SubText;
-                arrows[team] = arrow.rectTransform;
-                x -= 20f + 76f;
-                // The first two swatches: the rows of the panel (TeamColorPanelBehaviour).
-                Swatches.Insert(team, TwoColors(row, "Colors", x, (rowH - 44f) / 2f, 76f, 44f, 10f, out var stripe));
-                Stripes.Insert(team, stripe);
-                texts[team] = RowValue(row, w, 320f, w - x + 20f);
-                rows[team] = row.gameObject.AddComponent<Button>();
-                Veil(rows[team], w, rowH, CardRadius, CardColor);
-                Relay(rows[team], UmpireConsoleBehaviour.ActTeamColor, team);
-            }
-
-            const int count = TeamColorRules.PatternCount, perRow = 6;
-            const float pad = 28f, gap = 10f, ch = 72f, ring = 6f;
-            float listH = 16f + count / perRow * (ch + gap) + 6f;
-            var list = Area(card.Root, "Patterns", 0f, card.H, w, listH);
-            float cw = (w - 2f * pad - (perRow - 1) * gap) / perRow;
-            var choices = new Button[count];
-            var marks = new GameObject[count];
-            var fills = new Image[count];
-            var stripes = new Image[count];
+            const float headH = 56f, pad = 14f, gap = 8f, noteH = 40f;
+            const int count = TeamColorRules.PatternCount;
+            int rows = (count + perRow - 1) / perRow;
+            float bodyH = 2f * pad + rows * ch + (rows - 1) * gap;
+            var list = Area(page, "TeamColors", x, y, w, headH + 8f + bodyH + 8f + noteH);
+            ColorTitles.Add(Text(list, "Title", RowPad, 0f, w - RowPad - 170f, headH, "", TextButton, SubText));
+            ConsoleButton(list, "Close", w - 150f, 0f, 150f, headH, "@menu.close", UmpireConsoleBehaviour.ActTeamColor, -1, null, out _);
+            var body = Panel(list, "Patterns", 0f, headH + 8f, w, bodyH);
+            float cw = (w - 2f * pad - (perRow - 1) * gap) / perRow, chipW = Mathf.Min(150f, cw - 24f), chipH = ch - 70f;
             for (int i = 0; i < count; i++)
             {
-                var cell = Area(list, "Pattern" + i, pad + i % perRow * (cw + gap), 16f + i / perRow * (ch + gap), cw, ch);
-                marks[i] = Box(cell, "Mark", 0f, 0f, cw, ch, AccentColor, 16f).gameObject;
-                Box(marks[i].transform, "Inside", 3f, 3f, cw - 6f, ch - 6f, CardColor, 13f);
-                marks[i].SetActive(false);
-                fills[i] = TwoColors(cell, "Colors", ring, ring, cw - 2f * ring, ch - 2f * ring, 10f, out stripes[i]);
-                fills[i].color = TeamColorBuilder.ColorOf(i, TeamColorRules.RoleSurface);
-                stripes[i].color = TeamColorBuilder.ColorOf(i, TeamColorRules.RoleAccent);
-                choices[i] = cell.gameObject.AddComponent<Button>();
-                Veil(choices[i], cw, ch, 16f, CardColor);
-                Relay(choices[i], UmpireConsoleBehaviour.ActPickColor, i);
+                var cell = Area(body, "Pattern" + i, pad + i % perRow * (cw + gap), pad + i / perRow * (ch + gap), cw, ch);
+                var mark = Box(cell, "Mark", 0f, 0f, cw, ch, AccentColor, 16f);
+                Box(mark.transform, "Inside", 3f, 3f, cw - 6f, ch - 6f, ChosenColor, 13f);
+                mark.gameObject.SetActive(false);
+                float cx = (cw - chipW) / 2f;
+                var fill = TwoColors(cell, "Colors", cx, 14f, chipW, chipH, 10f, out var stripe);
+                fill.color = TeamColorBuilder.ColorOf(i, TeamColorRules.RoleSurface);
+                stripe.color = TeamColorBuilder.ColorOf(i, TeamColorRules.RoleAccent);
+                Text(cell, "Name", 6f, ch - 48f, cw - 12f, 40f, "@color." + i, 25f, TextColor, TextAlignmentOptions.Center);
+                var button = cell.gameObject.AddComponent<Button>();
+                Veil(button, cw, ch, 16f, CardColor);
+                Relay(button, UmpireConsoleBehaviour.ActPickColor, i);
+                var lockIcon = IconImage(cell, "Lock", (cw - 34f) / 2f, 14f + (chipH - 34f) / 2f, 34f, LockIcon);
+                lockIcon.gameObject.SetActive(false);
+                ColorChoices.Add(button);
+                ColorMarks.Add(mark.gameObject);
+                ColorLocks.Add(lockIcon.gameObject);
+                ColorFills.Add(fill);
+                ColorStripes.Add(stripe);
             }
+            float noteY = headH + 8f + bodyH + 8f;
+            IconImage(list, "LockNote", RowPad, noteY + 6f, 28f, LockIcon).color = SubText;
+            Text(list, "Note", RowPad + 42f, noteY, w - 2f * RowPad - 42f, noteH, "@matchSettings.similar", TextSub, SubText);
             list.gameObject.SetActive(false);
-
-            var swap = PressRow(card, "Swap", "@matchSettings.swap", null, null, out _, out _, 76f, false, null, AccentColor);
-            swapRow = (RectTransform)swap.transform;
-            Relay(swap, UmpireConsoleBehaviour.ActSwapColors, 0);
-
-            Set(_teamColors, "rows", rows);
-            Set(_teamColors, "rowTexts", texts);
-            Set(_teamColors, "arrows", arrows);
-            Set(_teamColors, "swapButton", swap);
-            Set(_teamColors, "list", list.gameObject);
-            Set(_teamColors, "listHeight", listH);
-            Set(_teamColors, "choices", choices);
-            Set(_teamColors, "marks", marks);
-            Set(_teamColors, "fills", fills);
-            Set(_teamColors, "fillStripes", stripes);
-            return card.End();
+            return list;
         }
 
         // A team's colour with its second colour at the right.
@@ -478,8 +549,14 @@ namespace VVBC.Editor
             }
             Set(_teamColors, "swatches", Swatches.ToArray());
             Set(_teamColors, "stripes", Stripes.ToArray());
-            Swatches.Clear();
-            Stripes.Clear();
+            Set(_teamColors, "behind", ColorPages.ConvertAll(p => p.behind).ToArray());
+            Set(_teamColors, "lists", ColorPages.ConvertAll(p => p.list).ToArray());
+            Set(_teamColors, "titles", ColorTitles.ToArray());
+            Set(_teamColors, "choices", ColorChoices.ToArray());
+            Set(_teamColors, "marks", ColorMarks.ToArray());
+            Set(_teamColors, "locks", ColorLocks.ToArray());
+            Set(_teamColors, "fills", ColorFills.ToArray());
+            Set(_teamColors, "fillStripes", ColorStripes.ToArray());
         }
 
         // ---- Perk rules (docs/development/perk-build.md 6.2) ----

@@ -20,8 +20,8 @@ public partial class PerkRulesPageBehaviour
         "II", // stage.two
         "III", // stage.three
         "ON", // stage.on
-        "Banned",
-        "Free",
+        "BAN",
+        "FREE",
         "Back to defaults",
         "Press again to reset",
         "Umpire only",

@@ -120,10 +120,6 @@ namespace VVBC.Menu
 
         [Tooltip("One text per value slot (SlotResult .. SlotSpin).")]
         public TextMeshProUGUI[] valueTexts = new TextMeshProUGUI[SlotCount];
-        [Tooltip("Line above the values: no result yet, or the latest result's kind.")]
-        public TextMeshProUGUI statusText;
-        public string noResultText = "No swing measured yet. Results appear here after each pitch.";
-        public string resultText = "Latest result";
 
         private readonly string[] _values = new string[SlotCount];
         private bool _hasResult;
@@ -173,6 +169,8 @@ namespace VVBC.Menu
             Draw();
         }
 
+        public void _OnTextsChanged() { Draw(); }
+
         public void _OnPageHidden()
         {
             _visible = false;
@@ -180,9 +178,21 @@ namespace VVBC.Menu
 
         private void Draw()
         {
-            if (statusText != null) SetText(statusText, _hasResult ? resultText : noResultText);
             for (int i = 0; i < valueTexts.Length && i < SlotCount; i++)
-                if (valueTexts[i] != null) SetText(valueTexts[i], Value(i));
+                if (valueTexts[i] != null) SetText(valueTexts[i], Shown(i));
+        }
+
+        // A value in the menu's language: the feedback sends the timing in milliseconds (early is
+        // positive) and the direction in degrees (right is positive) without words.
+        private string Shown(int slot)
+        {
+            string value = Value(slot);
+            if (value == Unmeasured || (slot != SlotTiming && slot != SlotSprayAngle)) return value;
+            bool negative = value[0] == '-';
+            string size = negative ? value.Substring(1) : value;
+            if (size == "0") return value.Substring(negative ? 1 : 0) + (slot == SlotTiming ? " ms" : "\u00b0");
+            if (slot == SlotTiming) return string.Format(texts[negative ? TextLate : TextEarly], size);
+            return string.Format(texts[negative ? TextLeft : TextRight], size);
         }
 
         private static void SetText(TextMeshProUGUI text, string value)

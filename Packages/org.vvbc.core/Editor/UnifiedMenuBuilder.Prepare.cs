@@ -6,7 +6,7 @@ using VRC.Udon;
 
 namespace VVBC.Editor
 {
-    // The Prepare category: Glove, Pitch types, Perks, Pitch & throw (docs/development/menu.md).
+    // The Prepare category: Glove, Pitch types, Perks, Bat, Pitch & throw (docs/development/menu.md).
     internal static partial class UnifiedMenuBuilder
     {
         private const float HalfW = (InnerW - CardGap) / 2f, RightX = HalfW + CardGap;
@@ -18,9 +18,8 @@ namespace VVBC.Editor
         private static GameObject BuildGlovePage(RectTransform host, UdonBehaviour glove, UdonBehaviour style)
         {
             var page = Page(host, "GlovePage");
-            // Left: wearing it, and the type.
+            // Left: how it is worn (the header puts it on and takes it off), and the type.
             var card = Card.At(page, "Wear", 0f, 0f, HalfW);
-            Set(glove, "equipToggle", SwitchRow(card, "Equip", "@glove.wear", glove, "ToggleEquip"));
             Set(glove, "adjustButton", PressRow(card, "Adjust", "@glove.fitting", glove, "BeginAdjust"));
             Set(glove, "catchVolumeToggle", SwitchRow(card, "CatchArea", "@glove.catchArea", glove, "_CatchVolumeToggled"));
             Set(style, "resetOffsetButton", PressRow(card, "ResetOffset", "@glove.resetOffset", style, "_ResetOffset", opens: false));
@@ -167,39 +166,93 @@ namespace VVBC.Editor
         private static GameObject BuildPitchTypesPage(RectTransform host, UdonBehaviour view, UdonBehaviour navigation)
         {
             var page = Page(host, "PitchTypesPage");
-            Text(page, "Title", RowPad, 0f, 700f, 64f, "@pitches.title", 34f, TextColor);
-            Set(view, "countText", Text(page, "Count", InnerW - 300f - RowPad, 0f, 300f, 64f, "", TextMain, TextColor, TextAlignmentOptions.MidlineRight));
-            const float rowH = 116f, badge = 56f;
-            var toggles = new Toggle[PitchRepertoire.TypeCount];
-            var badges = new Image[toggles.Length];
-            var numbers = new TextMeshProUGUI[toggles.Length];
-            float y = 0f;
-            for (int column = 0; column < 2; column++)
+            const float leftW = 800f, rightX = 840f, rightW = InnerW - rightX, slotH = 108f, gap = 14f, frame = 4f;
+
+            // Left: the slots in order.
+            Text(page, "Title", RowPad, 0f, 500f, 46f, "@pitches.title", TextSub, SubText);
+            Set(view, "countText", Text(page, "Count", leftW - 200f - RowPad, 0f, 200f, 46f, "", TextRow, TextColor, TextAlignmentOptions.MidlineRight));
+            const int slots = PitchRepertoire.MaxSlots;
+            var slotButtons = new Button[slots];
+            var slotFills = new Image[slots];
+            var slotFrames = new Image[slots];
+            var numbers = new TextMeshProUGUI[slots];
+            var names = new TextMeshProUGUI[slots];
+            var locks = new GameObject[slots];
+            var removes = new GameObject[slots];
+            for (int i = 0; i < slots; i++)
             {
-                var card = Card.At(page, "Types" + (column + 1), column * RightX, 76f, HalfW);
-                for (int type = column * 5; type < (column + 1) * 5; type++)
+                float y = 59f + i * (slotH + gap);
+                var slot = Area(page, "Slot" + (i + 1), 0f, y, leftW, slotH);
+                slotFrames[i] = Box(slot, "Frame", 0f, 0f, leftW, slotH, LineColor, CardRadius);
+                slotFills[i] = Box(slot, "Fill", frame, frame, leftW - 2f * frame, slotH - 2f * frame, CardColor, CardRadius - frame);
+                numbers[i] = Text(slot, "Number", RowPad, 0f, 44f, slotH, (i + 1).ToString(), TextRow, AccentText);
+                var locked = IconImage(slot, "Lock", 84f, (slotH - 32f) / 2f, 32f, LockIcon);
+                locked.color = SubText;
+                locks[i] = locked.gameObject;
+                locked.gameObject.SetActive(false);
+                const float removeW = 130f, removeH = 68f;
+                names[i] = Text(slot, "Name", 138f, 0f, leftW - 138f - removeW - 36f, slotH, "", TextRow, TextColor);
+                slotButtons[i] = slot.gameObject.AddComponent<Button>();
+                Veil(slotButtons[i], leftW, slotH, CardRadius, Ground);
+                if (i == 0)
                 {
-                    var row = card.Row(PitchKeys[type], rowH);
-                    RowName(row, "@pitch." + PitchKeys[type], HalfW - 2f * RowPad - badge - 12f);
-                    badges[type] = Box(row, "Badge", HalfW - RowPad - badge, (rowH - badge) / 2f, badge, badge, Color.clear, badge / 2f);
-                    numbers[type] = Text(row, "Number", HalfW - RowPad - badge, (rowH - badge) / 2f, badge, badge, "", TextButton, OnAccentColor, TextAlignmentOptions.Center);
-                    var toggle = row.gameObject.AddComponent<Toggle>();
-                    Veil(toggle, HalfW, rowH, CardRadius, CardColor);
-                    toggles[type] = SetUpToggle(toggle, null, view, "_OnTypeToggle", false);
+                    // The first slot always holds the four-seam.
+                    slotButtons[i].interactable = false;
+                    var colors = slotButtons[i].colors;
+                    colors.disabledColor = Color.clear;
+                    slotButtons[i].colors = colors;
+                    Text(slot, "Fixed", leftW - 18f - removeW, 0f, removeW, slotH, "@pitches.fixed", TextButton, SubText, TextAlignmentOptions.Center);
+                    continue;
                 }
-                y = card.End();
+                OnClick(slotButtons[i], view, "_Slot" + (i + 1));
+                removes[i] = Flat(slot, "Remove", leftW - 18f - removeW, (slotH - removeH) / 2f, removeW, removeH, "@pitches.remove", Look.Plain, view, "_Remove" + (i + 1)).gameObject;
+                removes[i].SetActive(false);
             }
-            var status = Text(page, "Status", RowPad, y - CardGap + 6f, InnerW - 2f * RowPad, 44f, "", TextButton, AccentText);
-            var more = Card.At(page, "More", 0f, y + 38f, InnerW);
-            PressRow(more, "ToPerks", "@pitches.more", navigation, "_SelectPerks", out var perk, out _);
-            perk.text = "@page.perks";
-            more.End();
-            Set(view, "typeToggles", toggles);
+            Set(view, "slotButtons", slotButtons);
+            Set(view, "slotFills", slotFills);
+            Set(view, "slotFrames", slotFrames);
+            Set(view, "slotNumbers", numbers);
+            Set(view, "slotNames", names);
+            Set(view, "slotLocks", locks);
+            Set(view, "removeButtons", removes);
+
+            // Right: every type, with the slot it is in.
+            Text(page, "TypesTitle", rightX + RowPad, 0f, rightW - 2f * RowPad, 46f, "@home.pitches", TextSub, SubText);
+            const float badge = 44f, hole = 36f;
+            float typeW = (rightW - gap) / 2f;
+            const int types = PitchRepertoire.TypeCount;
+            var typeButtons = new Button[types];
+            var typeFills = new Image[types];
+            var typeFrames = new Image[types];
+            var badges = new Image[types];
+            var holes = new Image[types];
+            var typeNumbers = new TextMeshProUGUI[types];
+            for (int t = 0; t < types; t++)
+            {
+                var type = Area(page, "Type" + PitchKeys[t], rightX + (t % 2) * (typeW + gap), 59f + (t / 2) * (slotH + gap), typeW, slotH);
+                typeFrames[t] = Box(type, "Frame", 0f, 0f, typeW, slotH, ButtonColor, CardRadius);
+                typeFills[t] = Box(type, "Fill", frame, frame, typeW - 2f * frame, slotH - 2f * frame, ButtonColor, CardRadius - frame);
+                Text(type, "Name", RowPad, 0f, typeW - 2f * RowPad - badge - 8f, slotH, "@pitch." + PitchKeys[t], TextRow, TextColor);
+                float badgeX = typeW - 24f - badge, badgeY = (slotH - badge) / 2f;
+                badges[t] = Box(type, "Badge", badgeX, badgeY, badge, badge, Color.clear, badge / 2f);
+                holes[t] = Box(type, "BadgeHole", badgeX + (badge - hole) / 2f, badgeY + (badge - hole) / 2f, hole, hole, Color.clear, hole / 2f);
+                typeNumbers[t] = Text(type, "BadgeNumber", badgeX, badgeY, badge, badge, "", TextSub, OnAccentColor, TextAlignmentOptions.Center);
+                typeButtons[t] = type.gameObject.AddComponent<Button>();
+                Veil(typeButtons[t], typeW, slotH, CardRadius, Ground);
+                OnClick(typeButtons[t], view, "_Type" + t);
+            }
+            Set(view, "typeButtons", typeButtons);
+            Set(view, "typeFills", typeFills);
+            Set(view, "typeFrames", typeFrames);
             Set(view, "typeBadges", badges);
-            Set(view, "typeNumbers", numbers);
-            Set(view, "statusText", status);
-            Set(view, "usedColor", AccentColor);
-            Set(view, "lockedColor", OffText);
+            Set(view, "typeBadgeHoles", holes);
+            Set(view, "typeNumbers", typeNumbers);
+
+            Set(view, "statusText", Paragraph(page, "Status", RowPad, 59f + slots * (slotH + gap) + 4f, leftW - 2f * RowPad, 90f, "", TextButton, AccentText));
+            var more = Card.At(page, "More", rightX, InnerH - 112f, rightW);
+            PressRow(more, "ToPerks", "@pitches.locked", navigation, "_SelectPerks", out var perk, out _, 112f, icon: LockIcon, nameShare: 0.6f);
+            perk.text = "@pitches.lockedPerk";
+            more.End();
             return page.gameObject;
         }
 
@@ -238,7 +291,7 @@ namespace VVBC.Editor
                 int at = index * PerkCards.SlotCount + slot;
                 if (table[at] == 0 && (slot != PerkCards.SlotStandard || group == null)) continue;
                 var button = Box(row, "Stage" + slot, x + slot * (stageW + StageGap), (h - StageH) / 2f, stageW, StageH, ButtonColor, ButtonRadius);
-                var chosen = Box(button.transform, "Chosen", 0f, 0f, stageW, StageH, ChosenColor, ButtonRadius);
+                var chosen = Chosen(button.transform, stageW, StageH, ButtonRadius);
                 var label = Text(button.transform, "Label", 4f, 0f, stageW - 8f, StageH, "", TextButton, TextColor, TextAlignmentOptions.Center);
                 label.lineSpacing = -18f;
                 var toggle = button.gameObject.AddComponent<Toggle>();
@@ -326,6 +379,89 @@ namespace VVBC.Editor
             Set(view, "clearTextColor", TextColor);
             return page.gameObject;
         }
+
+        // ---- Bat ----
+        //
+        // The place of the bat's settings in the menu. Nothing behind them exists yet: every part is
+        // off and the headings say so.
+
+        private static GameObject BuildBatPage(RectTransform host)
+        {
+            var page = Page(host, "BatPage");
+            float Part(string name, float x, float y, string heading)
+            {
+                Text(page, name + "Soon", x + HalfW - 260f, y, 260f - RowPad, HeadingH, "@bat.soon", TextSub, OffText, TextAlignmentOptions.MidlineRight);
+                return Heading(page, name + "Heading", x, y, HalfW - 260f, heading);
+            }
+            void OffRow(Card into, string name, string text, float h, string value)
+            {
+                var row = into.Row(name, h);
+                RowName(row, text, 520f).color = OffText;
+                if (value != null) RowValue(row, into.W, 560f, text: value).color = OffText;
+            }
+            void OffSwitch(Card into, string name, string text, float h, bool on)
+            {
+                var row = into.Row(name, h);
+                RowName(row, text, HalfW - 2f * RowPad - 150f).color = OffText;
+                const float w = 122f, sh = 56f, knob = 40f;
+                var track = Box(row, "Switch", HalfW - RowPad - w, (h - sh) / 2f, w, sh, TrackColor, sh / 2f);
+                Box(track.transform, "Knob", on ? w - knob - 8f : 8f, 8f, knob, knob, OffText, knob / 2f);
+            }
+
+            // Left: the lock and the sweet spot.
+            float below = Part("Lock", 0f, 0f, "@bat.lock");
+            var card = Card.At(page, "Lock", 0f, below, HalfW);
+            OffSwitch(card, "CanLock", "@bat.canLock", 104f, true);
+            OffRow(card, "LeftHand", "@bat.leftHand", 92f, "—");
+            OffRow(card, "RightHand", "@bat.rightHand", 92f, "—");
+            OffRow(card, "ResetLock", "@bat.resetLock", 92f, null);
+            below = Part("Spot", 0f, card.End(), "@bat.sweetSpot");
+            card = Card.At(page, "Spot", 0f, below, HalfW);
+            const float batW = 700f, batH = batW / 6f;
+            var picture = card.Row("Picture", 30f + batH + 20f);
+            var bat = PictureImage(picture, "Bat", (HalfW - batW) / 2f, 30f, batW, batH, "BatShape").rectTransform;
+            // Where the bat's sweet spot is now: 742 of the picture's 900.
+            Box(bat, "Line", batW * 742f / 900f - 3f, 12f, 6f, batH - 24f, OffText, 3f);
+            Box(bat, "Spot", batW * 742f / 900f - 12f, batH / 2f - 12f, 24f, 24f, OffText, 12f);
+            var fromTip = card.Row("FromTip", 108f);
+            const float stepW = 96f, stepH = 68f, valueW = 210f, stepX = HalfW - RowPad - 2f * stepW - valueW;
+            RowName(fromTip, "@bat.fromTip", stepX - RowPad - 12f).color = OffText;
+            Off(Flat(fromTip, "Down", stepX, (108f - stepH) / 2f, stepW, stepH, "−", Look.Plain, null, null, TextMain));
+            Text(fromTip, "Value", stepX + stepW, 0f, valueW, 108f, "13.5 cm", 34f, OffText, TextAlignmentOptions.Center);
+            Off(Flat(fromTip, "Up", stepX + stepW + valueW, (108f - stepH) / 2f, stepW, stepH, "+", Look.Plain, null, null, TextMain));
+            OffRow(card, "ResetSpot", "@bat.resetSpot", 92f, null);
+            card.End();
+
+            // Right: the shape and the look.
+            const float gap = 12f, shapeH = 132f, lookH = 88f, tileW = (HalfW - gap) / 2f;
+            below = Part("Shape", RightX, 0f, "@bat.shape");
+            string[] shapes = { "Standard", "Thin", "Thick", "Short" }, shapeTexts = { "@bat.standard", "@bat.thin", "@bat.thick", "@bat.short" };
+            float[] thickness = { 1f, 0.72f, 1.3f, 1f }, length = { 1f, 1f, 1f, 0.88f };
+            for (int i = 0; i < shapes.Length; i++)
+            {
+                var tile = Box(page, "Shape" + shapes[i], RightX + (i % 2) * (tileW + gap), below + (i / 2) * (shapeH + gap), tileW, shapeH, OffFill, ButtonRadius).rectTransform;
+                float w = 300f * length[i], h = 50f * thickness[i];
+                PictureImage(tile, "Picture", (tileW - w) / 2f, 44f - h / 2f, w, h, "BatShape");
+                Text(tile, "Name", 12f, 78f, tileW - 24f, 44f, shapeTexts[i], TextButton, OffText, TextAlignmentOptions.Center);
+            }
+            below = Part("Look", RightX, below + 2f * shapeH + gap + CardGap, "@bat.look");
+            string[] looks = { "Wood", "Black", "Red", "Silver" }, lookTexts = { "@bat.wood", "@bat.black", "@bat.red", "@bat.silver" };
+            for (int i = 0; i < looks.Length; i++)
+            {
+                var tile = Box(page, "Look" + looks[i], RightX + (i % 2) * (tileW + gap), below + (i / 2) * (lookH + gap), tileW, lookH, OffFill, ButtonRadius).rectTransform;
+                Box(tile, "Colour", 14f, 14f, 60f, 60f, LineColor, 10f);
+                Text(tile, "Name", 94f, 0f, tileW - 106f, lookH, lookTexts[i], TextButton, OffText);
+            }
+            card = Card.At(page, "Picture", RightX, below + 2f * lookH + gap + CardGap, HalfW);
+            OffSwitch(card, "Use", "@bat.usePicture", 96f, false);
+            OffRow(card, "Address", "@bat.pictureUrl", 96f, "—");
+            card.End();
+            return page.gameObject;
+        }
+
+        private static readonly Color OffFill = Hex("#22272D");
+
+        private static void Off(Button button) { button.interactable = false; }
 
         // ---- Pitch & throw ----
 

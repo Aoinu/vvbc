@@ -19,14 +19,15 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryMatch, CategoryOfPage(PageRoster));
             Assert.AreEqual(CategoryMatch, CategoryOfPage(PagePerkPlayers));
             Assert.AreEqual(CategoryPrepare, CategoryOfPage(PageGlove));
+            Assert.AreEqual(CategoryPrepare, CategoryOfPage(PageBat));
             Assert.AreEqual(CategoryPrepare, CategoryOfPage(PageThrowing));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageBatting));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageBattingInfo));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageKnockDetails));
             Assert.AreEqual(CategoryUmpire, CategoryOfPage(PageUmpire));
             Assert.AreEqual(CategoryUmpire, CategoryOfPage(PagePerkRules));
-            Assert.AreEqual(CategorySettings, CategoryOfPage(PageLanguage));
-            Assert.AreEqual(CategorySettings, CategoryOfPage(PageFps));
+            Assert.AreEqual(CategorySettings, CategoryOfPage(PageBall));
+            Assert.AreEqual(CategorySettings, CategoryOfPage(PageLicences));
             Assert.AreEqual(CategorySettings, CategoryOfPage(PageRecord));
             Assert.AreEqual(-1, CategoryOfPage(PageCount));
             Assert.AreEqual(-1, CategoryOfPage(-1));
@@ -40,7 +41,7 @@ namespace VVBC.Menu
             Assert.AreEqual(PageGlove, FirstPageOf(CategoryPrepare));
             Assert.AreEqual(PageBatting, FirstPageOf(CategoryPractice));
             Assert.AreEqual(PageUmpire, FirstPageOf(CategoryUmpire));
-            Assert.AreEqual(PageLanguage, FirstPageOf(CategorySettings));
+            Assert.AreEqual(PageBall, FirstPageOf(CategorySettings));
             Assert.AreEqual(-1, FirstPageOf(CategoryCount));
         }
 

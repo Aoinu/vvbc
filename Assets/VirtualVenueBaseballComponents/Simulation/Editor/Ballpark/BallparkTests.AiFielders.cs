@@ -200,10 +200,10 @@ namespace VVBC.Simulation
 
             // 2. The machine pitcher and the AI catcher.
             aiHolders = Clients.ToDictionary(id => id, id => new List<int>());
-            yield return OpenBattingPitcherPage(LocalId);
-            yield return SetToggle(PitcherDisplay, true, LocalId);
-            yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.knockShown && !v.pitcherRunning, settle);
-            yield return Click(PitcherStartStop, LocalId);
+            yield return OpenBattingPage(LocalId);
+            yield return ShowMachine(true, LocalId);
+            yield return Agree("machine on: machine shown", v => v.machineShown && !v.knockShown && !v.pitcherRunning, settle);
+            yield return RunMachine(true, LocalId);
             yield return Agree("START: running", v => v.pitcherRunning, settle);
             var released = Clients.ToDictionary(id => id, id => new List<double>());
             yield return Await($"{AiPitches + 1} pitches released on every client", () =>
@@ -217,7 +217,7 @@ namespace VVBC.Simulation
                 }
                 return released.Values.All(s => s.Count >= AiPitches + 1);
             }, () => string.Join(" | ", released.Select(kv => kv.Key + ": " + string.Join(", ", kv.Value.Select(s => s.ToString("0.000"))))), settle + 60);
-            yield return Click(PitcherStartStop, LocalId);
+            yield return RunMachine(false, LocalId);
             yield return Agree("STOP: stopped", v => !v.pitcherRunning, settle);
             yield return AiHoldsAgree("the AI catcher caught the pitches", AiPitches, h => h == AiHomeCatcher, settle + 20);
             foreach (var id in Clients)
@@ -226,24 +226,20 @@ namespace VVBC.Simulation
                 Record($"player {id} released the schedules", string.Join(", ", released[LocalId].Take(AiPitches + 1).Select(s => s.ToString("0.000"))), string.Join(", ", own.Select(s => s.ToString("0.000"))));
                 Assert.That(released[LocalId].Take(AiPitches + 1).Zip(own, SameTime).All(same => same), $"the same pitches on player {id}: the catcher's ball never held one up");
             }
-            yield return SetToggle(PitcherDisplay, false, LocalId);
-            yield return Agree("DISPLAY OFF", v => !v.machineShown && v.ballHolder == 0, settle);
+            yield return ShowMachine(false, LocalId);
+            yield return Agree("machine off", v => !v.machineShown && v.ballHolder == 0, settle);
 
             // 3. The automatic knock: grounders to short.
             aiHolders = Clients.ToDictionary(id => id, id => new List<int>());
-            var equipment = At("VVBCMainMenu/Menu/Logic/PracticeEquipment", "PracticeEquipmentToggleBehaviour", LocalId);
-            var knockToggle = (Toggle)equipment.GetProgramVariable("knockToggle");
-            Assert.That(knockToggle, "the knock DISPLAY toggle");
-            knockToggle.isOn = true;
-            Record("toggle knock DISPLAY", "True", "player " + LocalId);
+            yield return ShowKnock(true, LocalId);
             yield return Agree("knock shown", v => v.knockShown && !v.machineShown && !v.knockRunning, settle);
             Call(KnockPanel(LocalId), "_Position5");
             Call(KnockPanel(LocalId), "_Grounder");
             yield return AwaitSeconds(net == Net.Latency ? 3 : 1);
-            Call(KnockPanel(LocalId), "_Start");
+            Call(Knock(LocalId), "RequestRunning", true);
             yield return Agree("knock running", v => v.knockRunning, settle);
             yield return AiHoldsAgree("AI fielders fielded the knocks", AiShots, h => IsAiActorId(h) && h != AiHomeCatcher, settle + 120);
-            Call(KnockPanel(LocalId), "_Stop");
+            Call(Knock(LocalId), "RequestRunning", false);
             yield return Agree("knock stopped", v => !v.knockRunning, settle);
 
             // 4. A hard grounder through the hole between third and short (the knock's own range
@@ -267,10 +263,10 @@ namespace VVBC.Simulation
                 Mathf.Abs((float)Call(Knock(id), "Setting", i) - hard[i]) < 0.01f && Mathf.Abs((float)Call(Knock(id), "Setting", i + 5) - hard[i]) < 0.01f)),
                 () => string.Join(" | ", Clients.Select(id => $"{id}: {Call(Knock(id), "Setting", 0)}-{Call(Knock(id), "Setting", 5)} km/h, {Call(Knock(id), "Setting", 2)}..{Call(Knock(id), "Setting", 7)} deg")), settle);
             Record("hard grounder", "180 km/h through the hole", $"{hardKmh} km/h, direction {direction:0.0}");
-            Call(KnockPanel(LocalId), "_Start");
+            Call(Knock(LocalId), "RequestRunning", true);
             yield return Agree("knock running", v => v.knockRunning, settle);
             yield return AiHoldsAgree("an outfielder fielded the grounder through the infield", 1, h => h >= AiActorBase + 16 && h <= AiActorBase + 18, settle + 120);
-            Call(KnockPanel(LocalId), "_Stop");
+            Call(Knock(LocalId), "RequestRunning", false);
             yield return Agree("knock stopped", v => !v.knockRunning, settle);
             foreach (var id in Clients)
             {
@@ -283,11 +279,10 @@ namespace VVBC.Simulation
             // 5. A hit with a batter-runner: fielded, thrown to first, the force out.
             yield return Await("the ball is free and the fielders are back", () => { SampleAiHolders(); return Clients.All(id => View(id).ballHolder == 0 &&
                 Enumerable.Range(0, AiRows).All(r => AiRowKind((int)Call(AiDirector(id), "GetRow", r)) == 1)); }, () => string.Join(" | ", Clients.Select(id => id + ": " + AiPlan(id))), settle + 30);
-            knockToggle.isOn = false;
-            Record("toggle knock DISPLAY", "False", "player " + LocalId);
+            yield return ShowKnock(false, LocalId);
             yield return Agree("knock hidden", v => !v.knockShown && !v.knockRunning, settle);
-            yield return SetToggle(PitcherDisplay, true, LocalId);
-            yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.knockShown && !v.pitcherRunning, settle);
+            yield return ShowMachine(true, LocalId);
+            yield return Agree("machine on: machine shown", v => v.machineShown && !v.knockShown && !v.pitcherRunning, settle);
             batterId = ownerId = LocalId;
             otherId = RemoteId;
             displays = CountDisplays();
@@ -331,8 +326,8 @@ namespace VVBC.Simulation
             }
             aiThrows = null;
             MovePlayer(LocalId, FielderBench, home);
-            yield return SetToggle(PitcherDisplay, false, LocalId);
-            yield return Agree("DISPLAY OFF", v => !v.machineShown && v.ballHolder == 0, settle);
+            yield return ShowMachine(false, LocalId);
+            yield return Agree("machine off", v => !v.machineShown && v.ballHolder == 0, settle);
 
             // The end: one plan everywhere, decided and caught by the host alone, and no review.
             yield return Await("every client ends with the same plan", () => { SampleAiHolders(); return Clients.Select(AiPlan).Distinct().Count() == 1; },
@@ -379,9 +374,7 @@ namespace VVBC.Simulation
             var speedNames = Enumerable.Range(1, AiRows).Select(role => ((UdonBehaviour)bodies[10 + role]).GetProgramVariable("speedParameter") as string).ToArray();
             float reaction = (float)aiDirector.GetProgramVariable("outfieldReactionSeconds");
 
-            var equipment = At("VVBCMainMenu/Menu/Logic/PracticeEquipment", "PracticeEquipmentToggleBehaviour", LocalId);
-            var knockToggle = (Toggle)equipment.GetProgramVariable("knockToggle");
-            knockToggle.isOn = true;
+            yield return ShowKnock(true, LocalId);
             yield return Agree("knock shown", v => v.knockShown && !v.knockRunning, settle);
             Call(KnockPanel(LocalId), "_Position6");
             Call(KnockPanel(LocalId), "_Fly");
@@ -455,7 +448,7 @@ namespace VVBC.Simulation
                     if (running == 1) log.Add($"shot {starts.Count}: stood for {waiting} frames, then ran: {(last[row] - stood).magnitude:0.00} m after {since:0.000} s, Speed {speed:0.0}");
                 }
             }
-            Call(KnockPanel(LocalId), "_Start");
+            Call(Knock(LocalId), "RequestRunning", true);
             double enough = 0;
             yield return Await($"{shots} flies", () =>
             {
@@ -464,7 +457,7 @@ namespace VVBC.Simulation
                 if (enough == 0) enough = starts[starts.Count - 1] + 0.6;
                 return Networking.GetServerTimeInSeconds() > enough;
             }, () => string.Join("; ", log), settle + 150);
-            Call(KnockPanel(LocalId), "_Stop");
+            Call(Knock(LocalId), "RequestRunning", false);
             foreach (var line in log) Record("first step and reset", "-", line);
             Record("problems", "none", problems.Count == 0 ? "none" : problems.Count + ": " + string.Join("; ", problems.Take(8)));
             Record("fielders put back at once", ">0", jumps.ToString());

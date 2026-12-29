@@ -3,25 +3,27 @@
 public partial class FieldModeMenuBehaviour
 {
     public const int TextPractice = 0;
-    public const int TextMatch = 1;
-    public const int TextSyncing = 2;
-    public const int TextUmpireOnly = 3;
-    public const int TextLive = 4;
-    public const int TextInProgress = 5;
-    public const int TextAiIfEmpty = 6;
-    public const int TextAiAlways = 7;
-    public const int TextAiOff = 8;
+    public const int TextLiveNow = 1;
+    public const int TextDeadNow = 2;
+    public const int TextSyncing = 3;
+    public const int TextUmpireOnly = 4;
+    public const int TextLive = 5;
+    public const int TextInProgress = 6;
+    public const int TextAiIfEmpty = 7;
+    public const int TextAiAlways = 8;
+    public const int TextAiOff = 9;
 
     [UnityEngine.HideInInspector]
     public string[] texts =
     {
         "Practice mode",
-        "Match mode",
+        "In PLAY",
+        "In TIME",
         "Syncing…",
         "Umpire only",
-        "Live play: only during time",
+        "Not during PLAY",
         "Not while a match is in progress",
-        "If empty",
+        "AUTO",
         "Always",
         "Off",
     };

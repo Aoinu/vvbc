@@ -44,8 +44,10 @@ namespace VVBC.Editor
                 var order = UnifiedMenuBuilder.BuildRosterOrder(screen, "Order", orderX, Pad, OrderW, UnifiedMenuBuilder.RosterBodyH, panel, 0, parts);
                 UnifiedMenuBuilder.Label(order, "Title", 16f, 8f, 420f, 40f, "@roster.order", UnifiedMenuBuilder.TextButton,
                     UnifiedMenuBuilder.AccentText).alignment = TextAlignmentOptions.MidlineLeft;
-                var heading = UnifiedMenuBuilder.RosterHeading(screen, "Team", Pad, Pad, "AWAY  ·  BATS FIRST", out var chip);
+                var heading = UnifiedMenuBuilder.RosterHeading(screen, "Team", Pad, Pad, "", out var chip);
                 var status = UnifiedMenuBuilder.RosterStatus(screen, Pad, FooterY, W - 2f * Pad);
+                UnifiedMenuBuilder.Set(panel, "lockedBar",
+                    UnifiedMenuBuilder.RosterLockedBar(screen, Pad, FooterY, W - 2f * Pad, UnifiedMenuBuilder.RosterFooterH));
                 foreach (var button in screen.GetComponentsInChildren<Button>(true)) WithoutAnimator(button);
 
                 parts.Assign(panel);
@@ -59,6 +61,9 @@ namespace VVBC.Editor
                 var collider = screen.GetComponent<BoxCollider>();
                 UnifiedMenuBuilder.Set(panel, "panelCanvas", canvas);
                 UnifiedMenuBuilder.Set(panel, "panelCollider", collider);
+                var logic = new GameObject("Logic");
+                logic.transform.SetParent(root.transform, false);
+                MenuTextTable.Apply(root, logic.transform);
                 MenuBuilder.TriggerUiShapeColliders(root);
                 UploadReadiness.ApplySuperSampledUi(root);
                 canvas.enabled = false;

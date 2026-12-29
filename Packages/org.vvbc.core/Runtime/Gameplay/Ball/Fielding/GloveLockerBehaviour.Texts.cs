@@ -2,29 +2,31 @@
 
 public partial class GloveLockerBehaviour
 {
-    public const int TextSaved = 0;
-    public const int TextPreparing = 1;
-    public const int TextHoldsBall = 2;
-    public const int TextNotNow = 3;
-    public const int TextEquipLater = 4;
-    public const int TextUnequipLater = 5;
-    public const int TextAutomatic = 6;
-    public const int TextSave = 7;
-    public const int TextSaveIn = 8;
-    public const int TextGrab = 9;
-    public const int TextGrabFine = 10;
-    public const int TextRelease = 11;
-    public const int TextTooFar = 12;
-    public const int TextTooFarFine = 13;
-    public const int TextRejected = 14;
+    public const int TextAuto = 0;
+    public const int TextSaved = 1;
+    public const int TextPreparing = 2;
+    public const int TextHoldsBall = 3;
+    public const int TextNotNow = 4;
+    public const int TextEquipLater = 5;
+    public const int TextUnequipLater = 6;
+    public const int TextAutomatic = 7;
+    public const int TextSave = 8;
+    public const int TextSaveIn = 9;
+    public const int TextGrab = 10;
+    public const int TextGrabFine = 11;
+    public const int TextRelease = 12;
+    public const int TextTooFar = 13;
+    public const int TextTooFarFine = 14;
+    public const int TextRejected = 15;
 
     [UnityEngine.HideInInspector]
     public string[] texts =
     {
+        "Auto",
         "Saved",
         "Your glove is getting ready",
         "Let go of the ball to change it",
-        "Position and size: fielders only, while the ball is dead",
+        "Position and size: fielders only, during TIME",
         "Goes on once you let go of the ball",
         "Comes off once you let go of the ball",
         "Follows your roster spot during a match",

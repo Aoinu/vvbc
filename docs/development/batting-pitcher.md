@@ -259,40 +259,31 @@ without the server clock.
 `Runtime/Prefabs/PitchSettingsPage.prefab` is the UI itself: a 1280 x 720 (16:9)
 `RectTransform` without a Canvas, carrying the `PitchSettingsBehaviour` Udon component.
 Assign the pitcher's `BattingPitcherBehaviour` to its `pitcher` field. It can be placed as a
-page or tab inside any other Canvas (a future VVBC menu); several pages may watch the same
+page inside any other Canvas; several pages may watch the same
 pitcher. `Runtime/Prefabs/PitchSettingsPanel.prefab` is a standalone host: a World Space
 Canvas (scale 0.0012, about 1.54 m x 0.86 m) with `GraphicRaycaster`, `VRCUiShape` and a
 trigger `BoxCollider`, containing one page instance; set `pitcher` on that nested page.
-`PitchPlaylistRow.prefab` is the reusable playlist row. The look comes from
+The look comes from
 `black.kit.vrcui` and the `black.kit.launchpadicons` icons (both VPM dependencies of core); VRCUI
 prefabs are nested, never copied.
 
-The page shows, top to bottom: the header (`VVBC / PITCHING SYSTEM`, `Batting Pitcher`,
-`CURRENT OWNER` from `Networking.GetOwner`, `Connecting...` while unknown, shortened to
-`ownerNameLimit`), `RUNNING`/`STOPPED` and `START`/`STOP`; the Next Pitch progress; the main
-content with the vertically scrolling `Pitch Playlist` (about 31%, `ADD PITCH` fixed below the
-`ScrollRect`, `RectMask2D` viewport, `LOCATE NEXT`, `NEXT`/`DONE` badges, move and delete
-buttons) and the right side with `CONTROLS` / `PITCH EDITOR` tabs and the `RANDOM` /
-`SEQUENCE` switch; and a one-line footer.
+The page is drawn by `UnifiedMenuBuilder.BuildMachine`, for the menu's Batting page and for
+`PitchSettingsPage.prefab` alike (**VVBC > Menu > Build Pitch Settings Page** rebuilds the prefab). Everything below is on one sheet, and the rarer settings on
+a second one (**Details**):
 
-- Controls: `RESET & TIMING` (On Event (Catch / Bounce), On Timer (After Release), Reset
-  Delay) and `PITCHER SPECIFICATION` (Pitch Speed, Spin Rate, Pitching Motion: Standard,
-  read only). Slider edits are drafted locally and committed once after
-  `commitDelaySeconds` of quiet (Udon has no pointer-up event).
-- Pitch Editor: `TARGET ZONES` (3 x 3 in batter's view, multi-select, count, `CLEAR ALL`) and
-  `PITCH CONFIGURATION` (Pitch Type dropdown with the ten types and the Pitch Builder in
-  `PitchBuilderSlot`), with `CANCEL` and `SAVE PITCH`. The builder shows one row per parameter
-  the type uses (name, slider, the meaning of both ends and the value in percent); the
-  4-Seam shows a note instead. Slider moves change only the local draft; SAVE PITCH sends
-  type, courses and build in one request, CANCEL discards them. A row opens the item with its
-  saved build; choosing another type loads that type's standard build (all 0.5). Rows show
-  the type with its parameters in percent. `ADD PITCH` or the tab opens a new 4-Seam to zone
-  5. The draft stays open until the Owner confirms the save; a full list, an interrupted save
-  or an unavailable state shows its reason and keeps the draft for another SAVE.
-- Next Pitch: `STOPPED`, `AWAITING CONTACT` (seconds to the fallback), `RESET IN PROGRESS`
-  (seconds until the next pitch can be *prepared*, not the pitch itself), `BALL HELD`,
-  `PREPARING` (elapsed time and a sweeping gauge), `PITCH SCHEDULED` (seconds to the
-  committed motion start, the only true start countdown) and `SYNCING`. Values are computed
+- The pitch list (up to ten): number, type and a small map of its courses. Pressing a row chooses the pitch the
+  right side edits; the chosen row has up, down and remove. **Add a pitch** adds one after the last. The next pitch is
+  marked while the machine runs.
+- Speed: a slider with − / +. The pitch's type (ten buttons) and its courses, a 5 x 5 grid in the batter's view whose
+  nine middle cells are the strike zone; the courses outside it are balls.
+- Details: spin rate (default 2000 rpm), order (random or in order), what starts the next pitch (after a catch or on
+  a timer) and the wait; then one row per parameter the chosen type uses, with the meaning of both ends.
+- An edit is a local draft, sent as one request `commitDelaySeconds` after the last change (Udon has no
+  pointer-up event); there is no save button. A full list, a refused or an interrupted change shows its reason.
+- State (in the menu's language): stopped, waiting for the hit (seconds to the fallback), resetting
+  (seconds until the next pitch can be *prepared*, not the pitch itself), somebody holds the ball,
+  preparing (elapsed time), the pitch is scheduled (seconds to the
+  committed motion start, the only true start countdown) and synchronizing. Values are computed
   locally from the synced state; nothing about the display is synced. The page's `Update`
   refreshes them every `displayInterval` only while the page is active, and rewrites the
   seconds only when the shown tenth changes. Playlist rows are rebuilt only on state
@@ -328,7 +319,7 @@ direction.
 `StrikeZoneFrameBehaviour` draws the frame from the zone's own values (`frontOffset` 0 = on the
 judgment plane). The white line is centred on the zone's edges. Its black border, a second
 LineRenderer (`Border`, width and colour on it), runs just outside the white line and is off until
-the player turns it on ([Config / Ball](ball-visibility.md#strike-zone-frame-border)). The frame is
+the player turns it on ([Settings / Ball](ball-visibility.md#strike-zone-frame-border)). The frame is
 redrawn only when the batter or the batter's height changes; it then redraws the
 [broadcast's frame](broadcast-camera.md#strike-zone-frame) of the same zone (`follower`) and tells
 `shapeListener` (`_OnZoneFrameChanged`, the [TIME cross](batter-box-match.md#displays)).

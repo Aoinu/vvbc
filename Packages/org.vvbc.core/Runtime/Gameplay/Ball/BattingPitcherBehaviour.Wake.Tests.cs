@@ -8,8 +8,7 @@ public partial class BattingPitcherBehaviour
     private PitchProperties PrepareNext()
     {
         int index = ChooseNextIndex();
-        PitchProperties properties = PreparedProperties(index < 0 ? FallbackItem : _playlist[index],
-            index < 0 ? PitchPlaylist.DefaultBuild : _playlistBuilds[index]);
+        PitchProperties properties = PreparedProperties(index < 0 ? PitchPlaylist.DefaultBuild : _playlistBuilds[index]);
         _reservedItemId = index < 0 ? 0 : PitchPlaylist.Id(_playlist[index]);
         MarkReservedItem();
         return properties;
@@ -31,7 +30,7 @@ public partial class BattingPitcherBehaviour
         AddBuild(PitchType.Slider, 16, fast);
         PitchProperties first = PrepareNext();
         PitchProperties second = PrepareNext();
-        Assert.AreEqual(PitchPropertiesCalculator.Calculate(PitchPlaylist.Build(PitchPlaylist.Pack(1, PitchType.Slider, 16), slow),
+        Assert.AreEqual(PitchPropertiesCalculator.Calculate(PitchPlaylist.Build(slow),
             140f / 3.6f, 2600f).speedMps, first.speedMps);
         Assert.AreEqual(second.speedMps, _speedSnapshot, "the release speed is the prepared pitch's");
         Assert.IsTrue(second.speedMps > first.speedMps, "the fast Slider build is faster");
@@ -51,7 +50,7 @@ public partial class BattingPitcherBehaviour
         Assert.AreEqual(BallAerodynamics.WakeRotating, snapshot.mode);
         Assert.AreEqual(first.wakeLocal.initialPhase, snapshot.initialPhase);
         // the snapshot is fixed: editing the item afterwards does not reach the prepared pitch
-        RequestSaveItem(knuckle, PitchType.Knuckle, 16, PitchPlaylist.PackBuild(PitchType.Knuckle, 1f, 0f, 1f));
+        SaveItem(knuckle, PitchType.Knuckle, 16, PitchPlaylist.PackBuild(PitchType.Knuckle, 1f, 0f, 1f));
         Assert.AreEqual(snapshot.coneAngle, _wakeSnapshot.coneAngle);
         Assert.AreEqual(snapshot.direction, _wakeSnapshot.direction);
         PitchProperties second = PrepareNext();
@@ -64,19 +63,19 @@ public partial class BattingPitcherBehaviour
     {
         _phaseSeed = 1000;
         _shuffleSeed = 2000;
-        int knuckle = PitchPlaylist.Pack(1, PitchType.Knuckle, 16);
+        int knuckle = DefaultOf(PitchType.Knuckle);
         for (int type = 0; type < PitchType.Count; type++)
         {
             if (type == PitchType.Knuckle) continue;
-            PitchProperties p = PreparedProperties(PitchPlaylist.Pack(1, type, 16), PitchPlaylist.DefaultBuild);
+            PitchProperties p = PreparedProperties(DefaultOf(type));
             Assert.AreEqual(0f, p.wakeLocal.initialPhase);
         }
         Assert.AreEqual(1000, _phaseSeed, "other types leave the phase seed alone");
-        PitchProperties first = PreparedProperties(knuckle, PitchPlaylist.DefaultBuild);
+        PitchProperties first = PreparedProperties(knuckle);
         Assert.AreEqual(PitchPropertiesCalculator.PhaseFromSeed(PitchPlaylist.NextSeed(1000)), first.wakeLocal.initialPhase,
             "the same seed gives the same phase");
         Assert.AreEqual(first.wakeLocal.initialPhase, _wakeSnapshot.initialPhase, "the phase is in the snapshot");
-        PitchProperties second = PreparedProperties(knuckle, PitchPlaylist.DefaultBuild);
+        PitchProperties second = PreparedProperties(knuckle);
         Assert.AreNotEqual(first.wakeLocal.initialPhase, second.wakeLocal.initialPhase, "one draw per pitch");
         Assert.AreEqual(2000, _shuffleSeed, "preparing a pitch never touches the shuffle seed");
     }

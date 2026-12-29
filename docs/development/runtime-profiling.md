@@ -159,7 +159,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | LandingIndicatorBehaviour | None | Start, OnDisable, _OnPerksChanged, _OnBallBattedFlightStarted, _OnBallGroundContact, _OnBallPresentationChanged, _OnBallPitchReleased, Update* |
 | LocomotionBehaviour | None | InputMoveHorizontal*, InputMoveVertical*, InputJump, OnPlayerJoined, ActivateLocalPlayer, OnPlayerRespawn, OnDisable, OnEnable, FixedUpdate* |
 | MachineVisibilitySwitchBehaviour | None | Start, Interact |
-| MainMenuBehaviour | None | Start, _ResetPosition, _Close, OnPickup, Update*, OnDrop, _FlightEnded, _Reappear, PlayEffect |
+| MainMenuBehaviour | None | Start, _Close, OnPickup, Update*, OnDrop, _FlightEnded, _Reappear, PlayEffect |
 | MainMenuSummonBehaviour | None | Start, InputLookVertical*, Update* |
 | ManualPitchBehaviour | None | _OnPlateGrabbed, _OnPlateDropped, _OnPlateUseDown, _OnPlateUseUp, ResetReleasePlate, OnPlayerRestored, Start, OnPlayerTriggerEnter, OnPlayerTriggerExit, PostLateUpdate*, _OnPerksChanged, InputUse, RecallBall, HideReleaseDebug, InputLookVertical*, _RecordIdealTwistNow |
 | ManualPitchControlSettingsBehaviour | Manual | Start, _CapChanged, OnDeserialization |
@@ -177,7 +177,6 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | PerkEffectsBehaviour | None | Start, _WaitForLocomotion, _OnPerksChanged |
 | PerkInstanceRulesBehaviour | Manual | OnDeserialization, OnOwnershipTransferred |
 | PerkPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnStageToggle |
-| PerkBuildPageBehaviour | None | Start, FindPerks, _OnPerksChanged, _OnPerkStatsChanged, _OnBuildToggle, _OnIconToggle, _Clear, _ClearConfirmed |
 | PerkPlayersPageBehaviour | None | _OnPageShown, OnPlayerJoined, OnPlayerLeft, _OnPerksChanged, _FindMissing |
 | PerkRulesPageBehaviour | None | Start, FindRules, _OnPerkRulesChanged, _OnStageToggle, _Reset, _ResetConfirmed |
 | PitchFadeBehaviour | None | Start, OnDisable, _OnPerksChanged, _OnBallPitchReleased, _OnBallGroundContact, _OnBallPresentationChanged, Update* |

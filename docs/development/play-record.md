@@ -14,7 +14,7 @@
 | 形式 | バイナリ |
 | 範囲 | 直近プレーの 1 回分。複数球をまとめて送らない |
 | 自動収集 | 審判の手動訂正時 |
-| 手動収集 | メニューの Debug カテゴリ |
+| 手動収集 | メニューの「試合設定」ページ |
 | 要求できる人 | 審判権限を持つ人だけ。受け取る側でも確認する |
 | 告知 | 診断データを送る場合があることをメニューに常時表示 |
 | プレイヤー名 | 送らない。番号（player ID）だけ |
@@ -27,7 +27,7 @@
 ```text
 VVBCPlayerObjectTemplate
 └── PlayRecord (PlayRecordBehaviour)      1 人に 1 個、同期変数なし（NoVariableSync）
-VVBC Main Menu … Debug / Record ページ     Logic/Record (RecordPageBehaviour)
+VVBC Main Menu … 試合設定 ページ           Logic/Record (RecordPageBehaviour)
 ```
 
 | 要素 | 責務 |
@@ -39,8 +39,8 @@ VVBC Main Menu … Debug / Record ページ     Logic/Record (RecordPageBehaviou
 | `MatchControllerBehaviour` | 審判の端末で、訂正が反映されたことを知らせる（`correctionListener`、`correctionPressedAt`） |
 | `Tools/VVBC.Toolchain/Diagnostics/play_record.py` | 審判の `output_log` から JSON Lines に戻す |
 
-テンプレートへの子と Main Menu のページは、メニュー `VVBC/Menu/Add Play Record To Player Object Template` と
-`VVBC/Menu/Add Record Page To Main Menu` で作る（どちらも、すでにあれば何もしない）。
+テンプレートへの子は、メニュー `VVBC/Menu/Add Play Record To Player Object Template` で作る（すでにあれば何もしない）。
+Main Menu の画面は `Build Menu Prefabs` が作る。
 
 **符号化をスイング判定から分ける理由**: #98 では `UmpirePitchReporterBehaviour` 自体が例外で止まった。止まった
 Behaviour はイベントに応答しないが、public 変数は外から読める。別の Behaviour が配列を読んで送れば、止まった
@@ -143,16 +143,16 @@ VRChat の制限（公式文書、2026-12-27 確認）: 1 イベントの引数�
 `UmpirePitchReporterBehaviour` は、投球の通知を受けるたびにその番号を public 変数に書く。`PlayRecord` は投球の
 0.5 秒後に番号を比べ、違えば止まったとみなす。毎フレームの処理はない。止まった球そのものではなく、次の投球で分かる。
 
-- 本人の `output_log` に警告を 1 回書き、本人の Record ページにも出す。
-- 審判の端末へ知らせ、Record ページに「SWING JUDGE STOPPED」と本人の表示名を出す（名前は審判の端末が ID から引く）。
+- 本人の `output_log` に警告を 1 回書き、本人の試合設定ページにも出す。
+- 審判の端末へ知らせ、試合設定ページに、スイング判定が止まったことと本人の表示名を出す（名前は審判の端末が ID から引く）。
 - 自動では直さない。例外で止まった Behaviour は再開できないため、本人の入り直しが必要と表示する。
 
 ## 6. メニュー
 
-Debug カテゴリに **Record** ページを FPS の隣に足す。だれでも開ける。
+収集は審判カテゴリの **試合設定** ページに、告知は設定カテゴリの **FPS** ページから開く画面に置く。どちらもだれでも開ける。
 
-- 告知（常時）: `When an umpire corrects a call, recent swing and play data (player number, no name) may be sent to the umpire's log.`
-- 審判だけ押せる **COLLECT LAST PLAY** ボタン。審判でない人には無効の表示と理由を出す。
+- 告知（常時）: 審判が判定を訂正すると、直近のスイングとプレーのデータ（プレイヤー番号。名前は含まない）が審判のログに送られることがある、という文。
+- 審判だけ押せる「直前のプレーの記録を集める」ボタン。審判でない人には無効の表示と理由を出す。
 - 直近の収集の状況（相手の人数、受信済み、欠け）と、生存確認の警告。
 
 ## 7. ほかの決まりとの関係

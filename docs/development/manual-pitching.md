@@ -9,7 +9,7 @@ from the mound's fixed release point `P0`, the point the solver aimed from, neve
 ball or the player's body. Phase 2 pitches every type with its default build: no pitch builder,
 abilities or choice of 3-4 registered types yet.
 
-**VVBC Main Menu.** The Pitcher row of the [Main Menu](menu.md#pages)'s Fielding page is a
+**VVBC Main Menu.** The pitching rows of the [Main Menu](menu.md#pages)'s Pitch & throw page are a
 `ManualPitchPanelBehaviour` that serves every mound in `mounds` (each one's `statusListener`): the
 release plate's position (`ResolveReleasePlate`: `P0` after the release range, seen from the
 pitcher's plate) and Reset, which puts the plate back on its default position. The plate itself is
@@ -33,7 +33,7 @@ T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 | `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap and the PITCHER MODE choice (PlayerData) and sharing a set release plate with every mound. |
 | `Ball/ManualPitchBehaviour.Calibration.cs` | The player's release plate position: moving the plate by its grip, the hold that sets it, cancel, reset, the view of the move, PlayerData persistence. |
 | `Ball/ReleasePlateGripBehaviour.cs` | The plate's grip (a VRCPickup): hands its pickup events to the mound. |
-| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher row (Fielding page): release plate position, guide and Reset only. |
+| `Ball/ManualPitchPanelBehaviour.cs` | The menu's pitching rows (Pitch & throw page) and the values shown on the Pitching page: release plate position, guide, Reset and the pitch types. |
 | `Ball/BallBehaviour.Fielding.cs` | Single release gate (Pickup Use / Drop / the mound's auto release, `AutoReleaseHand`), pitch-or-throw branch, launch (a pitch from the mound's `releasePosition`, `P0`), release re-assertion. |
 | `Ball/BallBehaviour.Network.cs` | `HandPitch` snapshot kind. |
 | `Ball/Fielding/FieldingMath.cs` | `SampleMotion` / `EstimateArmMotion`: the arm sampler (no speed rejection, gap restart; weighted speed and direction of the newest three segments) shared by ThrowAim (throws) and the mound (pitches), both from the throwing controller. |
@@ -198,7 +198,7 @@ throwing hand changes.
 above the plate reads `Grab to move` in pitcher mode. It is a child of `Feedback/ReleasePlate`, so
 it is hidden with the plate when `showReleaseFeedback` is off.
 
-**Reset.** The menu's Pitcher row has one button, **Reset**
+**Reset.** The menu's Pitch & throw page has one button, **Reset**
 (`ManualPitchPanelBehaviour.ResetReleasePlate` → the mound's `ResetReleasePlate`): the plate goes
 back to the default position at once, without a hold, on the mound the player pitches on (else
 the nearest); the reset is saved and handed to every mound like a set plate, and a plate being

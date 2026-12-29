@@ -129,6 +129,9 @@ namespace VVBC.Menu
         public Transform effectAnchor;
         [Tooltip("The Canvas. Built under a kinematic Rigidbody of its own (UiBody), which keeps its UI colliders out of the grab shape (desktop: a click presses buttons). In VR Start moves it under `visual`, so the whole panel is grabbable (grip grabs, trigger presses).")]
         public Transform uiScreen;
+        [Tooltip("On the Close button, the key that opens and closes the menu: the right stick, or a desktop's key.")]
+        public GameObject vrKey;
+        public GameObject desktopKey;
         [Tooltip("The disappear effect: not a child of this object, so it keeps playing where the flight ended.")]
         public ParticleSystem disappearEffect;
         [Tooltip("Told when the panel is shown (_OnMenuShown) or hidden (_OnMenuHidden): the content stops drawing while hidden. Also told _OnMenuSummoned on the summon gesture (it picks the page).")]
@@ -190,9 +193,17 @@ namespace VVBC.Menu
         {
             CaptureStart();
             VRCPlayerApi player = Networking.LocalPlayer;
-            if (Utilities.IsValid(player) && player.IsUserInVR()) JoinScreenToGrab();
+            bool vr = Utilities.IsValid(player) && player.IsUserInVR();
+            if (vr) JoinScreenToGrab();
+            ShowKey(vr);
             ApplyPlaced();
             enabled = false;
+        }
+
+        public void ShowKey(bool vr)
+        {
+            if (vrKey != null) vrKey.SetActive(vr);
+            if (desktopKey != null) desktopKey.SetActive(!vr);
         }
 
         // VR: the Screen's colliders join the pickup's grab shape (the Menu's Rigidbody). Once,

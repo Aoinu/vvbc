@@ -65,23 +65,41 @@ public partial class MatchTeamMetadataBehaviour
     }
 
     [TsukimiTest]
+    public void TheUmpireGivesATeamItsLogo()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Assert.AreEqual("", GetTeamLogo(RosterRules.TeamAway).Get(), "none at first");
+        VRCUrl logo = new VRCUrl("https://i.imgur.com/waves.png");
+        Assert.AreEqual(Applied, ApplyLogo(true, RosterRules.TeamAway, logo, 0, GetRevision()));
+        Assert.AreEqual("https://i.imgur.com/waves.png", GetTeamLogo(RosterRules.TeamAway).Get());
+        Assert.AreEqual("", GetTeamLogo(RosterRules.TeamHome).Get());
+        Assert.AreEqual(RejectedDenied, ApplyLogo(false, RosterRules.TeamAway, VRCUrl.Empty, 0, GetRevision()), "only the umpire");
+        Assert.AreEqual(RejectedStale, ApplyLogo(true, RosterRules.TeamAway, VRCUrl.Empty, 0, GetRevision() - 1));
+        Assert.AreEqual(RejectedInvalid, ApplyLogo(true, 5, VRCUrl.Empty, 0, GetRevision()));
+        Assert.AreEqual(Applied, ApplyLogo(true, RosterRules.TeamAway, VRCUrl.Empty, 0, GetRevision()), "an empty URL takes it away");
+        Assert.AreEqual("", GetTeamLogo(RosterRules.TeamAway).Get());
+    }
+
+    [TsukimiTest]
     public void ANewOwnerRecoversTheNewestColors()
     {
         VRCPlayerApi owner = Mimic.Join();
         _stateKnown = false;
         _recovering = true;
         _bestRevision = -1;
-        ConsiderState(4, "KITES", "OWLS", 3, 11);
-        ConsiderState(2, "OLD", "OLDER", 1, 2);
+        ConsiderState(4, "KITES", "OWLS", 3, 11, new VRCUrl("https://i.imgur.com/kites.png"), VRCUrl.Empty);
+        ConsiderState(2, "OLD", "OLDER", 1, 2, VRCUrl.Empty, VRCUrl.Empty);
         FinishRecovery();
         Assert.AreEqual("KITES", GetTeamName(RosterRules.TeamAway));
         Assert.AreEqual(3, GetTeamColor(RosterRules.TeamAway));
         Assert.AreEqual(11, GetTeamColor(RosterRules.TeamHome));
+        Assert.AreEqual("https://i.imgur.com/kites.png", GetTeamLogo(RosterRules.TeamAway).Get());
 
         _stateKnown = false;
         _recovering = true;
         _bestRevision = -1;
-        ConsiderState(4, "KITES", "OWLS", 7, 7);
+        ConsiderState(4, "KITES", "OWLS", 7, 7, null, null);
         FinishRecovery();
         Assert.AreEqual(TeamColorRules.DefaultAway, GetTeamColor(RosterRules.TeamAway), "two equal teams are never taken over");
         Assert.AreEqual(TeamColorRules.DefaultHome, GetTeamColor(RosterRules.TeamHome));

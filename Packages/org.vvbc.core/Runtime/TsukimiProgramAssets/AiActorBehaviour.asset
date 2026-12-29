@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7afd11a42d14b72b998b0778cf2c3e6, type: 3}
   m_Name: AiActorBehaviour
   m_EditorClassIdentifier: 
-  serializedUdonProgramAsset: {fileID: 11400000, guid: 0d972cc3574c2c541b617854ea9124ae,
+  serializedUdonProgramAsset: {fileID: 11400000, guid: 06d5af4bfd8a18fe0b4f061bd25e2b6b,
     type: 2}
   udonAssembly: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,

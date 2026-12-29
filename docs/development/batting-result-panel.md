@@ -204,7 +204,7 @@ result band along the bottom.
 ### R3–R6 Result band (bottom)
 
 - First row: **CONTACT** and the rating, **EV** `|resultVelocity| * 3.6` km/h (one decimal), **LA**
-  `atan2(vy, horizontal)` (whole degrees; the Batting Info page's formulas on the authoritative
+  `atan2(vy, horizontal)` (whole degrees; the Batting result page's formulas on the authoritative
   local result), and the **BARREL** badge when it applies.
 - Rating from quality and side of the sweet spot (Inspector thresholds): `quality >= 0.90` SWEET
   SPOT, `>= 0.65` GOOD, else TIP (beyond the sweet spot) or HANDLE; `|normalizedY| >= 0.60` appends
@@ -271,13 +271,12 @@ show, once per swing.
 
 `BattingPanelSettingsBehaviour` (`Runtime/Gameplay/Menu/`, Sync None) on
 `VVBCMainMenu/Menu/Logic/VVBCBattingPanelSettings`, the store and the view like
-`FieldingPlayerSettingsBehaviour`. It is shown on the **Player / Batting** page as a settings
-row above the existing result list.
+`FieldingPlayerSettingsBehaviour`. It is shown on the **Settings / Display** page under "batting result".
 
 | Setting | Default | PlayerData key |
 |---|---|---|
-| RESULT PANEL (on / off) | on | `vvbc.view.battingPanel` (bool) |
-| SHOW ON MISS (on / off) | on | `vvbc.view.battingPanelMiss` (bool) |
+| Result beside the box (on / off) | on | `vvbc.view.battingPanel` (bool) |
+| Show misses too (on / off) | on | `vvbc.view.battingPanelMiss` (bool) |
 
 - Public fields `panelEnabled`, `showMiss` are what the panels read (field reads). Restored in
   `OnPlayerRestored` for the local player; defaults until then. Changes are written to PlayerData
@@ -317,7 +316,7 @@ row above the existing result list.
     existing font (English only).
 - Local practice lanes ([LocalPracticeLane](local-practice-lane.md#batting-feedback)) carry a `BattingFeedback.prefab` in
   their parts prefab, so each player's copy of a lane has its own feedback and panel. The lane gives them the
-  Batting Info page and the panel settings at Start; the content, size, placement rule and settings are those of
+  Batting result page and the panel settings at Start; the content, size, placement rule and settings are those of
   the main field. In Ballpark's bullpens the panel stands about 0.5–1.2 m beside the lane's centre line and
   1.5–2.2 m in front of the plate, clear of the side walls and nets, the pitch settings panel and the switches.
 

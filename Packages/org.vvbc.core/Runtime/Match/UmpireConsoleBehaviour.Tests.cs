@@ -136,62 +136,31 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual("12.50", TimeLabel(3612.5));
         Assert.AreEqual("0.00", TimeLabel(0.0), "zero is a time like any other");
         Assert.AreEqual("", RejectionText(0));
-        Assert.AreEqual("No batter. Register players first", RejectionText(MatchControllerBehaviour.RejectedNoBatter), "a refused Play says why");
+        Assert.AreEqual("No batter. Register players first", RejectionText(MatchControllerBehaviour.RejectedNoBatter), "a refused PLAY says why");
         Assert.AreEqual("Could not change it (-99)", RejectionText(-99));
+    }
+
+    // The current inning's column is the wide one; past 12 the last column; not ready the first.
+    [TsukimiTest]
+    public void CurrentInningColumnIsWideAndTheOthersShareTheRest()
+    {
+        Assert.AreEqual(0, CurrentColumn(false, 5), "not ready");
+        Assert.AreEqual(0, CurrentColumn(true, 0));
+        Assert.AreEqual(4, CurrentColumn(true, 5));
+        Assert.AreEqual(Innings - 1, CurrentColumn(true, Innings + 3), "past 12");
         Assert.AreEqual(9, ShownColumns(false, 11), "not ready: nine");
         Assert.AreEqual(9, ShownColumns(true, 7), "a shorter game still nine");
+        Assert.AreEqual(9, ShownColumns(true, 9));
         Assert.AreEqual(10, ShownColumns(true, 10), "the tenth inning adds a column");
         Assert.AreEqual(Innings, ShownColumns(true, 15), "at most 12");
-    }
-
-    // The ± correct the number picked; without one, the runs of the half inning being played.
-    [TsukimiTest]
-    public void PlusAndMinusCorrectThePickedNumber()
-    {
-        Mimic.Join();
-        ResetQueueForTest();
-        _view[MatchRules.Inning] = 3;
-        _view[MatchRules.Half] = MatchRules.HalfBottom;
-        _pick = NoPick;
-        Assert.AreEqual(Innings + 2, ShownPick(), "Home, the third");
-        Assert.AreEqual("HOME, inning 3", PickName(ShownPick()));
-        CorrectPick(1);
-        _pick = PickStats + 4;
-        Assert.AreEqual("HOME E", PickName(_pick));
-        CorrectPick(-1);
-        CorrectPick(-1);
-        _pick = PickPitches;
-        Assert.AreEqual("AWAY pitches", PickName(_pick));
-        CorrectPick(1);
-        Assert.AreEqual(1, GetSentCount(), "the runs are on their way");
-        Assert.AreEqual(3, GetQueuedCount());
-        Assert.AreEqual(MatchEditRules.OpAddStat, _qOp[_qHead]);
-        Assert.AreEqual(1, _qA[_qHead], "E");
-        Assert.AreEqual(1, _qB[_qHead], "Home");
-        Assert.AreEqual(-1, _qC[_qHead]);
-        Assert.AreEqual(MatchEditRules.OpPitchCount, _qOp[(_qHead + 2) % MaxQueue]);
-        _pick = NoPick;
-    }
-
-    // The buttons of the picked row do nothing without one, and the batter is set for that row.
-    [TsukimiTest]
-    public void RowButtonsActOnThePickedRow()
-    {
-        Mimic.Join();
-        ResetQueueForTest();
-        _row = NoPick;
-        PressRow(RowBatter);
-        Assert.AreEqual(0, GetSentCount(), "no row picked");
-        _row = Rows + 4;
-        _outstanding = 1;
-        PressRow(RowBatter);
-        Assert.AreEqual(1, GetQueuedCount());
-        Assert.AreEqual(MatchEditRules.OpSetCursor, _qOp[_qHead]);
-        Assert.AreEqual(RosterRules.TeamHome, _qA[_qHead]);
-        Assert.AreEqual(4, _qB[_qHead]);
-        PressRow(RowActions);
-        Assert.AreEqual(1, GetQueuedCount(), "not an action");
-        _row = NoPick;
+        Assert.AreEqual(62.25f, NarrowColumnWidth(618f, 120f, 9));
+        Assert.AreEqual(498f / 11f, NarrowColumnWidth(618f, 120f, 12));
+        Assert.AreEqual(100f + 618f, ColumnLeft(100f, NarrowColumnWidth(618f, 120f, 9), 120f, 8, 3) + NarrowColumnWidth(618f, 120f, 9), "nine shown fill the area");
+        Assert.AreEqual(100f, ColumnLeft(100f, 48f, 120f, 0, 3));
+        Assert.AreEqual(100f + 3f * 48f, ColumnLeft(100f, 48f, 120f, 3, 3), "the current starts after the narrow ones");
+        Assert.AreEqual(100f + 3f * 48f + 120f, ColumnLeft(100f, 48f, 120f, 4, 3), "the next after the wide one");
+        Assert.AreEqual(100f + 11f * 48f + 120f, ColumnLeft(100f, 48f, 120f, Innings - 1, 0) + 48f, "the total width does not depend on the inning");
+        Assert.AreEqual(100f + 11f * 48f + 120f, ColumnLeft(100f, 48f, 120f, Innings - 1, Innings - 1) + 120f);
     }
 
     [TsukimiTest]
@@ -212,10 +181,10 @@ public partial class UmpireConsoleBehaviour
     public void EventLogRowsMergeByTime()
     {
         _rowCount = 0;
-        AddRow(10.0, "PLAY", "", "");
-        AddRow(12.0, "TOUCH", "A", "1B");
-        AddRow(11.0, "CATCH", "B", "BALL");
-        AddRow(12.0, "SAFE", "A", "1B");
+        AddRow(10.0, "PLAY", playColor, "", "");
+        AddRow(12.0, "TOUCH", touchColor, "A", "1B");
+        AddRow(11.0, "CATCH", catchColor, "B", "BALL");
+        AddRow(12.0, "SAFE", rulingColor, "A", "1B");
         Assert.AreEqual(4, _rowCount);
         Assert.AreEqual("PLAY", _rowLabels[0]);
         Assert.AreEqual("CATCH", _rowLabels[1], "an older row moves up");
@@ -234,9 +203,9 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual("1717.35", TimeLabel(2147484.648), "an unfolded value is folded first");
         Assert.AreEqual("", TimeLabel(1e13), "not a time");
         _rowCount = 0;
-        AddRow(2147483.0, "PLAY", "", "");
-        AddRow(-2147483.148, "TOUCH", "A", "1B");
-        AddRow(2147483.5, "CATCH", "B", "BALL");
+        AddRow(2147483.0, "PLAY", playColor, "", "");
+        AddRow(-2147483.148, "TOUCH", touchColor, "A", "1B");
+        AddRow(2147483.5, "CATCH", catchColor, "B", "BALL");
         Assert.AreEqual("PLAY", _rowLabels[0]);
         Assert.AreEqual("CATCH", _rowLabels[1], "before the wrap");
         Assert.AreEqual("TOUCH", _rowLabels[2], "past the wrap: the newest");
@@ -250,7 +219,7 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual("Run", RulingLabel(PlayRules.JudgeRunScored));
         Assert.AreEqual("Home", RulingTarget(PlayRules.JudgeRunScored, 0));
         Assert.AreEqual("2B", RulingTarget(PlayRules.JudgeRunnerAdvance, 2));
-        Assert.AreEqual("", RulingLabel(PlayRules.JudgeBaseTouch), "touches have rows already");
+        Assert.AreEqual("", RulingLabel(PlayRules.JudgeBaseTouch), "touches are the TOUCH rows");
         Assert.IsTrue(RulingShown(PlayRules.ResultApplied));
         Assert.IsTrue(RulingShown(PlayRules.ResultAppliedFromPending));
         Assert.IsFalse(RulingShown(PlayRules.ResultStashed), "shown when it is applied");

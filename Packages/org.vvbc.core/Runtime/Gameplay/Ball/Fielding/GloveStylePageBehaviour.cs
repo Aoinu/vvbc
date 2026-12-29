@@ -370,6 +370,12 @@ public partial class GloveStylePageBehaviour : TsukimiBehaviour
         return texts[TextUrlHint];
     }
 
+    // The worn glove's name for the Home page ("" while there is no glove yet).
+    public string WornName()
+    {
+        return Bind() ? Known(_glove.TypeName(_glove.gloveType)) : "";
+    }
+
     // A name in the menu's language.
     public string Known(string name)
     {

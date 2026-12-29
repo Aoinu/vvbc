@@ -51,11 +51,11 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
   runtime are never synced, so every client starts from the prefab values.
 - After instantiating, the lane wires what crosses the prefab boundary (`_WireParts`): the
   HomePlate's `occupantOnlyObjects` = the lane's `batSwitches`, the page's machine, the mound's
-  `fieldMode` (the lane), `playerSettings`, `statusListener` (the menu's pitcher page) and
+  `fieldMode` (the lane), `playerSettings`, `statusListener` (the menu's pitching pages) and
   `timingScoreCap` and `rubberContact`. It then adds the mound to the menu's lists (`_ListMound`):
-  `ManualPitchPlayerSettingsBehaviour.mounds`, `ManualPitchPanelBehaviour.mounds`,
-  `MenuLocationRouteBehaviour.mounds` and `MainMenuSummonBehaviour.stickUsers`.
-- The lane's menu references (`pitchPanel`, `pitcherSettings`, `locationRoute`, `menuSummon`,
+  `ManualPitchPlayerSettingsBehaviour.mounds`, `ManualPitchPanelBehaviour.mounds` and
+  `MainMenuSummonBehaviour.stickUsers`.
+- The lane's menu references (`pitchPanel`, `pitcherSettings`, `menuSummon`,
   `battingInfoPage`, `battingPanelSettings`) are
   wired by the menu's Connect, and the only references that leave the lane. Connect lists no lane
   mound itself: the scene holds none.
@@ -100,8 +100,10 @@ Each client holds one lane state, never synced. The two switches move it:
   (`_OnPitchingHeldChanged`), so a mound can never pitch the lane's Ball while the machine pitches it.
 - The batter box needs no claim (`StrikeZoneBehaviour.localOnly`); standing in it is enough, also
   for a player who was already standing there when the lane started. The bat switches follow the
-  local player's own box occupancy. The menu routes to the batter page while the local player
-  stands in any local lane's box (`MenuLocationRouteBehaviour.localLanes`, wired by Connect).
+  local player's own box occupancy.
+- The menu's Batting and Pitching pages start, stop and move to a lane too
+  (`PracticeStartBehaviour.localLanes`, wired by Connect; [menu](menu.md#practice)). They ask with the same
+  `RequestState` as the switches.
 
 There is no request from another client, no ownership and no late-join state (the parts are
 instantiated per client): a player arriving, leaving or standing in the same lane at the same time
@@ -110,7 +112,7 @@ changes nothing on anyone else's client.
 ## Batting feedback
 
 A swing in the lane shows the [batting result panel](batting-result-panel.md), the 3D Bat trail and contact
-point, and the values on the menu's Batting Info page, as at the main field's plate, to the batter only.
+point, and the values on the menu's Batting result page, as at the main field's plate, to the batter only.
 
 - `BattingFeedback.prefab` is a direct child of the parts root, outside every Collider and Rigidbody hierarchy
   (its visuals may not move otherwise), named `BattingFeedback`: the lane finds it by that name
@@ -119,7 +121,7 @@ point, and the values on the menu's Batting Info page, as at the main field's pl
 - `_WireFeedback` sets the feedback's `infoPage` and the panel's `settings` from the lane's `battingInfoPage`
   and `battingPanelSettings` right after instantiating, before the parts' own Start, where the panel registers
   with the settings. RESULT PANEL and SHOW ON MISS therefore cover the main field and the lanes.
-- The Batting Info page shows the player's latest result, from the main field or a lane.
+- The Batting result page shows the player's latest result, from the main field or a lane.
 - There is no umpire in a lane: a miss is the feedback's own `FinalizeMiss` (Bat speed at the closest approach
   at least `missSwingSpeed`, 5 m/s), not the umpire's swing window. A hard check swing can show as a miss; it
   changes no count.

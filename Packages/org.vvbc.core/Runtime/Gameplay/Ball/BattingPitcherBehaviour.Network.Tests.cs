@@ -9,8 +9,8 @@ public partial class BattingPitcherBehaviour
         VRCPlayerApi me = Mimic.Join();
         VRCPlayerApi other = Mimic.Join();
         _stateKnown = true;
-        RequestSaveItem(0, 2, 1 | 256, PitchPlaylist.DefaultBuild);
-        RequestSaveItem(0, 5, 16, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 2, 1 | 1 << 24, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 5, 16, PitchPlaylist.DefaultBuild);
         RequestSequence(true);
         RequestRunning(true);
         SubmitSettings(140f, 1800f, 5f, true);
@@ -18,9 +18,9 @@ public partial class BattingPitcherBehaviour
         Mimic.Become(other);
         Assert.IsTrue(StateKnown());
         Assert.AreEqual(2, PlaylistCount());
-        Assert.AreEqual(2, PitchPlaylist.Type(PlaylistItem(0)));
-        Assert.AreEqual(1 | 256, PitchPlaylist.Mask(PlaylistItem(0)));
-        Assert.AreEqual(5, PitchPlaylist.Type(PlaylistItem(1)));
+        Assert.AreEqual(2, PitchPlaylist.Type(PlaylistBuild(0)));
+        Assert.AreEqual(1 | 1 << 24, PitchPlaylist.Mask(PlaylistItem(0)));
+        Assert.AreEqual(5, PitchPlaylist.Type(PlaylistBuild(1)));
         Assert.IsTrue(IsRunning());
         Assert.IsTrue(IsSequence());
         Assert.IsTrue(IsResetOnTimer());
@@ -36,12 +36,12 @@ public partial class BattingPitcherBehaviour
         VRCPlayerApi me = Mimic.Join();
         VRCPlayerApi other = Mimic.Join();
         _stateKnown = true;
-        RequestSaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
         RequestRunning(true);
         int first = SavedItemId();
         Mimic.Deliver();
         Mimic.Become(other);
-        int token = RequestSaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
         Assert.IsTrue(Networking.IsOwner(other, gameObject), "editing takes Ownership");
         Assert.AreEqual(SaveDone, SaveResult(token));
         RequestMoveItem(SavedItemId(), -1);
@@ -49,7 +49,7 @@ public partial class BattingPitcherBehaviour
         Mimic.Deliver();
         Mimic.Become(me);
         Assert.AreEqual(2, PlaylistCount());
-        Assert.AreEqual(3, PitchPlaylist.Type(PlaylistItem(0)), "the moved item is on top everywhere");
+        Assert.AreEqual(3, PitchPlaylist.Type(PlaylistBuild(0)), "the moved item is on top everywhere");
         Assert.AreEqual(first, PitchPlaylist.Id(PlaylistItem(1)));
         Assert.IsFalse(IsRunning(), "Stop from the other client reaches the first one");
         Assert.AreNotEqual(PitchPlaylist.Id(PlaylistItem(0)), PitchPlaylist.Id(PlaylistItem(1)));
@@ -63,11 +63,11 @@ public partial class BattingPitcherBehaviour
         _stateKnown = true;
         int sweep = PitchPlaylist.PackBuild(PitchType.Sweeper, 0f, 0.5f, 0.5f);
         int lift = PitchPlaylist.PackBuild(PitchType.Sweeper, 1f, 0.5f, 0.5f);
-        RequestSaveItem(0, PitchType.Sweeper, 16, sweep);
+        SaveItem(0, PitchType.Sweeper, 16, sweep);
         Mimic.Deliver();
         Mimic.Become(other);
         Assert.AreEqual(sweep, PlaylistBuild(0), "the build reaches the other client with the item");
-        int token = RequestSaveItem(0, PitchType.Sweeper, 16, lift);
+        int token = SaveItem(0, PitchType.Sweeper, 16, lift);
         Assert.IsTrue(Networking.IsOwner(other, gameObject));
         Assert.AreEqual(SaveDone, SaveResult(token));
         RequestMoveItem(SavedItemId(), -1);
@@ -84,15 +84,15 @@ public partial class BattingPitcherBehaviour
         VRCPlayerApi me = Mimic.Join();
         VRCPlayerApi other = Mimic.Join();
         _stateKnown = true;
-        RequestSaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
         Mimic.Deliver();
         // the other client edits and sends
         Mimic.Become(other);
-        RequestSaveItem(0, 1, 1, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 1, 1, PitchPlaylist.DefaultBuild);
         Mimic.Deliver(me);
         // this client edits next, from the state it holds
         Mimic.Become(me);
-        RequestSaveItem(0, 2, 4, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 2, 4, PitchPlaylist.DefaultBuild);
         Mimic.Deliver(other);
         int count = PlaylistCount();
         int a = PlaylistItem(0), b = PlaylistItem(1), c = PlaylistItem(2);
@@ -117,12 +117,12 @@ public partial class BattingPitcherBehaviour
         VRCPlayerApi me = Mimic.Join();
         VRCPlayerApi other = Mimic.Join();
         _stateKnown = true;
-        RequestSaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
         int first = SavedItemId();
         Mimic.Deliver();
         Mimic.Become(other);
         _stateKnown = false;
-        int token = RequestSaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
         Assert.IsFalse(Networking.IsOwner(other, gameObject), "no Ownership without the state");
         Assert.AreEqual(SavePending, SaveResult(token));
         // the Owner answers the request (network events to others are not delivered here)
@@ -137,7 +137,7 @@ public partial class BattingPitcherBehaviour
         Mimic.Deliver();
         Mimic.Become(me);
         Assert.AreEqual(2, PlaylistCount());
-        Assert.AreEqual(3, PitchPlaylist.Type(PlaylistItem(1)));
+        Assert.AreEqual(3, PitchPlaylist.Type(PlaylistBuild(1)));
     }
 
     [TsukimiTest]
@@ -146,11 +146,11 @@ public partial class BattingPitcherBehaviour
         VRCPlayerApi me = Mimic.Join();
         VRCPlayerApi other = Mimic.Join();
         _stateKnown = true;
-        RequestSaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
         Mimic.Deliver();
         Mimic.Become(other);
         _stateKnown = false;
-        int token = RequestSaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
         _RetryStateRequest();
         _RetryStateRequest();
         Assert.AreEqual(SavePending, SaveResult(token), "still asking within the limit");
@@ -165,7 +165,7 @@ public partial class BattingPitcherBehaviour
         Assert.IsTrue(StateKnown());
         Assert.IsFalse(Networking.IsOwner(other, gameObject), "nothing left to edit, so Ownership stays");
         Assert.AreEqual(1, PlaylistCount(), "an expired save is never added");
-        int retry = RequestSaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
+        int retry = SaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
         Assert.AreEqual(SaveDone, SaveResult(retry), "saving again works");
         Assert.AreEqual(SaveUnavailable, SaveResult(token), "the old token keeps its own result");
         Assert.AreEqual(2, PlaylistCount());
@@ -179,7 +179,7 @@ public partial class BattingPitcherBehaviour
         _stateKnown = true;
         Mimic.Become(other);
         _stateKnown = false;
-        int token = RequestSaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
         // Ownership arrives unasked (the platform hands it over, e.g. when the Owner leaves)
         Networking.SetOwner(other, gameObject);
         Assert.AreEqual(SaveUnavailable, SaveResult(token), "no one sends the state to an Owner");
@@ -193,11 +193,11 @@ public partial class BattingPitcherBehaviour
         VRCPlayerApi other = Mimic.Join();
         VRCPlayerApi third = Mimic.Join();
         _stateKnown = true;
-        RequestSaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
         Mimic.Deliver();
         Mimic.Become(other);
         _stateKnown = false;
-        int token = RequestSaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
+        int token = SaveItem(0, 3, 2, PitchPlaylist.DefaultBuild);
         Mimic.Become(third);
         RequestRunning(true);
         Mimic.Become(other);
@@ -215,8 +215,8 @@ public partial class BattingPitcherBehaviour
         VRCPlayerApi me = Mimic.Join();
         _stateKnown = true;
         RequestSequence(true);
-        RequestSaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
-        RequestSaveItem(0, 6, 32, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 0, 16, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 6, 32, PitchPlaylist.DefaultBuild);
         RequestRunning(true);
         _reservedItemId = PitchPlaylist.Id(ChooseNextItem());
         MarkReservedItem();
@@ -244,7 +244,7 @@ public partial class BattingPitcherBehaviour
         Mimic.Become(third);
         Assert.IsFalse(IsRunning(), "the third client missed the Start");
         Mimic.Become(me);
-        RequestSaveItem(0, 4, 8, PitchPlaylist.DefaultBuild);
+        SaveItem(0, 4, 8, PitchPlaylist.DefaultBuild);
         Mimic.Deliver();
         Mimic.Become(third);
         Assert.IsTrue(IsRunning(), "the whole state is sent, so the next send repairs it");

@@ -26,6 +26,16 @@ namespace VVBC.Menu
         }
 
         [TsukimiTest]
+        public void EachLanguageHasItsFlag()
+        {
+            Assert.AreEqual(0, FlagOf(Japanese));
+            Assert.AreEqual(1, FlagOf(English));
+            Assert.AreEqual(2, FlagOf(Korean));
+            for (int choice = ChoiceJapanese; choice < ChoiceCount; choice++)
+                Assert.AreEqual(choice, FlagOf(LanguageFor(choice, "")) + ChoiceJapanese, "a flag is pressed for its own language");
+        }
+
+        [TsukimiTest]
         public void AChangedLanguageIsIgnoredWhileALanguageIsChosen()
         {
             _choice = ChoiceKorean;

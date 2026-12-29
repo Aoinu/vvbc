@@ -18,34 +18,34 @@ public partial class PerkPageBehaviour
     public string[] texts =
     {
         "Bunt", // perk.Bunt
-        "Homing", // perk.Homing
-        "Batted ball speed", // perk.BattedBallSpeed
+        "Contact assist", // perk.Homing
+        "Power", // perk.BattedBallSpeed
         "Sweet spot", // perk.SweetSpotTolerance
         "Contact range", // perk.ContactRange
-        "Timing window", // perk.TimingTolerance
-        "Pitch speed", // perk.PitchSpeed
-        "Spin", // perk.Spin
+        "Timing tolerance", // perk.TimingTolerance
+        "Velocity", // perk.PitchSpeed
+        "Movement", // perk.Spin
         "Control", // perk.Control
-        "Repertoire", // perk.PitchRepertoire
-        "Top speed", // perk.MaxSpeed
-        "Acceleration", // perk.Acceleration
+        "Pitch slots", // perk.PitchRepertoire
+        "Speed", // perk.MaxSpeed
+        "Quick start", // perk.Acceleration
         "Jump", // perk.Jump
-        "Catch radius", // perk.CatchRadius
-        "Throw speed", // perk.ThrowSpeed
-        "Pitch path", // perk.PitchFade
-        "Landing spot", // perk.LandingIndicator
+        "Catch range", // perk.CatchRadius
+        "Arm strength", // perk.ThrowSpeed
+        "Fade", // perk.PitchFade
+        "Landing guide", // perk.LandingIndicator
         "Weaker", // stage.debuff
         "Normal", // stage.standard
         "I", // stage.one
         "II", // stage.two
         "III", // stage.three
         "ON", // stage.on
-        "Banned",
-        "Free",
+        "BAN",
+        "FREE",
         "{0} short",
         "Loading your saved data",
         "Up to {0} upgrades",
-        "A chosen perk is banned: {0}",
+        "A chosen perk is BAN: {0}",
         "Could not change it",
         "Clear",
         "Press again to clear",

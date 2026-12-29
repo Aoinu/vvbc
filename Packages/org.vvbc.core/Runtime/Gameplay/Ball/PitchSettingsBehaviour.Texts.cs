@@ -13,20 +13,18 @@ public partial class PitchSettingsBehaviour
     public const int TextScheduled = 8;
     public const int TextSyncing = 9;
     public const int TextNext = 10;
-    public const int TextZone = 11;
-    public const int TextAllZones = 12;
-    public const int TextNew = 13;
-    public const int TextEdit = 14;
-    public const int TextRemoved = 15;
-    public const int TextNoZone = 16;
-    public const int TextSaving = 17;
-    public const int TextFull = 18;
-    public const int TextUnavailable = 19;
-    public const int TextConflict = 20;
-    public const int TextPitch = 21;
-    public const int TextParameter = 31;
-    public const int TextLow = 47;
-    public const int TextHigh = 63;
+    public const int TextFull = 11;
+    public const int TextUnavailable = 12;
+    public const int TextConflict = 13;
+    public const int TextPitchTitle = 14;
+    public const int TextRandom = 15;
+    public const int TextInOrder = 16;
+    public const int TextAfterCatch = 17;
+    public const int TextOnTimer = 18;
+    public const int TextPitch = 19;
+    public const int TextParameter = 29;
+    public const int TextLow = 45;
+    public const int TextHigh = 61;
 
     [UnityEngine.HideInInspector]
     public string[] texts =
@@ -42,16 +40,14 @@ public partial class PitchSettingsBehaviour
         "Pitching",
         "Syncing",
         "Next",
-        "Zone {0}",
-        "All zones",
-        "Add a pitch",
-        "Pitch {0}",
-        "Removed (saving adds it)",
-        "None picked: 5",
-        "Saving",
         "The list is full (10 pitches)",
-        "Waiting for data. Save again",
-        "Someone changed the list. Save again",
+        "Could not change it (waiting for data)",
+        "Someone else changed it first",
+        "Pitch {0}",
+        "Random",
+        "In order",
+        "{0} s after a catch",
+        "Every {0} s",
         "4-seam FF", // pitch.FF
         "2-seam FT", // pitch.FT
         "Sinker SI", // pitch.SI

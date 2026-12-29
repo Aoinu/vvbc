@@ -938,7 +938,7 @@ zone frame; no other shot does, and the ball phantom and the practice lanes' fra
   clients never at all.
 - Line 15 mm (about 3 pixels at 1080p; the players' 5 mm would be one), black border 10 mm outside it,
   on by default (`showBorder`). Set the widths and colours on the two LineRenderers. The player's
-  Config / Ball border switch does not touch it.
+  Settings / Ball border switch does not touch it.
 - The layer is drawn in mirrors, so the streamer sees this frame in a mirror while C1 is on
   air. To check on device: mirrors, and whether the VRChat camera draws it.
 - **VVBC > Broadcast > Build In Open Scene** places it; **Update Cameras And Zone Frame In Open Scene** adds

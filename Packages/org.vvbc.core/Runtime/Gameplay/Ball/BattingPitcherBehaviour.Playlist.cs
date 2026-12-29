@@ -35,7 +35,7 @@ public partial class BattingPitcherBehaviour
     public const int SaveUnavailable = -3;
 
     [UdonSynced] private int[] _playlist = new int[10];
-    // Packed PitchBuild parameters of each item, at the same index (PitchPlaylist).
+    // Each item's packed type and PitchBuild parameters, at the same index (PitchPlaylist).
     [UdonSynced] private int[] _playlistBuilds = new int[10];
     [UdonSynced] private int _playlistState;
     [UdonSynced] private int _nextItemId = 1;
@@ -157,14 +157,13 @@ public partial class BattingPitcherBehaviour
         RequestEdit();
     }
 
-    // Saves an item with its packed build (PitchPlaylist.PackBuild) in one edit: the item with
+    // Saves an item's courses and its packed build (PitchPlaylist.PackBuild) in one edit: the item with
     // this id is updated, otherwise (new, or deleted meanwhile) a new id is appended. Returns a
     // token for SaveResult.
-    public int RequestSaveItem(int itemId, int type, int mask, int build)
+    public int RequestSaveItem(int itemId, int mask, int build)
     {
         _saveToken++;
-        int safeType = PitchType.Safe(type);
-        QueueOp(OpSave, itemId, PitchPlaylist.Pack(0, safeType, mask), PitchPlaylist.NormalizeBuild(safeType, build), _saveToken);
+        QueueOp(OpSave, itemId, mask, PitchPlaylist.NormalizeBuild(build), _saveToken);
         return _saveToken;
     }
 
@@ -363,18 +362,16 @@ public partial class BattingPitcherBehaviour
         int index = PitchPlaylist.IndexOf(_playlist, _playlistState, id);
         if (kind == OpSave)
         {
-            int type = PitchPlaylist.Type(value);
-            int mask = PitchPlaylist.Mask(value);
             if (index >= 0)
             {
-                // Editing keeps the id, the position and the done bit, and replaces the build.
-                _playlist[index] = PitchPlaylist.Pack(id, type, mask);
+                // Editing keeps the id, the position and the done bit.
+                _playlist[index] = PitchPlaylist.Pack(id, value);
                 _playlistBuilds[index] = build;
                 FinishSave(token, SaveDone, id);
                 return;
             }
             int newId = PitchPlaylist.FreeId(_playlist, _playlistState, _nextItemId);
-            int state = PitchPlaylist.Append(_playlist, _playlistBuilds, _playlistState, PitchPlaylist.Pack(newId, type, mask), build);
+            int state = PitchPlaylist.Append(_playlist, _playlistBuilds, _playlistState, PitchPlaylist.Pack(newId, value), build);
             if (state < 0)
             {
                 FinishSave(token, SaveFull, 0);

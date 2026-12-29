@@ -186,7 +186,7 @@ always receives the mode together with the phase it belongs to.
 | practice | not started, ended | [practice umpire](practice-umpire.md) | usable |
 | match | not started, in progress, ended | official umpire on live plays only; nothing automatic while dead (Time, between plays, before the start, after the end) | hidden and stopped; showing and START refused |
 
-- **Switching**: the umpire only, from the Main Menu's Practice / Settings tab or a mode overlay
+- **Switching**: the umpire only, from the Main Menu's Match settings page or a mode overlay
   ([menu](menu.md#practice)), through the console edit
   `SetFieldMode(mode)` ([umpire console](umpire-console.md#requests-and-their-checks)), with the
   console's checks (umpire, authority generation, dead, revision) and applied as one correction
@@ -199,7 +199,7 @@ always receives the mode together with the phase it belongs to.
   recover starts in practice. Ownership changes recover it with the rest of the MatchState.
 - **Consumers** read it, they never store it: the practice umpire (`PracticeGameStateBehaviour.IsActive`),
   the adjudication context (`Adj*`), the umpire console (the switch's checks), the main menu (the
-  Practice / Settings tab, the overlays and the page it opens on), the game
+  Match settings page, the overlays and the page it opens on), the game
   control panel (display only), and through the root adapter `FieldModeAdapterBehaviour` (Ball/ cannot see Match/) the
   main HomePlateSet and the automatic knock (`FieldModeSourceBehaviour.IsPracticeMode()` /
   `IsMatchMode()`, `_OnFieldModeChanged` to registered listeners when the mode changes). Until the

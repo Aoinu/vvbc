@@ -4,9 +4,8 @@ public partial class PitchRepertoirePageBehaviour
 {
     public const int TextPitch = 0;
     public const int TextLoading = 10;
-    public const int TextFull = 11;
-    public const int TextLocked = 12;
-    public const int TextRefused = 13;
+    public const int TextRefused = 11;
+    public const int TextEmpty = 12;
 
     [UnityEngine.HideInInspector]
     public string[] texts =
@@ -22,8 +21,7 @@ public partial class PitchRepertoirePageBehaviour
         "Changeup CH", // pitch.CH
         "Knuckle KN", // pitch.KN
         "Loading your saved data",
-        "Up to {0} pitches: take one out first",
-        "{0} cannot be thrown: your repertoire is smaller now",
         "Could not change it",
+        "Empty",
     };
 }

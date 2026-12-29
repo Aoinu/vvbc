@@ -87,8 +87,8 @@ on. Requests carry no physical position and nothing is applied locally before th
 | Time | the umpire's Time (`DecideForceTime`) |
 | BallToPitcher(team) | see Ball to the pitcher |
 
-The console has no field-mode button. The field mode is switched from the main menu's Practice /
-Settings tab and the menu's overlays ([menu](menu.md#practice)), which ask the console
+The console has no field-mode button. The field mode is switched from the main menu's Match
+settings page and the menu's overlays ([menu](menu.md#umpire)), which ask the console
 (`RequestFieldMode(mode)`, queued as `SetFieldMode` with the same checks; `CanSetFieldMode(mode)`
 says whether the umpire may ask now: disabled for everyone but the umpire, while live and, for
 PRACTICE, while the match is in progress). The menu also uses the console's authority press for its
@@ -358,5 +358,5 @@ AudioSource playback, rendering and fonts.
     when the play ends; a new PLAY clears
     it; nothing of the old play appears after.
 11. Reset: everything listed resets, names and order stay; late joiners see the same.
-12. Field mode (menu Practice / Settings): PRACTICE -> MATCH hides and stops the main batting pitcher or knock on every client; PLAY is refused
+12. Field mode (menu Match settings): PRACTICE -> MATCH hides and stops the main batting pitcher or knock on every client; PLAY is refused
     in practice; MATCH -> PRACTICE is refused while the match is in progress; late joiners see the mode.

@@ -5,7 +5,7 @@ Flight; it does not synchronize events, change a contact result, or control ball
 physics. The existing strike-zone Ball Phantom remains a separate component.
 
 **VVBC Main Menu.** With `infoPage` set, every new or updated result is also handed to the
-Batting page of the [Main Menu](menu.md#unified-menu) (`BattingInfoPageBehaviour.ShowResult`,
+Batting result page of the [Main Menu](menu.md#unified-menu) (`BattingInfoPageBehaviour.ShowResult`,
 one value per slot; values a result does not have stay empty and show `—`). Measuring does not
 depend on the menu. The world `Metrics Display` and its `metrics` text were deleted; the page is
 the only display of the values.

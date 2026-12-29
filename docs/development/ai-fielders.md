@@ -758,7 +758,7 @@ The older paragraphs describe the intent; this table is what the code does.
 | Base contact | A circle of `baseTouchRadius` 0.3 m around the bag point instead of the base box. The director keeps contact intervals (64 entries) from the plans each client applied; the adapter hands the arrays to the engine once (`aiContact*`). The engine reads no contact that begins after its own time, and the host tells it (`_OnContactsChanged`) when a carried ball's contact began. A client that joined mid-play knows only the contacts of the plans it saw. |
 | Body | Its own object stays active and its children are switched (an UdonBehaviour that was never active takes no call). |
 | Ability values | Serialized fields of the director (defaults from the fielding balance report). The VVBC config `AiFielding` section is not built yet. |
-| Settings UI | The 2 × 8 table is on the Main Menu's Practice > Settings page (where the umpire is claimed and the field mode is switched), each cell a console button (`UmpireConsoleBehaviour.ActAiField`) that steps IF EMPTY → ALWAYS → OFF. |
+| Settings UI | The 2 × 8 table is on the Main Menu's Match settings page (where the umpire is claimed and the field mode is switched), each cell a console button (`UmpireConsoleBehaviour.ActAiField`) that steps AUTO (`IfEmpty`) → always → off. |
 | Console names | An AI actor is shown as `AI <role>` in the umpire console's log. |
 
 ### Implementation stages

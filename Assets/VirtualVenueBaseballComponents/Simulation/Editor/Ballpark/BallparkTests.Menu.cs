@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
+using VRC.Udon;
 
 namespace VVBC.Simulation
 {
@@ -16,10 +17,12 @@ namespace VVBC.Simulation
         // ClientSim is a desktop client: the Screen stays under UiBody (in VR it moves to Visual).
         protected const string MenuScreen = "VVBCMainMenu/Menu/Visual/UiBody/Screen";
         protected const string PracticeCategory = MenuScreen + "/CategoryNavigation/CategoryPractice";
-        protected const string BattingPitcherTab = MenuScreen + "/ContentHost/TabNavigation/PracticeTabs/TabBattingPitcher";
-        protected const string BattingPitcherPage = MenuScreen + "/ContentHost/PageHost/BattingPitcherPage/Content";
-        protected const string PitcherDisplay = BattingPitcherPage + "/Display";
-        protected const string PitcherStartStop = BattingPitcherPage + "/PitchSettingsPage/Header/StartStop";
+        protected const string BattingTab = MenuScreen + "/ContentHost/TabNavigation/PracticeTabs/TabBatting";
+        protected const string BattingPage = MenuScreen + "/ContentHost/PageHost/BattingPage/Content/Controls";
+        protected const string BattingMainField = BattingPage + "/Machine/Place/Choices/Field";
+        // Start here, without moving; the other button starts and moves, and stops a running practice.
+        protected const string BattingStartHere = BattingPage + "/Bar/Side";
+        protected const string BattingStop = BattingPage + "/Bar/Main";
 
         // The scene object as one player's client has it.
         protected static GameObject ObjectOf(string path, int playerId)
@@ -68,13 +71,38 @@ namespace VVBC.Simulation
             yield return null;
         }
 
-        protected IEnumerator OpenBattingPitcherPage(int playerId)
+        protected IEnumerator OpenBattingPage(int playerId)
         {
             yield return SummonMenu(playerId);
             yield return Select(PracticeCategory, playerId);
-            yield return Select(BattingPitcherTab, playerId);
-            var page = ObjectOf(BattingPitcherPage + "/PitchSettingsPage", playerId);
-            yield return Await("BP page shown on player " + playerId, () => page.activeInHierarchy);
+            yield return Select(BattingTab, playerId);
+            var page = ObjectOf(BattingPage, playerId);
+            yield return Await("Batting page shown on player " + playerId, () => page.activeInHierarchy);
+        }
+
+        // The Practice pages show and start in one press. A case that checks the steps in between, or
+        // that stops the machine with its last pitch in flight, sends the pages' own requests one by one.
+        protected UdonBehaviour KnockSet(int id) => At("AutomaticKnock", "AutomaticKnockSetBehaviour", id);
+
+        protected IEnumerator ShowMachine(bool on, int playerId)
+        {
+            Call(KnockSet(playerId), "RequestPitcherShown", on);
+            Record("machine shown", on.ToString(), "player " + playerId);
+            yield return null;
+        }
+
+        protected IEnumerator RunMachine(bool on, int playerId)
+        {
+            Call((UdonBehaviour)KnockSet(playerId).GetProgramVariable("lane"), "RequestMachineRunning", on);
+            Record("machine running", on.ToString(), "player " + playerId);
+            yield return null;
+        }
+
+        protected IEnumerator ShowKnock(bool on, int playerId)
+        {
+            Call(KnockSet(playerId), "RequestKnockShown", on);
+            Record("knock shown", on.ToString(), "player " + playerId);
+            yield return null;
         }
     }
 }

@@ -6,12 +6,20 @@ public partial class PitchRepertoirePageBehaviour
     [TsukimiTest]
     public void TheStatusSaysWhyAPressDidNothing()
     {
-        Assert.AreEqual("", StatusText(PerkRules.Ok, true, 2, 0));
-        Assert.AreEqual("Up to 2 pitches: take one out first", StatusText(PerkRules.PitchSlotsFull, true, 2, 0));
-        Assert.AreEqual("Could not change it", StatusText(PerkRules.NotEditable, true, 2, 0));
-        Assert.AreEqual("Loading your saved data", StatusText(PerkRules.Ok, false, 2, 0));
-        Assert.AreEqual("2 cannot be thrown: your repertoire is smaller now", StatusText(PerkRules.Ok, true, 1, 2));
-        Assert.AreEqual("Up to 1 pitches: take one out first", StatusText(PerkRules.PitchSlotsFull, true, 1, 2), "the press comes first");
+        Assert.AreEqual("", StatusText(PerkRules.Ok, true));
+        Assert.AreEqual("", StatusText(PerkRules.PitchTypeFixed, true), "the 4-Seam's row says it is fixed");
+        Assert.AreEqual("Could not change it", StatusText(PerkRules.NotEditable, true));
+        Assert.AreEqual("Loading your saved data", StatusText(PerkRules.Ok, false));
+    }
+
+    [TsukimiTest]
+    public void ASlotIsChosenByItsNumber()
+    {
+        Assert.AreEqual(1, ChosenSlot(), "after the 4-Seam");
+        _Slot3();
+        Assert.AreEqual(2, ChosenSlot());
+        _Type6();
+        Assert.AreEqual(2, ChosenSlot(), "no perks yet: nothing changes");
     }
 
     [TsukimiTest]

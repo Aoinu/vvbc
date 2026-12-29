@@ -30,7 +30,7 @@ public partial class GloveStylePageBehaviour
         "Your glove is getting ready",
         "Changes to {0} once you let go of the ball",
         "Set by your position during a match",
-        "Change it while the ball is dead",
+        "Change it during TIME",
         "PNG or JPG, up to 2048 px a side",
         "The picture is off",
         "Loading",

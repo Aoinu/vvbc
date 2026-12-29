@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7afd11a42d14b72b998b0778cf2c3e6, type: 3}
   m_Name: BaseTouchDetectorBehaviour
   m_EditorClassIdentifier: 
-  serializedUdonProgramAsset: {fileID: 11400000, guid: fb7fdfc25a31cce48b120ba8a26f7c92,
+  serializedUdonProgramAsset: {fileID: 11400000, guid: 2b2838c3e581e08d68b35f2d6f6c9fe9,
     type: 2}
   udonAssembly: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
@@ -5987,7 +5987,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: c7b39f055e1844446afffc4bb3e5c16d, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 6de370c03298a6e38fa61c3c56a8d69e139ceece7788c8236b26607bea256545
+  sourceFingerprint: 3eeae5eeff518289e9ca43691c6655b748a26975ff9422866269d830b8de0622
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []

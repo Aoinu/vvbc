@@ -2,15 +2,14 @@ using TMPro;
 using Tsukimi;
 using UnityEngine;
 using UnityEngine.UI;
-using VRC.SDKBase;
 using VRC.Udon;
 
-// The Knock tab of the main menu's Practice category (docs/development/menu.md,
-// docs/development/automatic-knock.md): START / STOP, presets, the minimum and maximum of the five
-// shot parameters, timing and the last shot. It never writes the knock's synced fields; it calls
-// the knock's request methods, so every change applies from the next shot. Slider edits are a
-// local draft committed commitDelaySeconds after the last one (a parameter's minimum and maximum
-// in one request). Selection, drafts and countdowns are local.
+// The Fielding page of the main menu's Practice category and its details page (docs/development/menu.md,
+// docs/development/automatic-knock.md): the position, the kind of ball, the minimum and maximum of
+// the five shot parameters, the timing and the last shot. PracticeStartBehaviour starts and stops
+// the knock. This page never writes the knock's synced fields; it calls the knock's request
+// methods, so every change applies from the next shot. Slider edits are a local draft committed
+// commitDelaySeconds after the last one (a parameter's minimum and maximum in one request).
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 {
@@ -94,8 +93,6 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    public const int ActStart = 1;
-    public const int ActStop = 2;
     public const int ActPosition = 3;
     public const int ActType = 4;
 
@@ -112,10 +109,17 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     public float tickSeconds = 0.2f;
 
     [Header("Display (wired by the builder)")]
+    [Tooltip("What the knock is doing, with the seconds to the next ball.")]
     public TextMeshProUGUI statusText;
-    public TextMeshProUGUI ownerText;
-    public TextMeshProUGUI presetText;
+    [Tooltip("The last ball: speed and launch angle.")]
     public TextMeshProUGUI shotText;
+    [Tooltip("Shown while the knock runs: the status and the last ball.")]
+    public GameObject runningRoot;
+    [Tooltip("The position and the kind of ball the details belong to.")]
+    public TextMeshProUGUI titleText;
+    [Tooltip("Shown while the values differ from the position's own.")]
+    public GameObject changedMark;
+    public Button resetButton;
     [Tooltip("One per setting (KnockMath order, 14).")]
     public Slider[] sliders;
     [Tooltip("One per setting (KnockMath order, 14).")]
@@ -124,19 +128,20 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     public Image[] positionImages;
     [Tooltip("Type buttons Fly, Liner, Grounder.")]
     public Image[] typeImages;
-    public Button startButton;
-    public Button stopButton;
-    public Image startImage;
-    public Image stopImage;
-    public Color normalColor = new Color(0.16f, 0.22f, 0.28f, 1f);
-    public Color selectedColor = new Color(0.12f, 0.55f, 0.85f, 1f);
-    public Color startColor = new Color(0.10f, 0.55f, 0.30f, 1f);
-    public Color stopColor = new Color(0.70f, 0.20f, 0.20f, 1f);
+    public Color normalColor = new Color(0.110f, 0.133f, 0.165f, 1f);
+    public Color selectedColor = new Color(0.090f, 0.388f, 0.435f, 1f);
+    [Tooltip("The kind of ball that is not chosen.")]
+    public Color trackColor = new Color(0.086f, 0.102f, 0.129f, 1f);
+    public Color statusColor = new Color(0.663f, 0.718f, 0.749f, 1f);
+    [Tooltip("The status while the ball is held: the player has to let go of it.")]
+    public Color heldColor = new Color(1f, 0.827f, 0.427f, 1f);
+
+    // The chosen position (-1 until one is) and kind of ball.
+    [HideInInspector] public int position = -1;
+    [HideInInspector] public int type = KnockPresetTableBehaviour.Grounder;
 
     private bool _watching;
     private bool _pageShown = true;
-    private int _position = -1;
-    private int _type = KnockPresetTableBehaviour.Fly;
     private bool _ticking;
     private string _shownStatus = "";
     private readonly float[] _presetValues = new float[10];
@@ -159,12 +164,6 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 #endif
     {
         Watch();
-        int preset = knock != null ? knock.PresetId() : -1;
-        if (preset >= 0)
-        {
-            _position = KnockMath.PresetPosition(preset);
-            _type = KnockMath.PresetType(preset);
-        }
         Refresh();
     }
 
@@ -190,6 +189,22 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     }
 
 #if VVBC_PROFILING
+    public void _OnTextsChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnTextsChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnTextsChanged()
+#else
+    public void _OnTextsChanged()
+#endif
+    {
+        _shownStatus = "";
+        Refresh();
+    }
+
+#if VVBC_PROFILING
     public void _OnKnockStateChanged()
     {
         double vvbcStart = VvbcBegin(false);
@@ -206,16 +221,6 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 
     // ---- Controls ----
 
-#if VVBC_PROFILING
-    public void _Start() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Start(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Start() { Press(ActStart, 0); }
-#else
-    public void _Start() { Press(ActStart, 0); }
-#endif
-#if VVBC_PROFILING
-    public void _Stop() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Stop(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Stop() { Press(ActStop, 0); }
-#else
-    public void _Stop() { Press(ActStop, 0); }
-#endif
     public void _Position0() { Press(ActPosition, 0); }
     public void _Position1() { Press(ActPosition, 1); }
     public void _Position2() { Press(ActPosition, 2); }
@@ -246,23 +251,43 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
         AutomaticKnockBehaviour k = knock;
         switch (action)
         {
-            // The knock's Owner refuses a START the field does not allow; asking here saves the send.
-            case ActStart: if (k != null && k.FieldAllowsStart()) k.RequestRunning(true); break;
-            case ActStop: if (k != null) k.RequestRunning(false); break;
-            case ActPosition: SelectPreset(k, index, _type); break;
-            case ActType: SelectPreset(k, _position, index); break;
+            case ActPosition: SelectPreset(k, index, type); break;
+            case ActType: SelectPreset(k, position < 0 ? KnockPresetTableBehaviour.Short : position, index); break;
         }
         Watch();
         Refresh();
     }
 
+    // Before a start: grounders to the shortstop when nothing was ever chosen.
+#if VVBC_PROFILING
+    public void _EnsurePreset()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_EnsurePreset();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_EnsurePreset()
+#else
+    public void _EnsurePreset()
+#endif
+    {
+        if (position < 0) Press(ActPosition, KnockPresetTableBehaviour.Short);
+    }
+
+    // The values of the position and the kind of ball, as they come with them.
+#if VVBC_PROFILING
+    public void _ResetValues() { double vvbcStart = VvbcBegin(false); VvbcBodyU_ResetValues(); VvbcEnd(vvbcStart); } private void VvbcBodyU_ResetValues() { Press(ActPosition, position < 0 ? KnockPresetTableBehaviour.Short : position); }
+#else
+    public void _ResetValues() { Press(ActPosition, position < 0 ? KnockPresetTableBehaviour.Short : position); }
+#endif
+
     // Choosing a position or a type loads the preset of the pair; it never launches anything. A
     // slider draft not sent yet is dropped: the preset replaces it.
-    private void SelectPreset(AutomaticKnockBehaviour k, int position, int type)
+    private void SelectPreset(AutomaticKnockBehaviour k, int nextPosition, int nextType)
     {
-        if (type >= 0 && type < KnockPresetTableBehaviour.TypeCount) _type = type;
-        if (position >= 0 && position < KnockPresetTableBehaviour.PositionCount) _position = position;
-        int preset = KnockMath.PresetIndex(_position, _type);
+        if (nextType >= 0 && nextType < KnockPresetTableBehaviour.TypeCount) type = nextType;
+        if (nextPosition >= 0 && nextPosition < KnockPresetTableBehaviour.PositionCount) position = nextPosition;
+        int preset = KnockMath.PresetIndex(position, type);
         if (k == null || presets == null || preset < 0 || !presets.Read(preset, _presetValues)) return;
         ClearDraft();
         k.RequestPreset(preset, _presetValues);
@@ -369,32 +394,36 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
 
     private void Refresh()
     {
+        if (!_pageShown) return;
         AutomaticKnockBehaviour k = knock;
-        if (ownerText != null) ownerText.text = OwnerLabel(k);
+        bool changed = false;
         if (k != null)
         {
-            // The sliders follow the knock unless a draft is waiting or still on its way.
+            // The page follows the knock unless a draft is waiting or still on its way.
+            int preset = k.PresetId();
             if (!_commitScheduled && !k.HasPendingEdits())
+            {
+                if (preset >= 0)
+                {
+                    position = KnockMath.PresetPosition(preset);
+                    type = KnockMath.PresetType(preset);
+                }
                 for (int i = 0; i < KnockMath.SettingCount; i++)
                 {
                     _draft[i] = k.Setting(i);
                     ShowSlider(i, _draft[i]);
                 }
-            int preset = k.PresetId();
-            if (presetText != null)
-                presetText.text = preset < 0 ? "PRESET: CUSTOM"
-                    : "PRESET: " + KnockMath.PositionName(KnockMath.PresetPosition(preset)) + " " +
-                      KnockMath.TypeName(KnockMath.PresetType(preset)) + (k.PresetModified() ? " (EDITED)" : "");
+            }
+            changed = preset < 0 || k.PresetModified() || _commitScheduled;
             if (shotText != null) shotText.text = ShotLabel(k);
         }
         RefreshValues();
-        Highlight(positionImages, _position);
-        Highlight(typeImages, _type);
-        bool running = k != null && k.IsRunning();
-        if (startImage != null) startImage.color = running ? startColor : normalColor;
-        if (stopImage != null) stopImage.color = running ? normalColor : stopColor;
-        if (startButton != null) startButton.interactable = k != null && !running && k.FieldAllowsStart();
-        if (stopButton != null) stopButton.interactable = running;
+        if (titleText != null) titleText.text = position < 0 ? "" : KnockMath.PositionName(position) + "  " + texts[TextBall + type];
+        if (changedMark != null) changedMark.SetActive(changed && position >= 0);
+        if (resetButton != null) resetButton.interactable = changed && position >= 0;
+        Highlight(positionImages, position, normalColor);
+        Highlight(typeImages, type, trackColor);
+        if (runningRoot != null) runningRoot.SetActive(k != null && k.IsRunning());
         RefreshStatus();
     }
 
@@ -418,25 +447,19 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
     private void RefreshStatus()
     {
         AutomaticKnockBehaviour k = knock;
-        string status;
-        bool timed = false;
-        if (k == null) status = "NO KNOCK";
-        else if (!k.IsRunning() && k.Phase() == AutomaticKnockBehaviour.PhaseStopped && k.FieldIsMatchMode()) status = "MATCH MODE";
-        else if (!k.IsRunning() && k.Phase() == AutomaticKnockBehaviour.PhaseStopped && !k.IsShown()) status = "DISPLAY OFF";
-        else
-        {
-            int phase = k.Phase();
-            float remaining = k.PhaseRemaining();
-            timed = phase == AutomaticKnockBehaviour.PhaseHolding || phase == AutomaticKnockBehaviour.PhaseInFlight ||
-                phase == AutomaticKnockBehaviour.PhaseCaught || phase == AutomaticKnockBehaviour.PhaseBounced ||
-                phase == AutomaticKnockBehaviour.PhaseBallHeld || phase == AutomaticKnockBehaviour.PhasePreparing;
-            status = PhaseLabel(phase, remaining);
-            if (k.HasPendingEdits()) status += "  (SAVING...)";
-        }
+        if (k == null || !_pageShown) return;
+        int phase = k.Phase();
+        bool timed = phase == AutomaticKnockBehaviour.PhaseHolding || phase == AutomaticKnockBehaviour.PhaseCaught ||
+            phase == AutomaticKnockBehaviour.PhaseBounced;
+        string status = timed ? k.PhaseRemaining().ToString("F1") + " s" : PhaseLabel(phase);
         if (status != _shownStatus)
         {
             _shownStatus = status;
-            if (statusText != null) statusText.text = status;
+            if (statusText != null)
+            {
+                statusText.text = status;
+                statusText.color = phase == AutomaticKnockBehaviour.PhaseBallHeld ? heldColor : statusColor;
+            }
         }
         if (timed && !_ticking && _pageShown)
         {
@@ -463,22 +486,14 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
         RefreshStatus();
     }
 
-    public static string PhaseLabel(int phase, float remaining)
+    public string PhaseLabel(int phase)
     {
-        string seconds = remaining.ToString("F1") + " s";
-        switch (phase)
-        {
-            case AutomaticKnockBehaviour.PhaseStopped: return "STOPPED";
-            case AutomaticKnockBehaviour.PhaseSyncing: return "SYNCING...";
-            case AutomaticKnockBehaviour.PhasePreparing: return "PREPARING";
-            case AutomaticKnockBehaviour.PhaseHolding: return "READY - LAUNCH IN " + seconds;
-            case AutomaticKnockBehaviour.PhaseInFlight: return "IN PLAY - RESET IN " + seconds;
-            case AutomaticKnockBehaviour.PhaseCaught: return "CAUGHT - RESET IN " + seconds;
-            case AutomaticKnockBehaviour.PhaseBounced: return "BOUNCED - RESET IN " + seconds;
-            case AutomaticKnockBehaviour.PhaseBallHeld: return "BALL HELD - RELEASE IT TO CONTINUE";
-            case AutomaticKnockBehaviour.PhasePitchInFlight: return "PITCH IN FLIGHT - WAITING";
-        }
-        return "";
+        if (phase == AutomaticKnockBehaviour.PhaseSyncing) return texts[TextSyncing];
+        if (phase == AutomaticKnockBehaviour.PhasePreparing) return texts[TextPreparing];
+        if (phase == AutomaticKnockBehaviour.PhaseInFlight) return texts[TextInPlay];
+        if (phase == AutomaticKnockBehaviour.PhaseBallHeld) return texts[TextHeld];
+        if (phase == AutomaticKnockBehaviour.PhasePitchInFlight) return texts[TextPitch];
+        return texts[TextStopped];
     }
 
     // A setting as shown beside its slider (minimums and maximums alike).
@@ -489,37 +504,28 @@ public partial class AutomaticKnockPanelBehaviour : TsukimiBehaviour
             int parameter = index % KnockMath.ParameterCount;
             if (parameter == KnockMath.Speed) return value.ToString("F0") + " km/h";
             if (parameter == KnockMath.SpinRate) return value.ToString("F0") + " rpm";
-            return Signed(value) + " deg";
+            return Signed(value) + "\u00b0";
         }
         return value.ToString("F1") + " s";
     }
 
     private static string Signed(float value)
     {
-        string text = value.ToString("F0");
-        return value > 0.5f ? "+" + text : text;
+        string text = Mathf.Abs(value).ToString("F0");
+        return value > 0.5f ? "+" + text : value < -0.5f ? "\u2212" + text : text;
     }
 
     private string ShotLabel(AutomaticKnockBehaviour k)
     {
-        if (k.ShotId() <= 0) return "LAST SHOT: -";
-        return "LAST SHOT #" + k.ShotId() + "   " + k.ShotParameter(0).ToString("F0") + " km/h   " +
-            Signed(k.ShotParameter(1)) + " deg   DIR " + Signed(k.ShotParameter(2)) + "   " +
-            k.ShotParameter(3).ToString("F0") + " rpm   ROLL " + Signed(k.ShotParameter(4));
+        if (k.ShotId() <= 0) return "\u2014";
+        return FormatSetting(KnockMath.Speed, k.ShotParameter(KnockMath.Speed)) + "  \u30fb  " +
+            FormatSetting(KnockMath.LaunchAngle, k.ShotParameter(KnockMath.LaunchAngle));
     }
 
-    private string OwnerLabel(AutomaticKnockBehaviour k)
-    {
-        if (k == null) return "";
-        VRCPlayerApi owner = Networking.GetOwner(k.gameObject);
-        if (!Utilities.IsValid(owner)) return "OWNER: CONNECTING...";
-        return "OWNER: " + owner.displayName;
-    }
-
-    private void Highlight(Image[] images, int selected)
+    private void Highlight(Image[] images, int selected, Color idle)
     {
         if (images == null) return;
         for (int i = 0; i < images.Length; i++)
-            if (images[i] != null) images[i].color = i == selected ? selectedColor : normalColor;
+            if (images[i] != null) images[i].color = i == selected ? selectedColor : idle;
     }
 }

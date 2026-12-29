@@ -4,26 +4,46 @@
 
 ### Added
 
+- Main menu in Japanese, English and Korean. It starts in VRChat's own language and the flags in the header change it; the
+  dugout panels and the bullpens follow (#114).
+- Main menu: a Home page that shows what can be done now, in practice, before joining a match and after (#114).
+- Main menu: Batting, Pitching and Fielding practice each start with one press, which chooses the place, puts the glove
+  on when it is needed and brings the player there; the main field and the bullpens alike (#114).
+- Batting practice: courses outside the strike zone (#114).
+- Pitch types: a slot of its own for each type; the slots that need the Pitch Repertoire perk can be filled in advance
+  (#114).
+- Match settings: the umpire can give each team its name, its logo's address and its colour (#114). The logo is kept and
+  sent to everyone, and not drawn anywhere yet.
+- Roster and dugout panels: a bar and locks show that nothing can be registered or changed during PLAY (#114).
+- Main menu: a Licences page, and the place of the bat's settings, which cannot be changed yet (#114).
 - Team colours: the umpire gives each team one of 18 colours; the back screen movies, the scoreboards, the
   line-ups, the LED bands, the spectators' clothes and the broadcast graphics follow (#119).
 - LED bands show play ball, runs, home runs, strikeouts, the change of sides and the end of the game together with the
   centre screen (#119).
 - Dugout panels: the rear wall of each dugout shows its team's positions and batting order; a player in that dugout can
   register, change the order and move to a position without opening the menu.
-- Fielding / Pitcher: PITCHER MODE. With Plate, for players with foot tracking, a release is a pitch only with a foot on
-  the pitcher's plate; off it the ball is thrown normally, to home and the catcher too. Mound (default) is as before (#127).
+- Pitch & throw: where a pitch counts from. With the plate, for players with foot tracking, a release is a pitch only with a foot on
+  the pitcher's plate; off it the ball is thrown normally, to home and the catcher too. The mound (default) is as before (#127).
 - Bullpen practice lanes show the batting result panel, the bat trail and the contact point, and their results appear on
-  the Batting Info page. RESULT PANEL and SHOW ON MISS cover the lanes too (#112).
+  the Batting result page. The panel's settings cover the lanes too (#112).
 - Broadcast: steals, pickoffs and runs at home plate have their own shots.
 - Broadcast: cards for the batter (today's results), the out, the home run and the pitcher; boards for the home run,
   the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.
-- Play record: after an umpire's correction, or by hand on the Debug / Record page, the swing and play data of the
+- Play record: after an umpire's correction, or by hand on the Match settings page, the swing and play data of the
   last pitch is sent to the umpire's log (#101).
-- Config / Ball: ZONE FRAME BORDER, a black line around the strike zone frame for your own view; off by default (#109).
+- Settings / Ball: ZONE FRAME BORDER, a black line around the strike zone frame for your own view; off by default (#109).
 - Broadcast: the pitching shot shows the strike zone frame (#109).
 
 ### Changed
 
+- Main menu: ordered by purpose, Home / Match / Prepare / Practice / Umpire / Settings, with one look for every page. The
+  header holds the glove, PLAY / TIME, the languages and Close on every page. Whether the match is in PLAY or TIME is
+  shown apart from the umpire's two buttons (#114).
+- Main menu: it opens on Home, or on the Umpire page for the umpire of a match; the Reset Position button is gone, and
+  the perk Build tab is part of the Perks page (#114).
+- Perks have new names, the same in every place, and their stages read ▼, I, II, III; bans and grants read BAN and FREE (#114).
+- Batting machine: a pitch is changed by pressing it and needs no save; its new spin rate is 2000 rpm (#114).
+- The batting result panel shows misses too, unless the player turns it off (#114).
 - Strikes are judged at the front edge of home plate, where the strike zone frame and the ball phantom are, no longer
   at the plate's middle. The pitch fade rings, the pitch panels and the pitch timing follow it (#109).
 - Base touches: hands and feet reach 10 cm (before 5 cm) for bases and for tags, a foot at the edge is one touch, and

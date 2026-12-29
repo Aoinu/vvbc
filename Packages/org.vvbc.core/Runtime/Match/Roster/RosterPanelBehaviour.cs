@@ -172,6 +172,13 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public Button[] orderUpButtons = new Button[0];
     public Button[] orderDownButtons = new Button[0];
 
+    [Header("PLAY lock")]
+    [Tooltip("Says that nothing can be changed during PLAY; shown while the roster is locked.")]
+    public GameObject lockedBar;
+    [Tooltip("The lock in place of an empty position's or row's button (same slots as the buttons).")]
+    public Image[] roleLockIcons = new Image[0];
+    public Image[] orderLockIcons = new Image[0];
+
     [Header("Footer")]
     public TextMeshProUGUI statusText;
 
@@ -183,6 +190,10 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     public Color otherColor = new Color(0.78f, 0.82f, 0.8f, 1f);
     public Color operableColor = new Color(1f, 0.6f, 0.45f, 1f);
     public Color pendingColor = new Color(0.65f, 0.85f, 1f, 1f);
+    [Tooltip("While PLAY locks the roster: the names without a button's look, the player's own, and the locks.")]
+    public Color lockedColor = new Color(0.086f, 0.102f, 0.129f, 0.72f);
+    public Color lockedMineColor = new Color(0.62f, 0.47f, 0.10f, 0.80f);
+    public Color lockIconColor = new Color(0.498f, 0.549f, 0.580f, 1f);
     public Color syncingColor = new Color(0.6f, 0.6f, 0.6f, 1f);
     public Color rowColor = new Color(0.97f, 0.97f, 0.93f, 1f);
     public Color rowAltColor = new Color(0.9f, 0.92f, 0.88f, 1f);
@@ -193,6 +204,8 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
     private bool _applyingTab;
     // Wall panel: shown before Start ran, and a drawing already due in the next frame.
     private bool _shownEarly;
+    // PLAY locks the roster: nothing on the panel is a button.
+    private bool _locked;
     private bool _drawDue;
 
     public bool IsVisible() { return _visible; }
@@ -557,7 +570,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     private void PressOrder(int slot)
     {
-        if (manager == null || manager.HasPendingRequest()) return;
+        if (manager == null || manager.HasPendingRequest() || manager.IsLiveLocked()) return;
         int team = TeamOfSlot(fixedTeam, slot, RosterRules.OrderCount);
         int row = slot % RosterRules.OrderCount;
         int localKey = manager.GetBattingKeyOf(team, LocalId());
@@ -567,7 +580,7 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
 
     private void PressMove(int slot, int direction)
     {
-        if (manager == null || manager.HasPendingRequest()) return;
+        if (manager == null || manager.HasPendingRequest() || manager.IsLiveLocked()) return;
         int team = TeamOfSlot(fixedTeam, slot, RosterRules.OrderCount);
         int row = slot % RosterRules.OrderCount;
         if (!RosterRules.ValidRow(row + direction)) return;
@@ -727,7 +740,9 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         int local = LocalId();
         bool isOperator = manager.IsLocalOperator();
         // While live play locks the roster nothing can be pressed (the Owner refuses it as well).
-        bool busy = manager.HasPendingRequest() || manager.IsLiveLocked();
+        _locked = ready && manager.IsLiveLocked();
+        bool busy = _locked || manager.HasPendingRequest();
+        ApplyLock();
         int pendingTeam = busy ? manager.GetPendingRequestTeam() : -1;
         int pendingKind = busy ? manager.GetPendingRequestKind() : RosterRules.RequestNone;
         int pendingIndex = manager.GetPendingRequestIndex();
@@ -767,8 +782,15 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             text = RosterRules.ShortName(PlayerName(occupant), nameLimit);
             color = state == StateMine ? mineColor : state == StateOtherOperable ? operableColor : otherColor;
         }
+        if (_locked)
+        {
+            if (state == StateEmpty) text = "";
+            color = state == StateMine ? lockedMineColor : lockedColor;
+        }
         int slot = SlotOf(fixedTeam, team, role, RosterRules.RoleCount);
         if (slot < roleNameTexts.Length && roleNameTexts[slot] != null) roleNameTexts[slot].text = text;
+        if (slot < roleLockIcons.Length && roleLockIcons[slot] != null)
+            roleLockIcons[slot].color = _locked && state == StateEmpty ? lockIconColor : Color.clear;
         if (slot < roleButtonImages.Length && roleButtonImages[slot] != null) roleButtonImages[slot].color = color;
         if (slot < roleButtons.Length && roleButtons[slot] != null)
             roleButtons[slot].interactable = !busy && (state == StateEmpty || state == StateMine || state == StateOtherOperable);
@@ -792,8 +814,15 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
             if (key == RosterRules.SharedPdhKey) roleText = role == RosterRules.RoleDH ? "DH" : "P";
             if (key == localKey) color = mineColor;
         }
+        if (_locked)
+        {
+            if (key == RosterRules.NoPlayer) name = "";
+            color = key != RosterRules.NoPlayer && key == localKey ? lockedMineColor : lockedColor;
+        }
         int slot = SlotOf(fixedTeam, team, row, RosterRules.OrderCount);
         if (slot < orderNameTexts.Length && orderNameTexts[slot] != null) orderNameTexts[slot].text = name;
+        if (slot < orderLockIcons.Length && orderLockIcons[slot] != null)
+            orderLockIcons[slot].color = _locked && key == RosterRules.NoPlayer ? lockIconColor : Color.clear;
         if (slot < orderRoleTexts.Length && orderRoleTexts[slot] != null) orderRoleTexts[slot].text = roleText;
         if (slot < orderButtonImages.Length && orderButtonImages[slot] != null) orderButtonImages[slot].color = color;
         int above = row > 0 ? manager.GetBattingKeyAtOrder(team, order - 1) : RosterRules.NoPlayer;
@@ -811,8 +840,8 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         if (statusText == null) return;
         string text = "";
         if (!ready) text = texts[TextSyncing];
-        else if (manager.IsLiveLocked()) text = texts[TextLocked];
-        else if (busy) text = texts[TextPending];
+        else if (_locked && lockedBar == null) text = texts[TextLocked];
+        else if (busy && !_locked) text = texts[TextPending];
         else
         {
             int myTeam = manager.GetTeamOfPlayer(local);
@@ -825,6 +854,17 @@ public partial class RosterPanelBehaviour : TsukimiBehaviour
         }
         if (manager.GetSerializationFailureStreak() > 0) text = texts[TextRetrying];
         statusText.text = text;
+    }
+
+    // The bar that says why nothing can be pressed, and the move buttons, which are taken away.
+    // Public so that it stays a small method of its own: SetActive saves its caller's locals.
+    public void ApplyLock()
+    {
+        if (lockedBar != null && lockedBar.activeSelf != _locked) lockedBar.SetActive(_locked);
+        for (int i = 0; i < orderUpButtons.Length; i++)
+            if (orderUpButtons[i] != null && orderUpButtons[i].gameObject.activeSelf == _locked) orderUpButtons[i].gameObject.SetActive(!_locked);
+        for (int i = 0; i < orderDownButtons.Length; i++)
+            if (orderDownButtons[i] != null && orderDownButtons[i].gameObject.activeSelf == _locked) orderDownButtons[i].gameObject.SetActive(!_locked);
     }
 
     private int LocalId()

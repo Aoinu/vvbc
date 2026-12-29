@@ -301,7 +301,7 @@ namespace VVBC.Editor
             for (int i = 0; i < texts.Length; i++)
             {
                 var rect = Area(track.transform, "Choice" + (i + 1), 4f + i * (cell + 4f), 4f, cell, h - 8f);
-                var fill = Box(rect, "Chosen", 0f, 0f, cell, h - 8f, ChosenColor, 12f);
+                var fill = Chosen(rect, cell, h - 8f, 12f);
                 Text(rect, "Label", 6f, 0f, cell - 12f, h - 8f, texts[i], size, TextColor, TextAlignmentOptions.Center);
                 var toggle = rect.gameObject.AddComponent<Toggle>();
                 toggle.graphic = fill;

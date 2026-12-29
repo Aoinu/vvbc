@@ -22,7 +22,7 @@ public partial class RosterPanelBehaviour
         "Syncing…",
         "bats first",
         "bats second",
-        "Live play: locked until Time",
+        "No roster changes during PLAY",
         "{0} {1}, batting {2}",
         "{0} {1}, the DH bats for you",
         "Sending again",

@@ -3,13 +3,13 @@ using UnityEngine;
 // Packed batting-pitcher playlist. Every operation is a small in-place edit of two parallel
 // arrays: the items and their builds, which always move together.
 //
-// Item (one int): bits 0-8 course mask (zone 1-9 = bit 0-8, rows high to low and columns
-// batter-left to batter-right, as StrikeZoneGeometry), bits 9-12 pitch type (PitchType id),
-// bits 13-28 item id, bits 29-31 reserved (zero).
+// Item (one int): bits 0-24 course mask (5 rows high to low by 5 columns batter-left to
+// batter-right; the inner 3 x 3 is the strike zone, the ring around it is balls), bits 25-31
+// item id.
 //
-// Build (one int): parameters A, B and C of the item's PitchBuild in bits 0-9, 10-19 and
-// 20-29, each 0-1 quantized to 0-BuildSteps (so 0.5 is exact). Parameters the type does not
-// use are stored at the default. An empty slot holds 0.
+// Build (one int): parameters A, B and C of the item's PitchBuild in bits 0-7, 8-15 and
+// 16-23, each 0-1 quantized to 0-BuildSteps (so 0.5 is exact), and the pitch type (PitchType id)
+// in bits 24-27. Parameters the type does not use are stored at the default. An empty slot holds 0.
 //
 // State (one int): bits 0-3 count, bits 4-13 done history (one bit per array index, so it
 // moves with the item), bit 14 Sequence (clear = Random), bit 15 running, bit 16 reset On Timer
@@ -18,17 +18,21 @@ using UnityEngine;
 public static class PitchPlaylist
 {
     public const int MaxItems = 10;
-    public const int CourseBits = 0x1FF;
-    public const int CenterZone = 4;
-    public const int CenterMask = 1 << CenterZone;
-    public const int TypeShift = 9;
+    // Courses in a row and in a column, and all of them.
+    public const int CourseSide = 5;
+    public const int CourseCount = CourseSide * CourseSide;
+    public const int CourseBits = (1 << CourseCount) - 1;
+    public const int CenterCourse = 12;
+    public const int CenterMask = 1 << CenterCourse;
+    public const int IdShift = 25;
+    public const int IdBits = 0x7F;
+    public const int TypeShift = 24;
     public const int TypeBits = 0xF;
-    public const int IdShift = 13;
-    public const int IdBits = 0xFFFF;
-    public const int BuildSteps = 1022;
-    private const int BuildBits = 0x3FF;
-    // A, B and C at PitchBuild.DefaultParameter.
-    public const int DefaultBuild = 511 | (511 << 10) | (511 << 20);
+    public const int BuildSteps = 254;
+    private const int BuildBits = 0xFF;
+    private const int ParameterBits = 8;
+    // The 4-Seam (type 0) with A, B and C at PitchBuild.DefaultParameter.
+    public const int DefaultBuild = 127 | (127 << 8) | (127 << 16);
 
     private const int CountBits = 0xF;
     private const int HistoryShift = 4;
@@ -37,41 +41,41 @@ public static class PitchPlaylist
     public const int RunningFlag = 1 << 15;
     public const int TimerFlag = 1 << 16;
 
-    public static int Pack(int id, int type, int mask)
+    public static int Pack(int id, int mask)
     {
-        return ((id & IdBits) << IdShift) | ((type & TypeBits) << TypeShift) | (mask & CourseBits);
+        return ((id & IdBits) << IdShift) | (mask & CourseBits);
     }
 
     public static int Id(int item) { return (item >> IdShift) & IdBits; }
-    public static int Type(int item) { return (item >> TypeShift) & TypeBits; }
     public static int Mask(int item) { return item & CourseBits; }
+    public static int Type(int build) { return (build >> TypeShift) & TypeBits; }
 
-    // Packs a build for a type; the parameters it does not use are stored at the default.
+    // Packs a type and its parameters; the parameters it does not use are stored at the default.
     public static int PackBuild(int type, float a, float b, float c)
     {
         int count = PitchType.ParameterCount(type);
-        return Step(count > 0 ? a : PitchBuild.DefaultParameter) |
-            (Step(count > 1 ? b : PitchBuild.DefaultParameter) << 10) |
-            (Step(count > 2 ? c : PitchBuild.DefaultParameter) << 20);
+        return ((type & TypeBits) << TypeShift) | Step(count > 0 ? a : PitchBuild.DefaultParameter) |
+            (Step(count > 1 ? b : PitchBuild.DefaultParameter) << ParameterBits) |
+            (Step(count > 2 ? c : PitchBuild.DefaultParameter) << (2 * ParameterBits));
     }
 
-    // A packed build normalized for the type: out-of-range steps clamped, unused parameters reset.
-    public static int NormalizeBuild(int type, int build)
+    // A packed build with a type that exists, its steps clamped and its unused parameters reset.
+    public static int NormalizeBuild(int build)
     {
-        return PackBuild(type, Parameter(build, 0), Parameter(build, 1), Parameter(build, 2));
+        return PackBuild(PitchType.Safe(Type(build)), Parameter(build, 0), Parameter(build, 1), Parameter(build, 2));
     }
 
     // Parameter 0 (A), 1 (B) or 2 (C) of a packed build, 0-1.
     public static float Parameter(int build, int parameter)
     {
-        int step = (build >> (parameter * 10)) & BuildBits;
+        int step = (build >> (parameter * ParameterBits)) & BuildBits;
         return Mathf.Min(step, BuildSteps) / (float)BuildSteps;
     }
 
-    public static PitchBuild Build(int item, int build)
+    public static PitchBuild Build(int build)
     {
         PitchBuild result = new PitchBuild();
-        result.pitchTypeId = PitchType.Safe(Type(item));
+        result.pitchTypeId = PitchType.Safe(Type(build));
         result.parameterA = Parameter(build, 0);
         result.parameterB = Parameter(build, 1);
         result.parameterC = Parameter(build, 2);
@@ -241,19 +245,19 @@ public static class PitchPlaylist
     public static int CountCourses(int mask)
     {
         int count = 0;
-        for (int i = 0; i < 9; i++) if ((mask & (1 << i)) != 0) count++;
+        for (int i = 0; i < CourseCount; i++) if ((mask & (1 << i)) != 0) count++;
         return count;
     }
 
-    // The choice-th enabled zone; an empty mask means the center zone.
+    // The choice-th course of the mask; an empty mask means the centre.
     public static int SelectCourse(int mask, int choice)
     {
-        for (int i = 0; i < 9; i++)
+        for (int i = 0; i < CourseCount; i++)
         {
             if ((mask & (1 << i)) == 0) continue;
             if (choice == 0) return i;
             choice--;
         }
-        return CenterZone;
+        return CenterCourse;
     }
 }

@@ -4,8 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using VRC.Udon;
 
-// The team colours of the menu's Match settings (docs/development/team-colors.md#the-umpires-controls): a
-// row per team in its colour, the patterns one of them opens under the rows, and a row that swaps the two.
+// The team colours of the menu (docs/development/team-colors.md#the-umpires-controls): each team's swatches on
+// the Umpire page and in the Match settings, and the list of patterns a press on one opens over the page.
 // UmpireConsoleBehaviour passes the presses on after its own check of the umpire; FieldModeMenuBehaviour says
 // whether this client is the umpire. The choice itself is a request to MatchTeamMetadataBehaviour, so
 // everything shown here is the synced state.
@@ -98,25 +98,25 @@ public partial class TeamColorPanelBehaviour : TsukimiBehaviour
     public MatchTeamMetadataBehaviour teamNames;
 
     [Header("Set by the prefab")]
-    [Tooltip("Away, Home, .. again: the team's colour, on the rows and on the umpire page.")]
+    [Tooltip("Away, Home, .. again: the team's colour on each page, and the stripe beside it (same order).")]
     public Image[] swatches = new Image[2];
-    [Tooltip("The stripe beside it (same order).")]
     public Image[] stripes = new Image[0];
-    [Tooltip("Away, Home: the row, the name of its pattern, and the arrow that turns while the list is open.")]
+    [Tooltip("Away, Home: the button of the Match settings, its frame, and the name of its pattern.")]
     public Button[] rows = new Button[2];
+    public Image[] rowFills = new Image[2];
     public TextMeshProUGUI[] rowTexts = new TextMeshProUGUI[2];
-    public RectTransform[] arrows = new RectTransform[2];
-    public Button swapButton;
-    public GameObject list;
-    [Tooltip("What is under the list, and the frame around it all: they give it room while it is open.")]
-    public RectTransform[] below = new RectTransform[0];
-    public RectTransform[] frames = new RectTransform[0];
-    public float listHeight = 260f;
-    [Tooltip("One per pattern (TeamColorRules): its button, the ring of the one worn, its colours.")]
+    [Tooltip("The list of each page, what it stands in the place of, and its title.")]
+    public GameObject[] lists = new GameObject[0];
+    public GameObject[] behind = new GameObject[0];
+    public TextMeshProUGUI[] titles = new TextMeshProUGUI[0];
+    [Tooltip("One per pattern (TeamColorRules) and list: its button, the ring of the one worn, the lock of one that cannot be chosen, its colours.")]
     public Button[] choices = new Button[0];
     public GameObject[] marks = new GameObject[0];
+    public GameObject[] locks = new GameObject[0];
     public Image[] fills = new Image[0];
     public Image[] fillStripes = new Image[0];
+    public Color rowColor = new Color(0.16f, 0.25f, 0.27f, 1f);
+    public Color openColor = new Color(0.09f, 0.39f, 0.44f, 1f);
 
     // The team whose list is open.
     private int _team = ListClosed;
@@ -134,7 +134,7 @@ public partial class TeamColorPanelBehaviour : TsukimiBehaviour
 
     public int GetOpenTeam() { return _team; }
 
-    // A team's row opens its list, or closes it.
+    // A team's swatch opens its list, or closes it.
     public void PressTeam(int team)
     {
         _team = team == _team || !RosterRules.ValidTeam(team) ? ListClosed : team;
@@ -175,37 +175,40 @@ public partial class TeamColorPanelBehaviour : TsukimiBehaviour
         bool open = _team != ListClosed;
         if (open != _listShown) _ShowList();
         for (int i = 0; i < rows.Length; i++) if (rows[i] != null) rows[i].interactable = umpire;
-        if (swapButton != null) swapButton.interactable = umpire;
         if (teamNames == null) return;
         int away = teamNames.GetTeamColor(RosterRules.TeamAway);
         int home = teamNames.GetTeamColor(RosterRules.TeamHome);
         for (int i = 0; i < swatches.Length; i++) DrawSwatch(i, i % 2 == RosterRules.TeamHome ? home : away);
         for (int i = 0; i < rowTexts.Length; i++)
             if (rowTexts[i] != null) rowTexts[i].text = texts[TextColor + (i == RosterRules.TeamHome ? home : away)];
+        for (int i = 0; i < rowFills.Length; i++) if (rowFills[i] != null) rowFills[i].color = i == _team ? openColor : rowColor;
         if (!open) return;
+        string title = string.Format(texts[TextTitle], teamNames.GetTeamName(_team));
+        for (int i = 0; i < titles.Length; i++) if (titles[i] != null) titles[i].text = title;
         int own = _team == RosterRules.TeamHome ? home : away;
         int other = _team == RosterRules.TeamHome ? away : home;
         for (int i = 0; i < choices.Length; i++)
         {
-            if (choices[i] != null) choices[i].interactable = CanChoose(i, own, other) || i == own;
-            if (i < marks.Length && marks[i] != null) marks[i].SetActive(i == own);
+            int pattern = i % TeamColorRules.PatternCount;
+            bool free = CanChoose(pattern, own, other) || pattern == own;
+            if (choices[i] != null) choices[i].interactable = free;
+            _ShowMark(i, pattern == own, !free);
         }
     }
 
-    // Opens or closes the list and moves what is under it (few locals around SetActive).
+    // SetActive in a method of its own (docs/development/tsharp-performance.md).
+    public void _ShowMark(int i, bool worn, bool locked)
+    {
+        if (i < marks.Length && marks[i] != null && marks[i].activeSelf != worn) marks[i].SetActive(worn);
+        if (i < locks.Length && locks[i] != null && locks[i].activeSelf != locked) locks[i].SetActive(locked);
+    }
+
+    // Opens or closes the lists in the place of what is behind them.
     public void _ShowList()
     {
         _listShown = !_listShown;
-        float by = _listShown ? listHeight : -listHeight;
-        for (int i = 0; i < below.Length; i++) if (below[i] != null) below[i].anchoredPosition += new Vector2(0f, -by);
-        // A frame grows downwards about its centre.
-        for (int i = 0; i < frames.Length; i++)
-        {
-            if (frames[i] == null) continue;
-            frames[i].sizeDelta += new Vector2(0f, by);
-            frames[i].anchoredPosition += new Vector2(0f, -by * 0.5f);
-        }
-        if (list != null) list.SetActive(_listShown);
+        for (int i = 0; i < behind.Length; i++) if (behind[i] != null) behind[i].SetActive(!_listShown);
+        for (int i = 0; i < lists.Length; i++) if (lists[i] != null) lists[i].SetActive(_listShown);
     }
 
     private void DrawSwatch(int at, int pattern)
@@ -213,6 +216,5 @@ public partial class TeamColorPanelBehaviour : TsukimiBehaviour
         if (pattern >= fills.Length || fills[pattern] == null) return;
         if (swatches[at] != null) swatches[at].color = fills[pattern].color;
         if (at < stripes.Length && stripes[at] != null && pattern < fillStripes.Length) stripes[at].color = fillStripes[pattern].color;
-        if (at < arrows.Length && arrows[at] != null) arrows[at].localScale = new Vector3(1f, _team == at ? -1f : 1f, 1f);
     }
 }

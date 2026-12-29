@@ -524,6 +524,13 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         Vector3 right = Vector3.Cross(Vector3.up, center);
         return Mathf.Atan2(Vector3.Dot(velocity, right), Vector3.Dot(velocity, center)) * Mathf.Rad2Deg;
     }
+    // How far from the sweet spot the ball met the bat, along and across it, in metres.
+    private float SweetSpotOffset()
+    {
+        BatMotionBehaviour bat = contact.motion;
+        float along = bat != null ? _planeX - bat.PlaneDistanceFromLocalY(bat.SweetSpotLocalY()) : 0f;
+        return Mathf.Sqrt(along * along + _planeY * _planeY);
+    }
     private float SpinRpm(Vector3 spin) { return spin.magnitude * 60f / (2f * Mathf.PI); }
 
     private string FormatNormalizedX(float value)
@@ -545,27 +552,26 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         string none = "";
         string[] v = _infoValues;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotResult] = resultIsContact ? "Contact" : "Miss";
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotBatSpeed] = _speed.ToString("F1") + " m/s";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotBatSpeed] = (_speed * 3.6f).ToString("F0") + " km/h";
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotPeakSpeed] = _peakSpeed.ToString("F1") + " m/s";
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotAngularSpeed] = _angular.ToString("F1") + " deg/s";
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotAngularSpeed] = _angular.ToString("F0") + " \u00b0/s";
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotPeakAngular] = _peakAngular.ToString("F1") + " deg/s";
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotQuality] = resultIsContact ? (_quality * 100f).ToString("F1") + "%" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotQuality] = resultIsContact ? (_quality * 100f).ToString("F0") + " %" : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotSwingType] = resultIsContact ? AssistText().Trim() : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactPoint] = resultIsContact
-            ? "X " + (_planeX * 100f).ToString("F1") + " cm  Y " + (_planeY * 100f).ToString("F1") + " cm" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactPoint] = resultIsContact ? (SweetSpotOffset() * 100f).ToString("F1") + " cm" : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotImpactNormalized] = resultIsContact
             ? "X " + FormatNormalizedX(_normalizedX) + "  Y " + _normalizedY.ToString("F2") : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotTiming] = resultIsContact ? timingYaw.ToString("F1") + "°" + TimingOffsetText(_timingOffset) : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotTiming] = resultIsContact ? (_timingOffset * 1000f).ToString("F0") : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotContactTime] = resultIsContact ? _time.ToString("F3") + " s" : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotClosest] = resultIsContact ? none : (_distance * 100f).ToString("F1") + " cm";
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerRaw] = resultIsContact ? (_rawPower * 100f).ToString("F1") + "%" : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerCap] = resultIsContact
             ? (_powerCap * 100f).ToString("F1") + "% (" + CapReason(_capReason) + ")" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerFinal] = resultIsContact ? (_power * 100f).ToString("F1") + "%" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotExitSpeed] = resultIsContact ? ExitKmh(_resultVelocity).ToString("F1") + " km/h" : none;
-        v[VVBC.Menu.BattingInfoPageBehaviour.SlotLaunchAngle] = resultIsContact ? LaunchAngle(_resultVelocity).ToString("F1") + "°" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotPowerFinal] = resultIsContact ? (_power * 100f).ToString("F0") + " %" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotExitSpeed] = resultIsContact ? ExitKmh(_resultVelocity).ToString("F0") + " km/h" : none;
+        v[VVBC.Menu.BattingInfoPageBehaviour.SlotLaunchAngle] = resultIsContact ? LaunchAngle(_resultVelocity).ToString("F0") + "°" : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotSprayAngle] = resultIsContact
-            ? SprayAngle(_resultVelocity, contact.CenterDirection()).ToString("F1") + "°" : none;
+            ? SprayAngle(_resultVelocity, contact.CenterDirection()).ToString("F0") : none;
         v[VVBC.Menu.BattingInfoPageBehaviour.SlotSpin] = resultIsContact ? SpinRpm(_resultSpin).ToString("F0") + " rpm" : none;
         infoPage.ShowResult(v);
     }

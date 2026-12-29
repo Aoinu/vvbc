@@ -340,7 +340,7 @@ namespace VVBC.Editor
             {
                 var inScene = lane.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<UdonBehaviour>(true)).ToArray();
                 foreach (var (symbol, program) in new[] { ("pitchPanel", "ManualPitchPanelBehaviour"),
-                             ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"), ("locationRoute", "MenuLocationRouteBehaviour"),
+                             ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"),
                              ("menuSummon", "MainMenuSummonBehaviour"), ("battingInfoPage", "BattingInfoPageBehaviour"),
                              ("battingPanelSettings", "BattingPanelSettingsBehaviour") })
                     if (inScene.Any(b => IsProgram(b, program)) && !IsProgram(ReadReference(lane, symbol), program))

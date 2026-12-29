@@ -1,6 +1,7 @@
 using System.Linq;
 using TMPro;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.UI;
 using VRC.Udon;
@@ -18,16 +19,6 @@ namespace VVBC.Editor
             var toggles = texts.Select((text, i) => CheckRow(card, "Choice" + (i + 1), text, group, target, eventName, i == 0, out _)).ToArray();
             y = card.End();
             return toggles;
-        }
-
-        private static GameObject BuildLanguagePage(RectTransform host, UdonBehaviour language)
-        {
-            var page = Page(host, "LanguagePage");
-            float y = 0f;
-            // MenuLanguageBehaviour's choices, in its order.
-            Set(language, "choiceToggles", Choices(page, "Languages", 0f, ref y, InnerW, language, "_ChoiceToggled",
-                "@language.auto", "@language.japanese", "@language.english", "@language.korean"));
-            return page.gameObject;
         }
 
         // GloveDisplaySettingsBehaviour.SettingsName: found by name by every glove and AI body.
@@ -195,6 +186,92 @@ namespace VVBC.Editor
             card.Row("Text", 200f);
             Paragraph(card.Root, "Body", 40f, 32f, InnerW - 80f, 136f, "@record.notice", TextRow, TextColor);
             card.End();
+            return page.gameObject;
+        }
+
+        // ---- Licences: what the world uses under a licence that asks to be shown ----
+
+        private sealed class Licence
+        {
+            internal readonly string Name, Author, Kind, Body;
+            internal Licence(string name, string author, string kind, string body) { Name = name; Author = author; Kind = kind; Body = body; }
+        }
+
+        private static string LicenceFile(string path)
+        {
+            return System.IO.File.ReadAllText(System.IO.Path.GetFullPath(path)).Replace("\r\n", "\n").Trim();
+        }
+
+        // Long lines that a file breaks by hand become one paragraph, to fit the page's width.
+        private static string Flowing(string text)
+        {
+            return System.Text.RegularExpressions.Regex.Replace(text, "(?<=[^\n]{56})(?<!-{8})\n(?=[^\n])", " ");
+        }
+
+        private static Licence[] Licences()
+        {
+            const string fonts = "Packages/org.vvbc.core/Runtime/Fonts/", kuroneIcons = "Packages/black.kit.launchpadicons/LICENSE";
+            string lilToon = LicenceFile("Packages/jp.lilxyzw.liltoon/LICENSE");
+            // The MIT License's own words, after its copyright line.
+            string mit = lilToon.Substring(lilToon.IndexOf("Permission is hereby granted", System.StringComparison.Ordinal));
+            string kurone = LicenceFile(kuroneIcons) + "\n\nMIT License\n\n" + mit;
+            return new[]
+            {
+                new Licence("lilToon", "lilxyzw", "MIT", lilToon + "\n\n" + LicenceFile("Packages/jp.lilxyzw.liltoon/Third Party Notices.md")),
+                new Licence("Mochie's Unity Shaders", "MochiesCode", "MIT", "MIT License\n\nCopyright (c) 2020 MochiesCode\n\n" + mit),
+                new Licence("VRC Icons", "Kuroné Kito", "MIT", kurone),
+                new Licence("vrcui", "Kuroné Kito", "MIT", kurone),
+                new Licence("UdonSharp Toybox", "Kuroné Kito", "MIT", kurone),
+                new Licence("Barlow Semi Condensed", "The Barlow Project Authors", "OFL 1.1", LicenceFile(fonts + "BarlowSemiCondensed/OFL.txt")),
+                new Licence("Archivo", "The Archivo Project Authors", "OFL 1.1", LicenceFile(fonts + "Archivo/OFL.txt")),
+                new Licence("Liberation Sans", "Google  \u30fb  Red Hat", "OFL 1.1", LicenceFile(fonts + "LiberationSans/LiberationSans - OFL.txt")),
+            };
+        }
+
+        // The list switches the texts by itself: nothing here needs a Behaviour.
+        private static GameObject BuildLicencesPage(RectTransform host)
+        {
+            var page = Page(host, "LicencesPage");
+            const float listW = 640f, rowH = 106f, textX = listW + CardGap, textW = InnerW - textX, pad = 36f;
+            var licences = Licences();
+            var list = Card.At(page, "List", 0f, 0f, listW);
+            var group = Group(list.Root);
+            for (int i = 0; i < licences.Length; i++)
+            {
+                var licence = licences[i];
+                var row = list.Row(licence.Name.Replace(" ", "").Replace("'", ""), rowH, 28f);
+                var chosen = Box(row, "Chosen", 2f, 1f, listW - 4f, rowH - 2f, ChosenColor, CardRadius - 2f);
+                Text(row, "Name", 28f, 12f, listW - 56f - 130f, 46f, licence.Name, 30f, TextColor);
+                Text(row, "Author", 28f, 56f, listW - 56f - 130f, 38f, licence.Author, TextSub, SubText);
+                Text(row, "Kind", listW - 28f - 120f, 0f, 120f, rowH, licence.Kind, TextButton, SubText, TextAlignmentOptions.MidlineRight);
+
+                var card = Card.At(page, "Text" + (i + 1), textX, 0f, textW);
+                card.End(900f);
+                var content = ScrollArea(card.Root, "Scroll", 0f, 20f, textW - 20f, 860f, 100f, out _);
+                float w = content.sizeDelta.x - 2f * pad;
+                Text(content, "Name", pad, 8f, w, 60f, licence.Name, 36f, TextColor);
+                var body = Label(content, "Body", pad, 84f, w, 100f, "", TextSub, TextColor);
+                body.alignment = TextAlignmentOptions.TopLeft;
+                body.enableWordWrapping = true;
+                body.richText = false;
+                body.overflowMode = TextOverflowModes.Overflow;
+                body.lineSpacing = 12f;
+                body.text = Flowing(licence.Body);
+                float h = Mathf.Ceil(body.GetPreferredValues(body.text, w, 0f).y) + 8f;
+                Place(body.rectTransform, pad, 84f, w, h, 1f);
+                content.sizeDelta = new Vector2(content.sizeDelta.x, 84f + h + pad);
+                content.anchoredPosition = new Vector2(content.anchoredPosition.x, 0f);
+                card.Root.gameObject.SetActive(i == 0);
+
+                var toggle = row.gameObject.AddComponent<Toggle>();
+                toggle.graphic = chosen;
+                Veil(toggle, listW, rowH, CardRadius, CardColor);
+                toggle.group = group;
+                toggle.SetIsOnWithoutNotify(i == 0);
+                chosen.canvasRenderer.SetAlpha(i == 0 ? 1f : 0f);
+                UnityEventTools.AddPersistentListener(toggle.onValueChanged, card.Root.gameObject.SetActive);
+            }
+            list.End();
             return page.gameObject;
         }
     }

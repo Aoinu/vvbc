@@ -102,6 +102,10 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public ManualPitchBehaviour[] mounds = new ManualPitchBehaviour[0];
     [Tooltip("The release plate's position: height above the mound, side and extension from the pitcher's plate.")]
     public TextMeshProUGUI releaseText;
+    [Tooltip("The same on the Pitching practice page.")]
+    public TextMeshProUGUI practiceReleaseText;
+    [Tooltip("The Pitching practice page: the pitch types that can be thrown.")]
+    public TextMeshProUGUI pitchListText;
     [Tooltip("Short guidance: how the plate is moved, or the mound's last message about it.")]
     public TextMeshProUGUI guideText;
     [Tooltip("The local player's pitching settings (the menu's PitcherSettings).")]
@@ -295,14 +299,26 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
         string release = "—";
         if (shown != null && shown.ResolveReleasePlate()) release = ReleaseText(shown.releasePlateFromRubber);
         if (releaseText != null) releaseText.text = release;
+        if (practiceReleaseText != null) practiceReleaseText.text = release;
+        if (pitchListText != null) pitchListText.text = PitchList();
         if (guideText != null) guideText.text = GuideText(shown != null ? shown.statusText : "");
     }
 
-    // "1.82 m high   0.45 m right   0.50 m forward", from the pitcher's plate.
+    private static string PitchList()
+    {
+        PlayerPerkBehaviour perks = PerkLookup.Local();
+        if (perks == null) return "";
+        string types = "";
+        int usable = perks.GetUsableRepertoireCount();
+        for (int i = 0; i < usable; i++) types += (i > 0 ? " \u30fb " : "") + PitchRepertoire.ShortName(perks.GetRepertoireType(i));
+        return types;
+    }
+
+    // "1.82 m high ・ 0.45 m right ・ 0.50 m forward", from the pitcher's plate.
     public string ReleaseText(Vector3 fromRubber)
     {
-        return string.Format(texts[TextHeight], fromRubber.y.ToString("F2")) + "   " +
-            string.Format(texts[fromRubber.x < 0f ? TextLeft : TextRight], Mathf.Abs(fromRubber.x).ToString("F2")) + "   " +
+        return string.Format(texts[TextHeight], fromRubber.y.ToString("F2")) + " \u30fb " +
+            string.Format(texts[fromRubber.x < 0f ? TextLeft : TextRight], Mathf.Abs(fromRubber.x).ToString("F2")) + " \u30fb " +
             string.Format(texts[fromRubber.z < 0f ? TextBack : TextForward], Mathf.Abs(fromRubber.z).ToString("F2"));
     }
 

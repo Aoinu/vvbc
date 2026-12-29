@@ -688,10 +688,29 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     {
         if (!CanEdit()) return PerkRules.NotEditable;
         if (!_repertoireRestored) return PerkRules.NotRestored;
-        int result = PitchRepertoire.CheckAdd(_repertoire, _repertoireCount, SlotsOfSelection(), type);
+        int result = PitchRepertoire.CheckAdd(_repertoire, _repertoireCount, type);
         if (result != PerkRules.Ok) return result;
         _repertoire[_repertoireCount] = type;
         _repertoireCount++;
+        Commit(false);
+        SaveRepertoire();
+        return PerkRules.Ok;
+    }
+
+    // Puts a type into a held slot (from 1) in place of the one there; a type held in another slot
+    // changes places with it. A slot past the held ones takes a type that is not held: it goes into
+    // the first empty slot.
+    public int TrySetPitchSlot(int slot, int type)
+    {
+        if (!CanEdit()) return PerkRules.NotEditable;
+        if (!_repertoireRestored) return PerkRules.NotRestored;
+        if (!PitchRepertoire.IsValidType(type)) return PerkRules.UnknownPitchType;
+        int held = PitchRepertoire.IndexOf(_repertoire, _repertoireCount, type);
+        if (slot <= 0 || held == 0) return PerkRules.PitchTypeFixed;
+        if (slot >= _repertoireCount) return TryAddPitchType(type);
+        if (held == slot) return PerkRules.NothingChanged;
+        if (held > 0) _repertoire[held] = _repertoire[slot];
+        _repertoire[slot] = type;
         Commit(false);
         SaveRepertoire();
         return PerkRules.Ok;
@@ -715,7 +734,7 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
     }
 
     // What TryAddPitchType would answer now for the rules (not for edit rights).
-    public int CheckAddPitchType(int type) { return PitchRepertoire.CheckAdd(_repertoire, _repertoireCount, SlotsOfSelection(), type); }
+    public int CheckAddPitchType(int type) { return PitchRepertoire.CheckAdd(_repertoire, _repertoireCount, type); }
 
     // Slots of the effective Pitch Repertoire stage (2 without one): the usable slots.
     public int GetPitchSlotCount() { return SlotsOfSelection(); }

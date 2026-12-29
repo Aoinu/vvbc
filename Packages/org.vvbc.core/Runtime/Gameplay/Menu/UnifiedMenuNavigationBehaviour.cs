@@ -123,27 +123,28 @@ namespace VVBC.Menu
         public const int PageGlove = 3;
         public const int PagePitchTypes = 4;
         public const int PagePerks = 5;
-        public const int PageThrowing = 6;
-        public const int PageBatting = 7;
-        public const int PagePitching = 8;
-        public const int PageKnock = 9;
-        public const int PageBattingInfo = 10;
-        public const int PageUmpire = 11;
-        public const int PageMatchSettings = 12;
-        public const int PagePerkRules = 13;
-        public const int PageLanguage = 14;
+        public const int PageBat = 6;
+        public const int PageThrowing = 7;
+        public const int PageBatting = 8;
+        public const int PagePitching = 9;
+        public const int PageKnock = 10;
+        public const int PageBattingInfo = 11;
+        public const int PageUmpire = 12;
+        public const int PageMatchSettings = 13;
+        public const int PagePerkRules = 14;
         public const int PageBall = 15;
         public const int PageSound = 16;
         public const int PageStadium = 17;
         public const int PageDisplay = 18;
         public const int PageFps = 19;
+        public const int PageLicences = 20;
         // The number of pages with a tab.
-        public const int TabCount = 20;
+        public const int TabCount = 21;
         // Opened from Knock.
-        public const int PageKnockDetails = 20;
+        public const int PageKnockDetails = 21;
         // Opened from FPS (docs/development/play-record.md).
-        public const int PageRecord = 21;
-        public const int PageCount = 22;
+        public const int PageRecord = 22;
+        public const int PageCount = 23;
 
         [Header("Pages (by page id)")]
         [Tooltip("The page objects; only the selected one is active.")]
@@ -222,7 +223,7 @@ namespace VVBC.Menu
             if (page < PageGlove) return CategoryMatch;
             if (page < PageBatting) return CategoryPrepare;
             if (page < PageUmpire) return CategoryPractice;
-            if (page < PageLanguage) return CategoryUmpire;
+            if (page < PageBall) return CategoryUmpire;
             return CategorySettings;
         }
 
@@ -328,16 +329,17 @@ namespace VVBC.Menu
         // Rows and buttons that open a page.
         public void _SelectHome() { Open(PageHome); }
         public void _SelectRoster() { Open(PageRoster); }
+        public void _SelectPerkPlayers() { Open(PagePerkPlayers); }
         public void _SelectGlove() { Open(PageGlove); }
         public void _SelectPitchTypes() { Open(PagePitchTypes); }
         public void _SelectPerks() { Open(PagePerks); }
+        public void _SelectBat() { Open(PageBat); }
         public void _SelectThrowing() { Open(PageThrowing); }
         public void _SelectBatting() { Open(PageBatting); }
         public void _SelectPitching() { Open(PagePitching); }
         public void _SelectKnock() { Open(PageKnock); }
         public void _SelectKnockDetails() { Open(PageKnockDetails); }
         public void _SelectUmpire() { Open(PageUmpire); }
-        public void _SelectLanguage() { Open(PageLanguage); }
         public void _SelectStadium() { Open(PageStadium); }
         public void _SelectRecord() { Open(PageRecord); }
         // From a page without a tab to the page that opened it.

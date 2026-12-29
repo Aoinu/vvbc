@@ -18,7 +18,7 @@ namespace VVBC.Simulation
     public partial class BallparkTests
     {
         const string Lane = "Bullpens/Bullpen_1B/LocalPracticeLane_1B_1";
-        const string LaneStartStop = Lane + "/Controls/PitchSettingsPanel/PitchSettingsPage/Header/StartStop";
+        const string LaneStartStop = Lane + "/Controls/PitchSettingsPanel/PitchSettingsPage/Content/Controls/StartStop";
         const int LaneOff = 0, LaneBatting = 1, LanePitching = 2;
 
         // Two batters share the box: one already stands in it before Batting, the other enters at the
@@ -147,7 +147,6 @@ namespace VVBC.Simulation
                 {
                     ("PitcherSettings.mounds", settings, "mounds"),
                     ("ManualPitchPanel.mounds", At("VVBCMainMenu/Menu/Logic/ManualPitchPanel", "ManualPitchPanelBehaviour", id), "mounds"),
-                    ("LocationRoute.mounds", At("VVBCMainMenu/Menu/Logic/LocationRoute", "MenuLocationRouteBehaviour", id), "mounds"),
                     ("Summon.stickUsers", At("VVBCMainMenu", "MainMenuSummonBehaviour", id), "stickUsers"),
                 };
                 foreach (var (label, owner, symbol) in lists)
