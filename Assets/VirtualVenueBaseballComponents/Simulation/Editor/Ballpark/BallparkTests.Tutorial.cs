@@ -159,9 +159,12 @@ namespace VVBC.Simulation
                 // 6. Out in the middle of a lesson, back into the match.
                 extraPuppets.RemoveAll(p => p.Player.playerId == learner);
                 RemoveEmptyHelpers();
+                // A real client ends with its whole world. Here the objects change their owner one by one, and the
+                // world runs its scheduled events once more after its player's objects are gone.
+                LogsAllowedNow = new[] { "^BatBehaviour: Bat and Body owners differ", @"__IsOwner__UnityEngineGameObject__SystemBoolean(?s:.*)has been destroyed" };
                 NetSimApi.Leave("VVBC Learner");
-                yield return null;
-                NobodyInTheMatchIsAssisted("6: after the leave", playing);
+                yield return StaysUnassisted("6: after the leave", playing, 0.5);
+                LogsAllowedNow = new string[0];
                 yield return AddPuppet("VVBC Learner");
                 learner = extraPuppets.Last().Player.playerId;
                 yield return Await("6: back, with perks", () => PlayerProgram(Player(learner), "PlayerPerkBehaviour") && Equals(Call(PerksOf(learner), "AreBuildsRestored"), true), null, Settle(net));

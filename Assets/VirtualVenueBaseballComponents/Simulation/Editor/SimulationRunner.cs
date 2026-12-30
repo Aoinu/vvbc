@@ -297,7 +297,8 @@ namespace VVBC.Simulation
             bool sdkScan = world == null && type == LogType.Exception &&
                 message == "InvalidOperationException: IsNetworkingSupported cannot be changed after the UdonBehaviour has been initialized." &&
                 trace.Contains("VRC.Udon.UdonManager.OnSceneLoaded");
-            bool known = SuiteOf(run).knownLogs.Any(k => System.Text.RegularExpressions.Regex.IsMatch(message, k.pattern));
+            bool known = SuiteOf(run).knownLogs.Any(k => System.Text.RegularExpressions.Regex.IsMatch(message, k.pattern)) ||
+                (world != null && world.LogsAllowedNow.Any(p => System.Text.RegularExpressions.Regex.IsMatch(message, p)));
             if (!sdkScan && !known && (type == LogType.Error || type == LogType.Assert || type == LogType.Exception))
                 failure ??= new InvalidOperationException(message + "\n" + trace);
         }

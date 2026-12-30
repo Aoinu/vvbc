@@ -122,6 +122,10 @@ namespace VVBC.Simulation
             if (JoinRemoteAtStart) yield return Join("VVBC Fielder");
         }
 
+        // Patterns of error logs that do not fail the case for the moment: for a short step whose errors
+        // are the simulator's own. Empty again right after it; the diagnostics keep them all.
+        internal string[] LogsAllowedNow = new string[0];
+
         // Runs once ClientSim Net is ready, before any remote player joins.
         protected virtual void WorldStarted() { }
 
