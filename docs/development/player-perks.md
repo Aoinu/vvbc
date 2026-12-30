@@ -453,6 +453,13 @@ order of adding and removing never matters and Clear All returns to the base exa
 Each game system keeps its own limits (Locomotion's 12 m/s ceiling, `SetHoming` accepting 0-1),
 and the displayed final value is the one the system reports back.
 
+### Training assist
+
+`SetTrainingAssist(true)` gives the local player the highest perk's value of the catch radius, the contact assist, the
+contact range, the timing and the control, whatever they chose; `false` gives their own back. It is this client's only: the
+selection, the builds, what is saved and what is sent do not change, and `IsEffective` does not either. Only the
+[tutorial](tutorial.md#補助) uses it, and never for a player in a team.
+
 ## Application to the game
 
 Only the client that owns the PlayerObject applies its perks. `PerkEffectsBehaviour` runs at its

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Tutorial: a room of its own, behind the locker room's TUTORIAL door, teaches fielding, batting, pitching and perks step by step
+  in Japanese, English and Korean. What is set there stays set on the field, and nothing of it is seen by others (#144).
 - Main menu in Japanese, English and Korean. It starts in VRChat's own language and the flags in the header change it; the
   dugout panels and the bullpens follow (#114).
 - Main menu: a Home page that shows what can be done now, in practice, before joining a match and after (#114).

@@ -97,6 +97,8 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
     [Header("Lane (wired inside the prefab)")]
     [Tooltip("LocalPracticeLaneParts: the lane's machine, HomePlate, Ball, mound and batting feedback. Instantiated under the lane at Start, so VRChat never syncs them (scene objects of a Manual-sync program would receive the instance owner's state on join).")]
     public GameObject partsPrefab;
+    [Tooltip("A lane another Behaviour runs (the tutorial's, docs/development/tutorial.md): its parts are made by _EnsureParts instead of at Start, the menu's practice pages leave it out, and its switches and settings panel may be inactive.")]
+    public bool createOnRequest;
     [Tooltip("The lane's PitchSettingsPage: edits the lane's machine.")]
     public PitchSettingsBehaviour settingsPage;
     [Tooltip("Canvas of the lane's PitchSettingsPanel: drawn only in Batting.")]
@@ -150,6 +152,14 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
     private void Start()
 #endif
     {
+        if (createOnRequest) ApplyState();
+        else _EnsureParts();
+    }
+
+    // Makes the parts, once.
+    public void _EnsureParts()
+    {
+        if (_started) return;
         _started = true;
         _CreateParts();
         // The lane starts Off: the machine halted and hidden, the Ball left where it is.
@@ -157,7 +167,7 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
         ApplyState();
     }
 
-    // ---- The lane's parts (Start, this client only) ----
+    // ---- The lane's parts (this client only) ----
 
     // Instantiates the parts under the lane. Each step below is a small public method: they call
     // other Behaviours, and a call saves every live local of the method that makes it.

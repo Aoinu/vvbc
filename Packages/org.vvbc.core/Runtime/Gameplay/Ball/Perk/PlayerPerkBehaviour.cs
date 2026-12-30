@@ -920,6 +920,48 @@ public partial class PlayerPerkBehaviour : TsukimiBehaviour
         }
         for (int ability = 0; ability <= PerkCatalog.AbilityCount; ability++)
             _factor[ability] = PerkStats.Factor(PerkStats.Finite(_factor[ability]) ? _factor[ability] : 0f);
+        if (_trainingAssist) ApplyTrainingAssist();
+    }
+
+    // ---- Training assist (docs/development/tutorial.md): this client only, never synced or saved ----
+
+    private bool _trainingAssist;
+
+    public bool IsTrainingAssisted() { return _trainingAssist; }
+
+    // The tutorial's help while the local player practises: the abilities of the perks below count
+    // as if those were in force. The selection, the builds, what is synced or saved and IsEffective
+    // stay as they are. Off, every value is the selection's own again.
+    public void SetTrainingAssist(bool on)
+    {
+        if (on && !CanEdit()) return;
+        if (_trainingAssist == on) return;
+        _trainingAssist = on;
+        Recalculate();
+        Notify();
+    }
+
+    private void ApplyTrainingAssist()
+    {
+        AssistAs(PerkCatalog.CatchRadiusIII);
+        AssistAs(PerkCatalog.HomingIII);
+        AssistAs(PerkCatalog.ContactRangeI);
+        AssistAs(PerkCatalog.TimingIII);
+        AssistAs(PerkCatalog.ControlIII);
+    }
+
+    private void AssistAs(int id)
+    {
+        int effects = PerkCatalog.EffectCount(id);
+        for (int e = 0; e < effects; e++)
+        {
+            int ability = PerkCatalog.EffectAbility(id, e);
+            float value = PerkCatalog.EffectValue(id, e);
+            _has[ability] = true;
+            _value[ability] = value;
+            if (PerkCatalog.AbilityKind(ability) == PerkCatalog.KindPercent)
+                _factor[ability] = PerkStats.Factor(value / PerkCatalog.Standard(ability) - 1f);
+        }
     }
 
     private static bool ValidAbility(int ability) { return ability >= 1 && ability <= PerkCatalog.AbilityCount; }

@@ -138,7 +138,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
             // Keep the existing trail and metrics when their sequence is still current.
             if (flight != null && _sequence == flight.flightSequence && _hasClosest)
             {
-                _hasResult = true;
+                hasResult = true;
                 _shown = false;
                 _metricsDirty = true;
                 _showAt = Time.timeAsDouble + Mathf.Max(0f, displayDelay);
@@ -160,7 +160,9 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
     public float contactPointDiameter = 0.03f;
 
     private int _sequence = -1;
-    private bool _entered, _exited, _hasClosest, _hasResult, _shown, _metricsDirty;
+    private bool _entered, _exited, _hasClosest, _shown, _metricsDirty;
+    // The pitch in sight has a result (contact, or a swing that missed). Read by the tutorial.
+    [HideInInspector] public bool hasResult;
     // The latest result, read by the result panel: contact (or swing and miss), the Bat root and
     // rotation and the ball at contact or at the closest approach, and the timing yaw in degrees
     // (positive = early). Written only by OnContactConfirmed and the Scan of a miss.
@@ -337,12 +339,12 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         if (_feedbackMotion != null && (!flight.flying ||
             (!contact.feedbackTrailActive && (!_entered || (_exited && Time.timeAsDouble > _exitTime + Mathf.Max(0f, peakAfterExit))))))
             StopFeedbackSampling();
-        if (_hasResult && !_shown && _trailReady && Time.timeAsDouble >= _showAt)
+        if (hasResult && !_shown && _trailReady && Time.timeAsDouble >= _showAt)
         {
             ShowSnapshot();
             _shown = true;
         }
-        if (_hasResult && _metricsDirty) { UpdateMetrics(); _metricsDirty = false; }
+        if (hasResult && _metricsDirty) { UpdateMetrics(); _metricsDirty = false; }
     }
 
     public void NotifyPanelPitch()
@@ -365,7 +367,7 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         StopFeedbackSampling();
         _sequence = sequence;
         _panelNotice = PanelNoticeNone;
-        _entered = false; _exited = false; _hasClosest = false; _hasResult = false; _farPhaseOver = false;
+        _entered = false; _exited = false; _hasClosest = false; hasResult = false; _farPhaseOver = false;
         resultIsContact = false; _shown = false; _distance = float.MaxValue;
         _metricsDirty = false;
         _scanTime = 0f; _peakSpeed = 0f; _peakAngular = 0f;
@@ -401,10 +403,10 @@ public partial class BattingFeedbackBehaviour : TsukimiBehaviour
         if (contact == null || flight == null || !contact.contactValid ||
             contact.contactPitchSequence != flight.flightSequence) return;
         if (_sequence != flight.flightSequence) ResetForSequence(flight.flightSequence);
-        if (_hasResult && resultIsContact) return;
+        if (hasResult && resultIsContact) return;
         _swingDelivered = true;
         resultTimingMissing = false;
-        _hasResult = true; resultIsContact = true; _shown = false;
+        hasResult = true; resultIsContact = true; _shown = false;
         _metricsDirty = true;
         _time = contact.contactTime;
         _showAt = Time.timeAsDouble + Mathf.Max(0f, displayDelay);

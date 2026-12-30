@@ -100,7 +100,7 @@ public partial class BattingFeedbackBehaviour
         }
         if (_trailEntered && motion != null && (!_trailEndKnown || _poseCount == 0 || _poseTimes[_poseCount - 1] < _trailExit))
             CapturePoses(motion);
-        if (!_hasResult)
+        if (!hasResult)
         {
             if (_trailEndKnown && _poseCount > 0 && _poseTimes[_poseCount - 1] >= _trailExit)
                 contact.feedbackTrailActive = false;
