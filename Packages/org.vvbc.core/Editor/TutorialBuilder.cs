@@ -85,9 +85,6 @@ namespace VVBC.Editor
                 box.center = (min + max) / 2f;
                 box.size = max - min;
 
-                var battingLane = Lane(root.transform, "BattingLane", new Vector3(-2.45f, 0f, 7.4f), 0f);
-                var pitchingLane = Lane(root.transform, "PitchingLane", new Vector3(2.05f, 0f, 26.2f), 180f);
-
                 var fielding = Place(root.transform, "Fielding", "TutorialFieldingBehaviour", room);
                 var batting = Place(root.transform, "Batting", "TutorialBattingBehaviour", room);
                 var pitching = Place(root.transform, "Pitching", "TutorialPitchingBehaviour", room);
@@ -98,8 +95,6 @@ namespace VVBC.Editor
                 UnifiedMenuBuilder.Set(fielding, "throwSpot", Point(fielding.transform, "ThrowSpot", new Vector3(-6.95f, 0f, 16.5f), 180f));
                 UnifiedMenuBuilder.Set(fielding, "baseSpot", Point(fielding.transform, "BaseSpot", BasePoint + new Vector3(0f, 0f, 0.3f), 180f));
                 UnifiedMenuBuilder.Set(fielding, "nearSpot", Point(fielding.transform, "NearSpot", new Vector3(-7.9f, 0f, 16.5f), 180f));
-                UnifiedMenuBuilder.Set(batting, "lane", battingLane);
-                UnifiedMenuBuilder.Set(pitching, "lane", pitchingLane);
 
                 UnifiedMenuBuilder.BuildTutorialFielding(Panel(fielding, "@tut.fielding", 5, 1, TutorialFieldingBehaviour.StepBase,
                     new Vector3(-5.35f, 1.55f, 8.3f), new Vector3(-6.95f, 1.6f, 6.5f), 1.4f, out var done));
@@ -118,18 +113,24 @@ namespace VVBC.Editor
                 UnifiedMenuBuilder.Set(room, "batting", batting);
                 UnifiedMenuBuilder.Set(room, "pitching", pitching);
                 UnifiedMenuBuilder.Set(room, "perks", perks);
-                UnifiedMenuBuilder.Set(room, "battingLane", battingLane);
-                UnifiedMenuBuilder.Set(room, "pitchingLane", pitchingLane);
                 float[] centres = { -6.95f, -2.45f, 2.05f, 6.75f };
                 UnifiedMenuBuilder.Set(room, "entrances", centres.Select((x, i) =>
                     Point(root.transform, "Entrance" + (i + 1), new Vector3(x, 0f, 5.6f), 0f)).ToArray());
 
-                // The lanes keep their own texts (their prefab's).
                 var logic = new GameObject("Logic");
                 logic.transform.SetParent(root.transform, false);
                 MenuTextTable.Apply(root, logic.transform);
                 MenuBuilder.TriggerUiShapeColliders(root);
-                foreach (var place in new[] { fielding, batting, pitching, perks }) UploadReadiness.ApplySuperSampledUi(place.gameObject);
+                UploadReadiness.ApplySuperSampledUi(root);
+
+                // After the texts: the lanes have their own, in their prefab.
+                var battingLane = Lane(root.transform, "BattingLane", new Vector3(-2.45f, 0f, 7.4f), 0f, true);
+                var pitchingLane = Lane(root.transform, "PitchingLane", new Vector3(2.05f, 0f, 26.2f), 180f, false);
+
+                UnifiedMenuBuilder.Set(batting, "lane", battingLane);
+                UnifiedMenuBuilder.Set(pitching, "lane", pitchingLane);
+                UnifiedMenuBuilder.Set(room, "battingLane", battingLane);
+                UnifiedMenuBuilder.Set(room, "pitchingLane", pitchingLane);
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
             finally { Object.DestroyImmediate(root); }
@@ -153,7 +154,7 @@ namespace VVBC.Editor
         }
 
         // A practice lane made on request; the steps switch it, not its own switches and page.
-        private static UdonBehaviour Lane(Transform root, string name, Vector3 at, float yaw)
+        private static UdonBehaviour Lane(Transform root, string name, Vector3 at, float yaw, bool bats)
         {
             var go = Nested("LocalPracticeLane", root, name);
             go.transform.localPosition = at;
@@ -161,7 +162,7 @@ namespace VVBC.Editor
             var lane = Program(go, "LocalLaneBehaviour");
             Write(lane, "createOnRequest", true);
             foreach (var u in go.GetComponentsInChildren<UdonBehaviour>(true))
-                if (HomePlateConnections.IsProgram(u, "LocalLaneSwitchBehaviour")) u.gameObject.SetActive(false);
+                if (HomePlateConnections.IsProgram(u, "LocalLaneSwitchBehaviour") || !bats && HomePlateConnections.IsProgram(u, "BatSpawnSwitchBehaviour")) u.gameObject.SetActive(false);
             UdonFields.Read<Canvas>(lane, "settingsCanvas").gameObject.SetActive(false);
             // The room has its own mound.
             go.transform.Find("Visual/Mound").gameObject.SetActive(false);

@@ -51,6 +51,9 @@ namespace VVBC.Editor
                     var check = IconImage(step.transform, "Check", (w - 36f) / 2f, (h - 36f) / 2f, 36f, CheckIcon);
                     check.color = GoodText;
                     checks[i] = check.gameObject;
+                    // As before the first step: what a client shows until the panel started.
+                    chosen[i].SetActive(i == 0);
+                    check.gameObject.SetActive(false);
                     var button = step.gameObject.AddComponent<Button>();
                     Veil(button, w, h, 14f, Ground);
                     OnClick(button, panel, "_Step" + (i + 1));
