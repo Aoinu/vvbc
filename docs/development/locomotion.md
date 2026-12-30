@@ -248,7 +248,8 @@ gate sends `_LocalTeleported` to its `teleportListener`, the [dugout voice](dugo
   `To Dugout`) and teleports on interaction to `DugoutArrival`, on the dugout floor
   in front of the outfield-side doorway, facing the field.
 
-The start room has one more gate, from the clubhouse to the field ([clubhouse](clubhouse.md)).
+The start room has one more gate, from the clubhouse to the field, and two more lead to the
+tutorial space and back ([clubhouse](clubhouse.md)).
 
 **Climbable fences.** VRChat's player steps up onto any collider edge lower than about
 0.4 m (community measurements; 0.5 m in a row is not climbed). A stack of box colliders, each
