@@ -404,4 +404,47 @@ public partial class BallBehaviour
             Assert.IsTrue(sent.y > 0f && sent.z < velocity.z, "it is a bounce");
         }
     }
+
+    // Issue #160: the batter's own ball catches up with AdvanceToGround as the receivers' do. Where
+    // no ground is met (mask 0; the runner has no colliders) it flies exactly as it did before.
+    [TsukimiTest]
+    public void TheBattersCatchUpInTheAirIsTheFreeFlight()
+    {
+        Vector3 gravity = new Vector3(0f, -9.81f, 0f);
+        Vector3 position = new Vector3(0.1f, 0.9f, 0.3f);
+        Vector3 spin = new Vector3(-200f, 30f, 15f);
+        float step = 1f / 60f;
+        for (int shot = 0; shot < 4; shot++)
+        {
+            Vector3 velocity = shot == 0 ? new Vector3(4f, 25f, 32f)       // a fly
+                : shot == 1 ? new Vector3(-6f, 8f, 42f)                    // a liner
+                : shot == 2 ? new Vector3(5f, -4f, 30f)                    // a grounder
+                : new Vector3(1f, -1f, 6f);                                // a bunt
+            BallFlightState free = new BallFlightState();
+            free.position = position;
+            free.velocity = velocity;
+            float late = WholeSteps(0.082f, step);
+            free = BallFlightModel.AdvanceDecayingSpin(free, spin, gravity, dragCoefficient, magnusCoefficient, late, step, battedSpinHalfLife);
+            BallFlightState state = AdvanceToGroundOn(position, velocity, spin, new BallWake(), late, step, battedSpinHalfLife, true, 0, gravity);
+            Assert.IsTrue(state.position == free.position && state.velocity == free.velocity && state.spin == free.spin, "the same course");
+            Assert.IsFalse(_catchUpTouching || _catchUpBeforeGround, "no ground met");
+        }
+    }
+
+    // Issue #160: the pitch often touches the ground before the contact is known, and the local hit
+    // goes on in the same flight: the batted ball's own first bounce must still be computed.
+    [TsukimiTest]
+    public void ALocalHitForgetsWhatThePitchDidOnTheGround()
+    {
+        flightSequence = 7;
+        _flightGrounded = true;
+        _flightCarriedGround = true;
+        _groundExpectedFlight = 7;
+        _groundAtStartFlight = 7;
+        ForgetPitchGround();
+        Assert.IsFalse(FlightGrounded());
+        Assert.IsFalse(GroundedBeforeTake(), "caught now, it is caught in the air");
+        Assert.IsFalse(_groundExpectedFlight == flightSequence, "no bounce of the pitch is added");
+        Assert.IsFalse(_groundAtStartFlight == flightSequence, "the first bounce is not taken for the pitch's");
+    }
 }

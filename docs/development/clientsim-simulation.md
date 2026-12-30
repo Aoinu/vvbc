@@ -182,6 +182,8 @@ VRChat は受信を全 `FixedUpdate` の後、物理計算の前に配信する�
 `F2_S2_FlyBall_SameCourseAtEveryRate`: 同じ打ち出しを 72 / 90 / 144 Hz の固定ステップで飛ばし、フェンス手前の高さが揃うことを
 調べる。`F2_S3_FenceTop_TheBatterDecides`: 受信側（MatchManager Owner）のボールだけ上下の速さを変えて、打者の直撃を越えさせ、
 打者の柵越えを当てる。どちらも受信側のボールと裁定が打者に従うことを調べる（[打球の一致](batted-ball-agreement.md)）。
+`F2_S4_HitDown_BouncesOnEveryClient`: 接触の確定より先に地面へ届く、強く叩きつけた打球（投球は接地済みの扱い）が、どのクライアントでも
+地面の下へ行かず、最初のバウンドが打点の近くで一致することを調べる（[#160](https://github.com/Aoinu/vvbc/issues/160)）。
 
 #### F4 練習モードの守備（Fielding）
 

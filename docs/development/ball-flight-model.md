@@ -173,6 +173,14 @@ received flight that starts touching the ground and moving into it (`ApplyGround
 bounced from its own start state on level ground with the Ball's two values. A bounce PhysX
 resolved without reporting a collision (`ApplyExpectedGround`) keeps the engine's result.
 
+**A hit known late** (issue #160). The batter's client knows a contact 24 to 82 ms after it
+happened and flies the batted ball on by that time (`ApplyPendingContact`). A ball hit down reaches
+the ground within it, so this catch-up is the receivers' (`AdvanceToGround`): it stops at the last
+step before the ground, and the bounce follows from there (`ExpectGroundBounce`, or
+`ApplyGroundAtStart` for a contact that starts on the ground). The ball is then late by the time it
+was stopped; its course is the same. The hit goes on in the pitch's flight, so a ground contact the
+pitch made before the contact was known is forgotten there (`ForgetPitchGround`).
+
 **Remote agreement.** The bounce depends only on the state before the contact. Every client holds
 that state on the same step grid ([ball network](ball-network-prototype.md#limits)), so the
 velocity and spin after each bounce agree whichever PhysX branch a client took. Acceptance

@@ -23,6 +23,7 @@ namespace VVBC.Simulation
         [Category("FlightSync"), ScenarioSeconds(600)] public IEnumerator F2_S1_FlyBall_SameCourseOnEveryClient() => FlightSync();
         [Category("FlightSync"), ScenarioSeconds(300)] public IEnumerator F2_S2_FlyBall_SameCourseAtEveryRate() => FlightRates();
         [Category("FlightSync"), ScenarioSeconds(600)] public IEnumerator F2_S3_FenceTop_TheBatterDecides() => BatterDecides();
+        [Category("FlightSync"), ScenarioSeconds(300)] public IEnumerator F2_S4_HitDown_BouncesOnEveryClient() => HitDown();
 
         enum Delivery { BeforePhysics, BeforePhysicsPitchStopped, InUpdate }
 
@@ -151,9 +152,31 @@ namespace VVBC.Simulation
             Pass();
         }
 
+        // Issue #160: a ball that reaches the ground before its contact is known, off a pitch that had
+        // touched the ground already.
+        IEnumerator HitDown()
+        {
+            yield return FlightSyncStart();
+            float step = Time.fixedDeltaTime;
+            Time.fixedDeltaTime = FlightSyncStep;
+            var findings = new List<string>();
+            try
+            {
+                yield return FlightSyncPlay(1, Delivery.BeforePhysics, "down", from => Launch(CenterField, 45f, -60f), 0f, 0f, findings, down: true);
+                yield return FlightSyncPlay(2, Delivery.BeforePhysics, "steeply down", from => Launch(CenterField, 40f, -80f), 0f, 0f, findings, down: true);
+            }
+            finally
+            {
+                Time.fixedDeltaTime = step;
+                NetSimApi.SetNetwork(0);
+            }
+            Assert.That(findings.Count == 0, "the ball hit down does not bounce as it should:\n" + string.Join("\n", findings));
+            Pass();
+        }
+
         // nudge: added to the receiver's speed upwards shortly after its flight started (F2_S3), 0 = the plain comparison.
         IEnumerator FlightSyncPlay(int number, Delivery delivery, string label, Func<Vector3, Vector3> batted, float backspin,
-            float fence, List<string> findings, float nudge = 0f)
+            float fence, List<string> findings, float nudge = 0f, bool down = false)
         {
             string title = $"hit {number} {label}, {delivery}";
             UdonBehaviour batterBall = MainBall(batterId), receiverBall = MainBall(otherId);
@@ -198,6 +221,7 @@ namespace VVBC.Simulation
                 at = position;
                 // Held back until the chosen point; what is sent after it waits for these messages (Reliable order).
                 NetSimApi.SetNetwork(2000);
+                if (down) batterBall.SetProgramVariable("_flightGrounded", true);
                 accepted = (bool)Call(batterBall, "ApplyContactResult", sequence, time, position, velocity, spin, batted(position),
                     -Vector3.Cross(Vector3.up, CenterField).normalized * backspin, batterId, 0.8f, false);
                 contact = true;
@@ -230,6 +254,12 @@ namespace VVBC.Simulation
             Assert.That(received, title + ": the receiver did not start the batted flight at the delivery");
             yield return Await(title + ": flown", () => steps >= 6f / FlightSyncStep, null, 30);
 
+            if (down)
+            {
+                BouncedAlike(title, batterBall, receiverBall, publisher, receiver, at, findings);
+                yield return AwaitSeconds(1);
+                yield break;
+            }
             if (nudge != 0f)
             {
                 BatterDecided(title, publisher, receiver, fence, nudge, rulings, findings);
@@ -248,6 +278,26 @@ namespace VVBC.Simulation
             if (!(worst <= FlightSyncTolerance) || overPublisher != overReceiver) findings.Add(title + ": " + measured);
             if (label == "fence top") Assert.That(!overPublisher, title + ": aimed at the fence, the batter's ball cleared it");
             yield return AwaitSeconds(1);
+        }
+
+        void BouncedAlike(string title, UdonBehaviour batterBall, UdonBehaviour receiverBall, FlightCourse publisher, FlightCourse receiver,
+            Vector3 at, List<string> findings)
+        {
+            (bool made, int kind, Vector3 position) Contact(UdonBehaviour ball) => (
+                (int)ball.GetProgramVariable("_ownContactFlight") == (int)ball.GetProgramVariable("flightSequence"),
+                (int)ball.GetProgramVariable("_ownContactKind"), (Vector3)ball.GetProgramVariable("_ownContactPosition"));
+            var batter = Contact(batterBall);
+            var other = Contact(receiverBall);
+            float lowest = Mathf.Min(publisher.positions.Min(p => p.y), receiver.positions.Min(p => p.y)) - home.y;
+            float apart = (batter.position - other.position).magnitude;
+            string measured = $"hit at {at.ToString("F2")}, first contacts {batter.kind} at {batter.position.ToString("F2")} / {other.kind} at " +
+                $"{other.position.ToString("F2")} (batter / receiver), {apart:0.00} m apart, lowest {lowest:0.000} m";
+            result.steps.Add(title + ": " + measured);
+            Record(title, "never under the ground, the same first bounce near home", measured);
+            Save();
+            const int ground = 1; // BallBehaviour.FactGround
+            if (!batter.made || !other.made || batter.kind != ground || other.kind != ground || lowest < -0.05f || apart > 0.7f ||
+                Flat(batter.position - at).magnitude > 2f) findings.Add(title + ": " + measured);
         }
 
         void BatterDecided(string title, FlightCourse publisher, FlightCourse receiver, float fence, float nudge, List<int> rulings, List<string> findings)

@@ -43,6 +43,9 @@ Rigidbody, whose velocity b is the mean velocity of the last step
 - The wake is not part of the launch conversion (below 2 mm at the plate).
 - Solvers and predictions step with `ReferenceStep`, whatever the client's step: the plain step is
   then enough. A catch-up keeps the client's own step, the grid its Rigidbody continues on.
+- The batter's client catches up too, from the contact to the step in which it is known (24 to
+  82 ms), by the receivers' rule: whole steps, up to the last one before the ground (issue #160;
+  before, a ball hit down was placed under the field, and the others followed it).
 - A ground bounce is computed as before. It happens at a different phase of the step on every
   client, so what follows a bounce still differs a little: part 2.
 
@@ -72,7 +75,7 @@ passes over the fence has no contact to send. For it the batter's own umpire eng
 batted ball as the MatchManager Owner's does; it rules nothing.
 
 A receiver matches a fact to its batted ball by sender and `hitTime`. A fact that arrives before
-its Hit is kept (the newest one) and used when the Hit starts. Nothing is synced: a player who joins later flies the
+its Hit (a ball hit into the ground at the bat bounces before the Hit is sent) is kept (the newest one) and used when the Hit starts. Nothing is synced: a player who joins later flies the
 Hit alone.
 
 ### The ball

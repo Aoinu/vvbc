@@ -530,9 +530,6 @@ public partial class BallBehaviour
     private void ApplyPendingContact(double physicsTime)
     {
         if (!_contactPending || _pendingSequence != flightSequence || body == null || physicsTime < _pendingTime) return;
-        BallFlightState state = new BallFlightState();
-        state.position = _pendingPosition;
-        state.velocity = _pendingVelocity;
         float step = Time.fixedDeltaTime;
         if (step <= 0f) return;
         // Whole fixed steps from the contact, the grid receivers catch up on (WholeSteps): the
@@ -540,8 +537,11 @@ public partial class BallBehaviour
         float remaining = WholeSteps((float)(physicsTime - _pendingTime), step);
         // The batted ball flies on its own spin only.
         ClearWake();
-        state = BallFlightModel.AdvanceDecayingSpin(state, _pendingSpin, Physics.gravity,
-            dragCoefficient, magnusCoefficient, remaining, step, battedSpinHalfLife);
+        // Stopped before the ground as a receiver's catch-up is: a contact is known up to 80 ms
+        // late, and a ball hit down was placed under the field (issue #160).
+        BallFlightState state = AdvanceToGround(_pendingPosition, _pendingVelocity, _pendingSpin, new BallWake(),
+            remaining, step, battedSpinHalfLife, true);
+        ForgetPitchGround();
         body.angularDrag = BallFlightModel.AngularDragForHalfLife(battedSpinHalfLife);
         body.maxAngularVelocity = Mathf.Max(body.maxAngularVelocity, _pendingSpin.magnitude + 1f);
         body.position = state.position;
@@ -556,6 +556,19 @@ public partial class BallBehaviour
         RecordMotion(physicsTime, state.position, state.velocity, state.spin);
         _contactPending = false;
         NotifyBattedFlightListeners();
+        // Last: the bounce is the batted ball's first contact, which is sent to the others.
+        if (_catchUpTouching) ApplyGroundAtStart();
+        else if (_catchUpBeforeGround) ExpectGroundBounce();
+    }
+
+    // The local hit goes on in the pitch's flight (same flightSequence): what the pitch did on the
+    // ground before the contact was known is not the batted ball's.
+    private void ForgetPitchGround()
+    {
+        _flightGrounded = false;
+        _flightCarriedGround = false;
+        _groundExpectedFlight = -1;
+        _groundAtStartFlight = -1;
     }
 
     private bool FiniteTime(double value) { return !double.IsNaN(value) && value <= double.MaxValue && value >= -double.MaxValue; }
