@@ -616,9 +616,10 @@ namespace VVBC.Simulation
                 calls = new[] { FairCall(), (CallOut, tagged - 0.3, tagged) },
                 effects = new[] { (EffectOut, h3) },
                 tags = new[] { tagged - 0.3 },
+                aiTags = true,
                 crowd = new[] { Either(CrowdCheerSmall), Either(CrowdSurprise) },
             });
-            Record("#7 AI tags", "1", aiTagTimes.Count.ToString());
+            Record("#7 AI tags", "1 or more", aiTagTimes.Count.ToString());
             yield return WatchBreak("#7", w.opened, w.wantBefore, a2);
         }
 
@@ -683,10 +684,11 @@ namespace VVBC.Simulation
                 calls = new[] { (CallBall, crossingTime, crossingTime), (CallOut, tagged - 0.3, tagged) },
                 effects = new[] { (EffectOut, a2) },
                 tags = new[] { tagged - 0.3 },
+                aiTags = true,
                 crowd = new[] { Either(CrowdSurprise) },
             });
             Go(a2, Bench(TeamAway, 2), RunSpeed);
-            Record("#9 AI tags", "1", aiTagTimes.Count.ToString());
+            Record("#9 AI tags", "1 or more", aiTagTimes.Count.ToString());
 
             // #10 A-LF: single deep to right again.
             yield return DeepSingle("#10", a3, deepRight, aiRF, ai2B);
@@ -758,7 +760,7 @@ namespace VVBC.Simulation
                 int decisions = (int)AiDirector(id).GetProgramVariable("decisions");
                 int tags = (int)AiDirector(id).GetProgramVariable("tags");
                 bool host = id == LocalId;
-                Record($"player {id} plan / decisions / tags", $"{AiPlan(LocalId)} / {(host ? ">0 / 2" : "0 / 0")}", $"{AiPlan(id)} / {decisions} / {tags}");
+                Record($"player {id} plan / decisions / tags", $"{AiPlan(LocalId)} / {(host ? ">0 / 2 or more" : "0 / 0")}", $"{AiPlan(id)} / {decisions} / {tags}");
                 if (AiPlan(id) != AiPlan(LocalId)) failures.Add($"player {id} ends with another plan than the host: {AiPlan(id)}");
                 if (host ? decisions == 0 : decisions != 0 || tags != 0) failures.Add($"only the host decides and tags (player {id}: {decisions} decisions, {tags} tags)");
             }

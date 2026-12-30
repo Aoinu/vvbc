@@ -567,6 +567,8 @@ section are still not built.
   tag per contact: the next one needs the runner to have been farther than `tagReach` + 0.1 m.
   A runner standing on a base is tagged too; the engine protects them as it does from a player's
   tag.
+  The AI goes on after a runner it tagged until the engine's ruling (about 0.5 s): one who got out
+  of reach in between can be tagged a second time, with a second effect (kept so on 2026-12-30).
 - **The fact.** The host hands the tag to the event receiver on the spot
   (`MatchEventReceiverBehaviour.SubmitAiTag`): a `TagContactEnter` record whose source is the AI
   actor id, with the hold the ball confirms for that actor, the runner's display delay as a
