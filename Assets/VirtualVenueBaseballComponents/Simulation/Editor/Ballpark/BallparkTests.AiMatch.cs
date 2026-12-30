@@ -762,6 +762,7 @@ namespace VVBC.Simulation
                 if (AiPlan(id) != AiPlan(LocalId)) failures.Add($"player {id} ends with another plan than the host: {AiPlan(id)}");
                 if (host ? decisions == 0 : decisions != 0 || tags != 0) failures.Add($"only the host decides and tags (player {id}: {decisions} decisions, {tags} tags)");
             }
+            yield return TodayRecordAgrees();
         }
     }
 }

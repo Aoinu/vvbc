@@ -70,6 +70,7 @@ a send that can wait:
 | `MatchManager/PracticeState` | PracticeGameState | about 2.4 KB | about 0.5 KB (its tables 2.1 KB to 0.3 KB) | **immediate**: practice play start (a pitch), rulings, commits |
 | `MatchManager/EventReceiver` | MatchEventReceiver | about 2.5 KB (2.3 KB by the estimate) | about 0.4 KB | **deferred**: at most one send per `sendIntervalSeconds` (1 s) |
 | `MatchManager/EventLog` | PlayEventLogSync | about 1.2 KB (1.1 KB by the estimate) | about 0.2 KB | **deferred**: at most one send per `sendIntervalSeconds` (3 s), and once when the play ends |
+| `MatchManager/TodayRecord` | [TodayRecord](player-profile.md#todays-record) (since 2026-12-30) | — | about 0.6 KB late in a game (calculated) | **deferred**: once per plate appearance after its play, at least 3 s after the play's start, and once when a match begins |
 
 - **Same Owner.** Nobody calls `SetOwner` on the MatchManager or its children: VRChat gives all of
   them to the master and moves them together when the master leaves. Each object's Ownership moves
@@ -79,7 +80,7 @@ a send that can wait:
   its own `OnOwnershipTransferred` and again on the controller's `_OnMatchChanged` once the root is
   owned too.
 - **Pairing.** MatchState and PlayState stay in the controller and arrive in one serialization. The
-  three children hold structures that were already separate from the controller's state (the
+  children hold structures that were already separate from the controller's state (the
   practice state, the receiver's tables, the console's event log); none of them is combined with
   the controller's state by arrival order.
 - **Deferred sends.** A deferred Behaviour marks itself dirty and sends once the interval since its

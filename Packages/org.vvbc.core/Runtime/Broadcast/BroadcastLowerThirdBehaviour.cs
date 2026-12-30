@@ -98,6 +98,9 @@ public partial class BroadcastLowerThirdBehaviour : TsukimiBehaviour
     public const float SubHeight = 62f;
     public const float FlightHeight = 42f;
     public const float PitcherHeight = 84f;
+    // The career's line at the lower end of a batter's or pitcher's card, and the width of a card without a picture.
+    public const float CareerHeight = 42f;
+    public const float Width = 980f;
     public const float Bottom = 1044f;
     private const float Early = 0.02f;
 
@@ -141,6 +144,16 @@ public partial class BroadcastLowerThirdBehaviour : TsukimiBehaviour
     public GameObject pitcherPart;
     [Tooltip("Pitches, strikeouts, walks, hits, runs.")] public TextMeshProUGUI[] pitcherTexts = new TextMeshProUGUI[0];
     public TextMeshProUGUI topSpeedText;
+
+    [Header("Picture and career")]
+    [Tooltip("The name's line and the part under it: a picture moves them to the right.")] public RectTransform[] sides = new RectTransform[0];
+    public GameObject picturePart;
+    [Tooltip("The team's colour behind the picture.")] public Image picturePlate;
+    public RawImage picture;
+    [Tooltip("The gold line over the picture and over the name, two parts of one.")] public RectTransform[] goldLines = new RectTransform[0];
+    public GameObject careerPart;
+    public TextMeshProUGUI[] careerCaptions = new TextMeshProUGUI[0];
+    public TextMeshProUGUI[] careerValues = new TextMeshProUGUI[0];
 
     [Header("Steal tag")]
     public GameObject tag;
@@ -233,8 +246,9 @@ public partial class BroadcastLowerThirdBehaviour : TsukimiBehaviour
         }
         else if (form == BroadcastDirectorBehaviour.GraphicsOut) FillOut();
         else if (form == BroadcastDirectorBehaviour.GraphicsHomeRunCard) FillHomeRun();
+        float sub = batting ? (known ? SubHeight : 0f) : form == BroadcastDirectorBehaviour.GraphicsOut ? SubHeight : SubHeight + FlightHeight;
+        Finish(batting ? at : -1, stats.cardTeam[at], sub);
         ShowParts(counted, known, form == BroadcastDirectorBehaviour.GraphicsOut, form == BroadcastDirectorBehaviour.GraphicsHomeRunCard, false);
-        SetHeight(batting ? (known ? SubHeight : 0f) : form == BroadcastDirectorBehaviour.GraphicsOut ? SubHeight : SubHeight + FlightHeight);
         return true;
     }
 
@@ -297,7 +311,8 @@ public partial class BroadcastLowerThirdBehaviour : TsukimiBehaviour
         stats.PreparePitcher();
         string name = stats.pitcherName;
         if (name.Length == 0) return false;
-        FillName(source.half == BroadcastRules.HalfTop ? 1 : 0, "P", name, 520f);
+        int team = source.half == BroadcastRules.HalfTop ? 1 : 0;
+        FillName(team, "P", name, 520f);
         BroadcastText.Fit(positionText, "", 180f, 28f);
         BroadcastText.Fit(noteText, BroadcastRules.Ordinal(source.inning) + " INNING", 296f, 30f);
         bool known = stats.complete;
@@ -307,9 +322,63 @@ public partial class BroadcastLowerThirdBehaviour : TsukimiBehaviour
         SetNumber(3, known ? stats.pitcherHits : -1);
         SetNumber(4, known ? stats.pitcherRuns : -1);
         if (topSpeedText != null) topSpeedText.text = stats.pitcherTopKmh > 0 ? stats.pitcherTopKmh.ToString() : "-";
+        Finish(BroadcastStatsSourceBehaviour.CardPitcher, team, PitcherHeight);
         ShowParts(false, false, false, false, true);
-        SetHeight(PitcherHeight);
         return true;
+    }
+
+    // What Finish found; ShowParts shows it.
+    private bool _withPicture, _withCareer;
+
+    // Picture, career and size of the card. `at` = its place in the stats, -1 = a card without either; `sub` = height
+    // of the part under the name.
+    private void Finish(int at, int team, float sub)
+    {
+        Texture shown = at >= 0 ? stats.cardPicture[at] : null;
+        int count = at >= 0 ? Mathf.Min(stats.cardCareerCount[at], careerValues.Length) : 0;
+        if (count > 0)
+        {
+            FillCareer(at, count);
+            RectTransform row = (RectTransform)careerPart.transform;
+            row.anchoredPosition = new Vector2(0f, -sub);
+            sub += CareerHeight;
+        }
+        // A square as high as the card without the tab.
+        float side = shown != null ? MainHeight + sub : 0f;
+        if (shown != null)
+        {
+            picture.texture = shown;
+            picturePlate.sprite = tabSprites[team == 1 ? 1 : 0];
+            Vector2 square = new Vector2(side, side);
+            ((RectTransform)((Component)picture).transform).sizeDelta = square;
+            ((RectTransform)((Component)picturePlate).transform).sizeDelta = square;
+        }
+        for (int i = 0; i < sides.Length; i++) sides[i].anchoredPosition = new Vector2(side, sides[i].anchoredPosition.y);
+        for (int i = 0; i < goldLines.Length; i++)
+        {
+            goldLines[i].sizeDelta = new Vector2(Width + side, goldLines[i].sizeDelta.y);
+            goldLines[i].anchoredPosition = new Vector2(i == 0 ? 0f : -side, 0f);
+        }
+        SetSize(side, sub);
+        _withPicture = shown != null;
+        _withCareer = count > 0;
+    }
+
+    public const float CareerLeft = 140f;
+    public const float CareerStep = 200f;
+
+    private void FillCareer(int at, int count)
+    {
+        at *= BroadcastStatsSourceBehaviour.CareerValues;
+        for (int i = 0; i < careerValues.Length; i++)
+        {
+            string caption = i < count ? stats.cardCareerCaptions[at + i] : "";
+            float width = Mathf.Min(BroadcastRules.TextWidth(caption) * 20f, 90f);
+            BroadcastText.Fit(careerCaptions[i], caption, 90f, 20f);
+            BroadcastText.Fit(careerValues[i], i < count ? stats.cardCareerValues[at + i] : "", CareerStep - width - 20f, 28f);
+            RectTransform box = (RectTransform)((Component)careerValues[i]).transform;
+            box.anchoredPosition = new Vector2(CareerLeft + CareerStep * i + width + 10f, box.anchoredPosition.y);
+        }
     }
 
     private void SetNumber(int i, int value)
@@ -318,10 +387,10 @@ public partial class BroadcastLowerThirdBehaviour : TsukimiBehaviour
     }
 
     // The card stands on the design's bottom line, whatever is under the name.
-    private void SetHeight(float sub)
+    private void SetSize(float side, float sub)
     {
         if (card != null) card.anchoredPosition = new Vector2(card.anchoredPosition.x, -(Bottom - TabHeight - MainHeight - sub));
-        if (shadow != null) shadow.sizeDelta = new Vector2(shadow.sizeDelta.x, MainHeight + sub);
+        if (shadow != null) shadow.sizeDelta = new Vector2(Width + side, MainHeight + sub);
     }
 
     // Kept out of Fill: SetActive can run other code.
@@ -332,6 +401,8 @@ public partial class BroadcastLowerThirdBehaviour : TsukimiBehaviour
         SetShown(outPart, putOut);
         SetShown(homeRunPart, homeRun);
         SetShown(pitcherPart, pitcher);
+        SetShown(picturePart, _withPicture);
+        SetShown(careerPart, _withCareer);
     }
 
     public void ShowCard(bool shown)

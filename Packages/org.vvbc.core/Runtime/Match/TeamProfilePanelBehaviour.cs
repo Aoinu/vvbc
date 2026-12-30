@@ -112,12 +112,20 @@ public partial class TeamProfilePanelBehaviour : TsukimiBehaviour
     private VRCImageDownloader[] _downloaders = new VRCImageDownloader[Teams];
     // The URL each team's picture or text belongs to ("" none).
     private string[] _urls = { "", "" };
+    // The logos still to load, in the scene's one place where images wait for their turn
+    // (ImageQueueBehaviour, not visible from here). Null = none.
+    private VRCUrl[] _wanted = new VRCUrl[Teams];
+    private UdonBehaviour _imageQueue;
+    // The team whose logo is being downloaded, -1 = none.
+    private int _loading = -1;
 
     void Start()
     {
         UdonBehaviour self = (UdonBehaviour)(Component)this;
         if (teamNames != null) teamNames.AddChangeListener(self);
         if (match != null) match.AddChangeListener(self);
+        GameObject queue = GameObject.Find("VVBCImageQueue");
+        if (queue != null) _imageQueue = (UdonBehaviour)queue.GetComponent(typeof(UdonBehaviour));
     }
 
 #if VVBC_PROFILING
@@ -225,18 +233,58 @@ public partial class TeamProfilePanelBehaviour : TsukimiBehaviour
     {
         if (_downloaders[team] != null) _downloaders[team].Dispose();
         _downloaders[team] = null;
+        _wanted[team] = null;
+        bool ended = _loading == team;
+        if (ended) _loading = -1;
         if (logoImages[team] != null) logoImages[team].enabled = false;
         if (_urls[team].Length == 0)
         {
             ShowText(team, texts[TextNone]);
+            if (ended) EndTurn();
             return;
         }
         ShowText(team, texts[TextLoading]);
+        _wanted[team] = url;
+        if (_imageQueue == null) _OnImageTurn();
+        else if (_loading < 0) AskQueue("_Ask");
+    }
+
+    // Kept small: the queue runs on the spot. 3 = ImageQueueBehaviour.RankLogo.
+    public void AskQueue(string what)
+    {
+        _imageQueue.SetProgramVariable("askBy", (UdonBehaviour)(Component)this);
+        _imageQueue.SetProgramVariable("askRank", 3);
+        _imageQueue.SendCustomEvent(what);
+    }
+
+#if VVBC_PROFILING
+    public void _OnImageTurn() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnImageTurn(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_OnImageTurn()
+#else
+    public void _OnImageTurn()
+#endif
+    {
+        int team = _wanted[0] != null ? 0 : 1;
+        VRCUrl url = _wanted[team];
+        if (url == null)
+        {
+            if (_imageQueue != null) AskQueue("_Leave");
+            return;
+        }
+        _wanted[team] = null;
+        _loading = team;
         TextureInfo info = new TextureInfo();
         info.GenerateMipMaps = true;
         VRCImageDownloader downloader = new VRCImageDownloader();
         _downloaders[team] = downloader;
         downloader.DownloadImage(url, null, (IUdonEventReceiver)this, info);
+    }
+
+    // The turn is over: the other logo asks again.
+    private void EndTurn()
+    {
+        _loading = -1;
+        if (_imageQueue != null) AskQueue(_wanted[0] != null || _wanted[1] != null ? "_Ask" : "_Leave");
     }
 
     private void ShowText(int team, string text)
@@ -269,6 +317,7 @@ public partial class TeamProfilePanelBehaviour : TsukimiBehaviour
             logoImages[team].enabled = true;
             ShowText(team, "");
         }
+        if (_loading >= 0 && _urls[_loading] == link) EndTurn();
     }
 
 #if VVBC_PROFILING
@@ -286,5 +335,6 @@ public partial class TeamProfilePanelBehaviour : TsukimiBehaviour
         string link = result.Url.Get();
         string reason = texts[result.Error == VRCImageDownloadError.AccessDenied ? TextBlocked : TextFailed];
         for (int team = 0; team < Teams; team++) if (_urls[team] == link) ShowText(team, reason);
+        if (_loading >= 0 && _urls[_loading] == link) EndTurn();
     }
 }

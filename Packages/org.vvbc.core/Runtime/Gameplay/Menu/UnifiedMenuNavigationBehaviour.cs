@@ -125,26 +125,27 @@ namespace VVBC.Menu
         public const int PagePerks = 5;
         public const int PageBat = 6;
         public const int PageThrowing = 7;
-        public const int PageBatting = 8;
-        public const int PagePitching = 9;
-        public const int PageKnock = 10;
-        public const int PageBattingInfo = 11;
-        public const int PageUmpire = 12;
-        public const int PageMatchSettings = 13;
-        public const int PagePerkRules = 14;
-        public const int PageBall = 15;
-        public const int PageSound = 16;
-        public const int PageStadium = 17;
-        public const int PageDisplay = 18;
-        public const int PageFps = 19;
-        public const int PageLicences = 20;
+        public const int PageProfile = 8;
+        public const int PageBatting = 9;
+        public const int PagePitching = 10;
+        public const int PageKnock = 11;
+        public const int PageBattingInfo = 12;
+        public const int PageUmpire = 13;
+        public const int PageMatchSettings = 14;
+        public const int PagePerkRules = 15;
+        public const int PageBall = 16;
+        public const int PageSound = 17;
+        public const int PageStadium = 18;
+        public const int PageDisplay = 19;
+        public const int PageFps = 20;
+        public const int PageLicences = 21;
         // The number of pages with a tab.
-        public const int TabCount = 21;
+        public const int TabCount = 22;
         // Opened from Knock.
-        public const int PageKnockDetails = 21;
+        public const int PageKnockDetails = 22;
         // Opened from FPS (docs/development/play-record.md).
-        public const int PageRecord = 22;
-        public const int PageCount = 23;
+        public const int PageRecord = 23;
+        public const int PageCount = 24;
 
         [Header("Pages (by page id)")]
         [Tooltip("The page objects; only the selected one is active.")]

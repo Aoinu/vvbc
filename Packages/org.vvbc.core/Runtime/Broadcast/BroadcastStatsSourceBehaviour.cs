@@ -3,9 +3,9 @@ using UnityEngine;
 
 // Today's results as the broadcast's cards and boards show them (docs/development/broadcast-camera.md#todays-results).
 // Broadcast/ does not see Match/, so the displays ask this abstract source; its implementation
-// (BroadcastStatsAdapterBehaviour in Runtime/) follows the match on this client. Nothing here is
-// synced: `complete` tells whether the match was followed from its first plate appearance, and
-// without it no numbers of the day are given (they would be wrong).
+// (BroadcastStatsAdapterBehaviour in Runtime/) reads the match's record. Nothing here is synced: `complete`
+// tells whether the record goes back to the match's first plate appearance, and without it no numbers of
+// the day are given (they would be wrong).
 //
 // A Prepare call fills the fields under it; the display reads them right after the call.
 public abstract class BroadcastStatsSourceBehaviour : TsukimiBehaviour
@@ -19,7 +19,16 @@ public abstract class BroadcastStatsSourceBehaviour : TsukimiBehaviour
     public const int CardDueUp = 1;
     public const int DueUpCount = 3;
     public const int CardCount = CardDueUp + DueUpCount;
+    // The pitcher's card has a picture and career values only.
+    public const int CardPitcher = CardCount;
     public const int MaxTiles = 7;
+    // The player's picture (null = none: the card keeps the form it has without), and up to CareerValues career
+    // statistics, each a caption and a text.
+    public const int CareerValues = 4;
+    [HideInInspector] public Texture[] cardPicture = new Texture[CardCount + 1];
+    [HideInInspector] public int[] cardCareerCount = new int[CardCount + 1];
+    [HideInInspector] public string[] cardCareerCaptions = new string[(CardCount + 1) * CareerValues];
+    [HideInInspector] public string[] cardCareerValues = new string[(CardCount + 1) * CareerValues];
     // The team (0 = away, 1 = home), the batting order (0 = none), the name ("" = no card) and the position as the roster writes it.
     [HideInInspector] public int[] cardTeam = new int[CardCount];
     [HideInInspector] public int[] cardOrder = new int[CardCount];
@@ -81,11 +90,15 @@ public abstract class BroadcastStatsSourceBehaviour : TsukimiBehaviour
     // `final`: the game is over; otherwise a half inning just ended.
     public abstract void PrepareLineScore(bool final);
 
-    // Both batting orders (away 0-8, home 9-17) and the starting pitchers.
+    // Both batting orders (away 0-8, home 9-17) and the starting pitchers (LineupPitcher + team), each with his
+    // picture and one career value ("" = none).
     public const int LineupRows = 9;
-    [HideInInspector] public string[] lineupNames = new string[LineupRows * 2];
+    public const int LineupPitcher = LineupRows * 2;
+    public const int LineupCount = LineupPitcher + 2;
+    [HideInInspector] public string[] lineupNames = new string[LineupCount];
     [HideInInspector] public string[] lineupPositions = new string[LineupRows * 2];
-    [HideInInspector] public string[] lineupPitchers = new string[2];
+    [HideInInspector] public Texture[] lineupPictures = new Texture[LineupCount];
+    [HideInInspector] public string[] lineupCareerValues = new string[LineupCount];
 
     public abstract void PrepareLineups();
 
