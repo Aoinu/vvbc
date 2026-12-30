@@ -318,12 +318,13 @@ namespace VVBC.Editor
             if (listed == null || listed.Length != switches.Length || switches.Any(s => !listed.Cast<object>().Contains(s)))
                 return "LocalLane switches must list every switch of the lane.";
             int batting = 0, pitching = 0;
+            bool onRequest = UdonFields.Read(lane, "createOnRequest", false);
             foreach (var toggle in switches)
             {
                 if (ReadReference(toggle, "lane") != lane) return "A lane switch must name its lane.";
                 if (toggle.transform.IsChildOf(canvas.transform)) return "The lane switches must stay outside the PitchSettingsPanel.";
-                if (!toggle.gameObject.activeSelf || toggle.SyncMethod != VRC.SDKBase.Networking.SyncType.None)
-                    return "A lane switch must be active and unsynced.";
+                if (toggle.gameObject.activeSelf == onRequest || toggle.SyncMethod != VRC.SDKBase.Networking.SyncType.None)
+                    return "A lane switch must be unsynced, and active except in a lane made on request.";
                 var colliders = toggle.GetComponents<Collider>();
                 if (colliders.Length != 1 || !colliders[0].enabled) return "A lane switch needs one enabled collider.";
                 int state = UdonFields.Read(toggle, "state", 0);

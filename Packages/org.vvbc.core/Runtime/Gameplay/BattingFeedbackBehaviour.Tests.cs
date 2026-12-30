@@ -30,13 +30,13 @@ public partial class BattingFeedbackBehaviour
     {
         _hasClosest = true; _speed = 4.9f;
         FinalizeMiss(10f);
-        Assert.IsFalse(_hasResult);
+        Assert.IsFalse(hasResult);
         _speed = 5f;
         FinalizeMiss(10f);
-        Assert.IsTrue(_hasResult && !resultIsContact && !_shown);
+        Assert.IsTrue(hasResult && !resultIsContact && !_shown);
         Assert.IsTrue(Mathf.Abs((float)(_showAt - 11f)) < 0.0001f);
         ResetForSequence(17);
-        Assert.IsTrue(_sequence == 17 && !_hasResult && !_hasClosest && !_shown);
+        Assert.IsTrue(_sequence == 17 && !hasResult && !_hasClosest && !_shown);
     }
 
     [TsukimiTest]
@@ -48,7 +48,7 @@ public partial class BattingFeedbackBehaviour
         Assert.IsTrue(_panelNotice == PanelNoticeMiss, "the panel is told after Scan, not inside it");
         NotifyPanel();
         Assert.IsTrue(_panelNotice == PanelNoticeNone);
-        _hasResult = false;
+        hasResult = false;
         FinalizeMiss(10f);
         ResetForSequence(18);
         Assert.IsTrue(_panelNotice == PanelNoticeNone, "a new pitch drops a result not yet told");
@@ -228,7 +228,7 @@ public partial class BattingFeedbackBehaviour
         _hasClosest = true;
         _speed = 100f;
         FinalizeMiss(2);
-        Assert.IsFalse(_hasResult, "speed alone cannot cause an adjudicated miss");
+        Assert.IsFalse(hasResult, "speed alone cannot cause an adjudicated miss");
         _savedClosest = true;
         ResetForSequence(21);
         Assert.IsTrue(_savedClosest && _adjudicated);

@@ -751,21 +751,26 @@ namespace VVBC.Editor
             stickUsers.AddRange(Outside("CatcherLeadBehaviour"));
             if (summon != null) SetInScene(summon, "stickUsers", stickUsers.ToArray());
             // Local practice lanes (docs/development/local-practice-lane.md): the bullpens of the Practice pages.
-            if (practice != null) SetInScene(practice, "localLanes", Outside("LocalLaneBehaviour").ToArray());
+            if (practice != null) SetInScene(practice, "localLanes",
+                Outside("LocalLaneBehaviour").Where(lane => !UdonFields.Read(lane, "createOnRequest", false)).ToArray());
             var batting = InMenu("BattingInfoPageBehaviour");
             var panelSettings = InMenu(BattingResultPanelBuilder.SettingsProgram);
             // A local lane instantiates its mound at Start and lists it in these itself; it also gives
             // its batting feedback the info page and the panel settings.
             foreach (var localLane in Outside("LocalLaneBehaviour"))
             {
+                bool onRequest = UdonFields.Read(localLane, "createOnRequest", false);
                 if (PrefabUtility.IsPartOfPrefabInstance(localLane))
                     PrefabUtility.RevertObjectOverride(localLane, InteractionMode.UserAction);
+                if (onRequest) SetInScene(localLane, "createOnRequest", true);
                 if (pitch != null) SetInScene(localLane, "pitchPanel", pitch);
                 if (pitcherSettings != null) SetInScene(localLane, "pitcherSettings", pitcherSettings);
                 if (summon != null) SetInScene(localLane, "menuSummon", summon);
                 if (batting != null) SetInScene(localLane, "battingInfoPage", batting);
                 if (panelSettings != null) SetInScene(localLane, "battingPanelSettings", panelSettings);
             }
+
+            TutorialBuilder.Connect(scene);
 
             // The main field's lane (the knock's): the menu's Batting page is its page.
             var knockSet = First("AutomaticKnockSetBehaviour");

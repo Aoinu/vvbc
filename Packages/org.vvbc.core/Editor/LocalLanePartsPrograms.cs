@@ -44,10 +44,12 @@ namespace VVBC.Editor
         internal static IEnumerable<string> PartsPrefabPaths(Scene scene)
         {
             if (!scene.IsValid() || !scene.isLoaded) return Enumerable.Empty<string>();
-            return scene.GetRootGameObjects()
-                .SelectMany(root => root.GetComponentsInChildren<UdonBehaviour>(true))
-                .Where(b => HomePlateConnections.IsProgram(b, "LocalLaneBehaviour"))
-                .Select(lane => UdonFields.Read<GameObject>(lane, "partsPrefab"))
+            var all = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<UdonBehaviour>(true)).ToArray();
+            // The tutorial makes its partner the same way (docs/development/tutorial.md).
+            var tutorials = all.Where(b => HomePlateConnections.IsProgram(b, "TutorialFieldingBehaviour")).ToArray();
+            return all.Where(b => HomePlateConnections.IsProgram(b, "LocalLaneBehaviour")).Concat(tutorials)
+                .Select(b => UdonFields.Read<GameObject>(b, "partsPrefab"))
+                .Concat(tutorials.Select(b => UdonFields.Read<GameObject>(b, "bodyPrefab")))
                 .Where(parts => parts != null && EditorUtility.IsPersistent(parts))
                 .Select(AssetDatabase.GetAssetPath)
                 .Where(path => !string.IsNullOrEmpty(path))

@@ -1363,4 +1363,81 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(0f, GetHomingRate(), "every client computes the same effective selection");
         Assert.IsTrue(IsGranted(PerkCatalog.CatchRadiusI));
     }
+
+    // ---- Training assist (the tutorial) ----
+
+    private static bool IsAssisted(int ability)
+    {
+        return ability == PerkCatalog.AbilityCatchRadius || ability == PerkCatalog.AbilityHoming || ability == PerkCatalog.AbilityContactRange ||
+            ability == PerkCatalog.AbilityTimingEarly || ability == PerkCatalog.AbilityTimingLate || ability == PerkCatalog.AbilityTimingWindow ||
+            ability == PerkCatalog.AbilityControl;
+    }
+
+    private void AssertAssisted(string when)
+    {
+        Assert.IsTrue(Near(27f / 18f, GetFactor(PerkCatalog.AbilityCatchRadius), 0.0001f), when + ": catch radius");
+        Assert.IsTrue(Near(0.75f, GetHomingRate(), 0.0001f), when + ": contact assist");
+        Assert.IsTrue(Near(2.5f, GetValueOrStandard(PerkCatalog.AbilityContactRange), 0.0001f), when + ": contact range");
+        Assert.IsTrue(Near(60f, GetValueOrStandard(PerkCatalog.AbilityTimingEarly), 0.0001f), when + ": early");
+        Assert.IsTrue(Near(45f, GetValueOrStandard(PerkCatalog.AbilityTimingLate), 0.0001f), when + ": late");
+        Assert.IsTrue(Near(30f, GetValueOrStandard(PerkCatalog.AbilityTimingWindow), 0.0001f), when + ": window");
+        Assert.AreEqual(3, GetStage(PerkCatalog.AbilityControl), when + ": control");
+    }
+
+    // On and off around one selection: only the assisted abilities move, and all come back.
+    private void CheckAssistAround(string when)
+    {
+        int abilities = PerkCatalog.AbilityCount + 1;
+        float[] factors = new float[abilities];
+        float[] values = new float[abilities];
+        bool[] has = new bool[abilities];
+        for (int i = 0; i < abilities; i++) { factors[i] = GetFactor(i); values[i] = GetEffectValue(i); has[i] = HasEffect(i); }
+        int validity = _validity, effective = _effectiveCount, count = _count, revision = _revision;
+        SetTrainingAssist(true);
+        AssertAssisted(when);
+        for (int i = 0; i < abilities; i++)
+            if (!IsAssisted(i)) Assert.IsTrue(factors[i] == GetFactor(i) && values[i] == GetEffectValue(i) && has[i] == HasEffect(i), when + ": another ability moved");
+        Assert.AreEqual(validity, _validity);
+        Assert.AreEqual(effective, _effectiveCount);
+        Assert.AreEqual(count, _count);
+        Assert.AreEqual(revision, _revision, "nothing to send");
+        SetTrainingAssist(false);
+        for (int i = 0; i < abilities; i++)
+            Assert.IsTrue(factors[i] == GetFactor(i) && values[i] == GetEffectValue(i) && has[i] == HasEffect(i), when + ": not back after the assist");
+    }
+
+    [TsukimiTest]
+    public void TheTrainingAssistMovesOnlyItsAbilitiesAndGivesThemBack()
+    {
+        Mimic.Join();
+        ResetForTest();
+        CheckAssistAround("no perks");
+        SeedPitchingDebuffs();
+        CheckAssistAround("control weakened");
+        Seed(new int[] { PerkCatalog.HomingII });
+        CheckAssistAround("contact assist II");
+        ResetForTest();
+        SeedFieldDebuffs();
+        CheckAssistAround("catch radius and contact range weakened");
+        ResetForTest();
+        Seed(new int[] { PerkCatalog.HomingIII });
+        Assert.IsFalse(IsEffective(PerkCatalog.HomingIII), "14 points short");
+        CheckAssistAround("a build that is not in force");
+        SetTrainingAssist(true);
+        Assert.IsFalse(IsEffective(PerkCatalog.HomingIII), "the assist puts no perk in force");
+        SetTrainingAssist(false);
+    }
+
+    [TsukimiTest]
+    public void AnEditUnderTheTrainingAssistCountsOnceItEnds()
+    {
+        Mimic.Join();
+        ResetForTest();
+        SetTrainingAssist(true);
+        SeedPitchingDebuffs();
+        AssertAssisted("after an edit");
+        SetTrainingAssist(false);
+        Assert.AreEqual(-1, GetStage(PerkCatalog.AbilityControl), "the new selection's own");
+        Assert.IsTrue(Near(0f, GetHomingRate(), 0.0001f));
+    }
 }

@@ -441,7 +441,7 @@ namespace VVBC.Simulation
             var feedback = LaneFeedback(id);
             return $"P{id}: panel shown {panel.GetProgramVariable("shown")} pending {panel.GetProgramVariable("pending")} visual {LanePanelVisual(id).activeSelf} " +
                 $"contact {panel.GetProgramVariable("_contact")} at {LanePanelVisual(id).transform.position.ToString("F2")}; feedback enabled {feedback.enabled} " +
-                $"result {feedback.GetProgramVariable("_hasResult")} contact {feedback.GetProgramVariable("resultIsContact")} marks {feedback.GetProgramVariable("_shown")} " +
+                $"result {feedback.GetProgramVariable("hasResult")} contact {feedback.GetProgramVariable("resultIsContact")} marks {feedback.GetProgramVariable("_shown")} " +
                 $"entered {feedback.GetProgramVariable("_entered")} exited {feedback.GetProgramVariable("_exited")} speed {feedback.GetProgramVariable("_speed")}; info {InfoResult(id)}";
         }
 

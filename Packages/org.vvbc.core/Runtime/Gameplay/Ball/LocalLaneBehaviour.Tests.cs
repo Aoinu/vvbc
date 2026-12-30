@@ -108,4 +108,25 @@ public partial class LocalLaneBehaviour
         homePlate = null;
         Assert.IsFalse(IsLocalInBatterBox());
     }
+
+    [TsukimiTest]
+    public void ALaneMadeOnRequestWaitsForIt()
+    {
+        Mimic.Join();
+        partsPrefab = null;
+        pitcher = null;
+        createOnRequest = true;
+        Start();
+        Assert.IsFalse(_started, "nothing is made at Start");
+        RequestState(StateBatting);
+        Assert.IsFalse(_machineActive);
+        RequestState(StateBatting);
+        _EnsureParts();
+        Assert.IsTrue(_started);
+        Assert.AreEqual(StateOff, State());
+        RequestState(StateBatting);
+        Assert.IsTrue(_machineActive);
+        _EnsureParts();
+        Assert.IsTrue(_machineActive, "made once: a second request changes nothing");
+    }
 }

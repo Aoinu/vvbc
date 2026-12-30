@@ -1206,6 +1206,22 @@ public partial class ThrowAimBehaviour
     }
 
     [TsukimiTest]
+    public void ThePartnerIsTheOnePlayerTarget()
+    {
+        CollectReceivers();
+        Assert.AreEqual(0, ReceiverCount(), "without a partner the players in the world, here none");
+        partner = transform;
+        transform.position = new Vector3(3f, 0f, 12f);
+        CollectReceivers();
+        Assert.AreEqual(1, ReceiverCount());
+        ReadReceiverPositions();
+        Assert.IsTrue((_receiverPositions[0] - new Vector3(3f, receiverHeight, 12f)).magnitude < 0.001f, "at the receiving height over the partner's feet");
+        partner = null;
+        CollectReceivers();
+        Assert.AreEqual(0, ReceiverCount(), "and nobody is left over");
+    }
+
+    [TsukimiTest]
     public void ReleasingTheBallEndsPlayerMode()
     {
         EnterPlayerMode();
