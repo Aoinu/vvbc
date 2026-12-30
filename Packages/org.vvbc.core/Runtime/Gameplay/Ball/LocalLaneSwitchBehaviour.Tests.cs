@@ -7,7 +7,7 @@ public partial class LocalLaneSwitchBehaviour
     {
         Mimic.Join();
         _OnLaneStateChanged();
-        Assert.AreEqual("Start Batting Practice", InteractionText);
+        Assert.AreEqual("Start batting practice", InteractionText);
     }
 
     [TsukimiTest]
@@ -17,7 +17,7 @@ public partial class LocalLaneSwitchBehaviour
         lane = null;
         Interact();
         _OnLaneStateChanged();
-        Assert.AreEqual("Start Batting Practice", InteractionText);
+        Assert.AreEqual("Start batting practice", InteractionText);
     }
 
     [TsukimiTest]
@@ -25,14 +25,13 @@ public partial class LocalLaneSwitchBehaviour
     {
         Mimic.Join();
         state = LocalLaneBehaviour.StatePitching;
-        practiceName = "Pitching Practice";
         Interact();
         Assert.AreEqual(LocalLaneBehaviour.StatePitching, lane.State());
         _OnLaneStateChanged();
-        Assert.AreEqual("End Pitching Practice", InteractionText);
+        Assert.AreEqual("Stop pitching practice", InteractionText);
         Interact();
         Assert.AreEqual(LocalLaneBehaviour.StateOff, lane.State());
         _OnLaneStateChanged();
-        Assert.AreEqual("Start Pitching Practice", InteractionText);
+        Assert.AreEqual("Start pitching practice", InteractionText);
     }
 }

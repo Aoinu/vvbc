@@ -4,15 +4,15 @@ using UnityEngine;
 using UnityEngine.UI;
 using VRC.Udon;
 
-// The Repertoire page of the VVBC Main Menu's Pitch category (docs/development/player-perks.md,
-// "Pitch page"; docs/development/menu.md): the local player's pitch type slots on the left (one
-// row per slot of the Pitch Repertoire stage, the 4-Seam fixed in slot 1, REMOVE on the others)
-// and the ten types as toggles on the right (on: in the repertoire).
+// The Pitch types page of the VVBC Main Menu (docs/development/player-perks.md, "Pitch page";
+// docs/development/menu.md): the six slots at the left, the ten types at the right. A type pressed
+// goes into the chosen slot, in place of the one there; one held in another slot changes places
+// with it. The 4-Seam is fixed in slot 1. The Pitch Repertoire perk sets how many slots can be
+// thrown from; the slots past them show a lock and can still be filled.
 //
-// It only shows and requests: every rule and rejection reason comes from the local player's
-// PlayerPerkBehaviour (TryAddPitchType / TryRemovePitchType, one commit and one sync each).
-// Nothing is synced here, and the page draws only while it is shown (on _OnPageShown, a press
-// and _OnPerksChanged).
+// It only shows and requests: every rule comes from the local player's PlayerPerkBehaviour
+// (TrySetPitchSlot / TryRemovePitchType, one commit and one sync each). Nothing is synced here,
+// and the page draws only while it is shown (on _OnPageShown, a press and _OnPerksChanged).
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PitchRepertoirePageBehaviour : TsukimiBehaviour
 {
@@ -96,56 +96,48 @@ public partial class PitchRepertoirePageBehaviour : TsukimiBehaviour
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-
-    // One row per slot (the builder wires a REMOVE on every row but the first).
-    public const int RowCount = PitchRepertoire.MaxSlots;
-
-    [Header("Slots (by slot: 1..6, all shown; issue #53)")]
-    [Tooltip("Each slot's row (shown once the local PlayerObject is found).")]
-    public GameObject[] slotRows = new GameObject[0];
-    [Tooltip("Each slot's SLOT n label (greyed while the slot is locked).")]
-    public TextMeshProUGUI[] slotNumberTexts = new TextMeshProUGUI[0];
-    [Tooltip("Each slot's type name (\"Empty\", or \"Locked\" for an empty locked slot).")]
-    public TextMeshProUGUI[] slotTypeTexts = new TextMeshProUGUI[0];
-    [Tooltip("Each slot's lock icon (black.kit.launchpadicons Lock), drawn while the slot is locked.")]
-    public Image[] slotLockIcons = new Image[0];
-    [Tooltip("Each slot's REMOVE button (none on slot 1: the 4-Seam is fixed).")]
-    public Button[] slotRemoveButtons = new Button[0];
+    [Header("Slots (slot 1 first)")]
+    public Button[] slotButtons = new Button[0];
+    public Image[] slotFills = new Image[0], slotFrames = new Image[0];
+    public TextMeshProUGUI[] slotNumbers = new TextMeshProUGUI[0], slotNames = new TextMeshProUGUI[0];
+    public GameObject[] slotLocks = new GameObject[0];
+    [Tooltip("The remove button of each slot (none for slot 1).")]
+    public GameObject[] removeButtons = new GameObject[0];
 
     [Header("Types (by PitchType id: 4-Seam .. Knuckle)")]
-    public Toggle[] typeToggles = new Toggle[0];
-    [Tooltip("Each type toggle's lock icon, drawn while the type is held in a locked slot.")]
-    public Image[] typeLockIcons = new Image[0];
+    public Button[] typeButtons = new Button[0];
+    public Image[] typeFills = new Image[0], typeFrames = new Image[0];
+    [Tooltip("The round behind each type's slot number, and its middle, filled for a locked slot.")]
+    public Image[] typeBadges = new Image[0], typeBadgeHoles = new Image[0];
+    public TextMeshProUGUI[] typeNumbers = new TextMeshProUGUI[0];
 
     [Header("Page")]
-    public TextMeshProUGUI headerText;
+    [Tooltip("The types in use and the slots: \"2 / 2\".")]
+    public TextMeshProUGUI countText;
     public TextMeshProUGUI statusText;
 
     [Header("Look")]
-    public Color textColor = new Color(0.93f, 0.95f, 0.96f, 1f);
-    public Color mutedColor = new Color(0.62f, 0.68f, 0.72f, 1f);
-    [Tooltip("A locked slot's texts and lock icons.")]
-    public Color lockedColor = new Color(0.45f, 0.48f, 0.50f, 1f);
+    public Color cardColor = new Color(0.145f, 0.165f, 0.188f, 1f);
+    public Color lineColor = new Color(0.227f, 0.255f, 0.286f, 1f);
+    public Color buttonColor = new Color(0.157f, 0.251f, 0.271f, 1f);
+    public Color chosenColor = new Color(0.090f, 0.388f, 0.435f, 1f);
+    public Color accentColor = new Color(0.169f, 0.671f, 0.761f, 1f);
+    public Color numberColor = new Color(1f, 0.827f, 0.427f, 1f);
+    public Color textColor = new Color(0.929f, 0.949f, 0.957f, 1f);
+    public Color lockedColor = new Color(0.663f, 0.718f, 0.749f, 1f);
+    public Color emptyColor = new Color(0.498f, 0.549f, 0.580f, 1f);
+    [Tooltip("The slot number on a filled round.")]
+    public Color onAccentColor = new Color(0.031f, 0.094f, 0.110f, 1f);
 
     private PlayerPerkBehaviour _perks;
     private bool _shown;
-    private bool _applying;
-    private string _status = "";
+    // The slot a pressed type goes into (1 .. MaxSlots - 1).
+    private int _slot = 1;
+    // The last press's result (PerkRules), Ok when there is nothing to say.
+    private int _result = PerkRules.Ok;
     private int _searches;
-    // What ApplyRows shows (computed by Refresh first).
-    private int _rowsShown;
 
-#if VVBC_PROFILING
     void Start()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBody_Start();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBody_Start()
-#else
-    void Start()
-#endif
     {
         FindPerks();
     }
@@ -176,9 +168,23 @@ public partial class PitchRepertoirePageBehaviour : TsukimiBehaviour
 
     // ---- Menu (UnifiedMenuNavigationBehaviour) ----
 
+#if VVBC_PROFILING
     public void _OnPageShown()
     {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnPageShown();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnPageShown()
+#else
+    public void _OnPageShown()
+#endif
+    {
         _shown = true;
+        _result = PerkRules.Ok;
+        // The first empty slot that can be thrown from, else the one after the 4-Seam.
+        _slot = 1;
+        if (_perks != null && _perks.GetRepertoireCount() < _perks.GetPitchSlotCount()) _slot = _perks.GetRepertoireCount();
         Refresh();
     }
 
@@ -186,6 +192,8 @@ public partial class PitchRepertoirePageBehaviour : TsukimiBehaviour
     {
         _shown = false;
     }
+
+    public void _OnTextsChanged() { Refresh(); }
 
     public bool IsShown() { return _shown; }
 
@@ -211,61 +219,139 @@ public partial class PitchRepertoirePageBehaviour : TsukimiBehaviour
 
     // ---- Presses ----
 
-    // Every type toggle sends its change here; the one that differs from the repertoire is the
-    // press: on adds it to the first empty slot, off removes it.
 #if VVBC_PROFILING
-    public void _OnTypeToggle()
-    {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_OnTypeToggle();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_OnTypeToggle()
+    public void _Slot2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Slot2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Slot2() { Choose(1); }
 #else
-    public void _OnTypeToggle()
+    public void _Slot2() { Choose(1); }
 #endif
+#if VVBC_PROFILING
+    public void _Slot3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Slot3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Slot3() { Choose(2); }
+#else
+    public void _Slot3() { Choose(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Slot4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Slot4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Slot4() { Choose(3); }
+#else
+    public void _Slot4() { Choose(3); }
+#endif
+#if VVBC_PROFILING
+    public void _Slot5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Slot5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Slot5() { Choose(4); }
+#else
+    public void _Slot5() { Choose(4); }
+#endif
+#if VVBC_PROFILING
+    public void _Slot6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Slot6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Slot6() { Choose(5); }
+#else
+    public void _Slot6() { Choose(5); }
+#endif
+
+#if VVBC_PROFILING
+    public void _Remove2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Remove2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Remove2() { Remove(1); }
+#else
+    public void _Remove2() { Remove(1); }
+#endif
+#if VVBC_PROFILING
+    public void _Remove3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Remove3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Remove3() { Remove(2); }
+#else
+    public void _Remove3() { Remove(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Remove4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Remove4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Remove4() { Remove(3); }
+#else
+    public void _Remove4() { Remove(3); }
+#endif
+#if VVBC_PROFILING
+    public void _Remove5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Remove5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Remove5() { Remove(4); }
+#else
+    public void _Remove5() { Remove(4); }
+#endif
+#if VVBC_PROFILING
+    public void _Remove6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Remove6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Remove6() { Remove(5); }
+#else
+    public void _Remove6() { Remove(5); }
+#endif
+
+#if VVBC_PROFILING
+    public void _Type0() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type0(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type0() { Press(0); }
+#else
+    public void _Type0() { Press(0); }
+#endif
+#if VVBC_PROFILING
+    public void _Type1() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type1(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type1() { Press(1); }
+#else
+    public void _Type1() { Press(1); }
+#endif
+#if VVBC_PROFILING
+    public void _Type2() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type2(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type2() { Press(2); }
+#else
+    public void _Type2() { Press(2); }
+#endif
+#if VVBC_PROFILING
+    public void _Type3() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type3(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type3() { Press(3); }
+#else
+    public void _Type3() { Press(3); }
+#endif
+#if VVBC_PROFILING
+    public void _Type4() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type4(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type4() { Press(4); }
+#else
+    public void _Type4() { Press(4); }
+#endif
+#if VVBC_PROFILING
+    public void _Type5() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type5(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type5() { Press(5); }
+#else
+    public void _Type5() { Press(5); }
+#endif
+#if VVBC_PROFILING
+    public void _Type6() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type6(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type6() { Press(6); }
+#else
+    public void _Type6() { Press(6); }
+#endif
+#if VVBC_PROFILING
+    public void _Type7() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type7(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type7() { Press(7); }
+#else
+    public void _Type7() { Press(7); }
+#endif
+#if VVBC_PROFILING
+    public void _Type8() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type8(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type8() { Press(8); }
+#else
+    public void _Type8() { Press(8); }
+#endif
+#if VVBC_PROFILING
+    public void _Type9() { double vvbcStart = VvbcBegin(false); VvbcBodyU_Type9(); VvbcEnd(vvbcStart); } private void VvbcBodyU_Type9() { Press(9); }
+#else
+    public void _Type9() { Press(9); }
+#endif
+
+    public int ChosenSlot() { return _slot; }
+
+    private void Choose(int slot)
     {
-        if (_applying) return;
-        if (_perks == null) { Refresh(); return; }
-        int count = typeToggles.Length < PitchRepertoire.TypeCount ? typeToggles.Length : PitchRepertoire.TypeCount;
-        for (int type = 0; type < count; type++)
-        {
-            Toggle toggle = typeToggles[type];
-            if (toggle == null || toggle.isOn == _perks.HasPitchType(type)) continue;
-            RequestType(type, toggle.isOn);
-            return;
-        }
+        _slot = slot;
+        _result = PerkRules.Ok;
         Refresh();
     }
 
-    // Adds (on) or removes a type through the perks, and shows the result.
-    public void RequestType(int type, bool add)
+    private void Remove(int slot)
     {
         if (_perks == null) return;
-        int result = add ? _perks.TryAddPitchType(type) : _perks.TryRemovePitchType(type);
-        _status = StatusText(add, result, type);
+        _slot = slot;
+        _result = _perks.TryRemovePitchType(_perks.GetRepertoireType(slot));
         Refresh();
     }
 
-    public void _RemoveSlot2() { RemoveSlot(1); }
-    public void _RemoveSlot3() { RemoveSlot(2); }
-    public void _RemoveSlot4() { RemoveSlot(3); }
-    public void _RemoveSlot5() { RemoveSlot(4); }
-    public void _RemoveSlot6() { RemoveSlot(5); }
-
-    // The REMOVE of a slot row (index from 0; slot 1 has none).
-    public void RemoveSlot(int index)
+    private void Press(int type)
     {
         if (_perks == null) return;
-        int type = _perks.GetRepertoireType(index);
-        if (type < 0) { Refresh(); return; }
-        RequestType(type, false);
+        _result = _perks.TrySetPitchSlot(_slot, type);
+        // The slots are filled from the top: the choice follows the type into its slot.
+        if (_result == PerkRules.Ok) _slot = _perks.IndexOfPitchType(type);
+        // A type that is already in a slot: that slot is chosen.
+        else if (_result == PerkRules.PitchTypeDuplicate) { _slot = _perks.IndexOfPitchType(type); _result = PerkRules.Ok; }
+        Refresh();
     }
 
     // ---- Display ----
 
-    // Every slot is drawn (issue #53): the usable ones as before, the ones past the slot count
-    // locked (grey, a lock icon) with the type they keep. Locked types can be removed, not added.
     public void Refresh()
     {
         if (!_shown) return;
@@ -274,82 +360,40 @@ public partial class PitchRepertoirePageBehaviour : TsukimiBehaviour
         bool editable = found && _perks.CanEdit() && restored;
         int slots = found ? _perks.GetPitchSlotCount() : PitchRepertoire.StandardSlots;
         int count = found ? _perks.GetRepertoireCount() : 0;
-        int usable = count < slots ? count : slots;
-        if (headerText != null) headerText.text = found ? HeaderText(usable, slots, count - usable, StageName(_perks)) : "Waiting for your PlayerObject";
-        string note = found && _perks.CanEdit() && !restored ? LoadingText : "";
-        if (statusText != null) statusText.text = _status == "" ? note : note == "" ? _status : _status + "\n" + note;
-        for (int i = 0; i < RowCount; i++)
+        if (countText != null) countText.text = (count < slots ? count : slots) + " / " + slots;
+        if (statusText != null) statusText.text = StatusText(_result, restored);
+        for (int i = 0; i < slotNames.Length && i < PitchRepertoire.MaxSlots; i++)
         {
+            int type = found ? _perks.GetRepertoireType(i) : -1;
             bool locked = i >= slots;
-            if (i < slotTypeTexts.Length && slotTypeTexts[i] != null)
-            {
-                slotTypeTexts[i].text = found ? SlotText(i, _perks.GetRepertoireType(i), locked) : "";
-                slotTypeTexts[i].color = locked ? lockedColor : textColor;
-            }
-            if (i < slotNumberTexts.Length && slotNumberTexts[i] != null) slotNumberTexts[i].color = locked ? lockedColor : mutedColor;
-            if (i < slotLockIcons.Length && slotLockIcons[i] != null) slotLockIcons[i].color = locked ? lockedColor : Color.clear;
-            if (i < slotRemoveButtons.Length && slotRemoveButtons[i] != null) slotRemoveButtons[i].interactable = editable && i > 0 && i < count;
+            slotFills[i].color = i == _slot ? chosenColor : cardColor;
+            slotFrames[i].color = i == _slot ? accentColor : lineColor;
+            slotNumbers[i].color = locked ? lockedColor : numberColor;
+            slotNames[i].text = type >= 0 ? texts[TextPitch + type] : texts[TextEmpty];
+            slotNames[i].color = type < 0 ? emptyColor : locked ? lockedColor : textColor;
+            slotButtons[i].interactable = editable && i > 0;
+            slotLocks[i].SetActive(locked);
+            if (removeButtons[i] != null) removeButtons[i].SetActive(editable && type >= 0);
         }
-        _applying = true;
-        int types = typeToggles.Length < PitchRepertoire.TypeCount ? typeToggles.Length : PitchRepertoire.TypeCount;
-        for (int type = 0; type < types; type++)
+        int chosen = found ? _perks.GetRepertoireType(_slot) : -1;
+        for (int type = 0; type < typeFills.Length && type < PitchRepertoire.TypeCount; type++)
         {
-            Toggle toggle = typeToggles[type];
-            if (toggle == null) continue;
             int index = found ? _perks.IndexOfPitchType(type) : -1;
-            bool held = index >= 0;
-            if (toggle.isOn != held) toggle.isOn = held;
-            toggle.interactable = editable && type != PitchRepertoire.FourSeam && (held || count < slots);
-            if (type < typeLockIcons.Length && typeLockIcons[type] != null) typeLockIcons[type].color = held && index >= slots ? lockedColor : Color.clear;
-        }
-        _applying = false;
-        _rowsShown = found ? RowCount : 0;
-        ApplyRows();
-    }
-
-    public const string LoadingText = "Loading saved data...";
-
-    // Shows the slot rows (a public event: only the loop counter is live around SetActive).
-    public void ApplyRows()
-    {
-        for (int i = 0; i < slotRows.Length; i++)
-        {
-            GameObject row = slotRows[i];
-            if (row != null && row.activeSelf != i < _rowsShown) row.SetActive(i < _rowsShown);
+            typeFills[type].color = type == chosen ? chosenColor : buttonColor;
+            typeFrames[type].color = type == chosen ? accentColor : buttonColor;
+            typeBadges[type].color = index < 0 ? Color.clear : index < slots ? accentColor : lockedColor;
+            typeBadgeHoles[type].color = index < slots ? Color.clear : type == chosen ? chosenColor : buttonColor;
+            typeNumbers[type].text = index < 0 ? "" : (index + 1).ToString();
+            typeNumbers[type].color = index < slots ? onAccentColor : textColor;
+            typeButtons[type].interactable = editable;
         }
     }
 
-    // ---- Pure helpers (tested) ----
-
-    // "Slots 3 / 4 (+2 locked) (Pitch Repertoire: II)": the usable types held, the usable slots,
-    // and the types kept in locked slots.
-    public static string HeaderText(int usable, int slots, int locked, string stage)
+    // Why the last press did nothing, else what the page waits for. The 4-Seam's fixed place and a
+    // press without a change need no words.
+    public string StatusText(int result, bool restored)
     {
-        return "Slots " + usable + " / " + slots + (locked > 0 ? " (+" + locked + " locked)" : "") + " (Pitch Repertoire: " + stage + ")";
-    }
-
-    // The Pitch Repertoire stage in force: Debuff, I, II, III, or Standard without one (also while
-    // the build is invalid).
-    public static string StageName(PlayerPerkBehaviour perks)
-    {
-        if (perks.IsEffective(PerkCatalog.PitchRepertoireDebuff)) return "Debuff";
-        if (perks.IsEffective(PerkCatalog.PitchRepertoireI)) return "I";
-        if (perks.IsEffective(PerkCatalog.PitchRepertoireII)) return "II";
-        if (perks.IsEffective(PerkCatalog.PitchRepertoireIII)) return "III";
-        return "Standard";
-    }
-
-    // "4-Seam (fixed)" in slot 1, the type name, or "Empty" ("Locked" for an empty locked slot).
-    public static string SlotText(int index, int type, bool locked)
-    {
-        if (type < 0) return locked ? "Locked" : "Empty";
-        string name = PitchRepertoire.TypeName(type);
-        return index == 0 ? name + " (fixed)" : name;
-    }
-
-    public static string StatusText(bool add, int result, int type)
-    {
-        if (result != PerkRules.Ok) return PerkRules.ResultText(result, type, 0);
-        return PitchRepertoire.TypeName(type) + (add ? " added." : " removed.");
+        if (result != PerkRules.Ok && result != PerkRules.NothingChanged && result != PerkRules.PitchTypeFixed) return texts[TextRefused];
+        return restored ? "" : texts[TextLoading];
     }
 }

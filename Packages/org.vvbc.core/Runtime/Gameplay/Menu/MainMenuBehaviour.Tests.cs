@@ -168,7 +168,7 @@ namespace VVBC.Menu
             Assert.IsFalse(EndHoldAt(10f), "the OnDrop the release raises finds no hold");
             Assert.AreEqual(StateClosed, State());
             Assert.IsFalse(CancelActivity(), "a closed menu is not held");
-            Assert.AreEqual(StatePlaced, State(), "summon and Reset Position place it again");
+            Assert.AreEqual(StatePlaced, State(), "a summon places it again");
         }
 
         [TsukimiTest]

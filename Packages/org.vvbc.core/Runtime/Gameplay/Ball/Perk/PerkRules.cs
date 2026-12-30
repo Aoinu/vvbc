@@ -383,7 +383,7 @@ public static class PerkRules
             case Full: return "The selection array is full.";
             case PitchTypeFixed: return "The 4-Seam is always in the repertoire.";
             case PitchTypeDuplicate: return PitchRepertoire.TypeName(id) + " is already in the repertoire.";
-            case PitchSlotsFull: return "Pitch slots are full: remove a type first or raise Pitch Repertoire.";
+            case PitchSlotsFull: return "Pitch slots are full: remove a type first.";
             case UnknownPitchType: return "Unknown pitch type " + id + ".";
             case PitchTypeNotSelected: return PitchRepertoire.TypeName(id) + " is not in the repertoire.";
             case Banned: return name + " is banned in this instance.";

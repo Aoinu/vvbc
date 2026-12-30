@@ -123,26 +123,21 @@ public partial class UmpireConsoleBehaviour
     }
 
     [TsukimiTest]
-    public void LabelsSayWhatAPressDoes()
+    public void LabelsAndTimes()
     {
-        Assert.AreEqual("PLAY", PlayTimeLabel(false), "dead: the press starts play");
-        Assert.AreEqual("TIME", PlayTimeLabel(true), "live: the press calls time");
-        Assert.AreEqual("CLAIM", AuthorityLabel(true, false, false, false, false));
-        Assert.AreEqual("CONFIRM CLAIM", AuthorityLabel(true, false, false, true, false));
-        Assert.AreEqual("CLAIMING…", AuthorityLabel(true, false, false, false, true));
-        Assert.AreEqual("TAKING OVER…", AuthorityLabel(true, true, true, false, false));
-        Assert.AreEqual("UMPIRE (YOU)", AuthorityLabel(true, true, false, false, false), "the umpire cannot release it");
-        Assert.AreEqual("UMPIRE: …", UmpireLabel(false, "", ""));
-        Assert.AreEqual("UMPIRE: Aoi", UmpireLabel(true, "Aoi", ""));
-        Assert.AreEqual("UMPIRE: Aoi ← Ben", UmpireLabel(true, "Aoi", "Ben"));
+        Assert.AreEqual("Syncing…", ClaimLabel(), "no authority yet");
+        Assert.AreEqual("Syncing…", UmpireText());
         Assert.IsTrue(LampLit(2, 1));
         Assert.IsFalse(LampLit(2, 2));
-        Assert.AreEqual("TAG", KindLabel(PlayEventLogSyncBehaviour.KindTag));
-        Assert.AreEqual("HOMER", KindLabel(PlayEventLogSyncBehaviour.KindHomeRun));
+        Assert.AreEqual("Tag", KindLabel(PlayEventLogSyncBehaviour.KindTag));
+        Assert.AreEqual("Homer", KindLabel(PlayEventLogSyncBehaviour.KindHomeRun));
         Assert.AreEqual("2B", BaseLabel(2));
+        Assert.AreEqual("Home", BaseLabel(0));
         Assert.AreEqual("12.50", TimeLabel(3612.5));
         Assert.AreEqual("0.00", TimeLabel(0.0), "zero is a time like any other");
-        Assert.AreEqual("no batter: register players in the Roster", RejectionText(MatchControllerBehaviour.RejectedNoBatter), "a refused PLAY says why");
+        Assert.AreEqual("", RejectionText(0));
+        Assert.AreEqual("No batter. Register players first", RejectionText(MatchControllerBehaviour.RejectedNoBatter), "a refused PLAY says why");
+        Assert.AreEqual("Could not change it (-99)", RejectionText(-99));
     }
 
     // The current inning's column is the wide one; past 12 the last column; not ready the first.
@@ -220,16 +215,16 @@ public partial class UmpireConsoleBehaviour
     [TsukimiTest]
     public void RulingsAreLabelledAndOnlyAppliedOnesShown()
     {
-        Assert.AreEqual("OUT", RulingLabel(PlayRules.JudgeTagOut));
-        Assert.AreEqual("RUN", RulingLabel(PlayRules.JudgeRunScored));
-        Assert.AreEqual("HOME", RulingTarget(PlayRules.JudgeRunScored, 0));
+        Assert.AreEqual("Out", RulingLabel(PlayRules.JudgeTagOut));
+        Assert.AreEqual("Run", RulingLabel(PlayRules.JudgeRunScored));
+        Assert.AreEqual("Home", RulingTarget(PlayRules.JudgeRunScored, 0));
         Assert.AreEqual("2B", RulingTarget(PlayRules.JudgeRunnerAdvance, 2));
         Assert.AreEqual("", RulingLabel(PlayRules.JudgeBaseTouch), "touches are the TOUCH rows");
         Assert.IsTrue(RulingShown(PlayRules.ResultApplied));
         Assert.IsTrue(RulingShown(PlayRules.ResultAppliedFromPending));
         Assert.IsFalse(RulingShown(PlayRules.ResultStashed), "shown when it is applied");
         Assert.IsFalse(RulingShown(PlayRules.ResultDuplicate));
-        Assert.AreEqual("THREE OUTS", EndLabel(PlayRules.DeadThreeOuts));
+        Assert.AreEqual("Three outs", EndLabel(PlayRules.DeadThreeOuts));
     }
 
     // The AI field duty of a slot steps through its three modes; without an umpire on a ready

@@ -9,7 +9,7 @@ using VRC.SDKBase;
 // path, the distance enlargement, the marker, the outline (each with its distance where it has one,
 // and the outline's width), the unlit ball and the strike zone frame's black border. One per scene, on the menu's Logic object named
 // BallBehaviour.VisibilitySettingsName; local only, nothing synced. It is also the view of the
-// menu's Config / Ball page.
+// menu's Settings / Ball page.
 //
 // The settings are kept in PlayerData and apply to everyone. The aids are drawn on the main field's
 // ball only (mainFieldBall, set by Connect Unified Menu); every other ball gets them off. The unlit
@@ -138,7 +138,7 @@ public partial class BallVisibilitySettingsBehaviour : TsukimiBehaviour
     [Tooltip("Other ball models that follow the unlit setting (the knock's waiting ball). Set by Connect Unified Menu.")]
     public Renderer[] extraBallRenderers;
 
-    [Header("Page (Config / Ball)")]
+    [Header("Page (Settings / Ball)")]
     [Tooltip("Flight path switch (sends _PathToggled).")]
     public Toggle pathToggle;
     [Tooltip("Distance enlargement switch (sends _EnlargeToggled).")]

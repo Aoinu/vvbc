@@ -55,5 +55,23 @@ namespace VVBC.Menu
             Assert.AreEqual(Unmeasured, Value(-1));
             Assert.AreEqual(Unmeasured, Value(SlotCount));
         }
+
+        [TsukimiTest]
+        public void TimingAndDirectionAreSaidInWords()
+        {
+            string[] values = new string[SlotCount];
+            values[SlotTiming] = "8";
+            values[SlotSprayAngle] = "-12";
+            values[SlotSpin] = "1650 rpm";
+            ShowResult(values);
+            Assert.AreEqual("8 ms early", Shown(SlotTiming));
+            Assert.AreEqual("12\u00b0 left", Shown(SlotSprayAngle));
+            Assert.AreEqual("1650 rpm", Shown(SlotSpin));
+            values[SlotTiming] = "-0";
+            values[SlotSprayAngle] = "";
+            ShowResult(values);
+            Assert.AreEqual("0 ms", Shown(SlotTiming));
+            Assert.AreEqual(Unmeasured, Shown(SlotSprayAngle));
+        }
     }
 }

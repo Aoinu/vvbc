@@ -23,7 +23,7 @@ drawn once). A scene has one console, so a press is sent once.
 | `MatchEditRules.cs` | Pure single-field corrections of a MatchState copy, the runner estimate, the lamp rule |
 | `PitchCountRules.cs` | Pure pitch-count table (per pitcher id, once per PitchLineage number) |
 | `MatchControllerBehaviour.Edit.cs` | Owner: decides console requests (umpire, generation, revision, dead, range, duplicate), the pitch counts, the ball to the pitcher |
-| `MatchTeamMetadataBehaviour.cs` | Synced team names (Manual, MatchManager root, recovery like the authority) |
+| `MatchTeamMetadataBehaviour.cs` | Synced team names and [team colours](team-colors.md) (Manual, MatchManager root, recovery like the authority) |
 | `PlayEventLogSyncBehaviour.cs` | Synced event log of the play (Manual, `MatchManager/EventLog`, deferred dirty sends) |
 | `MatchPresentationBehaviour.cs` | Cheer / groan / applause (2D, one channel) and the fireworks interface |
 | `Editor/UmpireConsoleBuilder.cs` | Creates the Program Assets and adds the components to `MatchManager.prefab` (root and its `EventLog` / `PracticeState` children) |
@@ -87,8 +87,8 @@ on. Requests carry no physical position and nothing is applied locally before th
 | Time | the umpire's Time (`DecideForceTime`) |
 | BallToPitcher(team) | see Ball to the pitcher |
 
-The console has no field-mode button. The field mode is switched from the main menu's Practice /
-Settings tab and the menu's overlays ([menu](menu.md#practice)), which ask the console
+The console has no field-mode button. The field mode is switched from the main menu's Match
+settings page and the menu's overlays ([menu](menu.md#umpire)), which ask the console
 (`RequestFieldMode(mode)`, queued as `SetFieldMode` with the same checks; `CanSetFieldMode(mode)`
 says whether the umpire may ask now: disabled for everyone but the umpire, while live and, for
 PRACTICE, while the match is in progress). The menu also uses the console's authority press for its
@@ -308,7 +308,7 @@ instances keep their object indices); the menu's Connect (`UnifiedMenuBuilder`) 
 
 `ResetMatch` (console, two presses within 3 s; also the panel's Initialize): inning, half, count,
 outs, runs, H / E / BB, bases, cursors, attention and the pitch counts start over; the match serial
-moves on (the old event log is not shown). Team names, the roster, the batting order and the world
+moves on (the old event log is not shown). Team names and colours, the roster, the batting order and the world
 settings are kept. Play ids keep increasing (`LastCommittedPlayId` is kept), so a late ruling or pitch
 of an earlier match is a late event of a committed play and never applied.
 
@@ -358,5 +358,5 @@ AudioSource playback, rendering and fonts.
     when the play ends; a new PLAY clears
     it; nothing of the old play appears after.
 11. Reset: everything listed resets, names and order stay; late joiners see the same.
-12. Field mode (menu Practice / Settings): PRACTICE -> MATCH hides and stops the main batting pitcher or knock on every client; PLAY is refused
+12. Field mode (menu Match settings): PRACTICE -> MATCH hides and stops the main batting pitcher or knock on every client; PLAY is refused
     in practice; MATCH -> PRACTICE is refused while the match is in progress; late joiners see the mode.

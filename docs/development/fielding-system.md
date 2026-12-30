@@ -33,7 +33,7 @@ the fielding Behaviours live in a subfolder of `Ball`:
 | `Ball/BattingPitcherBehaviour.cs` | Waits for the ball to be released before staging. |
 | `Ball/BallBehaviour.CatchEffects.cs` | Local-only flight origin, catch-effect decision (local and remote) and duplicate suppression. |
 | `Fielding/GloveBehaviour` | Per-player glove: synced fitting, bone following, calibration, PlayerData persistence, open/closed state, catch volume, presentation of a ball held by its owner. `GloveBehaviour.CatchEffects.cs`: catch sound and haptics. |
-| `Fielding/GloveLockerBehaviour` | The Glove section of the VVBC Main Menu's Fielding page: drives the local player's glove. |
+| `Fielding/GloveLockerBehaviour` | The VVBC Main Menu's glove switch (header) and fitting (Glove page): drives the local player's glove. |
 | `Fielding/ThrowAimBehaviour` | Local-only throw targets (variable count, distance culling), player targets (glove-hand Grip), aim markers, release-hand sampling and release computation. |
 | `Fielding/CatcherSourceBehaviour` | Abstract source of the defense's catcher, the only roster answer player targets use. |
 | `CatcherAdapterBehaviour` (Runtime root) | Implements it from MatchController and RosterManager (`Match/` is not visible from `Ball/Fielding`); on `MatchManager/CatcherAdapter`. |
@@ -125,7 +125,7 @@ controller.
    `Start` and again when the ball is taken into the hand, at most three times
    in all; a found reference is kept. An assigned `throwAim` always wins and is
    never searched for. Without one, throws go straight ahead at the fallback speed.
-3. Place the VVBC Main Menu and connect it (see [menu](menu.md)); its Fielding page's Glove section
+3. Place the VVBC Main Menu and connect it (see [menu](menu.md)); its header and its Glove page
    drives the local player's glove. The world `GloveLocker.prefab` was deleted.
 4. `Ball.prefab` binds its own `pickup`; scene instances saved before this field
    existed resolve the Ball's own VRCPickup at Start.
@@ -224,7 +224,7 @@ During a match `RosterGloveEquipmentBehaviour` decides who wears the glove
 active `SetEquipped` (the locker) is refused, unequipping waits while the ball is in the glove or
 calibration is open and is applied by `_ReleaseBall` / the end of calibration, and `BeginCalibration`
 is allowed only when the automatic control allows it (a fielder of the defense with the ball dead).
-Saved fittings are untouched. The menu's Glove row shows `Roster: <reason>` or `Manual`.
+Saved fittings are untouched. The menu's header shows the reason beside the glove switch.
 
 ## Ball possession
 
@@ -605,7 +605,7 @@ outside this path, the adoption above and the existing serialization retry.
 ## Player settings
 
 `FieldingPlayerSettingsBehaviour` (`Gameplay/Ball`, on the Main Menu's `Logic/VVBCFieldingSettings`,
-Sync None) holds the local player's fielding options, shown on the menu's Fielding page
+Sync None) holds the local player's fielding options, shown on the menu's Pitch & throw and Display pages
 ([menu](menu.md#pages)) and kept in PlayerData like the other player settings (a change is
 saved only after the stored values were read; `OnPlayerRestored` of the local player replaces
 the defaults):
@@ -688,7 +688,7 @@ range is valid; the local mode allows it
 (`FieldingMath.TargetUsable`: `targetEnabled && (!pitcherMode ||
 allowDuringPitcherMode)`); and the thrower is inside its distance range.
 
-**Pitcher mode.** While the local player is in pitcher mode on a mound (see
+**Pitcher mode.** (With [rubber contact](manual-pitching.md#rubber-contact) only with a foot on the pitcher's plate.) While the local player is in pitcher mode on a mound (see
 [Manual pitching](manual-pitching.md#pitcher-mode)), only targets with
 `allowDuringPitcherMode` on are offered. A held ball whose release is not
 recognized as a pitch falls back to the ordinary throw; with this setting the
@@ -924,7 +924,8 @@ Ball's own flight model; the flight itself is unchanged.
   in the vertical plane and the flight is computed in 2D: Magnus =
   `magnus · ω · (−vy, vx)` in (along, up), ω in rad/s (positive backspin lifts).
   The Ball passes `dragCoefficient`, `magnusCoefficient`, `ThrowSpinHalfLife` (1 s),
-  `−Physics.gravity.y` and `Time.fixedDeltaTime`. The height at the target's
+  `−Physics.gravity.y` and `BallFlightModel.ReferenceStep`
+  ([batted ball agreement](batted-ball-agreement.md#part-1-one-course-for-every-fixed-step)). The height at the target's
   horizontal distance is interpolated between the two fixed steps around it.
   The target point is the TargetBehaviour's Target Point position.
 - **Solver** (`FieldingMath.SolveLaunchElevation`): the closed form gives the
@@ -1068,7 +1069,7 @@ nothing by itself; only an accepted catch queues one snapshot.
 ### Catch volume display (debug, local only)
 
 `GloveBehaviour.showCatchVolume` (default off; Inspector on the PlayerObject
-template's `Glove`; the menu's Fielding page CATCH AREA switch calls
+template's `Glove`; the menu's Glove page catch range switch calls
 `SetCatchVolumeVisible(bool)`, see [menu](menu.md)) shows
 `CatchTrigger/CatchVolume`, a translucent Unity capsule mesh (rotated 90° about
 X so that its length lies along the trigger's Z) without collider or Rigidbody,

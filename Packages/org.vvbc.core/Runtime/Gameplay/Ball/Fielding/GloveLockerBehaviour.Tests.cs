@@ -26,10 +26,10 @@ public partial class GloveLockerBehaviour
     [TsukimiTest]
     public void TheLastSecondsAreCountedDown()
     {
-        Assert.AreEqual("", CountdownText(25.0, 10.0, 5f), "before the countdown");
-        Assert.AreEqual("Saving in 5s", CountdownText(25.0, 20.0, 5f));
-        Assert.AreEqual("Saving in 3s", CountdownText(25.0, 22.5, 5f));
-        Assert.AreEqual("", CountdownText(0.0, 22.5, 5f), "no wait");
+        Assert.AreEqual(0, CountdownSeconds(25.0, 10.0, 5f), "before the countdown");
+        Assert.AreEqual(5, CountdownSeconds(25.0, 20.0, 5f));
+        Assert.AreEqual(3, CountdownSeconds(25.0, 22.5, 5f));
+        Assert.AreEqual(0, CountdownSeconds(0.0, 22.5, 5f), "no wait");
         Assert.IsTrue(Mathf.Abs(TickDelay(25.0, 10.0, 5f) - 10f) < 0.0001f, "first tick at the countdown");
         Assert.IsTrue(Mathf.Abs(TickDelay(25.0, 22.5, 5f) - 0.5f) < 0.0001f, "then at each whole second");
         Assert.IsTrue(Mathf.Abs(TickDelay(25.0, 20.0, 5f) - 1f) < 0.0001f);

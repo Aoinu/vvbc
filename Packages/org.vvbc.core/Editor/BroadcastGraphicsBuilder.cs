@@ -20,8 +20,10 @@ namespace VVBC.Editor
     // Part of VVBC > Broadcast > Build In Open Scene; VVBC > Broadcast > Rebuild Graphics replaces only
     // the overlay of a built broadcast.
     //
-    // The plates and marks are sprites of Runtime/Textures/BroadcastGraphics.png and the colours of the
-    // cards and boards those of BroadcastBoards.png, written from the design by Tools/VVBC.BroadcastGraphics; the motions are baked into the Animator Controllers in
+    // The plates and marks are sprites of Runtime/Textures/BroadcastGraphics.png, the colours of the cards
+    // and boards those of BroadcastBoards.png, and everything in a team's colour those of BroadcastTeams.png
+    // (amounts: VVBC/Broadcast Team Plate gives them the colours the teams wear), written from the design by
+    // Tools/VVBC.BroadcastGraphics; the motions are baked into the Animator Controllers in
     // Runtime/Animations/Broadcast. Positions are design pixels (1920 x 1080) from the top left, y down.
     internal static partial class BroadcastGraphicsBuilder
     {
@@ -30,6 +32,8 @@ namespace VVBC.Editor
         // Each an image (.png) with its table (.json).
         private const string BugAtlas = "Packages/org.vvbc.core/Runtime/Textures/BroadcastGraphics";
         private const string BoardsAtlas = "Packages/org.vvbc.core/Runtime/Textures/BroadcastBoards";
+        private const string TeamsAtlas = "Packages/org.vvbc.core/Runtime/Textures/BroadcastTeams";
+        private const string TeamMaterialPath = "Packages/org.vvbc.core/Runtime/Materials/MT_BroadcastTeamPlate.mat";
         private const string FontPath = "Packages/org.vvbc.core/Runtime/Fonts/BarlowSemiCondensed/BarlowSemiCondensed-Bold SDF.asset";
         private const string NamesMaterialPath = "Packages/org.vvbc.core/Runtime/Fonts/BarlowSemiCondensed/BarlowSemiCondensed-Bold SDF Names.mat";
         private const string AnimationsFolder = "Packages/org.vvbc.core/Runtime/Animations";
@@ -42,7 +46,7 @@ namespace VVBC.Editor
         private static readonly Color Gold = new Color32(0xFF, 0xD3, 0x6E, 0xFF);
 
         private const float BugX = 1412f, BugWidth = 460f, StripsHeight = 68f, CoreHeight = 104f;
-        private const float PanelX = 48f, Bottom = 1044f, ZoneWidth = 240f, ZoneHeight = 288f, ListWidth = 204f, RowHeight = 34f, TileHeight = 88f;
+        private const float PanelX = 48f, Bottom = 1044f, ZoneWidth = 240f, ZoneHeight = 288f, BoxHeight = 62f, ListWidth = 204f, RowHeight = 34f, TileHeight = 88f;
         private const float TileTop = ZoneHeight - TileHeight;
         // The shadow sprite is a 60 px box with this much around it.
         private const float ShadowMargin = 30f;
@@ -51,6 +55,8 @@ namespace VVBC.Editor
 
         private static Dictionary<string, Sprite> _sprites;
         private static TMP_FontAsset _font;
+        private static HashSet<Sprite> _teamSprites;
+        private static Material _teamMaterial;
 
         [MenuItem("VVBC/Broadcast/Rebuild Graphics")]
         internal static void RebuildInOpenScene()
@@ -108,6 +114,11 @@ namespace VVBC.Editor
             _sprites = new Dictionary<string, Sprite>();
             ImportSprites(BugAtlas, true);
             ImportSprites(BoardsAtlas, false);
+            var others = new HashSet<Sprite>(_sprites.Values);
+            ImportSprites(TeamsAtlas, false, false);
+            _teamSprites = new HashSet<Sprite>(_sprites.Values.Where(sprite => !others.Contains(sprite)));
+            _teamMaterial = AssetDatabase.LoadAssetAtPath<Material>(TeamMaterialPath);
+            if (_teamMaterial == null) throw new InvalidOperationException("No material " + TeamMaterialPath);
             _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             if (_font == null) throw new InvalidOperationException("No font " + FontPath);
 
@@ -146,10 +157,11 @@ namespace VVBC.Editor
             var slide = Box(bug, "Slide", 0f, 0f, BugWidth, StripsHeight + CoreHeight);
             Shadow(slide, 0f, 6f, BugWidth, StripsHeight + CoreHeight - 6f);
 
-            var strips = Plate(slide, "Lines", 0f, 0f, BugWidth, StripsHeight, "Strips_top");
+            var strips = Plate(slide, "Lines", 0f, 0f, BugWidth, StripsHeight, "Strips");
+            // The two chips in the teams' colours: the pitcher's side over the batter's.
+            Set(graphics, "strips", Plate(strips, "Chips", 0f, 0f, 36f, StripsHeight, "Chips_top").GetComponent<Image>());
             Label(strips, "P", 0f, 0f, 36f, 34f, 25f, Text, Centre, "P");
-            Set(graphics, "strips", strips.GetComponent<Image>());
-            Set(graphics, "stripsSprites", Sprites("Strips_top", "Strips_bot"));
+            Set(graphics, "stripsSprites", Sprites("Chips_top", "Chips_bot"));
             Set(graphics, "pitcherText", Name(strips, "Pitcher", 48f, 0f, 284f, 34f, 25f));
             Set(graphics, "pitchCountText", Label(strips, "PitchCount", 330f, 0f, 54f, 34f, 28f, Text, Right, "", true));
             Set(graphics, "pitchesLabel", Label(strips, "PitchesLabel", 390f, 2f, 60f, 34f, 17f, Mute, Left, ""));
@@ -157,6 +169,9 @@ namespace VVBC.Editor
             Set(graphics, "batterText", Name(strips, "Batter", 48f, 34f, 284f, 34f, 25f));
             Set(graphics, "positionText", Label(strips, "Position", 380f, 34f, 68f, 34f, 25f, Gold, Right, ""));
 
+            // Behind the openings of the score's plate, before the folded lines.
+            Plate(slide, "AwayColor", 0f, StripsHeight, 204f, 52f, "V_away");
+            Plate(slide, "HomeColor", 0f, StripsHeight + 52f, 204f, 52f, "V_home");
             var core = Plate(slide, "Score", 0f, StripsHeight, BugWidth, CoreHeight, "Core_top");
             Set(graphics, "core", core.GetComponent<Image>());
             Set(graphics, "coreSprites", Sprites("Core_top", "Core_bot"));
@@ -247,9 +262,10 @@ namespace VVBC.Editor
 
         private static void BuildZone(RectTransform slide, UdonBehaviour panel)
         {
-            var zone = Plate(slide, "Zone", 0f, 0f, ZoneWidth, ZoneHeight, "Zone_R_home");
-            Set(panel, "zone", zone.GetComponent<Image>());
-            Set(panel, "zoneSprites", Sprites("Zone_L_away", "Zone_L_home", "Zone_R_away", "Zone_R_home"));
+            var zone = Plate(slide, "Zone", 0f, 0f, ZoneWidth, ZoneHeight, "Zone");
+            // The batter's box in his team's colour, over the lowest part of the zone.
+            Set(panel, "zone", Plate(zone, "BatterBox", 0f, ZoneHeight - BoxHeight, ZoneWidth, BoxHeight, "Box_R_home").GetComponent<Image>());
+            Set(panel, "zoneSprites", Sprites("Box_L_away", "Box_L_home", "Box_R_away", "Box_R_home"));
 
             var trail = Box(zone, "Trail", 0f, 0f, ZoneWidth, ZoneHeight);
             var group = trail.gameObject.AddComponent<CanvasGroup>();
@@ -422,6 +438,7 @@ namespace VVBC.Editor
             var rect = Box(parent, name, x, y, w, h);
             var image = rect.gameObject.AddComponent<Image>();
             image.sprite = Sprite(sprite);
+            if (_teamSprites.Contains(image.sprite)) image.material = _teamMaterial;
             image.raycastTarget = false;
             return rect;
         }
@@ -497,7 +514,8 @@ namespace VVBC.Editor
 
         // Cuts the image as the table next to it says; imported again only when something changed. The
         // stretched colours of the boards have no smaller versions: those would mix them with each other.
-        private static void ImportSprites(string atlas, bool mipmaps)
+        // colors = false: the image holds amounts.
+        private static void ImportSprites(string atlas, bool mipmaps, bool colors = true)
         {
             string image = atlas + ".png";
             var table = JsonUtility.FromJson<SpriteTable>(File.ReadAllText(atlas + ".json"));
@@ -506,6 +524,7 @@ namespace VVBC.Editor
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.spritePixelsPerUnit = 100f * table.scale;
             importer.alphaIsTransparency = true;
+            importer.sRGBTexture = colors;
             importer.mipmapEnabled = mipmaps;
             importer.streamingMipmaps = mipmaps;
             importer.wrapMode = TextureWrapMode.Clamp;

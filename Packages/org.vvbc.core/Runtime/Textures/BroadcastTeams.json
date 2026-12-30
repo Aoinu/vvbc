@@ -1,0 +1,230 @@
+{
+ "size": 1024,
+ "scale": 2,
+ "sprites": [
+  {
+   "name": "Solid_away",
+   "x": 664,
+   "y": 546,
+   "w": 16,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "Slant_away",
+   "x": 168,
+   "y": 8,
+   "w": 128,
+   "h": 128,
+   "border": 0
+  },
+  {
+   "name": "SlantDark_away",
+   "x": 304,
+   "y": 8,
+   "w": 128,
+   "h": 128,
+   "border": 0
+  },
+  {
+   "name": "Box_L_away",
+   "x": 8,
+   "y": 152,
+   "w": 480,
+   "h": 124,
+   "border": 0
+  },
+  {
+   "name": "Box_R_away",
+   "x": 496,
+   "y": 152,
+   "w": 480,
+   "h": 124,
+   "border": 0
+  },
+  {
+   "name": "Chips_top",
+   "x": 8,
+   "y": 8,
+   "w": 72,
+   "h": 136,
+   "border": 0
+  },
+  {
+   "name": "V_away",
+   "x": 712,
+   "y": 8,
+   "w": 16,
+   "h": 128,
+   "border": 0
+  },
+  {
+   "name": "V_away_dk",
+   "x": 736,
+   "y": 8,
+   "w": 16,
+   "h": 128,
+   "border": 0
+  },
+  {
+   "name": "End_away",
+   "x": 8,
+   "y": 416,
+   "w": 74,
+   "h": 74,
+   "border": 0
+  },
+  {
+   "name": "H_away_title",
+   "x": 172,
+   "y": 416,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "H_away_scored",
+   "x": 500,
+   "y": 416,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "H_away_off",
+   "x": 8,
+   "y": 498,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "H_away_won",
+   "x": 336,
+   "y": 498,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "H_away_homerun",
+   "x": 664,
+   "y": 498,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "Solid_home",
+   "x": 688,
+   "y": 546,
+   "w": 16,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "Slant_home",
+   "x": 440,
+   "y": 8,
+   "w": 128,
+   "h": 128,
+   "border": 0
+  },
+  {
+   "name": "SlantDark_home",
+   "x": 576,
+   "y": 8,
+   "w": 128,
+   "h": 128,
+   "border": 0
+  },
+  {
+   "name": "Box_L_home",
+   "x": 8,
+   "y": 284,
+   "w": 480,
+   "h": 124,
+   "border": 0
+  },
+  {
+   "name": "Box_R_home",
+   "x": 496,
+   "y": 284,
+   "w": 480,
+   "h": 124,
+   "border": 0
+  },
+  {
+   "name": "Chips_bot",
+   "x": 88,
+   "y": 8,
+   "w": 72,
+   "h": 136,
+   "border": 0
+  },
+  {
+   "name": "V_home",
+   "x": 760,
+   "y": 8,
+   "w": 16,
+   "h": 128,
+   "border": 0
+  },
+  {
+   "name": "V_home_dk",
+   "x": 784,
+   "y": 8,
+   "w": 16,
+   "h": 128,
+   "border": 0
+  },
+  {
+   "name": "End_home",
+   "x": 90,
+   "y": 416,
+   "w": 74,
+   "h": 74,
+   "border": 0
+  },
+  {
+   "name": "H_home_title",
+   "x": 8,
+   "y": 522,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "H_home_scored",
+   "x": 336,
+   "y": 522,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "H_home_off",
+   "x": 664,
+   "y": 522,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "H_home_won",
+   "x": 8,
+   "y": 546,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  },
+  {
+   "name": "H_home_homerun",
+   "x": 336,
+   "y": 546,
+   "w": 320,
+   "h": 16,
+   "border": 0
+  }
+ ]
+}

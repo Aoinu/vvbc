@@ -47,6 +47,10 @@ namespace VVBC.Editor
         private const float Slant = 0.24f;
         private const float Far = 100000f;
 
+        // Whose colour an element wears (VVBCBackScreenMovie.cginc, MovieTeamColor): a side, or the team the movie
+        // is about (BackScreenMovieBehaviour.Prepare) and the one it plays against.
+        private const int Away = RosterRules.TeamAway, Home = RosterRules.TeamHome, Own = 2, Other = 3;
+
         // Eases of the shader (VVBCBackScreenMovie.cginc, MovieEase).
         private const float Linear = 0f, Out = 1f, In = 2f, InOut = 3f, Back = 4f, Arc = 5f;
 
@@ -188,7 +192,14 @@ namespace VVBC.Editor
 
             internal Element Leave(float t0, float step, float duration)
             {
-                Put(40, t0, step, duration, 0f);
+                Put(40, t0, step, duration, V[43]);
+                return this;
+            }
+
+            // In a team's colour (TeamColorRules.Role*) instead of its own.
+            internal Element Team(int side, int role)
+            {
+                V[43] = 1 + side * TeamColorRules.RoleCount + role;
                 return this;
             }
 
@@ -650,12 +661,12 @@ namespace VVBC.Editor
             var m = new Movie(studio, BackScreenMovieBehaviour.MovieRun, "Run", 3.2f);
             float w = m.W, h = m.H, cy = h * 0.5f;
             var wipe = m.Wipe(0f, 0.4f, 2.8f, 3.2f).Rows(0f, 0f, h, 0f, h, h);
-            m.Shapes.Rect(m.New().Inside(wipe), Gold, 0f, 0f, w, h);
+            m.Shapes.Rect(m.New().Inside(wipe).Team(Own, TeamColorRules.RoleSurface), Gold, 0f, 0f, w, h);
             m.Shapes.Polygon(m.New().Inside(wipe).Grow(0.3f, 0.66f, Back, 0f, 1f, 250f, cy), White,
                 100f, cy - 142.5f, 400f, cy - 142.5f, 400f, cy + 22.5f, 250f, cy + 150f, 100f, cy + 22.5f);
             m.Shapes.Slab(m.New().Inside(wipe).Arrive(0.7f, 1.12f, Out, w + h * 0.3f - 1150f), Ink, 1150f, w + 200f);
             m.Rising("Gain", BackScreenMovieBehaviour.LabelRunGain, "", true, 170f, 250f, cy - 22f, Side.Middle, Ink, 0.74f, fit: 280f, step: 0.05f).Inside(wipe);
-            m.Rising("Word", BackScreenMovieBehaviour.LabelRunWord, "", true, 240f, 470f, cy, Side.Left, Ink, 0.5f, fit: 640f).Inside(wipe);
+            m.Rising("Word", BackScreenMovieBehaviour.LabelRunWord, "", true, 240f, 470f, cy, Side.Left, Ink, 0.5f, fit: 640f).Inside(wipe).Team(Own, TeamColorRules.RoleOnSurface);
             const float roll = 186.9f, reach = 77.25f;
             for (int team = 0; team < RosterRules.TeamCount; team++)
             {
@@ -708,8 +719,8 @@ namespace VVBC.Editor
             float w = m.W, h = m.H, x = w * 0.5f, cy = h * 0.5f;
             var teams = m.Wipe(0f, 0.5f).Left(Slant, x - h * 0.12f, -w * 0.62f, 0f).Right(Slant, x - h * 0.12f, w * 0.62f, 0f);
             var ball = m.Wipe(1.9f, 2.4f, 4.85f, 5.4f).Circle(x, cy, 104f, w * 0.53f, -(104f + w * 0.53f));
-            m.Shapes.Rect(m.New().Inside(teams).Shown(0f, 2.4f), Panel, 0f, 0f, w, h);
-            m.Shapes.Slab(m.New().Inside(teams).Shown(0f, 2.4f), Green, x - h * 0.12f, w + 300f);
+            m.Shapes.Rect(m.New().Inside(teams).Shown(0f, 2.4f).Team(Away, TeamColorRules.RolePanel), Panel, 0f, 0f, w, h);
+            m.Shapes.Slab(m.New().Inside(teams).Shown(0f, 2.4f).Team(Home, TeamColorRules.RolePanel), Green, x - h * 0.12f, w + 300f);
             m.Shapes.Disc(m.New().Shown(0.55f, 2.4f).Grow(0.55f, 0.9f, Back, 0f, 1f, x, cy), Ivory, x, cy, 104f);
             m.Shapes.Rect(m.New().Inside(ball).Shown(1.9f), Ivory, 0f, 0f, w, h);
             m.Shapes.Seam(m.New().Inside(ball).Shown(1.9f).Drawn(2.2f, 3.1f), Seam, -775f, cy, 900f, -0.42f, 0.42f, 17f, 46f, 17);
@@ -718,8 +729,8 @@ namespace VVBC.Editor
                 .Inside(teams).Outside(ball).Shown(0f, 2.4f);
             m.Rising("Home", BackScreenMovieBehaviour.LabelPlayTeam + RosterRules.TeamHome, "", true, 190f, x * 1.5f - 10f, cy, Side.Middle, White, 0.55f, Kind.Name, 780f)
                 .Inside(teams).Outside(ball).Shown(0f, 2.4f);
-            m.Text("Versus", -1, "VS", true, 82f, x, cy, Side.Middle, Green).Shown(0.6f, 1.9f).Grow(0.55f, 0.9f, Back, 0f, 1f, x, cy);
-            m.Rising("PlayBall", -1, "PLAY BALL!", true, 244f, x, cy, Side.Middle, Green, 2.35f, step: 0.04f, duration: 0.5f).Inside(ball);
+            m.Text("Versus", -1, "VS", true, 82f, x, cy, Side.Middle, Ink).Shown(0.6f, 1.9f).Grow(0.55f, 0.9f, Back, 0f, 1f, x, cy);
+            m.Rising("PlayBall", -1, "PLAY BALL!", true, 244f, x, cy, Side.Middle, Ink, 2.35f, step: 0.04f, duration: 0.5f).Inside(ball);
             m.Finish();
         }
 
@@ -729,9 +740,9 @@ namespace VVBC.Editor
             float w = m.W, h = m.H, cy = h * 0.5f;
             var wipe = m.Wipe(0f, 0.45f, 3.95f, 4.4f).Rows(0f, 0f, h, 0f, h, h);
             m.Shapes.Rect(m.New().Inside(wipe), Ink, 0f, 0f, w, h);
-            m.Shapes.Rect(m.New().Inside(wipe), Green2, 0f, 0f, 560f, h);
+            m.Shapes.Rect(m.New().Inside(wipe).Team(Own, TeamColorRules.RoleSide), Green2, 0f, 0f, 560f, h);
             m.Shapes.Rect(m.New().Inside(wipe).Arrive(0.5f, 0.95f, Out, 660f), Panel, w - 620f, 0f, 620f, h);
-            Element Turning() => m.New().Inside(wipe).Move(0.85f, 1.35f, InOut, 0f, -h);
+            Element Turning() => m.New().Inside(wipe).Move(0.85f, 1.35f, InOut, 0f, -h).Team(Own, TeamColorRules.RoleOnSide);
             void Up(Shapes shapes, float y) => shapes.Polygon(Turning(), White, 96f, y + 52f, 156f, y - 52f, 216f, y + 52f);
             void Down(Shapes shapes, float y) => shapes.Polygon(Turning(), White, 96f, y - 52f, 216f, y - 52f, 156f, y + 52f);
             // Top to bottom of the same inning.
@@ -739,18 +750,18 @@ namespace VVBC.Editor
             Up(middle, cy);
             Down(middle, cy + h);
             studio.ChangeMiddle = m.Variant("Middle", middle);
-            m.Text("Inning", BackScreenMovieBehaviour.LabelChangeInning, "", true, 350f, 385f, cy, Side.Middle, White, fit: 300f, parent: studio.ChangeMiddle.transform).Inside(wipe);
+            m.Text("Inning", BackScreenMovieBehaviour.LabelChangeInning, "", true, 350f, 385f, cy, Side.Middle, White, fit: 300f, parent: studio.ChangeMiddle.transform).Inside(wipe).Team(Own, TeamColorRules.RoleOnSide);
             // Bottom to the top of the next one.
             var after = new Shapes(m.Screen);
             Down(after, cy);
             Up(after, cy + h);
             studio.ChangeAfter = m.Variant("After", after);
             m.Text("Before", BackScreenMovieBehaviour.LabelChangeBefore, "", true, 350f, 385f, cy, Side.Middle, White, fit: 300f, parent: studio.ChangeAfter.transform)
-                .Inside(wipe).Move(0.85f, 1.35f, InOut, 0f, -h);
+                .Inside(wipe).Move(0.85f, 1.35f, InOut, 0f, -h).Team(Own, TeamColorRules.RoleOnSide);
             m.Text("After", BackScreenMovieBehaviour.LabelChangeAfter, "", true, 350f, 385f, cy + h, Side.Middle, White, fit: 300f, parent: studio.ChangeAfter.transform)
-                .Inside(wipe).Move(0.85f, 1.35f, InOut, 0f, -h);
+                .Inside(wipe).Move(0.85f, 1.35f, InOut, 0f, -h).Team(Own, TeamColorRules.RoleOnSide);
             m.Rising("AtBatWord", -1, "AT BAT", false, 58f, 640f, h * 0.2f, Side.Left, Quiet, 0.95f, spacing: 5f, step: 0.015f).Inside(wipe);
-            m.Rising("AtBat", BackScreenMovieBehaviour.LabelChangeAtBat, "", true, 158f, 636f, h * 0.46f, Side.Left, Gold, 1.02f, Kind.Name, 860f).Inside(wipe);
+            m.Rising("AtBat", BackScreenMovieBehaviour.LabelChangeAtBat, "", true, 158f, 636f, h * 0.46f, Side.Left, Gold, 1.02f, Kind.Name, 860f).Inside(wipe).Team(Own, TeamColorRules.RoleAccent);
             m.Rising("Next", BackScreenMovieBehaviour.LabelChangeNext, "", false, 66f, 640f, h * 0.8f, Side.Left, White, 1.3f, Kind.Rich, 960f, step: 0.012f).Inside(wipe);
             for (int team = 0; team < RosterRules.TeamCount; team++)
             {
@@ -774,24 +785,24 @@ namespace VVBC.Editor
                 .Grow(0f, 0.62f, Linear, 30f / 58f, 1f, w * 0.72f, h * 0.98f), White, w * 0.72f, h * 0.98f, 58f);
             var wipe = m.Wipe(0.55f, 0.95f, 6.85f, 7.4f).Left(Slant, -120f, 0f, w + 120f).Circle(w * 0.72f, h * 0.3f, 0f, w, 0f);
             var middle = m.Wipe(2.75f, 3.2f).Rows(h * 0.5f, -h * 0.5f, 0f, h * 0.5f, h * 0.5f, 0f);
-            m.Shapes.Rect(m.New().Inside(wipe).Shown(0.55f), Gold, 0f, 0f, w, h);
+            m.Shapes.Rect(m.New().Inside(wipe).Shown(0.55f).Team(Own, TeamColorRules.RoleSurface), Gold, 0f, 0f, w, h);
             m.Shapes.Rect(m.New().Inside(wipe).Shown(0.55f, 3.2f), Ink, 0f, h * 0.5f, w, h * 0.5f);
-            m.Shapes.Rect(m.New().Inside(wipe, middle).Shown(2.75f), Gold, 0f, 0f, w, h);
-            var stripes = m.New().Inside(wipe, middle).Shown(2.75f).Loop(70f, 300f, 0f);
+            m.Shapes.Rect(m.New().Inside(wipe, middle).Shown(2.75f).Team(Own, TeamColorRules.RoleSurface), Gold, 0f, 0f, w, h);
+            var stripes = m.New().Inside(wipe, middle).Shown(2.75f).Loop(70f, 300f, 0f).Team(Own, TeamColorRules.RoleStripe);
             for (float x = -h - 300f; x < w + h; x += 300f) m.Shapes.Slab(stripes, Hex(0xffdc8a), x, x + 120f);
-            m.Shapes.Confetti(m.New().Inside(wipe).Shown(3.1f), 90, 30f, White, Green2, Cyan, Red);
+            m.Shapes.Confetti(m.New().Inside(wipe).Shown(3.1f), 90, 30f, White, Yellow, Cyan, Red);
             m.Shapes.Rect(m.New().Inside(wipe).Shown(2.9f).Edge(0f, w, 3.45f, 3.95f), Ink, 0f, h * 0.69f, w, h * 0.31f);
             const string word = "HOME RUN ";
             float period = Advance(studio.DisplayFont, word, 238f);
             var row = new StringBuilder();
             for (float x = -1.2f * period; x < w + period; x += period) row.Append(word);
-            m.Text("RowUpper", -1, row.ToString(), true, 238f, 0f, h * 0.25f, Side.Left, Ink).Inside(wipe).Outside(middle).Shown(0.55f, 3.2f).Loop(-620f, period, 0.55f);
-            m.Text("RowLower", -1, row.ToString(), true, 238f, -1.2f * period, h * 0.75f, Side.Left, Gold).Inside(wipe).Outside(middle).Shown(0.55f, 3.2f).Loop(620f, period, 0.55f);
-            m.Rising("HomeRun", -1, "HOME RUN!", true, 262f, 90f, h * 0.39f, Side.Left, Ink, 3f, step: 0.035f, duration: 0.5f).Inside(wipe);
+            m.Text("RowUpper", -1, row.ToString(), true, 238f, 0f, h * 0.25f, Side.Left, Ink).Inside(wipe).Outside(middle).Shown(0.55f, 3.2f).Loop(-620f, period, 0.55f).Team(Own, TeamColorRules.RoleOnSurface);
+            m.Text("RowLower", -1, row.ToString(), true, 238f, -1.2f * period, h * 0.75f, Side.Left, Gold).Inside(wipe).Outside(middle).Shown(0.55f, 3.2f).Loop(620f, period, 0.55f).Team(Own, TeamColorRules.RoleAccent);
+            m.Rising("HomeRun", -1, "HOME RUN!", true, 262f, 90f, h * 0.39f, Side.Left, Ink, 3f, step: 0.035f, duration: 0.5f).Inside(wipe).Team(Own, TeamColorRules.RoleOnSurface);
             m.Text("Name", BackScreenMovieBehaviour.LabelHomeRunName, "", false, 108f, 96f, h * 0.845f, Side.Left, White, Kind.Rich, 1230f)
                 .Inside(wipe).Shown(2.9f).Edge(0f, w, 3.45f, 3.95f);
             m.Text("Kind", BackScreenMovieBehaviour.LabelHomeRunKind, "", true, 92f, w - 90f, h * 0.845f, Side.Right, Gold, fit: 780f)
-                .Inside(wipe).Shown(2.9f).Edge(0f, w, 3.45f, 3.95f);
+                .Inside(wipe).Shown(2.9f).Edge(0f, w, 3.45f, 3.95f).Team(Own, TeamColorRules.RoleAccent);
             m.Finish();
         }
 
@@ -803,29 +814,29 @@ namespace VVBC.Editor
             Element Winner(float from = 1.5f) => m.New().Inside(wipe).Shown(from).Arrive(1.5f, 2f, InOut, -x).Move(4.3f, 4.9f, InOut, aside);
             Element Arriving(Element e, float from) => e.Inside(wipe).Arrive(1.5f, 2f, InOut, from);
             m.Shapes.Rect(m.New().Inside(wipe), Ivory, 0f, 0f, w, h);
-            m.Shapes.Slab(Winner(), Green, -1600f, x - h * 0.12f);
-            m.Shapes.Slab(Arriving(m.New(), x).Shown(1.5f, 4.9f).Move(4.3f, 4.9f, InOut, aside), Panel, x - h * 0.12f, w + 400f);
-            m.Shapes.Confetti(m.New().Inside(wipe).Shown(4.8f), 90, 28f, Hex(0x7fd0b0), Cyan, Red);
+            m.Shapes.Slab(Winner().Team(Own, TeamColorRules.RolePanel), Green, -1600f, x - h * 0.12f);
+            m.Shapes.Slab(Arriving(m.New(), x).Shown(1.5f, 4.9f).Move(4.3f, 4.9f, InOut, aside).Team(Other, TeamColorRules.RolePanel), Panel, x - h * 0.12f, w + 400f);
+            m.Shapes.Confetti(m.New().Inside(wipe).Shown(4.8f), 90, 28f, Yellow, Cyan, Red);
             m.Shapes.Rect(m.New().Inside(wipe).Shown(4.3f).Edge(w - 500f, 500f, 4.6f, 5f), Ivory, w - 453f, cy - 11f, 96f, 22f);
             DrawFinalWord(m, wipe);
             const float small = 123.3f;
             Arriving(m.Text("Winner", BackScreenMovieBehaviour.LabelFinalWinner, "", true, small, 90f, cy, Side.Left, White, Kind.Name, 700f), -x)
                 .Shown(1.5f).Grow(4.3f, 4.9f, InOut, 1f, 236f / small, 90f, cy).Move(4.3f, 4.9f, InOut, 0f, h * 0.12f);
             Arriving(m.Text("WinnerRuns", BackScreenMovieBehaviour.LabelFinalWinnerRuns, "", false, 330f, x - 190f, cy, Side.Middle, Gold, fit: 250f), -x)
-                .Shown(1.5f).Grow(4.3f, 4.9f, InOut, 1f, 360f / 330f, x - 190f, cy).Move(4.3f, 4.9f, InOut, x - 430f);
+                .Shown(1.5f).Grow(4.3f, 4.9f, InOut, 1f, 360f / 330f, x - 190f, cy).Move(4.3f, 4.9f, InOut, x - 430f).Team(Own, TeamColorRules.RoleAccent);
             Arriving(m.Text("Loser", BackScreenMovieBehaviour.LabelFinalLoser, "", true, 150f, x + 330f, cy, Side.Left, White, Kind.Name, 700f), x)
                 .Shown(1.5f, 4.9f).Move(4.3f, 4.9f, InOut, aside);
             Arriving(m.Text("LoserRuns", BackScreenMovieBehaviour.LabelFinalLoserRuns, "", false, 330f, x + 170f, cy, Side.Middle, White, fit: 250f), x)
                 .Shown(1.5f, 4.9f).Move(4.3f, 4.9f, InOut, aside);
             m.Text("Result", BackScreenMovieBehaviour.LabelFinalResult, "", false, 360f, w - 190f, cy, Side.Middle, Ivory, fit: 273f)
                 .Inside(wipe).Shown(4.3f).Edge(w - 500f, 500f, 4.6f, 5f);
-            m.Rising("WinnerWord", -1, "WINNER", true, 84f, 94f, h * 0.24f, Side.Left, Gold, 4.7f, spacing: 4f).Inside(wipe);
+            m.Rising("WinnerWord", -1, "WINNER", true, 84f, 94f, h * 0.24f, Side.Left, Gold, 4.7f, spacing: 4f).Inside(wipe).Team(Own, TeamColorRules.RoleAccent);
             m.Finish();
         }
 
         private static void DrawFinalWord(Movie m, Wipe wipe)
         {
-            m.Rising("Final", -1, "FINAL", true, 330f, m.W * 0.5f, m.H * 0.5f, Side.Middle, Green, 0.35f, step: 0.05f, duration: 0.5f)
+            m.Rising("Final", -1, "FINAL", true, 330f, m.W * 0.5f, m.H * 0.5f, Side.Middle, Ink, 0.35f, step: 0.05f, duration: 0.5f)
                 .Inside(wipe).Shown(0f, 2f).Leave(1.35f, 0.025f, 0.25f);
         }
 
@@ -836,9 +847,9 @@ namespace VVBC.Editor
             var wipe = m.Wipe(0f, 0.5f, 6f, 6.5f).Left(Slant, -h * 0.3f, 0f, w + h * 0.3f).Right(Slant, -h * 0.3f, w + h * 0.3f, 0f);
             Element Arriving(Element e, float from) => e.Inside(wipe).Shown(1.5f).Arrive(1.5f, 2f, InOut, from);
             m.Shapes.Rect(m.New().Inside(wipe), Ivory, 0f, 0f, w, h);
-            m.Shapes.Slab(Arriving(m.New(), -x), Green, -400f, x - h * 0.12f);
-            m.Shapes.Slab(Arriving(m.New(), x), Panel, x - h * 0.12f, w + 400f);
-            m.Shapes.Disc(m.New().Inside(wipe).Shown(3.6f).Grow(3.6f, 3.95f, Back, 0f, 1f, x, cy), Gold, x, cy, 130f);
+            m.Shapes.Slab(Arriving(m.New(), -x).Team(Away, TeamColorRules.RolePanel), Green, -400f, x - h * 0.12f);
+            m.Shapes.Slab(Arriving(m.New(), x).Team(Home, TeamColorRules.RolePanel), Panel, x - h * 0.12f, w + 400f);
+            m.Shapes.Disc(m.New().Inside(wipe).Shown(3.6f).Grow(3.6f, 3.95f, Back, 0f, 1f, x, cy).Team(Home, TeamColorRules.RoleAccent), Gold, x, cy, 130f);
             DrawFinalWord(m, wipe);
             for (int team = 0; team < RosterRules.TeamCount; team++)
             {
@@ -932,6 +943,7 @@ namespace VVBC.Editor
             SceneSet(movies, "match", InScene(scene, "MatchControllerBehaviour"));
             SceneSet(movies, "roster", InScene(scene, "RosterManagerBehaviour"));
             SceneSet(movies, "teamNames", InScene(scene, "MatchTeamMetadataBehaviour"));
+            SceneSet(movies, "colors", InScene(scene, "StadiumColorsBehaviour"));
             var ballObject = GameObject.Find(MainBallPath);
             SceneSet(adapter, "ball", ballObject != null ? Find(ballObject, "BallBehaviour") : null);
             SceneSet(InScene(scene, "UmpireCallBehaviour"), "movies", movies);
@@ -1097,10 +1109,22 @@ namespace VVBC.Editor
         internal static void RenderStills()
         {
             string folder = Path.GetFullPath("Temp/BackScreenMovies");
+            foreach (var (away, home) in StillPatterns)
+                RenderStills(Path.Combine(folder, TeamColorRules.PatternName(away) + "-" + TeamColorRules.PatternName(home)), away, home);
+            Debug.Log("[VVBC] back screen movie stills in " + folder);
+        }
+
+        // Away and home patterns (TeamColorRules) the stills are made for: the first ones of a new instance, light
+        // and dark ones.
+        private static readonly (int away, int home)[] StillPatterns = { (6, 0), (16, 17), (1, 13), (10, 2) };
+
+        private static void RenderStills(string folder, int awayPattern, int homePattern)
+        {
             Directory.CreateDirectory(folder);
             var scene = EditorSceneManager.NewPreviewScene();
             var host = new GameObject("Movie Preview") { hideFlags = HideFlags.HideAndDontSave };
-            Vector4 held = Shader.GetGlobalVector(HoldGlobal);
+            Vector4 held = Shader.GetGlobalVector(HoldGlobal), started = Shader.GetGlobalVector(BackScreenMovieBehaviour.StartGlobal);
+            var colors = Shader.GetGlobalVectorArray(StadiumColorsBehaviour.TableGlobal);
             try
             {
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath), scene);
@@ -1109,6 +1133,9 @@ namespace VVBC.Editor
                 foreach (var field in typeof(BackScreenMovieBehaviour).GetFields(BindingFlags.Instance | BindingFlags.Public))
                     if (udon.publicVariables.TryGetVariableValue(field.Name, out object value) && value != null && field.FieldType.IsInstanceOfType(value))
                         field.SetValue(view, value);
+                view.colors = host.AddComponent<StadiumColorsBehaviour>();
+                view.colors.Take(awayPattern, homePattern);
+                Shader.SetGlobalVectorArray(StadiumColorsBehaviour.TableGlobal, Array.ConvertAll(view.colors.shown, c => (Vector4)c));
                 var cameraObject = new GameObject("Camera");
                 SceneManager.MoveGameObjectToScene(cameraObject, scene);
                 var camera = cameraObject.AddComponent<Camera>();
@@ -1124,6 +1151,9 @@ namespace VVBC.Editor
                     int screen = BackScreenMovieBehaviour.ScreenOf(movie);
                     for (int i = 0; i < view.movies.Length; i++) view.movies[i].SetActive(i == movie);
                     ShowSample(view, movie);
+                    // The sample final is won by the away team; the other movies are the home team's.
+                    float team = movie == BackScreenMovieBehaviour.MovieFinal ? RosterRules.TeamAway : RosterRules.TeamHome;
+                    Shader.SetGlobalVector(BackScreenMovieBehaviour.StartGlobal, new Vector4(0f, 0f, team, team));
                     cameraObject.transform.SetPositionAndRotation(ScreenPlaces[screen] + Vector3.forward * 5f, Quaternion.Euler(0f, 180f, 0f));
                     camera.orthographicSize = ScreenSizes[screen].y * ScreenScales[screen] * 0.5f;
                     foreach (float time in times)
@@ -1135,11 +1165,13 @@ namespace VVBC.Editor
                             Path.Combine(folder, view.movies[movie].name + "_" + time.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ".png"));
                     }
                 }
-                Debug.Log("[VVBC] back screen movie stills in " + folder);
             }
             finally
             {
                 Shader.SetGlobalVector(HoldGlobal, held);
+                Shader.SetGlobalVector(BackScreenMovieBehaviour.StartGlobal, started);
+                // Unknown again (w = 0) when nothing had set them.
+                Shader.SetGlobalVectorArray(StadiumColorsBehaviour.TableGlobal, colors ?? new Vector4[RosterRules.TeamCount * TeamColorRules.RoleCount]);
                 Object.DestroyImmediate(host);
                 EditorSceneManager.ClosePreviewScene(scene);
             }

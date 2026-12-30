@@ -1,8 +1,6 @@
 using System;
-using TMPro;
 using TsukimiCode.UdonTools.Editor;
 using UnityEditor;
-using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,9 +28,6 @@ namespace VVBC.Editor
         // ---- Sizes (canvas design units; metres = units x scale) ----
         // 2060 x 1143 design units = 1.55 m x 0.86 m (fixed for every page).
         internal const float MainW = UnifiedMenuBuilder.W, MainH = UnifiedMenuBuilder.H, MainScale = 1.55f / UnifiedMenuBuilder.W;
-        internal const float HeaderH = UnifiedMenuBuilder.HeaderH;
-        private static readonly Color TitleColor = new Color(0.95f, 0.97f, 0.98f, 1f);
-        private static readonly Color SubtitleColor = new Color(0.62f, 0.72f, 0.77f, 1f);
 
         private static TsukimiProgramAsset Program(string className)
         {
@@ -127,9 +122,10 @@ namespace VVBC.Editor
         // │   └── Visual          hidden while resetting
         // │       └── UiBody      kinematic Rigidbody (desktop); in VR the Screen moves up to Visual
         // │           └── Screen  World Space Canvas, VRCUiShape
-        // │               ├── Background, Header (Title, Subtitle, ResetPosition, Close), Divider
-        // │               ├── CategoryNavigation  Match / Player (UnifiedMenuBuilder)
-        // │               └── ContentHost         TabNavigation, PageHost (the five pages)
+        // │               ├── Background
+        // │               ├── CategoryNavigation  Home, Match, Prepare, Practice, Umpire, Settings (UnifiedMenuBuilder)
+        // │               ├── ContentHost         TabNavigation, PageHost
+        // │               └── Header, Divider     glove, PLAY / TIME, languages, Close
         // │   └── Logic           always active: navigation and the page views
         // └── DisappearEffect     VVBCMenuDisappearEffect.prefab
 
@@ -190,22 +186,7 @@ namespace VVBC.Editor
                 uiBodyRigidbody.isKinematic = true;
                 uiBodyRigidbody.useGravity = false;
                 var screen = MakeCanvas(uiBody.transform, "Screen", MainW, MainH, MainScale, LayerDefault);
-                VrcUiPart("Atoms/Panels/Panel", screen, "Background");
-
-                var header = Area(screen, "Header", 0f, 1f, 1f, 1f, new Vector2(24f, -HeaderH), new Vector2(-24f, 0f));
-                MakeText(header, "Title", "VVBC", 52f, TitleColor, FontStyles.Bold, TextAlignmentOptions.MidlineLeft,
-                    new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(220f, 0f));
-                MakeText(header, "Subtitle", "Main Menu", 26f, SubtitleColor, FontStyles.Normal, TextAlignmentOptions.MidlineLeft,
-                    new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(210f, 0f), new Vector2(560f, 0f));
-                var reset = MakeButton(header, "ResetPosition", "Reset Position", 26f,
-                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-460f, -30f), new Vector2(-180f, 30f));
-                var close = MakeButton(header, "Close", "Close", 26f,
-                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-164f, -30f), new Vector2(0f, 30f));
-                var divider = VrcUiPart("Atoms/Panels/HorizontalLine", screen, "Divider");
-                divider.anchorMin = new Vector2(0f, 1f);
-                divider.anchorMax = new Vector2(1f, 1f);
-                divider.offsetMin = new Vector2(0f, -HeaderH - 3f);
-                divider.offsetMax = new Vector2(0f, -HeaderH);
+                VrcUiPart("Atoms/Panels/Panel", screen, "Background").GetComponent<Image>().color = UnifiedMenuBuilder.Ground;
 
                 var effect = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(EffectPath), root.transform);
                 effect.name = "DisappearEffect";
@@ -219,14 +200,13 @@ namespace VVBC.Editor
                 UmpireConsoleBuilder.Set(logic, "effectAnchor", screen);
                 UmpireConsoleBuilder.Set(logic, "uiScreen", screen);
                 UmpireConsoleBuilder.Set(logic, "disappearEffect", effect.GetComponent<ParticleSystem>());
-                OnClick(reset, logic, "_ResetPosition");
-                OnClick(close, logic, "_Close");
                 var navigation = UnifiedMenuBuilder.Build(screen, menu.transform, logic);
                 UmpireConsoleBuilder.Set(logic, "contentListener", navigation);
 
                 var summon = AddUdon(root, "MainMenuSummonBehaviour");
                 UmpireConsoleBuilder.Set(summon, "mainMenu", logic);
 
+                MenuTextTable.Apply(root, menu.transform.Find("Logic"));
                 TriggerUiShapeColliders(root);
                 UploadReadiness.ApplySuperSampledUi(root);
                 PrefabUtility.SaveAsPrefabAsset(root, MainMenuPath);
@@ -317,73 +297,6 @@ namespace VVBC.Editor
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             return rect;
-        }
-
-        private static RectTransform Area(Transform parent, string name, float minX, float minY, float maxX, float maxY,
-            Vector2 offsetMin, Vector2 offsetMax)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.layer = parent.gameObject.layer;
-            go.transform.SetParent(parent, false);
-            var rect = (RectTransform)go.transform;
-            rect.anchorMin = new Vector2(minX, minY);
-            rect.anchorMax = new Vector2(maxX, maxY);
-            rect.offsetMin = offsetMin;
-            rect.offsetMax = offsetMax;
-            return rect;
-        }
-
-        private static TextMeshProUGUI MakeText(Transform parent, string name, string text, float size, Color color, FontStyles style,
-            TextAlignmentOptions alignment, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-            go.layer = parent.gameObject.layer;
-            go.transform.SetParent(parent, false);
-            var rect = (RectTransform)go.transform;
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = offsetMin;
-            rect.offsetMax = offsetMax;
-            var tmp = go.GetComponent<TextMeshProUGUI>();
-            var font = VVBCFonts.Default;
-            if (font != null) tmp.font = font;
-            tmp.text = text;
-            tmp.fontSize = size;
-            tmp.fontStyle = style;
-            tmp.color = color;
-            tmp.alignment = alignment;
-            tmp.enableWordWrapping = false;
-            tmp.raycastTarget = false;
-            return tmp;
-        }
-
-        // A VRCUI Button with its label set; navigation off so movement input never drives it.
-        private static Button MakeButton(Transform parent, string name, string label, float size,
-            Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
-        {
-            var rect = VrcUiPart("Atoms/Buttons/Button", parent, name);
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = offsetMin;
-            rect.offsetMax = offsetMax;
-            var button = rect.GetComponent<Button>();
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            var text = rect.GetComponentInChildren<TextMeshProUGUI>(true);
-            text.text = label;
-            text.fontSize = size;
-            text.enableAutoSizing = false;
-            return button;
-        }
-
-        // The VRCUI Button ships with one empty persistent onClick entry: it is reused, so the
-        // button calls exactly one Udon event.
-        private static void OnClick(Button button, UdonBehaviour target, string eventName)
-        {
-            var click = button.onClick;
-            if (click.GetPersistentEventCount() > 0 && click.GetPersistentTarget(0) == null)
-                UnityEventTools.RegisterStringPersistentListener(click, 0, target.SendCustomEvent, eventName);
-            else
-                UnityEventTools.AddStringPersistentListener(click, target.SendCustomEvent, eventName);
         }
 
         private static void SetLayerRecursively(GameObject go, int layer)

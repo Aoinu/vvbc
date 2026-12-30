@@ -8,7 +8,7 @@ using VRC.SDKBase;
 // The local player's crowd volumes (docs/development/crowd-audio.md#personal-volume): AMBIENT,
 // REACTIONS and ORGAN, each 0-100 % in steps of 5. One per scene, on the menu's Logic object named
 // CrowdBehaviour.SettingsName; local only, nothing synced. It is also the view of the menu's
-// Config / Sound page. The values are kept in PlayerData; the crowd registers at its Start and is
+// Settings / Sound page. The values are kept in PlayerData; the crowd registers at its Start and is
 // pushed the values whenever one changes. Umpire calls and play sounds are not affected.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
@@ -101,7 +101,7 @@ public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
     private const string KeyReactions = "vvbc.volume.reactions";
     private const string KeyOrgan = "vvbc.volume.organ";
 
-    [Header("Page (Config / Sound)")]
+    [Header("Page (Settings / Sound)")]
     [Tooltip("AMBIENT slider, 0-100 (sends _AmbientChanged).")]
     public Slider ambientSlider;
     [Tooltip("REACTIONS slider, 0-100 (sends _ReactionsChanged).")]

@@ -52,6 +52,9 @@ RosterPanelBehaviour（メニュー、fixedTeam = -1）──────┴─�
 - `teamTeleportPoints` はメニューと同じ「チーム × 10 + ポジション」の 20 点。
 - 開始時は非表示。`_OnPageShown` で Canvas と当たり判定を有効にして描き、`_OnPageHidden` で両方を無効にして描画を止める。
   `Start` より先に `_OnPageShown` が届いていた場合は、表示のままにする。
+- PLAY 中は登録・ポジション・打順を変えられない。`lockedBar`（「PLAY 中は…変更できません」の黄色い帯）を出し、空きの
+  位置には「参加」の代わりに鍵を描く（`roleLockIcons`、`orderLockIcons`）。壁パネルの帯は下の状態の行に重ねる。
+  文字は日英韓（[menu](menu.md#languages)）で、パネルごとに `MenuTextsBehaviour` を持つ。
 - ロースターと審判の変更通知では、その場で描かず次のフレームに 1 回だけ描く。同じフレームの複数の通知は 1 回にまとめる。
   待つ間に非表示になっていたら描かない。
 
@@ -190,6 +193,6 @@ Program Asset、プレハブ、シーンの作成には Unity が必要。
 
 ## 8. 対象外
 
-- Main Menu の Roster ページの変更と、その Animator の除去。
+- Main Menu の Roster ページの Animator の除去。
 - 配信者の画面に壁パネルを出す仕組み。
 - ダグアウト以外への設置、相手チームの表示、チームによる操作制限。

@@ -77,8 +77,9 @@ The engine's own "passing a base" uses the perpendicular to each foul line at it
 - Everything clears at the next pitch release (`_OnBallPitchReleased`) and when another batted
   ball starts; a Stage (the ball back to the pitcher) keeps them.
 
-The engine compares the catch with its own (MatchManager Owner's) copy of the ground contact, the
-marker with the batter's: until #64 they can differ, and the logs show it.
+The umpire engine decides from the batter's first contact too
+([batted ball agreement](batted-ball-agreement.md)). The marker keeps its own event: it needs no
+hurry, and `marker.local` against `marker.recv` still measures how the clients differ.
 
 ## Network
 
@@ -103,7 +104,7 @@ known).
 
 | ev | When | Fields |
 |---|---|---|
-| `marker.physics` | at Start and when `Time.fixedDeltaTime` changes (checked at every batted flight) | `dt` |
+| `marker.physics` | at Start and when `Time.fixedDeltaTime` changes (checked at every batted flight) | `dt` (six decimals) |
 | `marker.local` | this client's own landing, fence or crossing | `kind` (`landing` / `fence` / `crossing`), `x` `y` `z`, `t` (server time), `ft` (seconds since this client's flight started), `dt` |
 | `marker.send` | the batter sends a point | `kind`, `x` `y` `z`, `t` |
 | `marker.recv` | a point arrives | `by`, `kind`, `x` `y` `z`, `t`, `result` (`shown` / `waiting` / `stale`) |

@@ -247,7 +247,7 @@ namespace VVBC.Editor
         internal static string CheckPitchBuilder(UdonBehaviour page)
         {
             var hint = UdonFields.Read<GameObject>(page, "noParameterHint");
-            if (hint == null || !hint.transform.IsChildOf(page.transform))
+            if (hint == null || !hint.transform.IsChildOf(page.transform.root))
                 return "PitchSettingsPage noParameterHint is not connected to the page's own object.";
             foreach (var symbol in new[] { "parameterRows", "parameterSliders", "parameterNameTexts", "parameterLowTexts",
                 "parameterHighTexts", "parameterValueTexts" })
@@ -259,7 +259,7 @@ namespace VVBC.Editor
                 {
                     Transform target = item is Component component && component != null ? component.transform
                         : item is GameObject gameObject && gameObject != null ? gameObject.transform : null;
-                    if (target == null || !target.IsChildOf(page.transform))
+                    if (target == null || !target.IsChildOf(page.transform.root))
                         return "PitchSettingsPage " + symbol + " is not connected to the page's own objects.";
                 }
             }
@@ -294,9 +294,15 @@ namespace VVBC.Editor
                 return "LocalLane needs exactly one PitchSettingsPage, inside the lane.";
             if (ReadReference(page, "localLane") != lane || ReadReference(page, "pitcher") != null || ReadReference(page, "lane") != null)
                 return "PitchSettingsPage must name only the local lane; the lane sets its machine at Start.";
-            if (StoresNull(lane, "pitcher", "homePlate", "mound") || StoresNull(page, "pitcher"))
-                return "The lane's pitcher, homePlate and mound and the page's pitcher are set at Start: leave them out of " +
+            if (StoresNull(lane, "pitcher", "homePlate", "mound", "feedback") || StoresNull(page, "pitcher"))
+                return "The lane's pitcher, homePlate, mound and feedback and the page's pitcher are set at Start: leave them out of " +
                     "the Udon table (a stored null reads as the behaviour itself).";
+            if (StoresNull(lane, "battingInfoPage", "battingPanelSettings"))
+                return "LocalLane battingInfoPage and battingPanelSettings must be wired or left out of the Udon table " +
+                    "(a stored null reads as the lane itself).";
+            // The feedback moves its 3D visuals only outside every Collider and Rigidbody hierarchy.
+            if (root.GetComponentInParent<Collider>(true) != null || root.GetComponentInParent<Rigidbody>(true) != null)
+                return "LocalLane must not sit on or under a Collider or Rigidbody: its batting feedback could not move.";
             string builderError = CheckPitchBuilder(page);
             if (builderError != null) return builderError;
             var canvas = UdonFields.Read<Canvas>(lane, "settingsCanvas");
@@ -334,8 +340,9 @@ namespace VVBC.Editor
             {
                 var inScene = lane.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<UdonBehaviour>(true)).ToArray();
                 foreach (var (symbol, program) in new[] { ("pitchPanel", "ManualPitchPanelBehaviour"),
-                             ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"), ("locationRoute", "MenuLocationRouteBehaviour"),
-                             ("menuSummon", "MainMenuSummonBehaviour") })
+                             ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"),
+                             ("menuSummon", "MainMenuSummonBehaviour"), ("battingInfoPage", "BattingInfoPageBehaviour"),
+                             ("battingPanelSettings", "BattingPanelSettingsBehaviour") })
                     if (inScene.Any(b => IsProgram(b, program)) && !IsProgram(ReadReference(lane, symbol), program))
                         return "LocalLane." + symbol + " is not wired: run Connect Unified Menu In Open Scene.";
             }
@@ -347,7 +354,8 @@ namespace VVBC.Editor
             IsProgram(b, "StrikeZoneBehaviour") || IsProgram(b, "BallBehaviour") || IsProgram(b, "ManualPitchBehaviour");
 
         // The parts prefab a LocalLane instantiates: one local-only machine, HomePlate and Ball, and
-        // one mound, wired to each other only. The lane sets what leaves them at Start.
+        // one mound, and one batting feedback with its result panel, wired to each other only. The lane
+        // sets what leaves them at Start.
         internal static string CheckLaneParts(GameObject parts)
         {
             var root = parts.transform;
@@ -380,7 +388,34 @@ namespace VVBC.Editor
             var occupantObjects = UdonFields.Read<GameObject[]>(zone, "occupantOnlyObjects");
             if (occupantObjects != null && occupantObjects.Length > 0)
                 return "the HomePlate's occupantOnlyObjects are the lane's bat switches, set at Start; leave them empty.";
-            return CheckPitcher(pitcher) ?? Check(zone) ?? CheckInsideRoot(root);
+            return CheckLaneFeedback(root, behaviours, zone, ball) ?? CheckPitcher(pitcher) ?? Check(zone) ?? CheckInsideRoot(root);
+        }
+
+        // The parts' batting feedback and result panel (docs/development/batting-result-panel.md).
+        private static string CheckLaneFeedback(Transform root, UdonBehaviour[] behaviours, UdonBehaviour zone, UdonBehaviour ball)
+        {
+            var feedbacks = behaviours.Where(b => IsProgram(b, "BattingFeedbackBehaviour")).ToArray();
+            var panels = behaviours.Where(b => IsProgram(b, "BattingResultPanelBehaviour")).ToArray();
+            if (feedbacks.Length != 1 || panels.Length != 1) return "the parts need exactly one batting feedback and one batting result panel.";
+            var feedback = feedbacks[0];
+            var panel = panels[0];
+            // LocalLaneBehaviour.FeedbackName: the lane finds the feedback by this name.
+            if (feedback.transform.parent != root || feedback.name != LocalLaneBehaviour.FeedbackName)
+                return "the batting feedback must be a direct child of the parts root named " + LocalLaneBehaviour.FeedbackName + ".";
+            if (ReadReference(feedback, "contact") != Child(zone.transform, "ContactZone", "BatContactBehaviour") ||
+                ReadReference(feedback, "flight") != ball)
+                return "the batting feedback must follow the parts' Bat Contact and Ball.";
+            if (ReadReference(feedback, "resultPanel") != panel || ReadReference(panel, "feedback") != feedback)
+                return "the batting feedback and its result panel must name each other.";
+            if (ReadReference(feedback, "infoPage") != null || ReadReference(panel, "settings") != null)
+                return "the batting feedback's infoPage and the result panel's settings are set by the lane at Start; leave them empty.";
+            if (StoresNull(feedback, "infoPage") || StoresNull(panel, "settings"))
+                return "the batting feedback's infoPage and the result panel's settings must be left out of the Udon table " +
+                    "(a stored null reads as the behaviour itself until the lane sets them).";
+            if (root.GetComponent<Collider>() != null || root.GetComponent<Rigidbody>() != null ||
+                feedback.GetComponentsInChildren<Collider>(true).Length > 0 || feedback.GetComponentsInChildren<Rigidbody>(true).Length > 0)
+                return "the batting feedback must stay outside every Collider and Rigidbody hierarchy.";
+            return null;
         }
 
         internal static void Synchronize(UdonBehaviour zone)

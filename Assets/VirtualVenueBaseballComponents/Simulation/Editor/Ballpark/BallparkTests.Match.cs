@@ -53,7 +53,7 @@ namespace VVBC.Simulation
         }
 
         // UmpireConsoleBehaviour.Act*, MatchEditRules.Op* / Stat* / Count*, UmpireCallBehaviour.Call*, RosterRules.Role*.
-        const int ActSelectCell = 3, ActStatPlus = 4, ActStatMinus = 5, ActPlayTime = 13, ActBallToPitcher = 14, ActAuthority = 16, ConsoleInnings = 12;
+        const int ActSelectCell = 3, ActStatPlus = 4, ActStatMinus = 5, ActPlay = 13, ActTime = 24, ActBallToPitcher = 14, ActAuthority = 16, ConsoleInnings = 12;
         const int OpAddRuns = 1, OpSelectHalf = 2, OpAddStat = 3, OpSetCount = 4, OpSetRunner = 6, OpClearAttention = 9;
         const int StatHits = 0, StatErrors = 1, StatWalks = 2;
         const int CountBalls = 0, CountStrikes = 1, CountOuts = 2;
@@ -243,6 +243,7 @@ namespace VVBC.Simulation
             TickOwnerGround();
             WatchEngineAtCommit();
             CheckPitcherModeOff();
+            TickBroadcast();
             if (displayTracks == null) return;
             double now = Networking.GetServerTimeInSeconds();
             var master = Match(LocalId);
@@ -880,7 +881,7 @@ namespace VVBC.Simulation
             failures.Add($"{name}: the umpire corrected the state to the scenario's (was {StateKey(StateOf(LocalId))})");
             if (Live(LocalId))
             {
-                Call(console, "Press", ActPlayTime, 0);
+                Call(console, "Press", ActTime, 0);
                 yield return Await($"{name}: correction TIME", () => Clients.All(c => !Live(c)), null, Settle(condition));
             }
             for (int round = 0; round < 3; round++)
@@ -926,7 +927,7 @@ namespace VVBC.Simulation
                     Call(console, "Press", ActBallToPitcher, 0);
                     yield return Await($"{name}: correction Ball to P", () => Clients.All(c => Holder(c) == pitcher), Holders, Settle(condition));
                 }
-                Call(console, "Press", ActPlayTime, 0);
+                Call(console, "Press", ActPlay, 0);
                 yield return Await($"{name}: correction PLAY", () => Clients.All(c => Live(c)),
                     () => $"start rejection {Call(Match(LocalId), "GetLastStartRejection")}", Settle(condition));
             }
@@ -946,7 +947,7 @@ namespace VVBC.Simulation
         IEnumerator PlayBall(string name)
         {
             var w = OpenStep();
-            yield return Press($"{name}: the umpire presses PLAY", ActPlayTime, 0, () => Clients.All(c => Live(c)));
+            yield return Press($"{name}: the umpire presses PLAY", ActPlay, 0, () => Clients.All(c => Live(c)));
             double start = (double)Call(Match(LocalId), "GetPlayStartServerTime");
             // The first play of the match is called PLAY BALL.
             int call = want[St.Phase] == St.NotStarted ? CallPlayBall : CallPlay;
@@ -961,7 +962,7 @@ namespace VVBC.Simulation
         {
             var w = OpenStep();
             double dead = 0;
-            yield return Press($"{name}: the umpire presses TIME", ActPlayTime, 0, () =>
+            yield return Press($"{name}: the umpire presses TIME", ActTime, 0, () =>
             {
                 if (dead == 0 && !Live(LocalId)) dead = Networking.GetServerTimeInSeconds();
                 return Clients.All(c => !Live(c));
@@ -1017,9 +1018,11 @@ namespace VVBC.Simulation
                 yield break;
             }
             var w = OpenStep();
+            double thrown = Networking.GetServerTimeInSeconds();
             yield return Relay(name, from, pitcher, Chest(pitcher), _ => { });
             Hands(pitcher, PositionOf(pitcher) + Vector3.up * 1.2f);
             yield return CloseStep(name, w, new StepOutcome());
+            NoStealOnAir(name, thrown);
         }
 
         // ---------------------------------------------------------------- pitches
@@ -1557,6 +1560,7 @@ namespace VVBC.Simulation
             yield return Connect(Net.Agreement);
             foreach (var name in new[] { "VVBC Away C", "VVBC Away SS", "VVBC Home P", "VVBC Home C", "VVBC Home 1B", "VVBC Home SS" })
                 yield return AddPuppet(name);
+            OfferBroadcastView();
             yield return Agree("initial state agrees", v => v.matchKnown && v.practiceMode && !v.pitcherRunning && !v.knockRunning, Settle(condition));
             a1 = LocalId; a2 = RemoteId;
             a3 = extraPuppets[0].Player.playerId; a4 = extraPuppets[1].Player.playerId;
@@ -1703,7 +1707,9 @@ namespace VVBC.Simulation
             ToBench(TeamAway, a2, a3, a4);
             yield return Up(a1);
             yield return ReturnByUmpire("#0 Ball to P (H1) before the first PLAY");
+            double started = Networking.GetServerTimeInSeconds();
             yield return PlayBall("#0 PLAY: the match starts");
+            yield return WatchLineups("#0", started);
 
             // #1 A1: ball, called strike (C returns each to P), a foul grounder outside the third-base line.
             yield return Take("#1 A1 pitch 1", false);
@@ -1769,6 +1775,7 @@ namespace VVBC.Simulation
                 effects = new[] { (EffectOut, a3) },
                 crowd = new[] { Either(CrowdApplause, CrowdCheerLarge) },
             });
+            yield return WatchBreak("#4", w.opened, w.wantBefore, h1);
         }
 
         IEnumerator BottomFirst()
@@ -1869,11 +1876,16 @@ namespace VVBC.Simulation
             // #9 H4: called strikeout, C catches every pitch.
             CatcherIn(true);
             yield return Up(h4);
+            double lastPitch = 0;
+            int[] before = null;
             for (int i = 1; i <= 3; i++)
             {
+                lastPitch = Networking.GetServerTimeInSeconds();
+                before = want.ToArray();
                 yield return Take($"#9 H4 pitch {i}", true);
                 if (i < 3) yield return ReturnByThrow("#9 C returns the ball to P", a3);
             }
+            yield return WatchBreak("#9", lastPitch, before, a4);
         }
 
         // A position change during TIME on the player's own roster panel, then the move there.
@@ -1999,6 +2011,16 @@ namespace VVBC.Simulation
             WantCount(0, 0);
             wantLive = false;
             yield return CloseStep("#14 A2 home run to center", w, new StepOutcome { homeRun = true, homeRunTime = exitTime, homeRunBatter = a2 });
+            // Both round the bases: the broadcast follows A2 until he is home.
+            yield return LeaveBox(a2);
+            for (int b = 1; b <= 4; b++)
+            {
+                if (b < 4) Go(LocalId, BagAt((b + 1) % 4), RunSpeed, bagCenter[(b + 1) % 4]);
+                Go(a2, BagAt(b % 4), TrotSpeed, bagCenter[b % 4]);
+                yield return Reach($"#14 A2 trots to base {b % 4}", LocalId, a2);
+                if (b == 3) ToBench(TeamAway, LocalId);
+            }
+            yield return WatchHomeRun("#14", w.opened, a2);
             ToBench(TeamAway, LocalId, a2);
             yield return ReturnByUmpire("#14 Ball to P (H1)");
             yield return PlayBall("#15 PLAY");
@@ -2032,7 +2054,10 @@ namespace VVBC.Simulation
                 yield return Take($"#16 A4 pitch {i}", true);
                 yield return ReturnByThrow("#16 C returns the ball to P", h2);
             }
+            double thirdOut = Networking.GetServerTimeInSeconds();
+            var before = want.ToArray();
             yield return DroppedThirdStrike("#16 A4 pitch 3", a4, safe: false);
+            yield return WatchBreak("#16", thirdOut, before, h1);
         }
 
         // The third strike passes C (its glove stays away); the batter runs to first and C, having
@@ -2169,6 +2194,7 @@ namespace VVBC.Simulation
                 crowd = new[] { Either(CrowdApplause) },
                 effects = new[] { (EffectOut, h3) },
             });
+            yield return WatchBreak("#21", w21.opened, w21.wantBefore, LocalId);
 
             // #22 The umpire moves the game to the bottom of the ninth.
             var w22 = OpenStep();
@@ -2233,7 +2259,9 @@ namespace VVBC.Simulation
             want[St.Phase] = St.Ended;
             want[St.Result] = St.HomeWin;
             WantBases(0, 0, 0); // GameFlowRules.EndGame clears the bases with the count
+            double ended = Networking.GetServerTimeInSeconds();
             yield return UmpireTime("#24 umpire TIME: the walk-off ends the game", gameEnd: true);
+            yield return WatchFinal("#24", ended);
 
             // After the game: the automatic gloves are released on every player's own client.
             var released = teamOf.Keys.Where(p => Equals(Call(In(gloveOf[p], p), "IsAutomaticEquipment"), true)).ToArray();

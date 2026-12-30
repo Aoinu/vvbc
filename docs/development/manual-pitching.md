@@ -9,11 +9,12 @@ from the mound's fixed release point `P0`, the point the solver aimed from, neve
 ball or the player's body. Phase 2 pitches every type with its default build: no pitch builder,
 abilities or choice of 3-4 registered types yet.
 
-**VVBC Main Menu.** The Pitcher row of the [Main Menu](menu.md#pages)'s Fielding page is a
+**VVBC Main Menu.** The pitching rows of the [Main Menu](menu.md#pages)'s Pitch & throw page are a
 `ManualPitchPanelBehaviour` that serves every mound in `mounds` (each one's `statusListener`): the
 release plate's position (`ResolveReleasePlate`: `P0` after the release range, seen from the
 pitcher's plate) and Reset, which puts the plate back on its default position. The plate itself is
-moved on the mound, by grabbing it ([Moving the release plate](#moving-the-release-plate)). Mounds
+moved on the mound, by grabbing it ([Moving the release plate](#moving-the-release-plate)). Its PITCHER MODE switch chooses between
+standing on the mound and [rubber contact](#rubber-contact). Mounds
 have no world panel; Recall Ball is the mound's world switch. The timing cap stays the player's own
 ([player settings](#player-settings)) but is not on the menu.
 
@@ -28,10 +29,11 @@ T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 | `Ball/PitchPropertiesCalculator.cs` | The physical definition of every type (shared with the batting pitcher): also `SpeedMultiplier` and `MirrorForLeftHand`. |
 | `Ball/ReleasePlateMath.cs` | Pure math of the release plate: plate frame, segment crossing, early-release prediction, position score, binary timing cap, maximum and random control error. |
 | `Ball/ManualPitchBehaviour.cs` | Mound component (local, no sync of its own; see [manual pitch sync](manual-pitch-sync.md)): mound trigger, pitcher-mode state, fixed release point and release plate, throwing-controller sampling and crossing, auto release, cursor, glove-hand lock, solver, release resolution, control, feedback, debug. |
-| `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap (PlayerData) and sharing a set release plate with every mound. |
+| `Ball/ManualPitchBehaviour.Rubber.cs` | [Rubber contact](#rubber-contact): a foot on the pitcher's plate decides whether a player ready on the mound is in pitcher mode. |
+| `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap and the PITCHER MODE choice (PlayerData) and sharing a set release plate with every mound. |
 | `Ball/ManualPitchBehaviour.Calibration.cs` | The player's release plate position: moving the plate by its grip, the hold that sets it, cancel, reset, the view of the move, PlayerData persistence. |
 | `Ball/ReleasePlateGripBehaviour.cs` | The plate's grip (a VRCPickup): hands its pickup events to the mound. |
-| `Ball/ManualPitchPanelBehaviour.cs` | The menu's Pitcher row (Fielding page): release plate position, guide and Reset only. |
+| `Ball/ManualPitchPanelBehaviour.cs` | The menu's pitching rows (Pitch & throw page) and the values shown on the Pitching page: release plate position, guide, Reset and the pitch types. |
 | `Ball/BallBehaviour.Fielding.cs` | Single release gate (Pickup Use / Drop / the mound's auto release, `AutoReleaseHand`), pitch-or-throw branch, launch (a pitch from the mound's `releasePosition`, `P0`), release re-assertion. |
 | `Ball/BallBehaviour.Network.cs` | `HandPitch` snapshot kind. |
 | `Ball/Fielding/FieldingMath.cs` | `SampleMotion` / `EstimateArmMotion`: the arm sampler (no speed rejection, gap restart; weighted speed and direction of the newest three segments) shared by ThrowAim (throws) and the mound (pitches), both from the throwing controller. |
@@ -92,6 +94,59 @@ States (local only): `Inactive`, `Targeting`, `Solving`, `LockedReady`. Leaving 
 clears the lock and the cursor and lets a held release plate go (it goes back); it never drops,
 stops or moves the ball. Every release (pitch or throw) returns to `Targeting` while the mode holds.
 
+### Rubber contact
+
+The conditions above make the player **ready** on the mound (`state` is not `Inactive`). By default
+(PITCHER MODE: Mound) being ready is pitcher mode, and this section changes nothing. With PITCHER MODE:
+Plate (issue #127, for foot tracking; VRChat has no documented way to tell whether feet are tracked, so
+the player chooses) a ready player is in pitcher mode only while a foot touches the pitcher's plate.
+Otherwise `offRubber` is on:
+
+| | Ready, off the rubber | Pitcher mode |
+|---|---|---|
+| Type, cursor, lock, the catcher's lead, the default course | as in pitcher mode | yes |
+| Recall Ball | yes | yes |
+| A release | an ordinary throw, to home and the catcher too (`ReleasedOffRubber` only frees the lock) | a pitch, or a throw to a base |
+| Release plate, its grip and the pose guide | hidden (a plate being moved stays) | shown |
+| The hand passing the release plate | no crossing | a crossing |
+
+Elsewhere in this document "pitcher mode" means ready for the first two rows and pitcher mode proper for
+the others. Both choices share every condition above: outside the mound, on desktop, without the glove or
+while pitching is held the feet are not read at all.
+
+**Contact.** `TrackRubberAt` reads the avatar's ankle bones once per frame while ready. A foot touches within
+`rubberMargin` (0.10 m) around the rubber (`rubberWidth` x `rubberDepth`, 0.61 x 0.15 m) and up to
+`rubberHeight` (0.20 m) above it. `MoundCenter` lies on the rubber's front edge, so its centre is
+`rubberBehindCentre` (0.076 m) behind it. A touching foot keeps touching `rubberKeepMargin` (0.03 m) farther
+out and up. Pitcher mode starts after a foot touched for `rubberEnterSeconds` (0.15 s). All are first values,
+to be tuned on devices.
+
+**Leaving.** The pivot foot usually leaves the rubber before the ball leaves the hand. When no foot touches any
+more, the foot that left last decides (`FootZone`):
+
+| Case | |
+|---|---|
+| It is behind the rubber or beside it | pitcher mode ends at once |
+| The throwing hand holds no ball | ends at once |
+| It is toward home, or lifted above the rubber, with the ball in the hand | stays on for `rubberGraceSeconds` (0.5 s): the pitching motion |
+| The hand has crossed the release plate in this hold | stays on until the release or the auto release, wherever the feet are |
+| A foot touches again within the 0.5 s | goes on, without the 0.15 s |
+| The 0.5 s are over, the ball is released, or the foot goes behind or beside the rubber | ends |
+
+A foot both ahead of the rubber and beside it counts as toward home. When pitcher mode ends the ball stays in the
+hand and ThrowAim's targets change at once (`_UpdateAimPitcherMode`); a crossing is forgotten. The lock stays, the
+pitcher's own and the catcher's lead alike, until any release, leaving the mound or pitching being held. The last
+pitch's result, its palm and the arrival measurement stay too.
+
+**Sync.** The [catcher lead](catcher-lead.md)'s authority follows ready, not contact, and contact never calls `Notify`:
+feet cause no serialization.
+
+**No feet.** With neither foot bone (`GetBonePosition` gives zero) the mound works as with PITCHER MODE: Mound, and the
+menu says so. One bone is enough to track.
+
+A pickoff with a foot on the rubber can still be a pitch (the arm's direction never refuses one); stepping off first
+makes it a throw.
+
 ## Moving the release plate
 
 The player owns one thing here: **where the release plate stands**, that is the depth, height
@@ -143,7 +198,7 @@ throwing hand changes.
 above the plate reads `Grab to move` in pitcher mode. It is a child of `Feedback/ReleasePlate`, so
 it is hidden with the plate when `showReleaseFeedback` is off.
 
-**Reset.** The menu's Pitcher row has one button, **Reset**
+**Reset.** The menu's Pitch & throw page has one button, **Reset**
 (`ManualPitchPanelBehaviour.ResetReleasePlate` → the mound's `ResetReleasePlate`): the plate goes
 back to the default position at once, without a hold, on the mound the player pitches on (else
 the nearest); the reset is saved and handed to every mound like a set plate, and a plate being
@@ -782,11 +837,12 @@ only its local player's `PlayerPerkBehaviour`.
 ### Player settings
 
 `ManualPitchPlayerSettingsBehaviour` (one per scene, in the menu's `Logic`; local, nothing synced)
-holds the local player's timing cap, the same on every mound:
+holds the local player's settings, the same on every mound:
 
 | Setting | Range, step | Default | PlayerData key |
 |---|---|---|---|
 | Timing cap (every release but Ideal) | 0-100, 5 | 60 | `vvbc.pitching.timingCap` (float) |
+| PITCHER MODE ([rubber contact](#rubber-contact)): Mound / Plate | off / on | Mound (off) | `vvbc.pitching.rubberContact` (bool) |
 
 An edit (the Pitcher section's WideSlider) snaps and clamps the value, saves it once the stored value
 has been read (`OnPlayerRestored`; an edit before that applies until the stored value replaces it)
@@ -1179,6 +1235,10 @@ predicted target to `debugLabel` for `debugSeconds` (6) and to the log. With it 
 is shown or logged.
 
 ## Validation limits
+
+[Rubber contact](#rubber-contact), not verified on real clients: the ankle bone's height and the 0.10 m, 0.20 m,
+0.15 s and 0.5 s values with real foot tracking, avatars of different sizes, and that the main field's rubber lies
+where the bullpen's does relative to `MoundCenter`.
 
 Phase 2, not verified on real clients: the direction `InputLookVertical` reports for the right
 stick up and down on each controller (`invertPitchSelect`), and whether it arrives while the

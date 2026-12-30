@@ -6,12 +6,14 @@ using VRC.Udon;
 using VRC.Udon.Common;
 using VRC.Udon.Common.Interfaces;
 
-// Team names, shared by every player (docs/development/umpire-console.md#team-names).
+// Team names, logos (image URLs) and colour patterns, shared by every player
+// (docs/development/umpire-console.md#team-names, docs/development/team-colors.md).
 //
 // On the MatchManager object (Manual sync, the same Owner as the controller). The umpire sends a
 // name (SubmitName) with the authority generation and the revision it saw; the Owner checks the
-// caller, the generation and the length and publishes it with revision + 1. A new Owner recovers
-// the names like the umpire authority does (newest revision from the other players). Names are
+// caller, the generation and the length and publishes it with revision + 1. The colours go the same way,
+// both in one request (SubmitColors), so a swap never passes through two equal teams. A new Owner recovers
+// all of it like the umpire authority does (newest revision from the other players). Names and colours are
 // match metadata: a match reset keeps them, and they are not part of MatchState.
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
@@ -190,6 +192,13 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
     [UdonSynced] private int _revision;
     [UdonSynced] private string _awayName = "";
     [UdonSynced] private string _homeName = "";
+    // Patterns (TeamColorRules).
+    [UdonSynced] private int _awayColor = TeamColorRules.DefaultAway;
+    [UdonSynced] private int _homeColor = TeamColorRules.DefaultHome;
+    [UdonSynced] private VRCUrl _awayLogo;
+    [UdonSynced] private VRCUrl _homeLogo;
+    // The empty URL, from Start on (a null one cannot be sent). Tests run without it: it is not modelled there.
+    private VRCUrl _noLogo;
 
     private bool _stateKnown;
     private bool _recovering;
@@ -198,6 +207,10 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
     private int _bestRevision = -1;
     private string _bestAway = "";
     private string _bestHome = "";
+    private int _bestAwayColor;
+    private int _bestHomeColor;
+    private VRCUrl _bestAwayLogo;
+    private VRCUrl _bestHomeLogo;
     private readonly int[] _noStateReporters = new int[MaxReporters];
     private int _noStateCount;
     private bool _retryScheduled;
@@ -220,6 +233,7 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        _noLogo = VRCUrl.Empty;
         if (Networking.IsOwner(gameObject)) BeginRecovery();
     }
 
@@ -235,6 +249,20 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
         string name = team == RosterRules.TeamHome ? _homeName : _awayName;
         if (_stateKnown && name != null && name.Length > 0) return name;
         return team == RosterRules.TeamHome ? defaultHomeName : defaultAwayName;
+    }
+
+    // The colour pattern of team; the first one of a new instance until one is known.
+    public int GetTeamColor(int team)
+    {
+        if (team == RosterRules.TeamHome) return _stateKnown ? _homeColor : TeamColorRules.DefaultHome;
+        return _stateKnown ? _awayColor : TeamColorRules.DefaultAway;
+    }
+
+    // The image URL of team's logo; empty without one, null before Start.
+    public VRCUrl GetTeamLogo(int team)
+    {
+        VRCUrl logo = !_stateKnown ? null : team == RosterRules.TeamHome ? _homeLogo : _awayLogo;
+        return logo != null ? logo : _noLogo;
     }
 
     public void AddChangeListener(UdonBehaviour listener)
@@ -263,7 +291,7 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
         return trimmed.Length > limit ? trimmed.Substring(0, limit) : trimmed;
     }
 
-    // ---- Request (the umpire) ----
+    // ---- Requests (the umpire) ----
 
     public bool SubmitName(int team, string name)
     {
@@ -308,6 +336,87 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
         return Result(Applied);
     }
 
+    public bool SubmitColors(int away, int home)
+    {
+        if (!IsReady() || !TeamColorRules.CanMeet(away, home)) return false;
+        if (away == _awayColor && home == _homeColor) return false;
+        SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestColors), away, home, Generation(), _revision);
+        return true;
+    }
+
+    [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
+    public void RequestColors(int away, int home, int generation, int expectedRevision)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RequestColors(away, home, generation, expectedRevision);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RequestColors(int away, int home, int generation, int expectedRevision)
+#else
+    public void RequestColors(int away, int home, int generation, int expectedRevision)
+#endif
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        if (!Utilities.IsValid(caller)) return;
+        bool umpire = operatorAuthority != null && operatorAuthority.IsMatchOperator(caller.playerId);
+        ApplyColors(umpire, away, home, generation, expectedRevision);
+    }
+
+    private int ApplyColors(bool umpire, int away, int home, int generation, int expectedRevision)
+    {
+        if (!CanCommit()) return Result(RejectedNotReady);
+        if (!umpire) return Result(RejectedDenied);
+        if (generation != Generation()) return Result(RejectedGeneration);
+        if (expectedRevision != _revision) return Result(RejectedStale);
+        if (!TeamColorRules.CanMeet(away, home)) return Result(RejectedInvalid);
+        _awayColor = away;
+        _homeColor = home;
+        Commit();
+        return Result(Applied);
+    }
+
+    // An empty URL takes the logo away.
+    public bool SubmitLogo(int team, VRCUrl logo)
+    {
+        if (!IsReady() || !RosterRules.ValidTeam(team) || logo == null) return false;
+        if (logo.Get() == GetTeamLogo(team).Get()) return false;
+        SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestLogo), team, logo, Generation(), _revision);
+        return true;
+    }
+
+    [NetworkCallable(maxEventsPerSecond: 5)]
+#if VVBC_PROFILING
+    public void RequestLogo(int team, VRCUrl logo, int generation, int expectedRevision)
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBody_RequestLogo(team, logo, generation, expectedRevision);
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBody_RequestLogo(int team, VRCUrl logo, int generation, int expectedRevision)
+#else
+    public void RequestLogo(int team, VRCUrl logo, int generation, int expectedRevision)
+#endif
+    {
+        VRCPlayerApi caller = NetworkCalling.CallingPlayer;
+        if (!Utilities.IsValid(caller)) return;
+        bool umpire = operatorAuthority != null && operatorAuthority.IsMatchOperator(caller.playerId);
+        ApplyLogo(umpire, team, logo, generation, expectedRevision);
+    }
+
+    private int ApplyLogo(bool umpire, int team, VRCUrl logo, int generation, int expectedRevision)
+    {
+        if (!CanCommit()) return Result(RejectedNotReady);
+        if (!umpire) return Result(RejectedDenied);
+        if (generation != Generation()) return Result(RejectedGeneration);
+        if (expectedRevision != _revision) return Result(RejectedStale);
+        if (!RosterRules.ValidTeam(team) || logo == null) return Result(RejectedInvalid);
+        if (team == RosterRules.TeamHome) _homeLogo = logo;
+        else _awayLogo = logo;
+        Commit();
+        return Result(Applied);
+    }
+
     private int Result(int result)
     {
         _lastResult = result;
@@ -319,6 +428,9 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
     private void Commit()
     {
         _revision++;
+        // A null VRCUrl cannot be sent.
+        _awayLogo = GetTeamLogo(RosterRules.TeamAway);
+        _homeLogo = GetTeamLogo(RosterRules.TeamHome);
         RequestSerialization();
         NotifyChanged();
     }
@@ -386,7 +498,7 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
         if (_awayName == null) _awayName = "";
         if (_homeName == null) _homeName = "";
         _stateKnown = true;
-        if (_recovering) ConsiderState(_revision, _awayName, _homeName);
+        if (_recovering) ConsiderState(_revision, _awayName, _homeName, _awayColor, _homeColor, _awayLogo, _homeLogo);
         NotifyChanged();
     }
 
@@ -418,7 +530,7 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
         _recoveryRounds = 0;
         _bestRevision = -1;
         _noStateCount = 0;
-        if (_stateKnown) ConsiderState(_revision, _awayName, _homeName);
+        if (_stateKnown) ConsiderState(_revision, _awayName, _homeName, _awayColor, _homeColor, _awayLogo, _homeLogo);
         NotifyChanged();
         if (VRCPlayerApi.GetPlayerCount() <= 1)
         {
@@ -470,7 +582,7 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
         FinishRecovery();
     }
 
-    // The newest names known anywhere; in a new instance the defaults (revision 1).
+    // The newest names, colours and logos known anywhere; in a new instance the defaults (revision 1).
     private void FinishRecovery()
     {
         _recovering = false;
@@ -479,12 +591,20 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
             _revision = _bestRevision;
             _awayName = _bestAway;
             _homeName = _bestHome;
+            _awayColor = _bestAwayColor;
+            _homeColor = _bestHomeColor;
+            _awayLogo = _bestAwayLogo;
+            _homeLogo = _bestHomeLogo;
         }
         else
         {
             _revision = 0;
             _awayName = CleanName(defaultAwayName, maxNameLength);
             _homeName = CleanName(defaultHomeName, maxNameLength);
+            _awayColor = TeamColorRules.DefaultAway;
+            _homeColor = TeamColorRules.DefaultHome;
+            _awayLogo = _noLogo;
+            _homeLogo = _noLogo;
         }
         _stateKnown = true;
         _confirmedRevision = 0;
@@ -505,25 +625,26 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
 #endif
     {
         if (Networking.IsOwner(gameObject)) return;
-        if (_stateKnown) SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(ProvideState), _revision, _awayName, _homeName);
+        if (_stateKnown) SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(ProvideState), _revision, _awayName, _homeName, _awayColor, _homeColor,
+            GetTeamLogo(RosterRules.TeamAway), GetTeamLogo(RosterRules.TeamHome));
         else SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(ReportNoState));
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
 #if VVBC_PROFILING
-    public void ProvideState(int revision, string away, string home)
+    public void ProvideState(int revision, string away, string home, int awayColor, int homeColor, VRCUrl awayLogo, VRCUrl homeLogo)
     {
         double vvbcStart = VvbcBegin(false);
-        VvbcBody_ProvideState(revision, away, home);
+        VvbcBody_ProvideState(revision, away, home, awayColor, homeColor, awayLogo, homeLogo);
         VvbcEnd(vvbcStart);
     }
-    private void VvbcBody_ProvideState(int revision, string away, string home)
+    private void VvbcBody_ProvideState(int revision, string away, string home, int awayColor, int homeColor, VRCUrl awayLogo, VRCUrl homeLogo)
 #else
-    public void ProvideState(int revision, string away, string home)
+    public void ProvideState(int revision, string away, string home, int awayColor, int homeColor, VRCUrl awayLogo, VRCUrl homeLogo)
 #endif
     {
         if (!_recovering || !Networking.IsOwner(gameObject)) return;
-        ConsiderState(revision, away, home);
+        ConsiderState(revision, away, home, awayColor, homeColor, awayLogo, homeLogo);
     }
 
     [NetworkCallable(maxEventsPerSecond: 20)]
@@ -546,11 +667,16 @@ public partial class MatchTeamMetadataBehaviour : TsukimiBehaviour
         if (_noStateCount < MaxReporters) _noStateReporters[_noStateCount++] = reporter;
     }
 
-    private void ConsiderState(int revision, string away, string home)
+    private void ConsiderState(int revision, string away, string home, int awayColor, int homeColor, VRCUrl awayLogo, VRCUrl homeLogo)
     {
         if (revision <= 0 || revision <= _bestRevision) return;
         _bestRevision = revision;
         _bestAway = CleanName(away, maxNameLength);
         _bestHome = CleanName(home, maxNameLength);
+        bool known = TeamColorRules.CanMeet(awayColor, homeColor);
+        _bestAwayColor = known ? awayColor : TeamColorRules.DefaultAway;
+        _bestHomeColor = known ? homeColor : TeamColorRules.DefaultHome;
+        _bestAwayLogo = awayLogo;
+        _bestHomeLogo = homeLogo;
     }
 }

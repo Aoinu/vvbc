@@ -126,7 +126,8 @@ public partial class BallBehaviour
         Assert.AreEqual(state.position, same.position);
         BallFlightState later = BallFlightModel.Advance(state, Vector3.zero, Vector3.down * 10f, 0f, 0f, 0.03f, 0.02f);
         Assert.IsTrue(Mathf.Abs(later.position.x - 1.3f) < 0.0001f);
-        Assert.IsTrue(Mathf.Abs(later.position.y - 1.993f) < 0.0001f);
+        // 2 - g (t^2 + t / 90) / 2: the reference step's course, whatever the steps.
+        Assert.IsTrue(Mathf.Abs(later.position.y - 1.993833f) < 0.0001f);
         Assert.IsTrue(Mathf.Abs(later.velocity.y + 0.3f) < 0.0001f);
     }
 
@@ -364,16 +365,19 @@ public partial class BallBehaviour
     public void SenderAndReceiverComputeTheSameBounceFromTheSameSnapshot()
     {
         Vector3 gravity = new Vector3(0f, -9.81f, 0f);
-        float step = 1f / 90f;
         bounceSpinRetention = 0.4f;
         scriptedBounceMinSpeed = 1f;
         Vector3 position = new Vector3(0.2f, 0.9f, 0.4f);
         Vector3 velocity = new Vector3(6f, -3f, 28f);
         Vector3 spin = new Vector3(-120f, 30f, 15f);
-        for (int late = 0; late < 3; late++)
+        // The fixed step follows the display. Just above 200 Hz it is below 5 ms: hits and throws
+        // were refused there.
+        for (int run = 0; run < 9; run++)
         {
+            float step = run < 3 ? 1f / 90f : run < 6 ? 1f / 200.01f : 1f / 240f;
+            int late = run % 3;
             // The sender: n steps from the contact, one at a time, as its physics steps run.
-            int steps = 40;
+            int steps = Mathf.RoundToInt(0.444f / step);
             BallFlightState sender = new BallFlightState();
             sender.position = position;
             sender.velocity = velocity;

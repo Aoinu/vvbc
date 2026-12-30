@@ -203,9 +203,9 @@ URL は同期され、他のクライアントもそれぞれダウンロード�
 | `GloveBehaviour`（既存） | 種別、基本フィッティング + 今の種別の差分、捕球形状とポケット位置の適用（切り替え時のみ）、保留ルール | Manual（現行 + `gloveType`、差分の位置・回転） |
 | `GloveAppearanceBehaviour`（新規、**別の PlayerObject テンプレート** `VVBCGloveSkinTemplate`、永続化あり） | PropertyBlock、URL ダウンロードとキャッシュ（`GloveBehaviour.shownVisual` を読む） | Manual（`skinIndices[16]`, `customSkins[16]`, `customSkinUrls[16]`） |
 | `GloveBehaviour`（既存）の visual 部分 | 表示する visual の選択（種別・手・表示設定）。切り替え時に `appearance._OnGloveVisualChanged()` を 1 回呼ぶ | — |
-| `GloveStylePageBehaviour`（新規）: Player / Glove ページ（page 9） | 種別ボタン、差分の状態とリセット、スキン一覧、URL 入力、状態表示 | なし |
+| `GloveStylePageBehaviour`（新規）: 準備 / グローブ ページ | 種別ボタン、差分の状態とリセット、スキン一覧、URL 入力、状態表示 | なし |
 | `GloveLockerBehaviour`（既存） | 装着・Adjust（0 番以外の種別では手のボタンを無効にし、差分と共通サイズを動かす） | なし |
-| `GloveDisplaySettingsBehaviour`（新規、メニューの Logic `VVBCGloveDisplay`）: Config / Glove ページ（page 10） | 4 章の 3 項目、全グローブ・AI 本体への反映、カスタムスキンの保持数管理 | なし |
+| `GloveDisplaySettingsBehaviour`（新規、メニューの Logic `VVBCGloveDisplay`）: 設定 / 表示 ページ | 4 章の 3 項目、全グローブ・AI 本体への反映、カスタムスキンの保持数管理 | なし |
 | `RosterGloveEquipmentBehaviour`（既存） | 試合中の種別をロールの一覧から選んで自分のグローブに書く | なし |
 | AI の glove 部分（AI プレハブ） | ロール → モデル・ポケット、非表示設定 | なし |
 
@@ -240,7 +240,7 @@ Performance Budget はグローブを対象にしていない（`perf/budgets.js
 モデルとテクスチャはワールド側の資産（パッケージは既存のプレースホルダーのみ）。パッケージのファイルに `Assets/` パスを書かない。
 
 メニューの配置: Fielding ページの Glove セクションは今のまま。種別・スキン一覧・URL 欄・状態・差分リセットは Player カテゴリの
-**Glove** タブ（page 9）、表示設定は Config カテゴリの **Glove** タブ（page 10）。
+**グローブ** ページ、表示設定は「設定」カテゴリの **表示** ページ。
 
 ## 7. 検証
 

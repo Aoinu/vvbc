@@ -585,9 +585,9 @@ namespace VVBC.Simulation
             MovePlayer(otherId, FielderBench, home);
             if (!machineChecks) yield return EnterBox(batterId);
 
-            yield return OpenBattingPitcherPage(ownerId);
-            yield return SetToggle(PitcherDisplay, true, ownerId);
-            yield return Agree("DISPLAY ON: machine shown, knock off", v => v.machineShown && !v.knockShown && !v.pitcherRunning, Settle(net));
+            yield return OpenBattingPage(ownerId);
+            yield return ShowMachine(true, ownerId);
+            yield return Agree("machine on: machine shown, knock off", v => v.machineShown && !v.knockShown && !v.pitcherRunning, Settle(net));
             if (machineChecks)
             {
                 yield return MachineStartStop(ownerId, net);
@@ -641,14 +641,14 @@ namespace VVBC.Simulation
         IEnumerator ReleaseMachinePitch(int number, Action released = null)
         {
             double before = View(batterId).releasedStart;
-            yield return Click(PitcherStartStop, ownerId);
+            yield return RunMachine(true, ownerId);
             yield return Await($"pitch {number}: machine released on the batter's client", () =>
             {
                 double start = View(batterId).releasedStart;
                 return start != 0 && !SameTime(start, before);
             }, () => $"released {View(batterId).releasedStart:0.000}, running {View(ownerId).pitcherRunning}", Settle(condition) + 15);
             released?.Invoke();
-            yield return Click(PitcherStartStop, ownerId);
+            yield return RunMachine(false, ownerId);
         }
 
         IEnumerator MachineStopped(int number) =>
@@ -1390,8 +1390,8 @@ namespace VVBC.Simulation
             if (failures.Count == 0)
             {
                 trackingFlight = false;
-                yield return SetToggle(PitcherDisplay, false, ownerId);
-                yield return Agree("DISPLAY OFF: machine hidden", v => !v.machineShown && !v.pitcherRunning, Settle(net));
+                yield return ShowMachine(false, ownerId);
+                yield return Agree("machine off: machine hidden", v => !v.machineShown && !v.pitcherRunning, Settle(net));
             }
             Finish();
         }

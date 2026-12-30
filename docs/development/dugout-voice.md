@@ -68,8 +68,8 @@ corridor behind the dugout, from 0.25 m below the floor to the ceiling, and betw
 corridor belongs to its dugout since 2026-12-27: whoever stands there talks with the dugout and is no
 longer heard on the field. The bullpen and the field side of the rail are outside. The four gates of
 `DugoutBullpenAccess`, the menu's roster panel, the two wall panels and the broadcast room's two gates
-(they start or end in the first-base corridor; `BroadcastBuilder` wires them) have the behaviour as
-`teleportListener`.
+(they start or end in the first-base corridor; `BroadcastBuilder` wires them) and the
+[clubhouse](clubhouse.md)'s gate have the behaviour as `teleportListener`.
 
 ## Known limits
 
