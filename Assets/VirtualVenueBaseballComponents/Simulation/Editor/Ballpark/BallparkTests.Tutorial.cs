@@ -1,3 +1,4 @@
+using VRC.SDK3.ClientSim;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -157,6 +158,7 @@ namespace VVBC.Simulation
 
                 // 6. Out in the middle of a lesson, back into the match.
                 extraPuppets.RemoveAll(p => p.Player.playerId == learner);
+                RemoveEmptyHelpers();
                 NetSimApi.Leave("VVBC Learner");
                 yield return null;
                 NobodyInTheMatchIsAssisted("6: after the leave", playing);
@@ -169,6 +171,16 @@ namespace VVBC.Simulation
                 foreach (var id in playing.Keys) Assert.AreEqual(chosen[id], Selection(id), "the chosen perks of player " + id);
             }
             Pass();
+        }
+
+        // ClientSim destroys a copied helper without a behaviour in its Start, which an inactive object never
+        // runs; a leaving player's objects change their owner through these helpers and would throw there.
+        void RemoveEmptyHelpers()
+        {
+            var behaviour = typeof(ClientSimUdonHelper).GetField("_udonBehaviour", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var empty = Resources.FindObjectsOfTypeAll<ClientSimUdonHelper>().Where(h => h.gameObject.scene.IsValid() && !(behaviour.GetValue(h) as UdonBehaviour)).ToArray();
+            Record("empty ClientSim helpers removed", "-", empty.Length + ": " + string.Join(", ", empty.Select(h => h.name).Distinct().Take(12)));
+            foreach (var h in empty) UnityEngine.Object.DestroyImmediate(h);
         }
 
         // The official match (BallparkTests.Match.cs): one player from each place of the tutorial, the starting pitchers among
