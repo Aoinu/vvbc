@@ -122,6 +122,43 @@ public partial class UmpireConsoleBehaviour
         Assert.AreEqual(draws + 2, GetDrawCount());
     }
 
+    // The end of the match, and a new one, are asked first; the question asks once and goes away
+    // when it cannot be answered any more.
+    [TsukimiTest]
+    public void TheEndOfTheMatchIsAskedFirst()
+    {
+        Mimic.Join();
+        ResetQueueForTest();
+        ConfirmMatch();
+        Assert.AreEqual(0, GetSentCount(), "nothing was asked");
+        Queue(MatchEditRules.OpAddRuns, 0, 1, 1);
+        AskMatch(true);
+        Assert.AreEqual(0, GetQueuedCount(), "asking sends nothing");
+        KeepAsking(true, true);
+        Assert.IsTrue(_asking);
+        ConfirmMatch();
+        Assert.AreEqual(1, GetQueuedCount());
+        Assert.AreEqual(MatchEditRules.OpEndMatch, _qOp[_qHead]);
+        ConfirmMatch();
+        Assert.AreEqual(1, GetQueuedCount(), "answered once");
+        AcceptAnswer(MatchControllerBehaviour.Applied, 3);
+        AskMatch(false);
+        ConfirmMatch();
+        Assert.AreEqual(MatchEditRules.OpResetMatch, _qOp[_qHead], "no match in progress: a new one");
+        AskMatch(true);
+        KeepAsking(true, false);
+        Assert.IsFalse(_asking, "the match ended meanwhile");
+        AskMatch(true);
+        KeepAsking(false, true);
+        Assert.IsFalse(_asking, "PLAY, or another umpire");
+        AskMatch(true);
+        Press(ActCancelMatch, 0);
+        Assert.IsFalse(_asking);
+        AskMatch(true);
+        _OnPageHidden();
+        Assert.IsFalse(_asking, "the page left");
+    }
+
     [TsukimiTest]
     public void LabelsAndTimes()
     {

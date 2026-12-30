@@ -434,7 +434,8 @@ count, and it stays in that play's history; the next live start waits for the um
 At the end of a half (`GameFlowRules.EndHalf`): Home leading after the top of the last regulation
 inning or later ends it; after the bottom a lead ends it; tied at `maxInnings` ends as a tie when
 `allowTie`, otherwise `AttentionGameEndReview` and play goes on until the umpire ends it
-(`SubmitEndMatch`). Walk-off: the home team taking the lead in the bottom of the last regulation
+(`SubmitEndMatch`, or End game on the [umpire console](umpire-console.md#end-of-the-match-and-a-new-match), which may
+end any match in progress). Walk-off: the home team taking the lead in the bottom of the last regulation
 inning or later stops pitches and ends the game at the commit; a lead of more than one run on the
 final play is flagged for review (only the runs needed count unless it was a home run, which is not
 known here). Regulation 9, extra-inning limit 12, ties allowed: Inspector settings of the controller.

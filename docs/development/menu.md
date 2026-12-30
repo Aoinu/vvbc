@@ -181,7 +181,8 @@ as vrcui made them. **VVBC > Menu > Build Menu Prefabs** rebuilds it with the fr
 **Look.** Rows stand in cards with a thin grey frame; a whole row is one press target, brighter under the
 pointer, with a quiet mark at the right end when it opens another page. The one main button of a page is at
 its bottom (the Umpire page keeps its own layout). What takes effect on a second press says so on the button
-itself; no dialog opens over the menu. Texts and buttons are at least 28 units high in type, notes at least 24,
+itself. Only the end of the match and a new match, which cannot be taken back, are asked in a window over their
+page ([umpire console](umpire-console.md#end-of-the-match-and-a-new-match)). Texts and buttons are at least 28 units high in type, notes at least 24,
 buttons at least 64 tall.
 
 **Icons.** VVBC's own icons are white line art on a 64 x 64 grid in the VRC Icons style
@@ -237,7 +238,7 @@ Always there, whatever the page:
 | Match (1) | Roster (1), All perks (2) |
 | Prepare (2) | Glove (3), Pitch types (4), Perks (5), Bat (6), Pitch & throw (7) |
 | Practice (3) | Batting (8), Pitching (9), Fielding (10) with its details (21), Batting result (11) |
-| Umpire (4) | Umpire (12), Match settings (13), Perk rules (14) |
+| Umpire (4) | Umpire (12), Match settings (13), Regulations (14) |
 | Settings (5) | Ball (15), Sound (16), Ballpark (17), Display (18), FPS (19) with the play record's notice (22), Licences (20) |
 
 - **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu before it is
@@ -280,7 +281,7 @@ trigger that pressed the menu must not toggle the course lock of the mound the p
 | Batting result | `BattingInfoPageBehaviour` (fed by `BattingFeedbackBehaviour`) | [batting feedback](batting-feedback.md) |
 | Umpire | `UmpireConsoleBehaviour` (+ `UmpireConsoleButtonBehaviour` per control) | [umpire console](umpire-console.md) |
 | Match settings | `FieldModeMenuBehaviour`, `TeamProfilePanelBehaviour`, `TeamColorPanelBehaviour`, `RecordPageBehaviour` | [field mode](match-state.md#field-mode), [team colours](team-colors.md), [AI fielders](ai-fielders.md#settings), [play record](play-record.md) |
-| Perk rules | `PerkRulesPageBehaviour` (`Logic/PerkRules`) | [perk build](perk-build.md) |
+| Regulations | `PerkRulesPageBehaviour` (`Logic/PerkRules`) | [perk build](perk-build.md) |
 | Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
 | Sound | `CrowdSoundSettingsBehaviour` (`Logic/VVBCSoundSettings`) | [crowd audio](crowd-audio.md#personal-volume-d6) |
 | Ballpark | `StadiumSettingsBehaviour` (`Logic/StadiumSettings`) | [below](#settings) |
@@ -365,8 +366,8 @@ plate's position and its reset, what the glove's grip aims a throw at and what l
 ### Practice
 
 `PracticeStartBehaviour` starts and stops the three practices from one place. Its page buttons stand at the
-bottom: **Start** begins the practice and brings the player there, the button beside it begins it where the player
-is; while it runs they are **Stop** and **Go there**.
+bottom: **Start** begins the practice and leaves the player where they are, with the menu open; while it runs the
+button is **Stop**.
 
 - **Place.** The bullpen or the main field. It is chosen from where the player stands and can be changed on the
   page. The main field belongs to one practice at a time: when another player's is running, the first press names
@@ -399,7 +400,7 @@ page, which keeps it and draws it when shown. A value the result has none of sho
 ### Umpire
 
 **Umpire.** The umpire console's controls and data: left the scoreboard (team
-names, 12 innings, R, H / E / BB with ±, bases, status, RESET), then the away order, the
+names, 12 innings, R, H / E / BB with ±, bases, status, the end of the match), then the away order, the
 centre (PLAY / TIME, the ball to the pitcher, B / S / O lamps, the umpire and the claim, the four effects)
 and the home order; right the event log (28 rows: the row count is the log's capacity). Nine inning
 columns are shown and an extra inning adds one (`GetInningsToShow`, at most 12); the shown columns
@@ -417,7 +418,7 @@ logo (an image address) and colour, the play record's collection, and the [AI fi
 per team and position (AUTO, always, off). A line says why nothing can be changed now, beside the button that
 takes the authority.
 
-**Perk rules.** Every series with all its stages, set to BAN or FREE by the umpire
+**Regulations.** Every series with all its stages, set to BAN or FREE by the umpire
 ([perk build](perk-build.md)).
 
 **Overlays.** A panel that blocks input covers a page of the other mode: in practice mode the Umpire page, in
@@ -425,7 +426,8 @@ match mode the Fielding page. Each names the reason, the switch to the mode its 
 
 ### Settings
 
-**Ball.** The local player's [ball visibility](ball-visibility.md) settings. The view is also the settings store:
+**Ball.** The local player's [ball visibility](ball-visibility.md) settings; a line at the top says that they make the
+ball easier to see, for this player only. The view is also the settings store:
 it lives on `Logic/VVBCBallVisibility`, the name every ball and strike zone frame looks it up by. Connect gives it
 the main field's Ball (the knock's) and the knock's waiting ball.
 

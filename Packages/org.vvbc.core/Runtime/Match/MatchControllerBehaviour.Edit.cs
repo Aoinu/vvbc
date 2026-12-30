@@ -235,6 +235,8 @@ public partial class MatchControllerBehaviour
         if (op == MatchEditRules.OpStartLive) return DecideConsoleStartLive(a == 1, now);
         if (op == MatchEditRules.OpPitchCount) return DecidePitchCountEdit(a, b);
         if (op == MatchEditRules.OpBallToPitcher) return DecideBallToPitcher(a);
+        // Not a correction: the crowd, the back screen and the broadcast present this end like any other.
+        if (op == MatchEditRules.OpEndMatch) return DecideEndMatch(umpire, GameFlowRules.ResultNow(_match), expectedRevision);
         return DecideStateEdit(caller, op, a, b, c, serverNow);
     }
 

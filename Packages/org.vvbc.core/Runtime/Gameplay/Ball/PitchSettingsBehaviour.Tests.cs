@@ -4,6 +4,17 @@ using VRC.SDKBase;
 public partial class PitchSettingsBehaviour
 {
     [TsukimiTest]
+    public void EveryPitchNameEndsWithTheCodeTheMoundShows()
+    {
+        Assert.AreEqual("4-Seam 4SFB", texts[TextPitch + PitchType.FourSeam]);
+        for (int type = 0; type < PitchType.Count; type++)
+        {
+            string name = texts[TextPitch + type];
+            Assert.IsTrue(name.EndsWith(" " + PitchType.Code(type)), name);
+        }
+    }
+
+    [TsukimiTest]
     public void ApplyingStateDoesNotScheduleACommit()
     {
         applying = true;
