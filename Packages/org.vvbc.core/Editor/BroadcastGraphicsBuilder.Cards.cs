@@ -13,10 +13,12 @@ namespace VVBC.Editor
     // bottom left, and the steal tag that stands on the score bug.
     internal static partial class BroadcastGraphicsBuilder
     {
-        private const float CardX = 48f, CardWidth = 980f;
+        private const float CardX = 48f, CardWidth = BroadcastLowerThirdBehaviour.Width;
         private const float TabH = BroadcastLowerThirdBehaviour.TabHeight, MainH = BroadcastLowerThirdBehaviour.MainHeight;
         private const float SubH = BroadcastLowerThirdBehaviour.SubHeight, FlightH = BroadcastLowerThirdBehaviour.FlightHeight;
-        private const float PitcherH = BroadcastLowerThirdBehaviour.PitcherHeight;
+        private const float PitcherH = BroadcastLowerThirdBehaviour.PitcherHeight, CareerH = BroadcastLowerThirdBehaviour.CareerHeight;
+        // The highest card, and so the largest picture on it.
+        private const float PictureSide = MainH + PitcherH + CareerH;
         private const float TabWidth = 300f, TabRise = 37f;
         private const int MaxTiles = BroadcastStatsSourceBehaviour.MaxTiles;
 
@@ -39,12 +41,16 @@ namespace VVBC.Editor
             Set(third, "card", card);
             Set(third, "shadow", StretchedShadow(Box(card, "Bounds", 0f, TabH, CardWidth, MainH + SubH)));
             BuildTab(card, third);
-            BuildName(Window(card, "Main", 0f, TabH, CardWidth, MainH), third);
-            var under = Window(card, "Under", 0f, TabH + MainH, CardWidth, SubH + FlightH);
+            var pictureGold = BuildPicture(card, third);
+            var main = Window(card, "Main", 0f, TabH, CardWidth, MainH);
+            Set(third, "goldLines", new[] { pictureGold, BuildName(main, third) });
+            var under = Window(card, "Under", 0f, TabH + MainH, CardWidth, PitcherH + CareerH);
+            Set(third, "sides", new[] { main, under });
             BuildBatterPart(under, third);
             BuildOutPart(under, third);
             BuildHomeRunPart(under, third);
             BuildPitcherPart(under, third);
+            BuildCareerPart(under, third);
             Set(third, "cardMotion", AddAnimator(card, CardMotion()));
             card.gameObject.SetActive(false);
             return third;
@@ -60,7 +66,47 @@ namespace VVBC.Editor
             Set(third, "teamText", Name(tab, "Team", 24f, 0f, 248f, TabH, 24f));
         }
 
-        private static void BuildName(RectTransform main, UdonBehaviour third)
+        // The player's picture at the card's left end; the Behaviour gives it the card's height. Returns its gold line.
+        private static RectTransform BuildPicture(RectTransform card, UdonBehaviour third)
+        {
+            var part = Window(card, "Picture", 0f, TabH, PictureSide, PictureSide);
+            Set(third, "picturePart", part.gameObject);
+            Set(third, "picturePlate", Plate(part, "Plate", 0f, 0f, PictureSide, PictureSide, "V_away").GetComponent<Image>());
+            Set(third, "picture", Picture(part, "Image", 0f, 0f, PictureSide));
+            var gold = Plate(part, "Gold", 0f, 0f, CardWidth, 3f, "GoldLine");
+            part.gameObject.SetActive(false);
+            return gold;
+        }
+
+        // A player's picture: the Behaviours set the texture.
+        private static RawImage Picture(RectTransform parent, string name, float x, float y, float side)
+        {
+            var image = Box(parent, name, x, y, side, side).gameObject.AddComponent<RawImage>();
+            image.raycastTarget = false;
+            return image;
+        }
+
+        // Up to four values of the career, under the card's other parts.
+        private static void BuildCareerPart(RectTransform under, UdonBehaviour third)
+        {
+            var part = Coloured(under, "Career", 0f, 0f, CardWidth, CareerH, new Color32(0x15, 0x26, 0x34, 0xFF));
+            Set(third, "careerPart", part.gameObject);
+            Label(part, "Label", 16f, 0f, 110f, CareerH, 22f, Mute, Left, "CAREER");
+            const int count = BroadcastStatsSourceBehaviour.CareerValues;
+            var captions = new TextMeshProUGUI[count];
+            var values = new TextMeshProUGUI[count];
+            for (int i = 0; i < count; i++)
+            {
+                float x = BroadcastLowerThirdBehaviour.CareerLeft + BroadcastLowerThirdBehaviour.CareerStep * i;
+                captions[i] = Label(part, "Caption" + (i + 1), x, 0f, 90f, CareerH, 20f, Mute, Left, "");
+                values[i] = Label(part, "Value" + (i + 1), x + 50f, 0f, 130f, CareerH, 28f, Text, Left, "");
+            }
+            Set(third, "careerCaptions", captions);
+            Set(third, "careerValues", values);
+            part.gameObject.SetActive(false);
+        }
+
+        private static RectTransform BuildName(RectTransform main, UdonBehaviour third)
         {
             Plate(main, "Plate", 0f, 0f, CardWidth, MainH, "V_ink");
             var chip = Plate(main, "Chip", 0f, 0f, 92f, MainH, "V_away_dk");
@@ -76,7 +122,7 @@ namespace VVBC.Editor
             Set(third, "firstTotalText", Label(day, "FirstTotal", 128f, 12f, 134f, 36f, 32f, Text, Right, ""));
             Set(third, "secondTotalText", Label(day, "SecondTotal", 128f, 48f, 134f, 36f, 32f, Text, Right, ""));
             Set(third, "day", day.gameObject);
-            Plate(main, "Gold", 0f, 0f, CardWidth, 3f, "GoldLine");
+            return Plate(main, "Gold", 0f, 0f, CardWidth, 3f, "GoldLine");
         }
 
         private static void BuildBatterPart(RectTransform under, UdonBehaviour third)
@@ -163,6 +209,7 @@ namespace VVBC.Editor
             float numberY = -(2f + (MainH - 3f) / 2f + 72f * 0.4f);
             return Bake("LowerThird", new[] { "In" }, new[] { 1.2f }, new[]
             {
+                new Channel("Picture", rect, "m_SizeDelta.x", t => PictureSide * Out(Part(t, 0f, 0.4f))),
                 new Channel("Main", rect, "m_SizeDelta.x", t => CardWidth * Out(Part(t, 0f, 0.4f))),
                 new Channel(number, rect, "m_AnchoredPosition.y", t => numberY - 90f * (1f - Out(Part(t, 0.08f, 0.35f)))),
                 new Channel("Main/Name", rect, "m_AnchoredPosition.x", t => 116f - 46f * (1f - Out(Part(t, 0.14f, 0.4f)))),

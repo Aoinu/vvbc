@@ -88,8 +88,8 @@ namespace VVBC.Editor
             return page.gameObject;
         }
 
-        // What this client draws of the gloves, the calls and the batting results (switch on = shown).
-        private static GameObject BuildDisplayPage(RectTransform host, UdonBehaviour gloves, UdonBehaviour battingPanel, UdonBehaviour fielding)
+        // What this client draws of the gloves, the players' pictures, the calls and the batting results (switch on = shown).
+        private static GameObject BuildDisplayPage(RectTransform host, UdonBehaviour gloves, UdonBehaviour pictures, UdonBehaviour battingPanel, UdonBehaviour fielding)
         {
             var page = Page(host, "DisplayPage");
             float y = Heading(page, "GloveHeading", 0f, 0f, InnerW, "@display.gloves");
@@ -97,6 +97,9 @@ namespace VVBC.Editor
             Set(gloves, "ownToggle", SwitchRow(card, "Own", "@display.ownGlove", gloves, "_OwnToggled"));
             Set(gloves, "othersToggle", SwitchRow(card, "Others", "@display.otherGloves", gloves, "_OthersToggled"));
             Set(gloves, "customSkinsToggle", SwitchRow(card, "CustomSkins", "@display.otherPictures", gloves, "_CustomSkinsToggled"));
+            y = Heading(page, "PlayerHeading", 0f, card.End(), InnerW, "@display.players");
+            card = Card.At(page, "Players", 0f, y, InnerW);
+            Set(pictures, "shownToggle", SwitchRow(card, "Pictures", "@display.playerPictures", pictures, "_ShownToggled"));
             y = Heading(page, "BattingHeading", 0f, card.End(), InnerW, "@display.batting");
             card = Card.At(page, "Batting", 0f, y, InnerW);
             Set(battingPanel, "panelToggle", SwitchRow(card, "ResultPanel", "@display.besideBox", battingPanel, "_PanelToggled"));

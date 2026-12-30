@@ -14,6 +14,7 @@ namespace VVBC.Simulation
     public partial class BallparkTests
     {
         // BackScreenMovieBehaviour.Movie*.
+        // The introductions (9, 10) come after everything else and are not compared: MovieCount leaves them out.
         const int MovieHit = 0, MovieStrikeout = 1, MovieRun = 2, MovieWalk = 3, MoviePlayBall = 4, MovieChange = 5, MovieHomeRun = 6,
             MovieFinal = 7, MovieDraw = 8, MovieCount = 9;
         // The change of sides and the end wait for the board (BackScreenMovieBehaviour.BreakDelaySeconds),
@@ -22,7 +23,7 @@ namespace VVBC.Simulation
         // BackScreenMovieBehaviour.Label*: the texts that count runs. The score and the ruling arrive in any order.
         const int MovieLabelRunGain = 6, MovieLabelHomeRunName = 27, MovieLabelHomeRunKind = 28;
 
-        static readonly string[] MovieNames = { "Hit", "Strikeout", "Run", "Walk", "PlayBall", "Change", "HomeRun", "Final", "Draw" };
+        static readonly string[] MovieNames = { "Hit", "Strikeout", "Run", "Walk", "PlayBall", "Change", "HomeRun", "Final", "Draw", "Batter", "Pitcher" };
         // BackScreenMovieBehaviour.BandOf, by movie: what the LED bands show with it, 0 = nothing.
         static readonly int[] MovieBands = { 0, 4, 3, 0, 1, 5, 2, 6, 7 };
         static int MovieBand(int movie) => movie >= 0 && movie < MovieBands.Length ? MovieBands[movie] : 0;

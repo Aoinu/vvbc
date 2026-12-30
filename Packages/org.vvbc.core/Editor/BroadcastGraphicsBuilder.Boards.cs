@@ -277,7 +277,7 @@ namespace VVBC.Editor
 
         private static AnimatorController BuildDueUp(RectTransform board, UdonBehaviour boards)
         {
-            const float y = 742f, head = 64f, headWidth = 860f, cardWidth = 600f, cardHeight = 238f, upper = 132f, chip = 96f;
+            const float y = 742f, head = 64f, headWidth = 860f, cardWidth = 600f, cardHeight = 238f, upper = BroadcastBoardsBehaviour.DuePicture, chip = BroadcastBoardsBehaviour.DueChip;
             const int count = BroadcastStatsSourceBehaviour.DueUpCount;
             var rect = typeof(RectTransform);
             var window = Window(board, "Title", BoardX, y, headWidth, head);
@@ -290,7 +290,9 @@ namespace VVBC.Editor
             var cards = new GameObject[count];
             var chips = new Image[count];
             TextMeshProUGUI[] orders = new TextMeshProUGUI[count], names = new TextMeshProUGUI[count], positions = new TextMeshProUGUI[count],
-                averages = new TextMeshProUGUI[count], totals = new TextMeshProUGUI[count], labels = new TextMeshProUGUI[count], firsts = new TextMeshProUGUI[count];
+                averages = new TextMeshProUGUI[count], totals = new TextMeshProUGUI[count], labels = new TextMeshProUGUI[count], firsts = new TextMeshProUGUI[count],
+                careerLabels = new TextMeshProUGUI[count], careers = new TextMeshProUGUI[count];
+            var pictures = new RawImage[count];
             var plates = new Image[count * MaxTiles];
             var numbers = new TextMeshProUGUI[plates.Length];
             var texts = new TextMeshProUGUI[plates.Length];
@@ -303,6 +305,8 @@ namespace VVBC.Editor
                 Plate(card, "Plate", 0f, 0f, cardWidth, upper, "V_ink");
                 var number = Plate(card, "Chip", 0f, 0f, chip, upper, "V_away_dk");
                 chips[i] = number.GetComponent<Image>();
+                pictures[i] = Picture(number, "Picture", 0f, 0f, upper);
+                pictures[i].enabled = false;
                 orders[i] = Label(number, "Number", 0f, 0f, chip, upper, 88f, Text, Centre, "");
                 names[i] = Name(card, "Name", 116f, 14f, 330f, 62f, 48f);
                 positions[i] = Label(card, "Position", 116f, 78f, 250f, 40f, 28f, Gold, Left, "");
@@ -310,6 +314,8 @@ namespace VVBC.Editor
                 totals[i] = Label(card, "Totals", 370f, 78f, 210f, 40f, 26f, Text, Right, "");
                 var lower = Coloured(card, "Day", 0f, upper, cardWidth, cardHeight - upper, Under);
                 labels[i] = Label(lower, "Today", 16f, 6f, 100f, 30f, 20f, Mute, Left, "");
+                careerLabels[i] = Label(lower, "CareerLabel", 270f, 6f, 80f, 30f, 20f, Mute, Left, "");
+                careers[i] = Label(lower, "Career", 374f, 6f, 210f, 30f, 26f, Text, Right, "");
                 Tiles(lower, 16f, 42f, 46f, plates, numbers, texts, i * MaxTiles);
                 firsts[i] = Label(lower, "FirstAtBat", 16f, 42f, 400f, 46f, 28f, Text, Left, "");
                 cards[i] = card.gameObject;
@@ -326,6 +332,9 @@ namespace VVBC.Editor
             Set(boards, "dueTotals", totals);
             Set(boards, "dueLabels", labels);
             Set(boards, "dueFirsts", firsts);
+            Set(boards, "duePictures", pictures);
+            Set(boards, "dueCareerLabels", careerLabels);
+            Set(boards, "dueCareers", careers);
             Set(boards, "tilePlates", plates);
             Set(boards, "tileNumbers", numbers);
             Set(boards, "tileTexts", texts);
@@ -343,8 +352,9 @@ namespace VVBC.Editor
             Label(title, "Text", 10f, 10f, 1100f, 78f, 76f, Text, Left, "STARTING LINEUPS").fontSharedMaterial = NumbersMaterial();
             var channels = new List<Channel> { new Channel("Title", rect, "m_SizeDelta.x", t => 1200f * Out(Part(t, 0f, 0.4f))) };
             var teams = new TextMeshProUGUI[2];
-            var pitchers = new TextMeshProUGUI[2];
-            var names = new TextMeshProUGUI[2 * batters];
+            var names = new TextMeshProUGUI[BroadcastStatsSourceBehaviour.LineupCount];
+            var pictures = new RawImage[names.Length];
+            var careers = new TextMeshProUGUI[names.Length];
             var positions = new TextMeshProUGUI[2 * batters];
             for (int side = 0; side < 2; side++)
             {
@@ -362,19 +372,29 @@ namespace VVBC.Editor
                     var batter = i % 2 == 1 ? Coloured(panel, "Batter" + (i + 1), 0f, head + row * i, width, row, new Color(1f, 1f, 1f, 0.012f))
                         : Box(panel, "Batter" + (i + 1), 0f, head + row * i, width, row);
                     Label(batter, "Number", 24f, 0f, 60f, row, 46f, Text, Centre, (i + 1).ToString());
-                    positions[side * batters + i] = Label(batter, "Position", 108f, 0f, 96f, row, 34f, Gold, Left, "");
-                    names[side * batters + i] = Name(batter, "Name", 216f, 0f, 640f, row, 42f);
+                    positions[side * batters + i] = Label(batter, "Position", 180f, 0f, 90f, row, 34f, Gold, Left, "");
+                    Player(batter, side * batters + i, 0f, row, 284f, 42f);
                 }
                 var last = Coloured(panel, "Pitcher", 0f, head + row * batters, width, height - head - row * batters, Block);
                 Plate(last, "Gold", 0f, 0f, width, 2f, "GoldLine");
-                Label(last, "Label", 32f, 0f, 160f, 86f, 28f, Gold, Left, "PITCHER");
-                pitchers[side] = Name(last, "Name", 216f, 0f, 640f, 86f, 46f);
+                Label(last, "Label", 24f, 2f, 60f, 84f, 46f, Gold, Centre, "P");
+                Player(last, BroadcastStatsSourceBehaviour.LineupPitcher + side, 2f, 84f, 196f, 46f);
+                // The picture on the team's colour, the name, and a value of the career at the line's end.
+                void Player(RectTransform line, int at, float lineTop, float lineHeight, float nameX, float nameSize)
+                {
+                    Plate(line, "PicturePlate", 92f, lineTop, lineHeight, lineHeight, side == 0 ? "V_away" : "V_home");
+                    pictures[at] = Picture(line, "Picture", 92f, lineTop, lineHeight);
+                    pictures[at].enabled = false;
+                    names[at] = Name(line, "Name", nameX, lineTop, 864f - nameX, lineHeight, nameSize);
+                    careers[at] = Label(line, "Career", 726f, lineTop, 134f, lineHeight, 38f, Text, Right, "");
+                }
                 float from = 0.15f + 0.15f * side;
                 channels.Add(new Channel(name, rect, "m_SizeDelta.y", t => height * Out(Part(t, from, 0.5f))));
                 channels.Add(new Channel(name + "Shadow", typeof(Image), "m_Color.a", t => Part(t, from + 0.4f, 0.1f)));
             }
             Set(boards, "lineupTeams", teams);
-            Set(boards, "lineupPitchers", pitchers);
+            Set(boards, "lineupPictures", pictures);
+            Set(boards, "lineupCareers", careers);
             Set(boards, "lineupNames", names);
             Set(boards, "lineupPositions", positions);
             return Bake("Lineups", new[] { "In" }, new[] { 1f }, channels);
