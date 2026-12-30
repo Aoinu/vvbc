@@ -42,19 +42,15 @@ namespace VVBC.Simulation
             MovePlayer(id, room.transform.TransformPoint(spot), room.transform.TransformPoint(spot + Vector3.forward));
         }
 
-        // A puppet has no collider: once it stands there on its own client, its room is woken as the
-        // trigger wakes the master's (which is never woken here).
+        // A puppet has no collider, so its room is woken as the trigger wakes the master's (which is never
+        // woken here). GetPosition follows a puppet's teleport only once its pose has arrived.
         IEnumerator InTheRoom(string label, int id)
         {
             var room = TutorialOf(id);
             if (id != LocalId)
             {
-                yield return Await(label + ": in the room on their own client", () =>
-                {
-                    bool there = false;
-                    RunAs(id, room, () => there = (bool)Call(room, "InRoom", room.transform.InverseTransformPoint(Networking.LocalPlayer.GetPosition())));
-                    return there;
-                }, () => PositionOf(id).ToString(), 5);
+                yield return Await(label + ": in the room on their own client",
+                    () => (bool)Call(room, "InRoom", room.transform.InverseTransformPoint(Player(id).GetPosition())), () => Player(id).GetPosition().ToString(), 5);
                 RunAs(id, room, () => Call(room, "Wake"));
             }
             yield return Await(label + ": the room runs", () => (bool)Call(room, "IsRunning") && (int)Call(room, "Place") >= 0,
