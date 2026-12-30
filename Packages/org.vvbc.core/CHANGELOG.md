@@ -68,6 +68,8 @@
 
 - On a display of 200 Hz or more, other players' hits and throws were stopped and hidden, so the broadcast's automatic
   camera did not follow them either; pitching machines and automatic knocks did not launch there.
+- Automatic knock: the other players could not see the knocker or hear the hit, because the knock's state never reached
+  them (#100). Not confirmed on devices yet.
 - Broadcast: at a change of sides the picture stayed on the batter who was out, with the wipe starting over and over, when
   the next batter was already in the box; the break is shown now. The same after a home run whose batter does not come
   home.
