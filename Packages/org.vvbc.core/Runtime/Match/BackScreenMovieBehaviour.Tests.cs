@@ -296,4 +296,37 @@ public partial class BackScreenMovieBehaviour
         Assert.AreEqual(BandNone, BandOf(MovieWalk));
         Assert.AreEqual(BandNone, BandOf(MovieNone));
     }
+
+    [TsukimiTest]
+    public void AnIntroductionWaitsForEverythingElse()
+    {
+        int both = (1 << MovieBatter) | (1 << MoviePitcher);
+        Assert.AreEqual(MoviePitcher, NextIntro(both, MovieNone, MovieNone));
+        Assert.AreEqual(MovieBatter, NextIntro(1 << MovieBatter, MovieNone, MovieNone));
+        Assert.AreEqual(MovieNone, NextIntro(both | (1 << MovieChange), MovieNone, MovieNone), "the change of sides comes first");
+        Assert.AreEqual(MovieNone, NextIntro(both | (1 << MovieRun), MovieNone, MovieNone), "so do the runs");
+        Assert.AreEqual(MovieNone, NextIntro(both, MovieNone, MovieChange));
+        Assert.AreEqual(MovieNone, NextIntro(both, MovieHit, MovieNone));
+        Assert.AreEqual(ScreenLower, ScreenOf(MovieBatter));
+        Assert.AreEqual(ScreenLower, ScreenOf(MoviePitcher));
+        Assert.AreEqual(ScreenCentre, ScreenOf(MovieDraw));
+    }
+
+    [TsukimiTest]
+    public void ABatterIsRememberedOncePerPlateAppearance()
+    {
+        MatchForTest();
+        _tm[MatchRules.PaId] = 4;
+        _tm[MatchRules.PaBatter] = 12;
+        LookForTest(2f);
+        Assert.AreEqual(12, _introBatter);
+        Assert.AreEqual(4, _introPa);
+        // A pitch: nobody waits to be introduced any more.
+        _due |= 1 << MovieBatter;
+        OnPitch(21, 140);
+        Assert.AreEqual(0, GetDueMovies());
+        // No match in play: the next one starts anew.
+        Look(false, 3f);
+        Assert.AreEqual(0, _introBatter);
+    }
 }

@@ -3,14 +3,9 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// Records today's results on the client that broadcasts (BroadcastStatsSourceBehaviour,
-// docs/development/broadcast-camera.md#todays-results). It follows the match state and the play
-// that BroadcastAdapterBehaviour hands over, never writes to them and sends nothing.
-//
-// Plate appearances are kept by their id. The result of the one that ended last may still change
-// (the batter-runner reaches a further base, a run comes in) until the next pitch is thrown; an id
-// that comes up again (the umpire took a play back) loses its result. People are kept by their
-// display name, so a player who joins again goes on with his numbers.
+// Today's results for the broadcast (BroadcastStatsSourceBehaviour, docs/development/broadcast-camera.md#todays-results).
+// The record itself is TodayRecordBehaviour's, which this client keeps up while the broadcast runs; here are the
+// texts of the cards and boards, the half inning's sums and the home run's flight. It writes to nothing and sends nothing.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehaviour
 {
@@ -94,11 +89,6 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
         return (negative ? "-" : "") + ((int)whole).ToString() + "." + fraction;
     }
 #endif
-    // More plate appearances or people than this are not recorded.
-    public const int MaxPas = 400;
-    public const int MaxPeople = 80;
-    // A runner put out this near to the base he had was picked off; farther away he was caught stealing.
-    public const float PickedOffDistance = 5f;
     // The home run's flight without the stands, in small parts per frame.
     private const float FlightStep = 1f / 45f;
     private const int FlightStepsPerFrame = 12;
@@ -109,41 +99,17 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
     public MatchControllerBehaviour match;
     public RosterManagerBehaviour roster;
     public BroadcastSourceBehaviour source;
+    public TodayRecordBehaviour record;
+    [Tooltip("Career statistics. Unset = none are shown.")]
+    public CareerStatsSourceBehaviour career;
+    [Tooltip("The players' pictures. Unset = none.")]
+    public PlayerPicturesBehaviour pictures;
 
     private int[] _state;
-    private int[] _play;
     private int _serial = -1;
-    // People: index + 1 is their key, 0 = nobody.
-    private int _people;
-    private int[] _personId = new int[MaxPeople];
-    private string[] _personName = new string[MaxPeople];
-    private int[] _personSteals = new int[MaxPeople];
-    private int[] _personRunsAllowed = new int[MaxPeople];
-    private int[] _personTopKmh = new int[MaxPeople];
-    // Plate appearances by id.
-    private int[] _paBatter = new int[MaxPas];
-    private int[] _paPitcher = new int[MaxPas];
-    private int[] _paResult = new int[MaxPas];
-    private int[] _paRuns = new int[MaxPas];
-    private int _lastPa;
-    private int _settledPa;
-    private int _frozenPa;
-    // The game as last seen.
-    private int _runs = -1;
     private int _half;
     private int _halfStartHits = -1;
     private int _onBase;
-    private int _pitcher;
-    // Since the last pitch.
-    private int _runsAtPitch;
-    private int _outsAtPitch;
-    private int _playOuts;
-    private bool _batted;
-    // The runners of the play as last seen.
-    private int _playId;
-    private int[] _runnerId = new int[RunnerRules.SlotCount];
-    private int[] _runnerBase = new int[RunnerRules.SlotCount];
-    private int[] _runnerStatus = new int[RunnerRules.SlotCount];
     // The flight of the last batted ball.
     private Vector3 _flightPosition, _flightVelocity, _flightSpin, _flightStart;
     private int _flightSteps;
@@ -154,26 +120,25 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
     public override void Listen()
     {
         if (ball != null) ball.RegisterPresentationListener((UdonBehaviour)(Component)this);
+        if (record != null) record._Lead();
     }
 
     public override void Refresh(int[] state)
     {
-        if (match == null) return;
-        if (_play == null) _play = new int[PlayRules.Length];
-        bool played = match.CopyLastPlay(_play);
-        Step(state, _play, played, source.awayRuns + source.homeRuns, source.pitcherId);
+        if (match == null || record == null) return;
+        record.Follow(state);
+        complete = record.complete;
+        Look(state, record.play, record.played);
+        if (stealSerial != record.stealSerial) ReadSteal();
     }
 
-#if VVBC_PROFILING
-    public void _OnBallPitchReleased() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnBallPitchReleased(); VvbcEnd(vvbcStart); }
-    private void VvbcBodyU_OnBallPitchReleased()
-#else
-    public void _OnBallPitchReleased()
-#endif
+    private void ReadSteal()
     {
-        int pitcher = ball.releasedPitchPitcher;
-        if (source == null || !source.matchReady || pitcher <= 0 || pitcher >= PitchLineage.MachineBase) return;
-        PitchThrown(PersonOf(pitcher), Mathf.RoundToInt(ball.releasedPitchVelocity.magnitude * 3.6f));
+        stealKind = record.stealKind;
+        stealName = NameOf(record.stealPerson > 0 ? record.personId[record.stealPerson - 1] : 0);
+        stealBase = record.stealBase;
+        stealTotal = record.stealTotal;
+        stealSerial = record.stealSerial;
     }
 
 #if VVBC_PROFILING
@@ -184,94 +149,33 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
 #endif
     {
         if (source == null || !source.matchReady) return;
-        _batted = true;
         Rigidbody body = ball.body;
         if (body != null) StartFlight(ball.transform.position, ball.ReferenceVelocity(), body.angularVelocity);
     }
 
-    // Everything the last plate appearance brought is in: the pitch is the next one's.
-    public void PitchThrown(int pitcher, int kmh)
-    {
-        _frozenPa = _settledPa;
-        _batted = false;
-        _runsAtPitch = _runs;
-        _outsAtPitch = _playOuts;
-        if (pitcher > 0 && kmh > _personTopKmh[pitcher - 1]) _personTopKmh[pitcher - 1] = kmh;
-    }
-
-    // One look at the match: `state` the effective state, `play` the play going on or committed last
-    // (played = false: neither is known), all runs so far and the defense's pitcher.
-    public void Step(int[] state, int[] play, bool played, int runs, int pitcherId)
+    // The half inning's sums. `state` the effective state, `play` the play going on or committed last (played =
+    // false: neither is known).
+    public void Look(int[] state, int[] play, bool played)
     {
         _state = state;
         int serial = state[MatchRules.MatchSerial];
-        int pa = state[MatchRules.PaId];
         bool waiting = state[MatchRules.Phase] == MatchRules.PhaseNotStarted;
         if (serial != _serial || waiting)
         {
-            Restart(serial, waiting || (pa <= 1 && runs == 0));
+            _serial = serial;
+            _half = 0;
+            breakInning = 0;
             if (waiting) return;
         }
-        int offense = MatchRules.OffenseTeam(state);
         int half = state[MatchRules.Inning] * 2 + state[MatchRules.Half];
-        // A run is the pitcher's who was in when it came in.
-        if (_runs >= 0 && _pitcher > 0) _personRunsAllowed[_pitcher - 1] += runs - _runs;
-        else if (_runs < 0) _runsAtPitch = runs;
-        _runs = runs;
         if (half != _half)
         {
             if (_half > 0) HalfEnded(state, play, played);
             _half = half;
-            _halfStartHits = state[MatchRules.Hits + offense];
+            _halfStartHits = state[MatchRules.Hits + MatchRules.OffenseTeam(state)];
         }
         _onBase = 0;
         for (int b = 0; b < 3; b++) if (state[MatchRules.Runners + b] != 0) _onBase++;
-        _pitcher = PersonOf(pitcherId);
-
-        int batter = state[MatchRules.PaBatter];
-        // Taken back: what is not over yet has no result.
-        for (int i = batter > 0 ? pa : pa + 1; i <= _lastPa && i < MaxPas; i++) if (i >= 0) _paResult[i] = BroadcastRules.ResultNone;
-        _lastPa = pa;
-        if (batter > 0 && pa > 0 && pa < MaxPas) _paBatter[pa] = PersonOf(batter);
-
-        if (!played) return;
-        if (play[PlayRules.PlayId] != _playId)
-        {
-            _playId = play[PlayRules.PlayId];
-            _outsAtPitch = 0;
-            RememberRunners(play);
-        }
-        _playOuts = play[PlayRules.DOuts];
-        int ended = play[PlayRules.DPaEnded] == 0 ? 0 : play[PlayRules.DPaBatter] > 0 ? play[PlayRules.DPaId] - 1 : play[PlayRules.DPaId];
-        if (ended > 0 && ended < MaxPas && (ended < pa || (ended == pa && batter <= 0))) Settle(play, ended, runs);
-        WatchRunners(play);
-        RememberRunners(play);
-    }
-
-    private void Restart(int serial, bool fromStart)
-    {
-        _serial = serial;
-        complete = fromStart;
-        for (int i = 0; i < MaxPas; i++)
-        {
-            _paBatter[i] = 0;
-            _paResult[i] = BroadcastRules.ResultNone;
-        }
-        for (int i = 0; i < _people; i++)
-        {
-            _personSteals[i] = 0;
-            _personRunsAllowed[i] = 0;
-            _personTopKmh[i] = 0;
-        }
-        _lastPa = 0;
-        _settledPa = 0;
-        _frozenPa = 0;
-        _runs = -1;
-        _half = 0;
-        _pitcher = 0;
-        _batted = false;
-        _playId = 0;
-        breakInning = 0;
     }
 
     private void HalfEnded(int[] state, int[] play, bool played)
@@ -286,152 +190,6 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
         // The play itself knows who was on when the third out was made.
         breakLeft = 0;
         for (int b = 1; b <= 3; b++) if (RunnerRules.FindActiveOnBase(play, b) >= 0) breakLeft++;
-    }
-
-    // ---- Plate appearances ----
-
-    // The plate appearance that ended last: its result, and the runs it brought until the next pitch.
-    private void Settle(int[] play, int pa, int runs)
-    {
-        bool first = _paResult[pa] == BroadcastRules.ResultNone;
-        if (!first && _frozenPa == pa) return;
-        int result = ResultOf(play, pa);
-        if (result == BroadcastRules.ResultNone) return;
-        bool award = result == BroadcastRules.ResultWalk || result == BroadcastRules.ResultHitByPitch;
-        // A run after a walk came in some other way.
-        if (!first && award) return;
-        int driven = Mathf.Max(0, runs - _runsAtPitch);
-        if (result == BroadcastRules.ResultStrikeout) driven = 0;
-        if (result == BroadcastRules.ResultGroundOut && play[PlayRules.DOuts] - _outsAtPitch >= 2) driven = 0;
-        if (result == BroadcastRules.ResultFlyOut && driven > 0) result = BroadcastRules.ResultSacrificeFly;
-        if (first) _paPitcher[pa] = _pitcher;
-        _paResult[pa] = result;
-        _paRuns[pa] = driven;
-        _settledPa = pa;
-        // The next batter may be walked without a pitch.
-        if (award) _runsAtPitch = runs;
-    }
-
-    // BroadcastRules.Result*, ResultNone while the batter-runner is still on his way to first base.
-    private static int ResultOf(int[] play, int pa)
-    {
-        int result = play[PlayRules.DLastPaResult];
-        if (result == PlayRules.PaWalk) return BroadcastRules.ResultWalk;
-        if (result == PlayRules.PaHitByPitch) return BroadcastRules.ResultHitByPitch;
-        if (result == PlayRules.PaStrikeout || result == PlayRules.PaStrikeoutReached) return BroadcastRules.ResultStrikeout;
-        if (result == PlayRules.PaFlyOut) return BroadcastRules.ResultFlyOut;
-        if (result != PlayRules.PaInPlay && result != PlayRules.PaFieldersChoice) return BroadcastRules.ResultNone;
-        for (int s = 0; s < RunnerRules.SlotCount; s++)
-        {
-            if (play[RunnerRules.At(s, RunnerRules.Status)] == RunnerRules.StatusEmpty || play[RunnerRules.At(s, RunnerRules.SourcePa)] != pa) continue;
-            int reached = play[RunnerRules.At(s, RunnerRules.Base)];
-            if (reached <= 0) return play[RunnerRules.At(s, RunnerRules.Status)] == RunnerRules.StatusOut ? BroadcastRules.ResultGroundOut : BroadcastRules.ResultNone;
-            if (result == PlayRules.PaFieldersChoice) return BroadcastRules.ResultFieldersChoice;
-            return BroadcastRules.ResultSingle + Mathf.Min(reached, 4) - 1;
-        }
-        return BroadcastRules.ResultNone;
-    }
-
-    // ---- Steals ----
-
-    // A runner who moved up, or was put out, while no batted ball and no award explains it.
-    private void WatchRunners(int[] play)
-    {
-        if (_batted || play[PlayRules.BattedBall] == 1) return;
-        for (int s = 0; s < RunnerRules.SlotCount; s++)
-        {
-            int id = play[RunnerRules.At(s, RunnerRules.Id)];
-            if (id <= 0 || id != _runnerId[s] || _runnerStatus[s] != RunnerRules.StatusActive || _runnerBase[s] <= 0) continue;
-            int from = _runnerBase[s];
-            int to = play[RunnerRules.At(s, RunnerRules.Base)];
-            int status = play[RunnerRules.At(s, RunnerRules.Status)];
-            bool put = status == RunnerRules.StatusOut;
-            if ((!put && to <= from) || !OwnDoing(play, id)) continue;
-            int person = PersonOf(play[RunnerRules.At(s, RunnerRules.Player)]);
-            if (person == 0) continue;
-            if (!put)
-            {
-                _personSteals[person - 1]++;
-                Steal(person, BroadcastRules.StealStolen, Mathf.Min(to, 4));
-            }
-            else if (DistanceFrom(play[RunnerRules.At(s, RunnerRules.Player)], from) < PickedOffDistance) Steal(person, BroadcastRules.StealPickedOff, from);
-            else Steal(person, BroadcastRules.StealCaught, Mathf.Min(from + 1, 4));
-        }
-    }
-
-    // The newest ruling on this runner is about what he did: no walk, no award by the umpire, no
-    // force, no ball out of play.
-    private static bool OwnDoing(int[] play, int runner)
-    {
-        int entries = Mathf.Min(play[PlayRules.LogTotal], PlayEvents.MaxLog);
-        for (int k = 1; k <= entries; k++)
-        {
-            int at = PlayRules.Log + (play[PlayRules.LogNext] - k + PlayEvents.MaxLog) % PlayEvents.MaxLog * PlayEvents.LogStride;
-            int code = play[at + PlayEvents.LogCode];
-            if (code == PlayRules.JudgeBall || code == PlayRules.JudgeWalk || code == PlayRules.JudgeHitByPitch || code == PlayRules.JudgeOutOfPlayAward)
-            {
-                if (code != PlayRules.JudgeBall || play[PlayRules.DLastPaResult] == PlayRules.PaWalk) return false;
-                continue;
-            }
-            if (play[at + PlayEvents.LogRunner] != runner) continue;
-            return code != PlayRules.RulingAwardBase && code != PlayRules.JudgeForceAdvance && code != PlayRules.JudgeForceSafe
-                && code != PlayRules.JudgeForceOut && code != PlayRules.JudgeAppealOut;
-        }
-        return false;
-    }
-
-    private void Steal(int person, int kind, int at)
-    {
-        stealKind = kind;
-        stealName = _personName[person - 1];
-        stealBase = at;
-        stealTotal = complete ? _personSteals[person - 1] : 0;
-        stealSerial++;
-    }
-
-    private float DistanceFrom(int player, int at)
-    {
-        VRCPlayerApi api = VRCPlayerApi.GetPlayerById(player);
-        if (!Utilities.IsValid(api)) return float.MaxValue;
-        Vector3 away = api.GetPosition() - BroadcastRules.BasePoint(at);
-        away.y = 0f;
-        return away.magnitude;
-    }
-
-    private void RememberRunners(int[] play)
-    {
-        for (int s = 0; s < RunnerRules.SlotCount; s++)
-        {
-            _runnerId[s] = play[RunnerRules.At(s, RunnerRules.Id)];
-            _runnerBase[s] = play[RunnerRules.At(s, RunnerRules.Base)];
-            _runnerStatus[s] = play[RunnerRules.At(s, RunnerRules.Status)];
-        }
-    }
-
-    // ---- People ----
-
-    private int PersonOf(int player)
-    {
-        if (player <= 0) return 0;
-        for (int i = 0; i < _people; i++) if (_personId[i] == player) return i + 1;
-        VRCPlayerApi api = VRCPlayerApi.GetPlayerById(player);
-        return Utilities.IsValid(api) ? AddPerson(player, api.displayName) : 0;
-    }
-
-    // Someone who left and came back has a new id and the old name.
-    public int AddPerson(int player, string name)
-    {
-        for (int i = 0; i < _people; i++)
-        {
-            if (_personName[i] != name) continue;
-            _personId[i] = player;
-            return i + 1;
-        }
-        if (_people >= MaxPeople) return 0;
-        _personId[_people] = player;
-        _personName[_people] = name;
-        _people++;
-        return _people;
     }
 
     // ---- The home run's flight ----
@@ -495,16 +253,19 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
 
     public override void PrepareBatter()
     {
-        FillCard(CardBatter, PersonOf(source.batterId), source.batterOrder, source.batterPosition);
+        FillCard(CardBatter, source.batterId, source.batterOrder, source.batterPosition);
         cardTeam[CardBatter] = source.half == MatchRules.HalfTop ? RosterRules.TeamAway : RosterRules.TeamHome;
         if (cardName[CardBatter].Length == 0) cardName[CardBatter] = source.batterName;
+        cardPicture[CardBatter] = PictureOf(source.batterId);
+        FillCareer(CardBatter, source.batterId, false);
     }
 
+    // Outs and home runs come without a picture.
     public override void PrepareOut()
     {
         FillRegistered(CardBatter, source.outBatterId);
         int pa = source.outPlateAppearance;
-        cardResult = pa > 0 && pa < MaxPas ? _paResult[pa] : BroadcastRules.ResultNone;
+        cardResult = pa > 0 && pa < TodayRecordBehaviour.MaxPas ? record.ResultAt(pa) : BroadcastRules.ResultNone;
     }
 
     public override void PrepareHomeRun(int batter)
@@ -512,11 +273,12 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
         FillRegistered(CardBatter, batter);
         cardResult = BroadcastRules.ResultHomeRun;
         cardRuns = 0;
-        int person = PersonOf(batter);
-        for (int i = Mathf.Min(_lastPa, MaxPas - 1); i > 0; i--)
+        int person = record.PersonOf(batter);
+        if (person == 0) return;
+        for (int i = Mathf.Min(record.lastPa, TodayRecordBehaviour.MaxPas - 1); i > 0; i--)
         {
-            if (_paBatter[i] != person || _paResult[i] == BroadcastRules.ResultNone) continue;
-            if (_paResult[i] == BroadcastRules.ResultHomeRun) cardRuns = _paRuns[i];
+            if (record.pas[i * TodayRecordBehaviour.PaStride] != person || record.ResultAt(i) == BroadcastRules.ResultNone) continue;
+            if (record.ResultAt(i) == BroadcastRules.ResultHomeRun) cardRuns = record.DrivenAt(i);
             break;
         }
     }
@@ -533,8 +295,10 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
             int order = (row + i) % RosterRules.OrderCount + 1;
             int player = roster.GetPlayerAtOrder(team, order);
             if (player <= 0) continue;
-            FillCard(card, PersonOf(player), order, RoleText(roster.GetRoleAtOrder(team, order)));
+            FillCard(card, player, order, RoleText(roster.GetRoleAtOrder(team, order)));
             cardTeam[card] = team;
+            cardPicture[card] = PictureOf(player);
+            FillCareer(card, player, false);
             card++;
         }
     }
@@ -543,80 +307,63 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
     {
         int order = roster != null ? roster.GetOrderOfPlayer(player) : 0;
         string position = RoleText(roster != null ? roster.GetRoleOfPlayer(player) : -1);
-        FillCard(card, PersonOf(player), order >= RosterRules.FirstOrder && order <= RosterRules.LastOrder ? order : 0, position);
+        FillCard(card, player, order >= RosterRules.FirstOrder && order <= RosterRules.LastOrder ? order : 0, position);
         cardTeam[card] = roster != null && roster.GetTeamOfPlayer(player) == RosterRules.TeamHome ? RosterRules.TeamHome : RosterRules.TeamAway;
     }
 
     private static string RoleText(int role) { return role >= 0 && role < RosterRules.RoleCount ? RosterRules.RoleName(role) : ""; }
 
-    public void FillCard(int card, int person, int order, string position)
+    private static string NameOf(int player)
+    {
+        if (player <= 0) return "";
+        VRCPlayerApi api = VRCPlayerApi.GetPlayerById(player);
+        return Utilities.IsValid(api) ? api.displayName : "";
+    }
+
+    private Texture PictureOf(int player) { return pictures != null ? pictures.PictureOf(player) : null; }
+
+    // The day of the card's player, without a picture and career.
+    public void FillCard(int card, int player, int order, string position)
     {
         cardOrder[card] = order;
         cardPosition[card] = position;
-        cardName[card] = person > 0 ? _personName[person - 1] : "";
-        cardAverage[card] = "";
-        cardFirstTotal[card] = "";
-        cardSecondTotal[card] = "";
-        cardTileCount[card] = 0;
-        cardFirstTile[card] = 1;
-        if (!complete || person <= 0) return;
-
-        int seen = 0, hits = 0, atBats = 0, homers = 0, driven = 0;
-        int last = Mathf.Min(_lastPa, MaxPas - 1);
-        for (int i = 1; i <= last; i++) if (_paBatter[i] == person && _paResult[i] != BroadcastRules.ResultNone) seen++;
-        int skip = Mathf.Max(0, seen - MaxTiles);
-        int at = 0;
-        for (int i = 1; i <= last; i++)
-        {
-            int result = _paResult[i];
-            if (_paBatter[i] != person || result == BroadcastRules.ResultNone) continue;
-            if (BroadcastRules.IsHit(result)) hits++;
-            if (BroadcastRules.IsAtBat(result)) atBats++;
-            if (result == BroadcastRules.ResultHomeRun) homers++;
-            driven += _paRuns[i];
-            if (at >= skip) cardTiles[card * MaxTiles + at - skip] = result;
-            at++;
-        }
-        cardTileCount[card] = seen - skip;
-        cardFirstTile[card] = skip + 1;
-        if (seen > 0) cardAverage[card] = hits + "-" + atBats;
-        AddTotal(card, homers, " HR");
-        AddTotal(card, driven, " RBI");
-        AddTotal(card, _personSteals[person - 1], " SB");
+        cardName[card] = NameOf(player);
+        cardPicture[card] = null;
+        cardCareerCount[card] = 0;
+        record.FillBatter(record.PersonOf(player));
+        cardAverage[card] = record.average;
+        cardFirstTotal[card] = record.firstTotal;
+        cardSecondTotal[card] = record.secondTotal;
+        cardTileCount[card] = record.tileCount;
+        cardFirstTile[card] = record.firstTile;
+        System.Array.Copy(record.tiles, 0, cardTiles, card * MaxTiles, record.tileCount);
     }
 
-    private void AddTotal(int card, int count, string unit)
+    private void FillCareer(int card, int player, bool pitching)
     {
-        if (count <= 0) return;
-        if (cardFirstTotal[card].Length == 0) cardFirstTotal[card] = count + unit;
-        else if (cardSecondTotal[card].Length == 0) cardSecondTotal[card] = count + unit;
+        cardCareerCount[card] = 0;
+        if (career == null || player <= 0) return;
+        career.Fill(player, pitching);
+        int count = Mathf.Min(career.valueCount, CareerValues);
+        cardCareerCount[card] = count;
+        for (int i = 0; i < count; i++)
+        {
+            cardCareerCaptions[card * CareerValues + i] = career.captions[i];
+            cardCareerValues[card * CareerValues + i] = career.values[i];
+        }
     }
 
     public override void PreparePitcher()
     {
         pitcherName = source.pitcherName;
-        FillPitcher(PersonOf(source.pitcherId));
-    }
-
-    public void FillPitcher(int person)
-    {
-        pitcherStrikeouts = 0;
-        pitcherWalks = 0;
-        pitcherHits = 0;
-        pitcherRuns = 0;
-        pitcherTopKmh = 0;
-        if (person <= 0) return;
-        pitcherRuns = Mathf.Max(0, _personRunsAllowed[person - 1]);
-        pitcherTopKmh = _personTopKmh[person - 1];
-        int last = Mathf.Min(_lastPa, MaxPas - 1);
-        for (int i = 1; i <= last; i++)
-        {
-            int result = _paResult[i];
-            if (result == BroadcastRules.ResultNone || _paPitcher[i] != person) continue;
-            if (result == BroadcastRules.ResultStrikeout) pitcherStrikeouts++;
-            else if (result == BroadcastRules.ResultWalk) pitcherWalks++;
-            else if (BroadcastRules.IsHit(result)) pitcherHits++;
-        }
+        record.FillPitcher(record.PersonOf(source.pitcherId));
+        pitcherStrikeouts = record.strikeouts;
+        pitcherWalks = record.walks;
+        pitcherHits = record.hits;
+        pitcherRuns = record.runsAllowed;
+        pitcherTopKmh = record.topKmh;
+        cardPicture[CardPitcher] = PictureOf(source.pitcherId);
+        FillCareer(CardPitcher, source.pitcherId, true);
     }
 
     // ---- Boards ----
@@ -652,14 +399,22 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
         {
             for (int row = 0; row < LineupRows; row++)
             {
-                int at = team * LineupRows + row;
                 int player = roster != null ? roster.GetPlayerAtOrder(team, row + 1) : 0;
-                int person = PersonOf(player);
-                lineupNames[at] = person > 0 ? _personName[person - 1] : "";
-                lineupPositions[at] = person > 0 ? RoleText(roster.GetRoleAtOrder(team, row + 1)) : "";
+                FillLineup(team * LineupRows + row, player);
+                lineupPositions[team * LineupRows + row] = player > 0 ? RoleText(roster.GetRoleAtOrder(team, row + 1)) : "";
             }
-            int pitcher = PersonOf(roster != null ? roster.GetPlayerAtRole(team, RosterRules.RoleP) : 0);
-            lineupPitchers[team] = pitcher > 0 ? _personName[pitcher - 1] : "";
+            FillLineup(LineupPitcher + team, roster != null ? roster.GetPlayerAtRole(team, RosterRules.RoleP) : 0);
         }
+    }
+
+    private void FillLineup(int at, int player)
+    {
+        lineupNames[at] = NameOf(player);
+        lineupPictures[at] = PictureOf(player);
+        lineupCareerValues[at] = "";
+        if (career == null || player <= 0) return;
+        career.Fill(player, at >= LineupPitcher);
+        if (career.valueCount <= 0) return;
+        lineupCareerValues[at] = career.values[0];
     }
 }

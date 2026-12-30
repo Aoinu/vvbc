@@ -1,7 +1,8 @@
 # Back screen movies
 
 Status: **approved 2026-12-25 (sample videos), implemented 2026-12-25** (runtime, shaders, builder
-`VVBC/Match/Build Back Screen Movies (Prefab And Open Scene)`). Device check pending.
+`VVBC/Match/Build Back Screen Movies (Prefab And Open Scene)`). [Introductions](#introductions) added 2026-12-30
+(#128). Device check pending.
 
 Short movies on the two screens in centre field: solid colour surfaces and large letters in the
 [teams' colours](team-colors.md), no team marks. They cover the boards behind them for a few seconds and leave them as they were.
@@ -19,6 +20,8 @@ Short movies on the two screens in centre field: solid colour surfaces and large
 | Home run | centre | 7.4 s | `_OnHomeRun` of `MatchPresentationBehaviour` (automatic or the umpire's button) | batter, order and position, runs it brought |
 | End of the game | centre | 8 s | the match ends, 1.5 s later | winner, score |
 | Draw | centre | 6.5 s | the match ends in a tie, 1.5 s later | team names, score |
+| Batter | lower | 4 s | a new batter is up, 1 s later | [introduction](#introductions) |
+| Pitcher | lower | 4 s | a half inning begins or another pitcher takes the mound, 1 s later | [introduction](#introductions) |
 
 - Practice shows only the home run, without the number of runs.
 - A hit and the runs it brought are shown one after the other. A strikeout and a walk take the lower
@@ -32,15 +35,37 @@ Short movies on the two screens in centre field: solid colour surfaces and large
 - What the umpire corrects by hand (`CorrectionRevision`) is only remembered. A client that joins later
   shows nothing of the past.
 
+### Introductions
+
+The batter and the pitcher with their [picture](player-profile.md) and their numbers of the day. Design agreed on 2026-12-30.
+
+| | Batter | Pitcher |
+|---|---|---|
+| Left end | the picture, 430 square, and a stripe in the team's colour; without a picture the team's colour with the order | the same, with a `P` |
+| Upper line | position (`FIRST BASE`), before it a badge with the order when the picture has its place | `NOW PITCHING` |
+| Lower line | a tile per plate appearance, hits on yellow, the last 7; `FIRST AT-BAT` | pitches, strikeouts, walks, hits, runs |
+| Right end | `TODAY`: hits and at-bats, up to two of home runs, RBI, steals | top speed of the day |
+| When there is any | [career statistics](player-profile.md#career-statistics), four values | the same |
+
+- Only in a match, once per plate appearance and once per half inning or change of the pitcher. When both are due the
+  pitcher comes first.
+- They come after everything else, on both screens: a hit, its runs or the change of sides are shown before them. They
+  wait until the play is over, and a pitch ends or drops them.
+- A client that joins later, or that has no numbers of the present match, shows them without the numbers; the pitch
+  count comes from the match state and is always there.
+- A picture that arrives while the introduction runs waits for the next one; one that goes (removed or switched off)
+  goes at once.
+
 ## Parts
 
 | Part | Where | Role |
 |---|---|---|
 | `BackScreenMovieBehaviour` | `Runtime/Match/`, on `BackScreenMovies.prefab` | decides what plays when, writes the texts, switches one object per movie on and off. Local only, no sync. |
 | `BackScreenMovieBallAdapterBehaviour` | `Runtime/` (root adapter), child `BallAdapter` | Match/ cannot see Ball/: forwards `_OnBallPitchReleased` of the main ball with the pitcher and the speed. |
+| `BackScreenIntroBehaviour` | `Runtime/` (root), child `Introductions` | Match/ cannot see the pictures and the day's record: writes the texts, tiles and picture of an introduction when the movies ask for it (`BackScreenIntroSourceBehaviour`). |
 | `UmpireCallBehaviour` (changed) | `Runtime/Match/` | already reads each applied ruling once: forwards it (`ForwardToMovies`) and the PLAY BALL call (`ForwardPlayBall`). Optional reference `movies`. |
 | `MatchPresentationBehaviour` | unchanged | the movies are one more entry of `homeRunReceivers`. |
-| `VVBC/Back Screen Movie Flat`, `VVBC/Back Screen Movie Text` | `Runtime/Shaders/` | move, grow and cut every shape and letter. |
+| `VVBC/Back Screen Movie Flat`, `VVBC/Back Screen Movie Text`, `VVBC/Back Screen Movie Picture` | `Runtime/Shaders/` | move, grow and cut every shape and letter. |
 | `BackScreenMovieBuilder` | `Editor/` | the drawings: makes meshes, texts, motion table, materials and prefab, and connects the prefab in the open scene. |
 
 ## How a movie runs
@@ -57,7 +82,8 @@ alpha byte of its colour, so rows 1-255 are texts and shapes start at row 256. C
 The [LED bands](team-colors.md#led-bands) take their event from the movie that starts (`TakeBands`), in a second global
 vector.
 
-The only repeated events are the runs that count up at the end of a game: eight a second for one second.
+The only repeated events are the runs that count up at the end of a game (eight a second for one second) and, while an
+introduction waits for a ball that is still loose, a look every 0.5 s.
 
 The flat pass also writes depth, so the boards' own texts behind a movie are covered (movies are drawn at queue
 2460, sorting order 1-3). A movie object that is off costs nothing.
@@ -75,7 +101,7 @@ client's fallback fonts.
 
 ## Verification
 
-- Unit tests: `BackScreenMovieBehaviour.Tests.cs` (what asks for which movie, order, texts).
+- Unit tests: `BackScreenMovieBehaviour.Tests.cs` (what asks for which movie, order, texts, introductions).
 - Simulation: `BallparkTests.Movies.cs` checks the movies of every client in the official match and in the
   practice cases ([simulation](clientsim-simulation.md)).
 - Cost on a PC client in VR, three hours with matches (2026-12-25): the two programs together took 0.03 % of all

@@ -174,6 +174,12 @@ namespace VVBC.Editor
             }
             Set(stats, "source", adapter);
             Set(adapter, "stats", stats);
+            // The day of each player and the pictures (TodayRecordBuilder connects them too, whichever is built last).
+            foreach (var (name, program) in new[] { ("record", nameof(TodayRecordBehaviour)), ("pictures", nameof(PlayerPicturesBehaviour)) })
+            {
+                var used = TodayRecordBuilder.InScene(logic.gameObject.scene, program);
+                if (used != null) Set(stats, name, used);
+            }
             EditorUtility.SetDirty(adapter);
             return stats;
         }
