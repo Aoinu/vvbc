@@ -35,12 +35,13 @@ MonoBehaviour:
     34\n    .export positionFontSize\n    background: %UnityEngineUIImage, null\n   
     .export background\n    headerBackground: %UnityEngineUIImage, null\n    .export
     headerBackground\n    headerLine: %UnityEngineUIImage, null\n    .export headerLine\n   
-    teamLabel: %TMProTextMeshProUGUI, null\n    .export teamLabel\n    rowBackgrounds:
-    %UnityEngineUIImageArray, null\n    .export rowBackgrounds\n    indicators: %UnityEngineUIImageArray,
-    null\n    .export indicators\n    orderNumbers: %TMProTextMeshProUGUIArray, null\n   
-    .export orderNumbers\n    playerNames: %TMProTextMeshProUGUIArray, null\n   
-    .export playerNames\n    positions: %TMProTextMeshProUGUIArray, null\n    .export
-    positions\n    pitcherBackground: %UnityEngineUIImage, null\n    .export pitcherBackground\n   
+    teamLabel: %TMProTextMeshProUGUI, null\n    .export teamLabel\n    teamMark:
+    %UnityEngineUIImage, null\n    .export teamMark\n    rowBackgrounds: %UnityEngineUIImageArray,
+    null\n    .export rowBackgrounds\n    indicators: %UnityEngineUIImageArray, null\n   
+    .export indicators\n    orderNumbers: %TMProTextMeshProUGUIArray, null\n    .export
+    orderNumbers\n    playerNames: %TMProTextMeshProUGUIArray, null\n    .export
+    playerNames\n    positions: %TMProTextMeshProUGUIArray, null\n    .export positions\n   
+    pitcherBackground: %UnityEngineUIImage, null\n    .export pitcherBackground\n   
     pitcherIndicator: %UnityEngineUIImage, null\n    .export pitcherIndicator\n   
     pitcherLabel: %TMProTextMeshProUGUI, null\n    .export pitcherLabel\n    pitcherName:
     %TMProTextMeshProUGUI, null\n    .export pitcherName\n    pitcherPitches: %TMProTextMeshProUGUI,
@@ -242,31 +243,33 @@ MonoBehaviour:
     null\n    __ApplyTeamColors___t0: %UnityEngineColor, null\n    __ApplyTeamColors___t1:
     %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t2: %UnityEngineColorArray,
     null\n    __ApplyTeamColors_row: %SystemInt32, 0\n    __ApplyTeamColors___t3:
-    %UnityEngineUIImage, null\n    __ApplyTeamColors___t4: %UnityEngineUIImage, null\n   
-    __ApplyTeamColors___t5: %UnityEngineColor, null\n    __ApplyTeamColors___t6:
+    %UnityEngineUIImage, null\n    __ApplyTeamColors___t4: %SystemBoolean, null\n   
+    __ApplyTeamColors___t5: %UnityEngineUIImage, null\n    __ApplyTeamColors___t6:
     %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t7: %UnityEngineColorArray,
     null\n    __ApplyTeamColors___t8: %UnityEngineUIImage, null\n    __ApplyTeamColors___t9:
     %UnityEngineColor, null\n    __ApplyTeamColors___t10: %VRCUdonUdonBehaviour,
-    null\n    __ApplyTeamColors___t11: %UnityEngineColorArray, null\n    __ApplyTeamColors___licm_0:
-    %SystemInt32, 0\n    __ApplyTeamColors_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __ShowRow__SystemInt32_SystemString_SystemInt32_p_0: %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_1:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_2:
-    %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label:
-    %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12____t0:
-    %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__label:
-    %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__value:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13____t0:
-    %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __ShowActiveRow__SystemInt32_p_0: %SystemInt32,
-    0\n    __ShowActiveRow__SystemInt32_i: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __ShowPitcher__SystemInt32_SystemBoolean_p_0:
-    %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean_p_1: %SystemBoolean,
-    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t0: %SystemString, null\n   
-    __ShowPitcher__SystemInt32_SystemBoolean___t1: %TMProTextMeshProUGUI, null\n   
-    __ShowPitcher__SystemInt32_SystemBoolean_lit: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t2:
-    %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t3: %UnityEngineColor,
-    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t4: %TMProTextMeshProUGUI,
+    null\n    __ApplyTeamColors___t11: %UnityEngineColorArray, null\n    __ApplyTeamColors___t12:
+    %UnityEngineUIImage, null\n    __ApplyTeamColors___t13: %UnityEngineColor, null\n   
+    __ApplyTeamColors___t14: %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t15:
+    %UnityEngineColorArray, null\n    __ApplyTeamColors___licm_0: %SystemInt32, 0\n   
+    __ApplyTeamColors_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_0:
+    %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_1: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_2: %SystemInt32,
+    0\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label: %TMProTextMeshProUGUI,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12____t0: %SystemBoolean,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__label: %TMProTextMeshProUGUI,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__value: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13____t0: %SystemBoolean,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __ShowActiveRow__SystemInt32_p_0: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_i:
+    %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __ShowPitcher__SystemInt32_SystemBoolean_p_0: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t0: %SystemString,
+    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t1: %TMProTextMeshProUGUI,
+    null\n    __ShowPitcher__SystemInt32_SystemBoolean_lit: %SystemInt32, 0\n   
+    __ShowPitcher__SystemInt32_SystemBoolean___t2: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t3:
+    %UnityEngineColor, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t4: %TMProTextMeshProUGUI,
     null\n    __ShowPitcher__SystemInt32_SystemBoolean___t5: %UnityEngineColor, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean___t6: %TMProTextMeshProUGUI, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean___t7: %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t8:
@@ -574,18 +577,22 @@ MonoBehaviour:
     __ApplyTeamColors_intnl_10: %UnityEngineUIImage, null\n    __ApplyTeamColors_intnl_11:
     %SystemInt32, 0\n    __ApplyTeamColors_intnl_12: %SystemBoolean, null\n    __ApplyTeamColors_intnl_13:
     %SystemBoolean, null\n    __ApplyTeamColors_intnl_14: %SystemObject, null\n   
-    __ApplyTeamColors_intnl_15: %UnityEngineColorArray, null\n    __ApplyTeamColors_intnl_16:
-    %SystemInt32, 0\n    __ApplyTeamColors_intnl_17: %UnityEngineColor, null\n   
-    __ApplyTeamColors_intnl_18: %SystemBoolean, null\n    __ApplyTeamColors_intnl_19:
-    %SystemBoolean, null\n    __ApplyTeamColors_intnl_20: %SystemObject, null\n   
-    __ApplyTeamColors_intnl_21: %UnityEngineColorArray, null\n    __const_94: %SystemInt32,
-    7\n    __ApplyTeamColors_intnl_22: %SystemInt32, 0\n    __ApplyTeamColors_intnl_23:
+    __ApplyTeamColors_intnl_15: %UnityEngineColorArray, null\n    __const_94: %SystemInt32,
+    7\n    __ApplyTeamColors_intnl_16: %SystemInt32, 0\n    __ApplyTeamColors_intnl_17:
+    %UnityEngineColor, null\n    __ApplyTeamColors_intnl_18: %SystemBoolean, null\n   
+    __ApplyTeamColors_intnl_19: %SystemBoolean, null\n    __ApplyTeamColors_intnl_20:
+    %SystemObject, null\n    __ApplyTeamColors_intnl_21: %UnityEngineColorArray,
+    null\n    __ApplyTeamColors_intnl_22: %SystemInt32, 0\n    __ApplyTeamColors_intnl_23:
+    %UnityEngineColor, null\n    __ApplyTeamColors_intnl_24: %SystemBoolean, null\n   
+    __ApplyTeamColors_intnl_25: %SystemBoolean, null\n    __ApplyTeamColors_intnl_26:
+    %SystemObject, null\n    __ApplyTeamColors_intnl_27: %UnityEngineColorArray,
+    null\n    __ApplyTeamColors_intnl_28: %SystemInt32, 0\n    __ApplyTeamColors_intnl_29:
     %UnityEngineColor, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0:
     %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_2:
     %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_3:
     %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_4:
-    %TMProTextMeshProUGUI, null\n    __retaddr_64: %SystemUInt32, 0x0002728C\n   
+    %TMProTextMeshProUGUI, null\n    __retaddr_64: %SystemUInt32, 0x000273DC\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_5: %SystemString, null\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_6: %SystemBoolean, null\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_7: %SystemString, null\n   
@@ -593,12 +600,12 @@ MonoBehaviour:
     __ShowActiveRow__SystemInt32_intnl_0: %SystemBoolean, null\n    __const_95: %SystemInt32,
     -2\n    __ShowActiveRow__SystemInt32_intnl_1: %SystemBoolean, null\n    __ShowActiveRow__SystemInt32_intnl_2:
     %SystemBoolean, null\n    __ShowActiveRow__SystemInt32_intnl_3: %SystemBoolean,
-    null\n    __retaddr_65: %SystemUInt32, 0x000274D0\n    __retaddr_66: %SystemUInt32,
-    0x000276D4\n    __ShowActiveRow__SystemInt32_intnl_4: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_intnl_5:
-    %SystemBoolean, null\n    __retaddr_67: %SystemUInt32, 0x00027994\n    __retaddr_68:
-    %SystemUInt32, 0x00027C18\n    __ShowActiveRow__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __retaddr_69: %SystemUInt32, 0x00027F14\n    __retaddr_70: %SystemUInt32,
-    0x000281D8\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_0: %SystemBoolean,
+    null\n    __retaddr_65: %SystemUInt32, 0x00027620\n    __retaddr_66: %SystemUInt32,
+    0x00027824\n    __ShowActiveRow__SystemInt32_intnl_4: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_intnl_5:
+    %SystemBoolean, null\n    __retaddr_67: %SystemUInt32, 0x00027AE4\n    __retaddr_68:
+    %SystemUInt32, 0x00027D68\n    __ShowActiveRow__SystemInt32_intnl_6: %SystemBoolean,
+    null\n    __retaddr_69: %SystemUInt32, 0x00028064\n    __retaddr_70: %SystemUInt32,
+    0x00028328\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_0: %SystemBoolean,
     null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_1: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_2: %SystemString, null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_4: %SystemString,
@@ -612,7 +619,7 @@ MonoBehaviour:
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_13: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_14: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_15: %SystemBoolean, null\n   
-    __retaddr_71: %SystemUInt32, 0x00028A88\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_0:
+    __retaddr_71: %SystemUInt32, 0x00028BD8\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_0:
     %TMProTextMeshProUGUI, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_1:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_2:
     %UnityEngineColor, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_3:
@@ -628,7 +635,7 @@ MonoBehaviour:
     %UnityEngineUIImage, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_13:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_14:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_15:
-    %SystemBoolean, null\n    __retaddr_72: %SystemUInt32, 0x0002A304\n    __X11zRosterRules__m__RoleName_intnl_0:
+    %SystemBoolean, null\n    __retaddr_72: %SystemUInt32, 0x0002A454\n    __X11zRosterRules__m__RoleName_intnl_0:
     %SystemBoolean, null\n    __const_96: %SystemString, \"P\"\n    __X11zRosterRules__m__RoleName_intnl_1:
     %SystemBoolean, null\n    __const_97: %SystemString, \"C\"\n    __X11zRosterRules__m__RoleName_intnl_2:
     %SystemBoolean, null\n    __const_98: %SystemString, \"1B\"\n    __X11zRosterRules__m__RoleName_intnl_3:
@@ -9523,31 +9530,30 @@ MonoBehaviour:
     PUSH, __ApplyTeamColors_intnl_11\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors_intnl_11\n        PUSH, __ApplyTeamColors_row\n       
     COPY\n        JUMP, __ApplyTeamColors_L2\n    __ApplyTeamColors_L3:\n       
-    PUSH, pitcherBackground\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_12\n       
+    PUSH, teamMark\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_12\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyTeamColors_intnl_12\n        JUMP_IF_FALSE, __ApplyTeamColors_L7\n       
-    PUSH, pitcherBackground\n        PUSH, __ApplyTeamColors___t4\n        COPY\n       
+    PUSH, __ApplyTeamColors_intnl_12\n        PUSH, __ApplyTeamColors___t4\n       
+    COPY\n        PUSH, __ApplyTeamColors___t4\n        JUMP_IF_FALSE, __ApplyTeamColors_L7\n       
     PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_13\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyTeamColors_intnl_13\n        JUMP_IF_FALSE, __ApplyTeamColors_L8\n       
-    PUSH, colors\n        PUSH, __ApplyTeamColors___t6\n        COPY\n        PUSH,
-    __ApplyTeamColors___t6\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_14\n       
+    PUSH, __ApplyTeamColors_intnl_13\n        PUSH, __ApplyTeamColors___t4\n       
+    COPY\n    __ApplyTeamColors_L7:\n        PUSH, __ApplyTeamColors___t4\n       
+    JUMP_IF_FALSE, __ApplyTeamColors_L9\n        PUSH, teamMark\n        PUSH, __ApplyTeamColors___t5\n       
+    COPY\n        PUSH, colors\n        PUSH, __ApplyTeamColors___t6\n        COPY\n       
+    PUSH, __ApplyTeamColors___t6\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_14\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_14\n        PUSH, __ApplyTeamColors_intnl_15\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_15\n        PUSH, __ApplyTeamColors___t7\n       
-    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_2\n        PUSH,
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
     __ApplyTeamColors_intnl_16\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors___t7\n        PUSH, __ApplyTeamColors_intnl_16\n       
     PUSH, __ApplyTeamColors_intnl_17\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
-    PUSH, __ApplyTeamColors_intnl_17\n        PUSH, __ApplyTeamColors___t5\n       
-    COPY\n        JUMP, __ApplyTeamColors_L9\n    __ApplyTeamColors_L8:\n       
-    PUSH, alternateRowColor\n        PUSH, __ApplyTeamColors___t5\n        COPY\n   
-    __ApplyTeamColors_L9:\n        PUSH, __ApplyTeamColors___t4\n        PUSH, __ApplyTeamColors___t5\n       
+    PUSH, __ApplyTeamColors___t5\n        PUSH, __ApplyTeamColors_intnl_17\n       
     EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
-    __ApplyTeamColors_L7:\n        PUSH, pitcherIndicator\n        PUSH, __const_48\n       
+    __ApplyTeamColors_L9:\n        PUSH, pitcherBackground\n        PUSH, __const_48\n       
     PUSH, __ApplyTeamColors_intnl_18\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyTeamColors_intnl_18\n        JUMP_IF_FALSE, __ApplyTeamColors_L11\n       
-    PUSH, pitcherIndicator\n        PUSH, __ApplyTeamColors___t8\n        COPY\n       
+    PUSH, pitcherBackground\n        PUSH, __ApplyTeamColors___t8\n        COPY\n       
     PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_19\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyTeamColors_intnl_19\n        JUMP_IF_FALSE, __ApplyTeamColors_L12\n       
@@ -9556,22 +9562,43 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_20\n        PUSH, __ApplyTeamColors_intnl_21\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_21\n        PUSH, __ApplyTeamColors___t11\n       
-    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_2\n        PUSH,
     __ApplyTeamColors_intnl_22\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors___t11\n        PUSH, __ApplyTeamColors_intnl_22\n       
     PUSH, __ApplyTeamColors_intnl_23\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __ApplyTeamColors_intnl_23\n        PUSH, __ApplyTeamColors___t9\n       
     COPY\n        JUMP, __ApplyTeamColors_L13\n    __ApplyTeamColors_L12:\n       
-    PUSH, pitcherColor\n        PUSH, __ApplyTeamColors___t9\n        COPY\n    __ApplyTeamColors_L13:\n       
-    PUSH, __ApplyTeamColors___t8\n        PUSH, __ApplyTeamColors___t9\n        EXTERN,
-    \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n    __ApplyTeamColors_L11:\n       
-    JUMP_INDIRECT, __ApplyTeamColors_retjump\n    .export ShowRow__SystemInt32_SystemString_SystemInt32\n   
-    ShowRow__SystemInt32_SystemString_SystemInt32:\n        PUSH, __retaddr_end\n       
-    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_retjump\n        COPY\n       
-    JUMP, __ShowRow__SystemInt32_SystemString_SystemInt32_body\n    __ShowRow__SystemInt32_SystemString_SystemInt32_body:\n       
-    PUSH, playerNames\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_0\n       
-    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n        EXTERN,
-    \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, alternateRowColor\n        PUSH, __ApplyTeamColors___t9\n        COPY\n   
+    __ApplyTeamColors_L13:\n        PUSH, __ApplyTeamColors___t8\n        PUSH, __ApplyTeamColors___t9\n       
+    EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
+    __ApplyTeamColors_L11:\n        PUSH, pitcherIndicator\n        PUSH, __const_48\n       
+    PUSH, __ApplyTeamColors_intnl_24\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyTeamColors_intnl_24\n        JUMP_IF_FALSE, __ApplyTeamColors_L15\n       
+    PUSH, pitcherIndicator\n        PUSH, __ApplyTeamColors___t12\n        COPY\n       
+    PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_25\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyTeamColors_intnl_25\n        JUMP_IF_FALSE, __ApplyTeamColors_L16\n       
+    PUSH, colors\n        PUSH, __ApplyTeamColors___t14\n        COPY\n        PUSH,
+    __ApplyTeamColors___t14\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_26\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __ApplyTeamColors_intnl_26\n        PUSH, __ApplyTeamColors_intnl_27\n       
+    COPY\n        PUSH, __ApplyTeamColors_intnl_27\n        PUSH, __ApplyTeamColors___t15\n       
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
+    __ApplyTeamColors_intnl_28\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyTeamColors___t15\n        PUSH, __ApplyTeamColors_intnl_28\n       
+    PUSH, __ApplyTeamColors_intnl_29\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
+    PUSH, __ApplyTeamColors_intnl_29\n        PUSH, __ApplyTeamColors___t13\n       
+    COPY\n        JUMP, __ApplyTeamColors_L17\n    __ApplyTeamColors_L16:\n       
+    PUSH, pitcherColor\n        PUSH, __ApplyTeamColors___t13\n        COPY\n   
+    __ApplyTeamColors_L17:\n        PUSH, __ApplyTeamColors___t12\n        PUSH,
+    __ApplyTeamColors___t13\n        EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
+    __ApplyTeamColors_L15:\n        JUMP_INDIRECT, __ApplyTeamColors_retjump\n   
+    .export ShowRow__SystemInt32_SystemString_SystemInt32\n    ShowRow__SystemInt32_SystemString_SystemInt32:\n       
+    PUSH, __retaddr_end\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_retjump\n       
+    COPY\n        JUMP, __ShowRow__SystemInt32_SystemString_SystemInt32_body\n   
+    __ShowRow__SystemInt32_SystemString_SystemInt32_body:\n        PUSH, playerNames\n       
+    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_0\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n       
+    EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n        PUSH,
     __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label\n        COPY\n       
     PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_1\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value\n       
@@ -10751,7 +10778,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 4e859ef70d5040d478691fe8a886f843, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 0ca06d016ec8471133f1d4aaefcd29bff7a3df8a7bf1842ce21c1a1f55a1c02b
+  sourceFingerprint: bce13d5f8e181b9986a1ce92904fa3ee5bc8279f8215289ee3ceeb488b2da4f0
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -10842,6 +10869,14 @@ MonoBehaviour:
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
+  - symbol: teamMark
+    header: 
+    tooltip: 'Optional: a mark in the team''s colour.'
+    hidden: 0
+    space: 0
+    hasRange: 0
+    rangeMin: 0
+    rangeMax: 0
   - symbol: pitcherBackground
     header: Pitcher row (the P bats in no row behind a DH)
     tooltip: 
@@ -10884,6 +10919,7 @@ MonoBehaviour:
   - headerBackground
   - headerLine
   - teamLabel
+  - teamMark
   - rowBackgrounds
   - indicators
   - orderNumbers
@@ -10895,6 +10931,7 @@ MonoBehaviour:
   - pitcherName
   - pitcherPitches
   inspectorPaths:
+  - 
   - 
   - 
   - 
@@ -10951,12 +10988,13 @@ MonoBehaviour:
     34\n    .export positionFontSize\n    background: %UnityEngineUIImage, null\n   
     .export background\n    headerBackground: %UnityEngineUIImage, null\n    .export
     headerBackground\n    headerLine: %UnityEngineUIImage, null\n    .export headerLine\n   
-    teamLabel: %TMProTextMeshProUGUI, null\n    .export teamLabel\n    rowBackgrounds:
-    %UnityEngineUIImageArray, null\n    .export rowBackgrounds\n    indicators: %UnityEngineUIImageArray,
-    null\n    .export indicators\n    orderNumbers: %TMProTextMeshProUGUIArray, null\n   
-    .export orderNumbers\n    playerNames: %TMProTextMeshProUGUIArray, null\n   
-    .export playerNames\n    positions: %TMProTextMeshProUGUIArray, null\n    .export
-    positions\n    pitcherBackground: %UnityEngineUIImage, null\n    .export pitcherBackground\n   
+    teamLabel: %TMProTextMeshProUGUI, null\n    .export teamLabel\n    teamMark:
+    %UnityEngineUIImage, null\n    .export teamMark\n    rowBackgrounds: %UnityEngineUIImageArray,
+    null\n    .export rowBackgrounds\n    indicators: %UnityEngineUIImageArray, null\n   
+    .export indicators\n    orderNumbers: %TMProTextMeshProUGUIArray, null\n    .export
+    orderNumbers\n    playerNames: %TMProTextMeshProUGUIArray, null\n    .export
+    playerNames\n    positions: %TMProTextMeshProUGUIArray, null\n    .export positions\n   
+    pitcherBackground: %UnityEngineUIImage, null\n    .export pitcherBackground\n   
     pitcherIndicator: %UnityEngineUIImage, null\n    .export pitcherIndicator\n   
     pitcherLabel: %TMProTextMeshProUGUI, null\n    .export pitcherLabel\n    pitcherName:
     %TMProTextMeshProUGUI, null\n    .export pitcherName\n    pitcherPitches: %TMProTextMeshProUGUI,
@@ -11158,31 +11196,33 @@ MonoBehaviour:
     null\n    __ApplyTeamColors___t0: %UnityEngineColor, null\n    __ApplyTeamColors___t1:
     %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t2: %UnityEngineColorArray,
     null\n    __ApplyTeamColors_row: %SystemInt32, 0\n    __ApplyTeamColors___t3:
-    %UnityEngineUIImage, null\n    __ApplyTeamColors___t4: %UnityEngineUIImage, null\n   
-    __ApplyTeamColors___t5: %UnityEngineColor, null\n    __ApplyTeamColors___t6:
+    %UnityEngineUIImage, null\n    __ApplyTeamColors___t4: %SystemBoolean, null\n   
+    __ApplyTeamColors___t5: %UnityEngineUIImage, null\n    __ApplyTeamColors___t6:
     %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t7: %UnityEngineColorArray,
     null\n    __ApplyTeamColors___t8: %UnityEngineUIImage, null\n    __ApplyTeamColors___t9:
     %UnityEngineColor, null\n    __ApplyTeamColors___t10: %VRCUdonUdonBehaviour,
-    null\n    __ApplyTeamColors___t11: %UnityEngineColorArray, null\n    __ApplyTeamColors___licm_0:
-    %SystemInt32, 0\n    __ApplyTeamColors_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __ShowRow__SystemInt32_SystemString_SystemInt32_p_0: %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_1:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_2:
-    %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label:
-    %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12____t0:
-    %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__label:
-    %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__value:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13____t0:
-    %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __ShowActiveRow__SystemInt32_p_0: %SystemInt32,
-    0\n    __ShowActiveRow__SystemInt32_i: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __ShowPitcher__SystemInt32_SystemBoolean_p_0:
-    %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean_p_1: %SystemBoolean,
-    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t0: %SystemString, null\n   
-    __ShowPitcher__SystemInt32_SystemBoolean___t1: %TMProTextMeshProUGUI, null\n   
-    __ShowPitcher__SystemInt32_SystemBoolean_lit: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t2:
-    %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t3: %UnityEngineColor,
-    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t4: %TMProTextMeshProUGUI,
+    null\n    __ApplyTeamColors___t11: %UnityEngineColorArray, null\n    __ApplyTeamColors___t12:
+    %UnityEngineUIImage, null\n    __ApplyTeamColors___t13: %UnityEngineColor, null\n   
+    __ApplyTeamColors___t14: %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t15:
+    %UnityEngineColorArray, null\n    __ApplyTeamColors___licm_0: %SystemInt32, 0\n   
+    __ApplyTeamColors_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_0:
+    %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_1: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_2: %SystemInt32,
+    0\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label: %TMProTextMeshProUGUI,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12____t0: %SystemBoolean,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__label: %TMProTextMeshProUGUI,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__value: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13____t0: %SystemBoolean,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __ShowActiveRow__SystemInt32_p_0: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_i:
+    %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __ShowPitcher__SystemInt32_SystemBoolean_p_0: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t0: %SystemString,
+    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t1: %TMProTextMeshProUGUI,
+    null\n    __ShowPitcher__SystemInt32_SystemBoolean_lit: %SystemInt32, 0\n   
+    __ShowPitcher__SystemInt32_SystemBoolean___t2: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t3:
+    %UnityEngineColor, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t4: %TMProTextMeshProUGUI,
     null\n    __ShowPitcher__SystemInt32_SystemBoolean___t5: %UnityEngineColor, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean___t6: %TMProTextMeshProUGUI, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean___t7: %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t8:
@@ -11490,18 +11530,22 @@ MonoBehaviour:
     __ApplyTeamColors_intnl_10: %UnityEngineUIImage, null\n    __ApplyTeamColors_intnl_11:
     %SystemInt32, 0\n    __ApplyTeamColors_intnl_12: %SystemBoolean, null\n    __ApplyTeamColors_intnl_13:
     %SystemBoolean, null\n    __ApplyTeamColors_intnl_14: %SystemObject, null\n   
-    __ApplyTeamColors_intnl_15: %UnityEngineColorArray, null\n    __ApplyTeamColors_intnl_16:
-    %SystemInt32, 0\n    __ApplyTeamColors_intnl_17: %UnityEngineColor, null\n   
-    __ApplyTeamColors_intnl_18: %SystemBoolean, null\n    __ApplyTeamColors_intnl_19:
-    %SystemBoolean, null\n    __ApplyTeamColors_intnl_20: %SystemObject, null\n   
-    __ApplyTeamColors_intnl_21: %UnityEngineColorArray, null\n    __const_94: %SystemInt32,
-    7\n    __ApplyTeamColors_intnl_22: %SystemInt32, 0\n    __ApplyTeamColors_intnl_23:
+    __ApplyTeamColors_intnl_15: %UnityEngineColorArray, null\n    __const_94: %SystemInt32,
+    7\n    __ApplyTeamColors_intnl_16: %SystemInt32, 0\n    __ApplyTeamColors_intnl_17:
+    %UnityEngineColor, null\n    __ApplyTeamColors_intnl_18: %SystemBoolean, null\n   
+    __ApplyTeamColors_intnl_19: %SystemBoolean, null\n    __ApplyTeamColors_intnl_20:
+    %SystemObject, null\n    __ApplyTeamColors_intnl_21: %UnityEngineColorArray,
+    null\n    __ApplyTeamColors_intnl_22: %SystemInt32, 0\n    __ApplyTeamColors_intnl_23:
+    %UnityEngineColor, null\n    __ApplyTeamColors_intnl_24: %SystemBoolean, null\n   
+    __ApplyTeamColors_intnl_25: %SystemBoolean, null\n    __ApplyTeamColors_intnl_26:
+    %SystemObject, null\n    __ApplyTeamColors_intnl_27: %UnityEngineColorArray,
+    null\n    __ApplyTeamColors_intnl_28: %SystemInt32, 0\n    __ApplyTeamColors_intnl_29:
     %UnityEngineColor, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0:
     %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_2:
     %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_3:
     %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_4:
-    %TMProTextMeshProUGUI, null\n    __retaddr_64: %SystemUInt32, 0x0002728C\n   
+    %TMProTextMeshProUGUI, null\n    __retaddr_64: %SystemUInt32, 0x000273DC\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_5: %SystemString, null\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_6: %SystemBoolean, null\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_7: %SystemString, null\n   
@@ -11509,12 +11553,12 @@ MonoBehaviour:
     __ShowActiveRow__SystemInt32_intnl_0: %SystemBoolean, null\n    __const_95: %SystemInt32,
     -2\n    __ShowActiveRow__SystemInt32_intnl_1: %SystemBoolean, null\n    __ShowActiveRow__SystemInt32_intnl_2:
     %SystemBoolean, null\n    __ShowActiveRow__SystemInt32_intnl_3: %SystemBoolean,
-    null\n    __retaddr_65: %SystemUInt32, 0x000274D0\n    __retaddr_66: %SystemUInt32,
-    0x000276D4\n    __ShowActiveRow__SystemInt32_intnl_4: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_intnl_5:
-    %SystemBoolean, null\n    __retaddr_67: %SystemUInt32, 0x00027994\n    __retaddr_68:
-    %SystemUInt32, 0x00027C18\n    __ShowActiveRow__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __retaddr_69: %SystemUInt32, 0x00027F14\n    __retaddr_70: %SystemUInt32,
-    0x000281D8\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_0: %SystemBoolean,
+    null\n    __retaddr_65: %SystemUInt32, 0x00027620\n    __retaddr_66: %SystemUInt32,
+    0x00027824\n    __ShowActiveRow__SystemInt32_intnl_4: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_intnl_5:
+    %SystemBoolean, null\n    __retaddr_67: %SystemUInt32, 0x00027AE4\n    __retaddr_68:
+    %SystemUInt32, 0x00027D68\n    __ShowActiveRow__SystemInt32_intnl_6: %SystemBoolean,
+    null\n    __retaddr_69: %SystemUInt32, 0x00028064\n    __retaddr_70: %SystemUInt32,
+    0x00028328\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_0: %SystemBoolean,
     null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_1: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_2: %SystemString, null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_4: %SystemString,
@@ -11528,7 +11572,7 @@ MonoBehaviour:
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_13: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_14: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_15: %SystemBoolean, null\n   
-    __retaddr_71: %SystemUInt32, 0x00028A88\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_0:
+    __retaddr_71: %SystemUInt32, 0x00028BD8\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_0:
     %TMProTextMeshProUGUI, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_1:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_2:
     %UnityEngineColor, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_3:
@@ -11544,7 +11588,7 @@ MonoBehaviour:
     %UnityEngineUIImage, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_13:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_14:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_15:
-    %SystemBoolean, null\n    __retaddr_72: %SystemUInt32, 0x0002A304\n    __X11zRosterRules__m__RoleName_intnl_0:
+    %SystemBoolean, null\n    __retaddr_72: %SystemUInt32, 0x0002A454\n    __X11zRosterRules__m__RoleName_intnl_0:
     %SystemBoolean, null\n    __const_96: %SystemString, \"P\"\n    __X11zRosterRules__m__RoleName_intnl_1:
     %SystemBoolean, null\n    __const_97: %SystemString, \"C\"\n    __X11zRosterRules__m__RoleName_intnl_2:
     %SystemBoolean, null\n    __const_98: %SystemString, \"1B\"\n    __X11zRosterRules__m__RoleName_intnl_3:
@@ -20439,31 +20483,30 @@ MonoBehaviour:
     PUSH, __ApplyTeamColors_intnl_11\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors_intnl_11\n        PUSH, __ApplyTeamColors_row\n       
     COPY\n        JUMP, __ApplyTeamColors_L2\n    __ApplyTeamColors_L3:\n       
-    PUSH, pitcherBackground\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_12\n       
+    PUSH, teamMark\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_12\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyTeamColors_intnl_12\n        JUMP_IF_FALSE, __ApplyTeamColors_L7\n       
-    PUSH, pitcherBackground\n        PUSH, __ApplyTeamColors___t4\n        COPY\n       
+    PUSH, __ApplyTeamColors_intnl_12\n        PUSH, __ApplyTeamColors___t4\n       
+    COPY\n        PUSH, __ApplyTeamColors___t4\n        JUMP_IF_FALSE, __ApplyTeamColors_L7\n       
     PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_13\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyTeamColors_intnl_13\n        JUMP_IF_FALSE, __ApplyTeamColors_L8\n       
-    PUSH, colors\n        PUSH, __ApplyTeamColors___t6\n        COPY\n        PUSH,
-    __ApplyTeamColors___t6\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_14\n       
+    PUSH, __ApplyTeamColors_intnl_13\n        PUSH, __ApplyTeamColors___t4\n       
+    COPY\n    __ApplyTeamColors_L7:\n        PUSH, __ApplyTeamColors___t4\n       
+    JUMP_IF_FALSE, __ApplyTeamColors_L9\n        PUSH, teamMark\n        PUSH, __ApplyTeamColors___t5\n       
+    COPY\n        PUSH, colors\n        PUSH, __ApplyTeamColors___t6\n        COPY\n       
+    PUSH, __ApplyTeamColors___t6\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_14\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_14\n        PUSH, __ApplyTeamColors_intnl_15\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_15\n        PUSH, __ApplyTeamColors___t7\n       
-    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_2\n        PUSH,
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
     __ApplyTeamColors_intnl_16\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors___t7\n        PUSH, __ApplyTeamColors_intnl_16\n       
     PUSH, __ApplyTeamColors_intnl_17\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
-    PUSH, __ApplyTeamColors_intnl_17\n        PUSH, __ApplyTeamColors___t5\n       
-    COPY\n        JUMP, __ApplyTeamColors_L9\n    __ApplyTeamColors_L8:\n       
-    PUSH, alternateRowColor\n        PUSH, __ApplyTeamColors___t5\n        COPY\n   
-    __ApplyTeamColors_L9:\n        PUSH, __ApplyTeamColors___t4\n        PUSH, __ApplyTeamColors___t5\n       
+    PUSH, __ApplyTeamColors___t5\n        PUSH, __ApplyTeamColors_intnl_17\n       
     EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
-    __ApplyTeamColors_L7:\n        PUSH, pitcherIndicator\n        PUSH, __const_48\n       
+    __ApplyTeamColors_L9:\n        PUSH, pitcherBackground\n        PUSH, __const_48\n       
     PUSH, __ApplyTeamColors_intnl_18\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyTeamColors_intnl_18\n        JUMP_IF_FALSE, __ApplyTeamColors_L11\n       
-    PUSH, pitcherIndicator\n        PUSH, __ApplyTeamColors___t8\n        COPY\n       
+    PUSH, pitcherBackground\n        PUSH, __ApplyTeamColors___t8\n        COPY\n       
     PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_19\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyTeamColors_intnl_19\n        JUMP_IF_FALSE, __ApplyTeamColors_L12\n       
@@ -20472,22 +20515,43 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_20\n        PUSH, __ApplyTeamColors_intnl_21\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_21\n        PUSH, __ApplyTeamColors___t11\n       
-    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_2\n        PUSH,
     __ApplyTeamColors_intnl_22\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors___t11\n        PUSH, __ApplyTeamColors_intnl_22\n       
     PUSH, __ApplyTeamColors_intnl_23\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __ApplyTeamColors_intnl_23\n        PUSH, __ApplyTeamColors___t9\n       
     COPY\n        JUMP, __ApplyTeamColors_L13\n    __ApplyTeamColors_L12:\n       
-    PUSH, pitcherColor\n        PUSH, __ApplyTeamColors___t9\n        COPY\n    __ApplyTeamColors_L13:\n       
-    PUSH, __ApplyTeamColors___t8\n        PUSH, __ApplyTeamColors___t9\n        EXTERN,
-    \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n    __ApplyTeamColors_L11:\n       
-    JUMP_INDIRECT, __ApplyTeamColors_retjump\n    .export ShowRow__SystemInt32_SystemString_SystemInt32\n   
-    ShowRow__SystemInt32_SystemString_SystemInt32:\n        PUSH, __retaddr_end\n       
-    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_retjump\n        COPY\n       
-    JUMP, __ShowRow__SystemInt32_SystemString_SystemInt32_body\n    __ShowRow__SystemInt32_SystemString_SystemInt32_body:\n       
-    PUSH, playerNames\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_0\n       
-    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n        EXTERN,
-    \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, alternateRowColor\n        PUSH, __ApplyTeamColors___t9\n        COPY\n   
+    __ApplyTeamColors_L13:\n        PUSH, __ApplyTeamColors___t8\n        PUSH, __ApplyTeamColors___t9\n       
+    EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
+    __ApplyTeamColors_L11:\n        PUSH, pitcherIndicator\n        PUSH, __const_48\n       
+    PUSH, __ApplyTeamColors_intnl_24\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyTeamColors_intnl_24\n        JUMP_IF_FALSE, __ApplyTeamColors_L15\n       
+    PUSH, pitcherIndicator\n        PUSH, __ApplyTeamColors___t12\n        COPY\n       
+    PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_25\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyTeamColors_intnl_25\n        JUMP_IF_FALSE, __ApplyTeamColors_L16\n       
+    PUSH, colors\n        PUSH, __ApplyTeamColors___t14\n        COPY\n        PUSH,
+    __ApplyTeamColors___t14\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_26\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __ApplyTeamColors_intnl_26\n        PUSH, __ApplyTeamColors_intnl_27\n       
+    COPY\n        PUSH, __ApplyTeamColors_intnl_27\n        PUSH, __ApplyTeamColors___t15\n       
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
+    __ApplyTeamColors_intnl_28\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyTeamColors___t15\n        PUSH, __ApplyTeamColors_intnl_28\n       
+    PUSH, __ApplyTeamColors_intnl_29\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
+    PUSH, __ApplyTeamColors_intnl_29\n        PUSH, __ApplyTeamColors___t13\n       
+    COPY\n        JUMP, __ApplyTeamColors_L17\n    __ApplyTeamColors_L16:\n       
+    PUSH, pitcherColor\n        PUSH, __ApplyTeamColors___t13\n        COPY\n   
+    __ApplyTeamColors_L17:\n        PUSH, __ApplyTeamColors___t12\n        PUSH,
+    __ApplyTeamColors___t13\n        EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
+    __ApplyTeamColors_L15:\n        JUMP_INDIRECT, __ApplyTeamColors_retjump\n   
+    .export ShowRow__SystemInt32_SystemString_SystemInt32\n    ShowRow__SystemInt32_SystemString_SystemInt32:\n       
+    PUSH, __retaddr_end\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_retjump\n       
+    COPY\n        JUMP, __ShowRow__SystemInt32_SystemString_SystemInt32_body\n   
+    __ShowRow__SystemInt32_SystemString_SystemInt32_body:\n        PUSH, playerNames\n       
+    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_0\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n       
+    EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n        PUSH,
     __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label\n        COPY\n       
     PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_1\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value\n       
@@ -21685,12 +21749,13 @@ MonoBehaviour:
     34\n    .export positionFontSize\n    background: %UnityEngineUIImage, null\n   
     .export background\n    headerBackground: %UnityEngineUIImage, null\n    .export
     headerBackground\n    headerLine: %UnityEngineUIImage, null\n    .export headerLine\n   
-    teamLabel: %TMProTextMeshProUGUI, null\n    .export teamLabel\n    rowBackgrounds:
-    %UnityEngineUIImageArray, null\n    .export rowBackgrounds\n    indicators: %UnityEngineUIImageArray,
-    null\n    .export indicators\n    orderNumbers: %TMProTextMeshProUGUIArray, null\n   
-    .export orderNumbers\n    playerNames: %TMProTextMeshProUGUIArray, null\n   
-    .export playerNames\n    positions: %TMProTextMeshProUGUIArray, null\n    .export
-    positions\n    pitcherBackground: %UnityEngineUIImage, null\n    .export pitcherBackground\n   
+    teamLabel: %TMProTextMeshProUGUI, null\n    .export teamLabel\n    teamMark:
+    %UnityEngineUIImage, null\n    .export teamMark\n    rowBackgrounds: %UnityEngineUIImageArray,
+    null\n    .export rowBackgrounds\n    indicators: %UnityEngineUIImageArray, null\n   
+    .export indicators\n    orderNumbers: %TMProTextMeshProUGUIArray, null\n    .export
+    orderNumbers\n    playerNames: %TMProTextMeshProUGUIArray, null\n    .export
+    playerNames\n    positions: %TMProTextMeshProUGUIArray, null\n    .export positions\n   
+    pitcherBackground: %UnityEngineUIImage, null\n    .export pitcherBackground\n   
     pitcherIndicator: %UnityEngineUIImage, null\n    .export pitcherIndicator\n   
     pitcherLabel: %TMProTextMeshProUGUI, null\n    .export pitcherLabel\n    pitcherName:
     %TMProTextMeshProUGUI, null\n    .export pitcherName\n    pitcherPitches: %TMProTextMeshProUGUI,
@@ -21892,31 +21957,33 @@ MonoBehaviour:
     null\n    __ApplyTeamColors___t0: %UnityEngineColor, null\n    __ApplyTeamColors___t1:
     %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t2: %UnityEngineColorArray,
     null\n    __ApplyTeamColors_row: %SystemInt32, 0\n    __ApplyTeamColors___t3:
-    %UnityEngineUIImage, null\n    __ApplyTeamColors___t4: %UnityEngineUIImage, null\n   
-    __ApplyTeamColors___t5: %UnityEngineColor, null\n    __ApplyTeamColors___t6:
+    %UnityEngineUIImage, null\n    __ApplyTeamColors___t4: %SystemBoolean, null\n   
+    __ApplyTeamColors___t5: %UnityEngineUIImage, null\n    __ApplyTeamColors___t6:
     %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t7: %UnityEngineColorArray,
     null\n    __ApplyTeamColors___t8: %UnityEngineUIImage, null\n    __ApplyTeamColors___t9:
     %UnityEngineColor, null\n    __ApplyTeamColors___t10: %VRCUdonUdonBehaviour,
-    null\n    __ApplyTeamColors___t11: %UnityEngineColorArray, null\n    __ApplyTeamColors___licm_0:
-    %SystemInt32, 0\n    __ApplyTeamColors_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    __ShowRow__SystemInt32_SystemString_SystemInt32_p_0: %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_1:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_2:
-    %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label:
-    %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12____t0:
-    %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__label:
-    %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__value:
-    %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13____t0:
-    %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __ShowActiveRow__SystemInt32_p_0: %SystemInt32,
-    0\n    __ShowActiveRow__SystemInt32_i: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __ShowPitcher__SystemInt32_SystemBoolean_p_0:
-    %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean_p_1: %SystemBoolean,
-    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t0: %SystemString, null\n   
-    __ShowPitcher__SystemInt32_SystemBoolean___t1: %TMProTextMeshProUGUI, null\n   
-    __ShowPitcher__SystemInt32_SystemBoolean_lit: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t2:
-    %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t3: %UnityEngineColor,
-    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t4: %TMProTextMeshProUGUI,
+    null\n    __ApplyTeamColors___t11: %UnityEngineColorArray, null\n    __ApplyTeamColors___t12:
+    %UnityEngineUIImage, null\n    __ApplyTeamColors___t13: %UnityEngineColor, null\n   
+    __ApplyTeamColors___t14: %VRCUdonUdonBehaviour, null\n    __ApplyTeamColors___t15:
+    %UnityEngineColorArray, null\n    __ApplyTeamColors___licm_0: %SystemInt32, 0\n   
+    __ApplyTeamColors_retjump: %SystemUInt32, 0xFFFFFFFC\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_0:
+    %SystemInt32, 0\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_1: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_p_2: %SystemInt32,
+    0\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label: %TMProTextMeshProUGUI,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl12____t0: %SystemBoolean,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__label: %TMProTextMeshProUGUI,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13__value: %SystemString,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32___inl13____t0: %SystemBoolean,
+    null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_retjump: %SystemUInt32,
+    0xFFFFFFFC\n    __ShowActiveRow__SystemInt32_p_0: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_i:
+    %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __ShowPitcher__SystemInt32_SystemBoolean_p_0: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean_p_1:
+    %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t0: %SystemString,
+    null\n    __ShowPitcher__SystemInt32_SystemBoolean___t1: %TMProTextMeshProUGUI,
+    null\n    __ShowPitcher__SystemInt32_SystemBoolean_lit: %SystemInt32, 0\n   
+    __ShowPitcher__SystemInt32_SystemBoolean___t2: %SystemInt32, 0\n    __ShowPitcher__SystemInt32_SystemBoolean___t3:
+    %UnityEngineColor, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t4: %TMProTextMeshProUGUI,
     null\n    __ShowPitcher__SystemInt32_SystemBoolean___t5: %UnityEngineColor, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean___t6: %TMProTextMeshProUGUI, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean___t7: %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean___t8:
@@ -22224,18 +22291,22 @@ MonoBehaviour:
     __ApplyTeamColors_intnl_10: %UnityEngineUIImage, null\n    __ApplyTeamColors_intnl_11:
     %SystemInt32, 0\n    __ApplyTeamColors_intnl_12: %SystemBoolean, null\n    __ApplyTeamColors_intnl_13:
     %SystemBoolean, null\n    __ApplyTeamColors_intnl_14: %SystemObject, null\n   
-    __ApplyTeamColors_intnl_15: %UnityEngineColorArray, null\n    __ApplyTeamColors_intnl_16:
-    %SystemInt32, 0\n    __ApplyTeamColors_intnl_17: %UnityEngineColor, null\n   
-    __ApplyTeamColors_intnl_18: %SystemBoolean, null\n    __ApplyTeamColors_intnl_19:
-    %SystemBoolean, null\n    __ApplyTeamColors_intnl_20: %SystemObject, null\n   
-    __ApplyTeamColors_intnl_21: %UnityEngineColorArray, null\n    __const_94: %SystemInt32,
-    7\n    __ApplyTeamColors_intnl_22: %SystemInt32, 0\n    __ApplyTeamColors_intnl_23:
+    __ApplyTeamColors_intnl_15: %UnityEngineColorArray, null\n    __const_94: %SystemInt32,
+    7\n    __ApplyTeamColors_intnl_16: %SystemInt32, 0\n    __ApplyTeamColors_intnl_17:
+    %UnityEngineColor, null\n    __ApplyTeamColors_intnl_18: %SystemBoolean, null\n   
+    __ApplyTeamColors_intnl_19: %SystemBoolean, null\n    __ApplyTeamColors_intnl_20:
+    %SystemObject, null\n    __ApplyTeamColors_intnl_21: %UnityEngineColorArray,
+    null\n    __ApplyTeamColors_intnl_22: %SystemInt32, 0\n    __ApplyTeamColors_intnl_23:
+    %UnityEngineColor, null\n    __ApplyTeamColors_intnl_24: %SystemBoolean, null\n   
+    __ApplyTeamColors_intnl_25: %SystemBoolean, null\n    __ApplyTeamColors_intnl_26:
+    %SystemObject, null\n    __ApplyTeamColors_intnl_27: %UnityEngineColorArray,
+    null\n    __ApplyTeamColors_intnl_28: %SystemInt32, 0\n    __ApplyTeamColors_intnl_29:
     %UnityEngineColor, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0:
     %TMProTextMeshProUGUI, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_1:
     %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_2:
     %SystemString, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_3:
     %SystemBoolean, null\n    __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_4:
-    %TMProTextMeshProUGUI, null\n    __retaddr_64: %SystemUInt32, 0x0002728C\n   
+    %TMProTextMeshProUGUI, null\n    __retaddr_64: %SystemUInt32, 0x000273DC\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_5: %SystemString, null\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_6: %SystemBoolean, null\n   
     __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_7: %SystemString, null\n   
@@ -22243,12 +22314,12 @@ MonoBehaviour:
     __ShowActiveRow__SystemInt32_intnl_0: %SystemBoolean, null\n    __const_95: %SystemInt32,
     -2\n    __ShowActiveRow__SystemInt32_intnl_1: %SystemBoolean, null\n    __ShowActiveRow__SystemInt32_intnl_2:
     %SystemBoolean, null\n    __ShowActiveRow__SystemInt32_intnl_3: %SystemBoolean,
-    null\n    __retaddr_65: %SystemUInt32, 0x000274D0\n    __retaddr_66: %SystemUInt32,
-    0x000276D4\n    __ShowActiveRow__SystemInt32_intnl_4: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_intnl_5:
-    %SystemBoolean, null\n    __retaddr_67: %SystemUInt32, 0x00027994\n    __retaddr_68:
-    %SystemUInt32, 0x00027C18\n    __ShowActiveRow__SystemInt32_intnl_6: %SystemBoolean,
-    null\n    __retaddr_69: %SystemUInt32, 0x00027F14\n    __retaddr_70: %SystemUInt32,
-    0x000281D8\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_0: %SystemBoolean,
+    null\n    __retaddr_65: %SystemUInt32, 0x00027620\n    __retaddr_66: %SystemUInt32,
+    0x00027824\n    __ShowActiveRow__SystemInt32_intnl_4: %SystemInt32, 0\n    __ShowActiveRow__SystemInt32_intnl_5:
+    %SystemBoolean, null\n    __retaddr_67: %SystemUInt32, 0x00027AE4\n    __retaddr_68:
+    %SystemUInt32, 0x00027D68\n    __ShowActiveRow__SystemInt32_intnl_6: %SystemBoolean,
+    null\n    __retaddr_69: %SystemUInt32, 0x00028064\n    __retaddr_70: %SystemUInt32,
+    0x00028328\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_0: %SystemBoolean,
     null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_1: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_2: %SystemString, null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_3:
     %SystemBoolean, null\n    __ShowPitcher__SystemInt32_SystemBoolean_intnl_4: %SystemString,
@@ -22262,7 +22333,7 @@ MonoBehaviour:
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_13: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_14: %SystemBoolean, null\n   
     __ShowPitcher__SystemInt32_SystemBoolean_intnl_15: %SystemBoolean, null\n   
-    __retaddr_71: %SystemUInt32, 0x00028A88\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_0:
+    __retaddr_71: %SystemUInt32, 0x00028BD8\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_0:
     %TMProTextMeshProUGUI, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_1:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_2:
     %UnityEngineColor, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_3:
@@ -22278,7 +22349,7 @@ MonoBehaviour:
     %UnityEngineUIImage, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_13:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_14:
     %SystemBoolean, null\n    __SetRowHighlight__SystemInt32_SystemBoolean_intnl_15:
-    %SystemBoolean, null\n    __retaddr_72: %SystemUInt32, 0x0002A304\n    __X11zRosterRules__m__RoleName_intnl_0:
+    %SystemBoolean, null\n    __retaddr_72: %SystemUInt32, 0x0002A454\n    __X11zRosterRules__m__RoleName_intnl_0:
     %SystemBoolean, null\n    __const_96: %SystemString, \"P\"\n    __X11zRosterRules__m__RoleName_intnl_1:
     %SystemBoolean, null\n    __const_97: %SystemString, \"C\"\n    __X11zRosterRules__m__RoleName_intnl_2:
     %SystemBoolean, null\n    __const_98: %SystemString, \"1B\"\n    __X11zRosterRules__m__RoleName_intnl_3:
@@ -31173,31 +31244,30 @@ MonoBehaviour:
     PUSH, __ApplyTeamColors_intnl_11\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors_intnl_11\n        PUSH, __ApplyTeamColors_row\n       
     COPY\n        JUMP, __ApplyTeamColors_L2\n    __ApplyTeamColors_L3:\n       
-    PUSH, pitcherBackground\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_12\n       
+    PUSH, teamMark\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_12\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyTeamColors_intnl_12\n        JUMP_IF_FALSE, __ApplyTeamColors_L7\n       
-    PUSH, pitcherBackground\n        PUSH, __ApplyTeamColors___t4\n        COPY\n       
+    PUSH, __ApplyTeamColors_intnl_12\n        PUSH, __ApplyTeamColors___t4\n       
+    COPY\n        PUSH, __ApplyTeamColors___t4\n        JUMP_IF_FALSE, __ApplyTeamColors_L7\n       
     PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_13\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __ApplyTeamColors_intnl_13\n        JUMP_IF_FALSE, __ApplyTeamColors_L8\n       
-    PUSH, colors\n        PUSH, __ApplyTeamColors___t6\n        COPY\n        PUSH,
-    __ApplyTeamColors___t6\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_14\n       
+    PUSH, __ApplyTeamColors_intnl_13\n        PUSH, __ApplyTeamColors___t4\n       
+    COPY\n    __ApplyTeamColors_L7:\n        PUSH, __ApplyTeamColors___t4\n       
+    JUMP_IF_FALSE, __ApplyTeamColors_L9\n        PUSH, teamMark\n        PUSH, __ApplyTeamColors___t5\n       
+    COPY\n        PUSH, colors\n        PUSH, __ApplyTeamColors___t6\n        COPY\n       
+    PUSH, __ApplyTeamColors___t6\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_14\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_14\n        PUSH, __ApplyTeamColors_intnl_15\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_15\n        PUSH, __ApplyTeamColors___t7\n       
-    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_2\n        PUSH,
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
     __ApplyTeamColors_intnl_16\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors___t7\n        PUSH, __ApplyTeamColors_intnl_16\n       
     PUSH, __ApplyTeamColors_intnl_17\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
-    PUSH, __ApplyTeamColors_intnl_17\n        PUSH, __ApplyTeamColors___t5\n       
-    COPY\n        JUMP, __ApplyTeamColors_L9\n    __ApplyTeamColors_L8:\n       
-    PUSH, alternateRowColor\n        PUSH, __ApplyTeamColors___t5\n        COPY\n   
-    __ApplyTeamColors_L9:\n        PUSH, __ApplyTeamColors___t4\n        PUSH, __ApplyTeamColors___t5\n       
+    PUSH, __ApplyTeamColors___t5\n        PUSH, __ApplyTeamColors_intnl_17\n       
     EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
-    __ApplyTeamColors_L7:\n        PUSH, pitcherIndicator\n        PUSH, __const_48\n       
+    __ApplyTeamColors_L9:\n        PUSH, pitcherBackground\n        PUSH, __const_48\n       
     PUSH, __ApplyTeamColors_intnl_18\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyTeamColors_intnl_18\n        JUMP_IF_FALSE, __ApplyTeamColors_L11\n       
-    PUSH, pitcherIndicator\n        PUSH, __ApplyTeamColors___t8\n        COPY\n       
+    PUSH, pitcherBackground\n        PUSH, __ApplyTeamColors___t8\n        COPY\n       
     PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_19\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
     PUSH, __ApplyTeamColors_intnl_19\n        JUMP_IF_FALSE, __ApplyTeamColors_L12\n       
@@ -31206,22 +31276,43 @@ MonoBehaviour:
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __ApplyTeamColors_intnl_20\n        PUSH, __ApplyTeamColors_intnl_21\n       
     COPY\n        PUSH, __ApplyTeamColors_intnl_21\n        PUSH, __ApplyTeamColors___t11\n       
-    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_2\n        PUSH,
     __ApplyTeamColors_intnl_22\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __ApplyTeamColors___t11\n        PUSH, __ApplyTeamColors_intnl_22\n       
     PUSH, __ApplyTeamColors_intnl_23\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
     PUSH, __ApplyTeamColors_intnl_23\n        PUSH, __ApplyTeamColors___t9\n       
     COPY\n        JUMP, __ApplyTeamColors_L13\n    __ApplyTeamColors_L12:\n       
-    PUSH, pitcherColor\n        PUSH, __ApplyTeamColors___t9\n        COPY\n    __ApplyTeamColors_L13:\n       
-    PUSH, __ApplyTeamColors___t8\n        PUSH, __ApplyTeamColors___t9\n        EXTERN,
-    \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n    __ApplyTeamColors_L11:\n       
-    JUMP_INDIRECT, __ApplyTeamColors_retjump\n    .export ShowRow__SystemInt32_SystemString_SystemInt32\n   
-    ShowRow__SystemInt32_SystemString_SystemInt32:\n        PUSH, __retaddr_end\n       
-    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_retjump\n        COPY\n       
-    JUMP, __ShowRow__SystemInt32_SystemString_SystemInt32_body\n    __ShowRow__SystemInt32_SystemString_SystemInt32_body:\n       
-    PUSH, playerNames\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_0\n       
-    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n        EXTERN,
-    \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, alternateRowColor\n        PUSH, __ApplyTeamColors___t9\n        COPY\n   
+    __ApplyTeamColors_L13:\n        PUSH, __ApplyTeamColors___t8\n        PUSH, __ApplyTeamColors___t9\n       
+    EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
+    __ApplyTeamColors_L11:\n        PUSH, pitcherIndicator\n        PUSH, __const_48\n       
+    PUSH, __ApplyTeamColors_intnl_24\n        EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyTeamColors_intnl_24\n        JUMP_IF_FALSE, __ApplyTeamColors_L15\n       
+    PUSH, pitcherIndicator\n        PUSH, __ApplyTeamColors___t12\n        COPY\n       
+    PUSH, colors\n        PUSH, __const_48\n        PUSH, __ApplyTeamColors_intnl_25\n       
+    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
+    PUSH, __ApplyTeamColors_intnl_25\n        JUMP_IF_FALSE, __ApplyTeamColors_L16\n       
+    PUSH, colors\n        PUSH, __ApplyTeamColors___t14\n        COPY\n        PUSH,
+    __ApplyTeamColors___t14\n        PUSH, __const_92\n        PUSH, __ApplyTeamColors_intnl_26\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __ApplyTeamColors_intnl_26\n        PUSH, __ApplyTeamColors_intnl_27\n       
+    COPY\n        PUSH, __ApplyTeamColors_intnl_27\n        PUSH, __ApplyTeamColors___t15\n       
+    COPY\n        PUSH, __ApplyTeamColors_at\n        PUSH, __const_94\n        PUSH,
+    __ApplyTeamColors_intnl_28\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    PUSH, __ApplyTeamColors___t15\n        PUSH, __ApplyTeamColors_intnl_28\n       
+    PUSH, __ApplyTeamColors_intnl_29\n        EXTERN, \"UnityEngineColorArray.__Get__SystemInt32__UnityEngineColor\"\n       
+    PUSH, __ApplyTeamColors_intnl_29\n        PUSH, __ApplyTeamColors___t13\n       
+    COPY\n        JUMP, __ApplyTeamColors_L17\n    __ApplyTeamColors_L16:\n       
+    PUSH, pitcherColor\n        PUSH, __ApplyTeamColors___t13\n        COPY\n   
+    __ApplyTeamColors_L17:\n        PUSH, __ApplyTeamColors___t12\n        PUSH,
+    __ApplyTeamColors___t13\n        EXTERN, \"UnityEngineUIImage.__set_color__UnityEngineColor__SystemVoid\"\n   
+    __ApplyTeamColors_L15:\n        JUMP_INDIRECT, __ApplyTeamColors_retjump\n   
+    .export ShowRow__SystemInt32_SystemString_SystemInt32\n    ShowRow__SystemInt32_SystemString_SystemInt32:\n       
+    PUSH, __retaddr_end\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_retjump\n       
+    COPY\n        JUMP, __ShowRow__SystemInt32_SystemString_SystemInt32_body\n   
+    __ShowRow__SystemInt32_SystemString_SystemInt32_body:\n        PUSH, playerNames\n       
+    PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_0\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n       
+    EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
     PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_intnl_0\n        PUSH,
     __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__label\n        COPY\n       
     PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32_p_1\n        PUSH, __ShowRow__SystemInt32_SystemString_SystemInt32___inl12__value\n       
@@ -32499,10 +32590,10 @@ MonoBehaviour:
   - "=__const_46\tTypeConst\t=VRCUdonUdonBehaviour\t0\t\t\t\t\t"
   - "=__const_51\tBoolTrue\t\t0\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 5177
-  optExternAfter: 5177
-  optInsnBefore: 22682
-  optInsnAfter: 22682
-  optBytesBefore: 179380
-  optBytesAfter: 179380
+  optExternBefore: 5183
+  optExternAfter: 5183
+  optInsnBefore: 22727
+  optInsnAfter: 22727
+  optBytesBefore: 179716
+  optBytesAfter: 179716
   optStage: ran

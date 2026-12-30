@@ -111,13 +111,13 @@ namespace VVBC.Editor
             }
             var udon = UnifiedMenuBuilder.AddUdon(board.gameObject, nameof(BattingOrderBehaviour), MatchFolder);
             void Set(string symbol, object value) => UnifiedMenuBuilder.Set(udon, symbol, value);
-            Set("team", team);
+            Set("team", (int)team);
             Set("headerBackground", header);
             Set("headerLine", line);
             Set("teamLabel", title);
             Set("teamMark", mark);
             Set("rowBackgrounds", backgrounds);
-            Set("indicators", new Image[0]);
+            Set("indicators", new Image[rows]);          // none: no row is ever lit here
             Set("orderNumbers", numbers.Take(rows).ToArray());
             Set("playerNames", names.Take(rows).ToArray());
             Set("positions", positions.Take(rows).ToArray());
@@ -152,7 +152,7 @@ namespace VVBC.Editor
                 names[role] = Text(board, "Player" + name, x + tagW + 6f, y, plateW - tagW - 12f, plateH, "", 30f, UnifiedMenuBuilder.TextColor, TextAlignmentOptions.Center);
             }
             var udon = UnifiedMenuBuilder.AddUdon(board.gameObject, nameof(FieldingBoardBehaviour), MatchFolder);
-            UnifiedMenuBuilder.Set(udon, "team", team);
+            UnifiedMenuBuilder.Set(udon, "team", (int)team);
             UnifiedMenuBuilder.Set(udon, "teamLabel", title);
             UnifiedMenuBuilder.Set(udon, "teamMark", mark);
             UnifiedMenuBuilder.Set(udon, "plates", plates);
