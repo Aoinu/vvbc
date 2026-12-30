@@ -22,7 +22,7 @@ page.fielding	守備練習	Fielding	수비 연습
 page.battingResult	打撃結果	Batting result	타격 결과
 page.umpire	審判	Umpire	심판
 page.matchSettings	試合設定	Match settings	경기 설정
-page.perkRules	Perk 規則	Perk rules	퍼크 규칙
+page.perkRules	レギュレーション	Regulations	레귤레이션
 page.ball	ボール	Ball	공
 page.sound	音	Sound	소리
 page.stadium	球場	Ballpark	구장
@@ -31,6 +31,7 @@ page.fps	FPS	FPS	FPS
 page.licences	ライセンス情報	Licences	라이선스 정보
 
 # Settings
+ball.about	ボールを見やすくするための設定です。自分の画面だけで変わり、ボールの動きは変わりません。	These settings make the ball easier to see. They change only your own view, not how the ball moves.	공을 더 잘 보이게 하는 설정입니다. 내 화면에만 적용되며 공의 움직임은 바뀌지 않습니다.
 ball.path	打球の軌道	Flight path of a hit	타구 궤적
 ball.enlarge	遠いボールの拡大	Enlarge a far ball	먼 공 확대
 ball.marker	目印の輪	Ring around the ball	표시 고리
@@ -151,14 +152,14 @@ stage.one	I	I	I
 stage.two	II	II	II
 stage.three	III	III	III
 stage.on	ON	ON	ON
-pitch.FF	ストレート FF	4-seam FF	직구 FF
-pitch.FT	ツーシーム FT	2-seam FT	투심 FT
-pitch.SI	シンカー SI	Sinker SI	싱커 SI
-pitch.FC	カットボール FC	Cutter FC	커터 FC
+pitch.FF	フォーシーム 4SFB	4-Seam 4SFB	포심 4SFB
+pitch.FT	ツーシーム 2SFB	2-Seam 2SFB	투심 2SFB
+pitch.SI	シンカー SNK	Sinker SNK	싱커 SNK
+pitch.FC	カットボール CUT	Cutter CUT	커터 CUT
 pitch.SL	スライダー SL	Slider SL	슬라이더 SL
-pitch.ST	スイーパー ST	Sweeper ST	스위퍼 ST
-pitch.CU	カーブ CU	Curve CU	커브 CU
-pitch.FS	スプリット FS	Splitter FS	스플리터 FS
+pitch.ST	スイーパー SWP	Sweeper SWP	스위퍼 SWP
+pitch.CU	カーブ CB	Curve CB	커브 CB
+pitch.FS	スプリット SPL	Splitter SPL	스플리터 SPL
 pitch.CH	チェンジアップ CH	Changeup CH	체인지업 CH
 pitch.KN	ナックル KN	Knuckle KN	너클볼 KN
 
@@ -252,6 +253,7 @@ umpire.event	出来事	Event	이벤트
 umpire.by	選手	By	선수
 umpire.target	対象	Target	대상
 umpire.swapColors	色を\n交換	Swap\ncolors	색\n교환
+umpire.cancel	やめる	Cancel	취소
 UmpireConsole.Live	PLAY 中	In PLAY	PLAY 중
 UmpireConsole.Dead	TIME 中	In TIME	TIME 중
 UmpireConsole.Top	{0} 回表	Top {0}	{0}회초
@@ -266,8 +268,12 @@ UmpireConsole.TakeOver	審判を代わる	Take over as umpire	심판 교대
 UmpireConsole.TakeOverAgain	もう一度押すと交代	Press again to take over	다시 누르면 교대
 UmpireConsole.TakingOver	交代中…	Taking over…	교대 중…
 UmpireConsole.Umpiring	審判中	You are the umpire	심판 중
-UmpireConsole.Reset	やり直す	Reset	다시 시작
-UmpireConsole.ResetAgain	もう一度\n押すと消去	Press again\nto clear	다시 누르면\n초기화
+UmpireConsole.EndMatch	試合終了	End game	경기 종료
+UmpireConsole.NewMatch	新しい試合	New game	새 경기
+UmpireConsole.EndMatchAsk	試合を終了しますか？	End the game?	경기를 종료할까요?
+UmpireConsole.EndMatchNote	今のスコアで試合を終え、試合終了の演出を流します。\nこの試合の続きには戻れません。	The game ends with this score, and the end of the game is presented.\nIt cannot be resumed.	현재 점수로 경기를 끝내고 경기 종료 연출을 재생합니다.\n이 경기를 이어서 할 수는 없습니다.
+UmpireConsole.NewMatchAsk	新しい試合にしますか？	Start over with a new game?	새 경기로 바꿀까요?
+UmpireConsole.NewMatchNote	スコア、カウント、投球数を消して 1 回表に戻します。\n登録と打順は残ります。	The score, the count and the pitch counts are cleared, back to the top of the 1st.\nThe roster and the batting orders stay.	점수, 볼카운트, 투구 수를 지우고 1회초로 돌아갑니다.\n등록과 타순은 그대로 남습니다.
 UmpireConsole.VirtualRunner	（仮の走者）	(virtual runner)	(가상 주자)
 UmpireConsole.Syncing	同期中…	Syncing…	동기화 중…
 UmpireConsole.WrongBatter	打席の {0} は打者ではありません	{0} in the box is not the batter	타석의 {0} 선수는 타자가 아닙니다
@@ -284,7 +290,7 @@ UmpireConsole.EmptyRow	その打順は空きです	That spot in the order is emp
 UmpireConsole.BatterOnBase	打者は走者にできません	The batter cannot be a runner	타자는 주자가 될 수 없습니다
 UmpireConsole.NotInOrder	攻撃側の打順にいません	Not in the batting team's order	공격 팀 타순에 없습니다
 UmpireConsole.NeedsUmpire	審判の確認が必要です	The umpire has to check first	심판의 확인이 필요합니다
-UmpireConsole.MatchOver	試合が終わっています。先に試合をやり直してください	The match is over. Reset it first	경기가 끝났습니다. 먼저 초기화하세요
+UmpireConsole.MatchOver	試合は終わっています。「新しい試合」を押してください	The game is over. Press New game	경기가 끝났습니다. ‘새 경기’를 누르세요
 UmpireConsole.RosterNotReady	登録がまだ同期されていません	The roster is not ready yet	등록이 아직 동기화되지 않았습니다
 UmpireConsole.NoBatter	打者がいません。先に選手を登録してください	No batter. Register players first	타자가 없습니다. 먼저 선수를 등록하세요
 UmpireConsole.LockTimeout	登録を固定できませんでした。もう一度 PLAY を押してください	The roster did not lock. Press PLAY again	등록을 고정하지 못했습니다. PLAY를 다시 누르세요
@@ -463,10 +469,10 @@ parameterHigh.KN3	大きい	Large	크게
 # Practice pages
 practice.place	場所	Place	장소
 practice.field	本球場	Main field	본 구장
-practice.callBall	球を呼ぶ	Call the ball	공 부르기
+practice.callBall	ボールリセット	Reset ball	공 리셋
 practice.vrOnly	VR のみ	VR only	VR 전용
 practice.zoneNote	枠の外はボール球	Outside the box: balls	테두리 밖은 볼
-practice.details	くわしい設定	Details	상세 설정
+practice.details	詳細設定	Details	상세 설정
 practice.fieldingDetails	詳細	Details	상세
 practice.allPitches	全部の球	All pitches	모든 공
 practice.pitchTypes	使う球種	Your pitches	사용 구종
@@ -499,10 +505,6 @@ PracticeStart.InUse	{0} が使用中	In use by {0}	{0} 사용 중
 PracticeStart.TakeOver	もう一度押すと {0} の練習を止めます	Press again to stop {0}'s practice	한 번 더 누르면 {0}의 연습이 중지됩니다
 PracticeStart.Start	始める	Start	시작
 PracticeStart.Stop	停止	Stop	정지
-PracticeStart.StartHere	移動せずに始める	Start without moving	이동 없이 시작
-PracticeStart.ToBox	打席へ移動	Go to the box	타석으로 이동
-PracticeStart.ToMound	マウンドへ移動	Go to the mound	마운드로 이동
-PracticeStart.ToSpot	{0} へ移動	Go to {0}	{0}(으)로 이동
 AutomaticKnockPanel.Ball	=practiceBall.
 AutomaticKnockPanel.Stopped	停止中	Stopped	정지됨
 AutomaticKnockPanel.Syncing	同期中	Syncing	동기화 중

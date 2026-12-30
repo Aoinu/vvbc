@@ -80,6 +80,14 @@ public static class GameFlowRules
             && MatchRules.TeamRuns(m, RosterRules.TeamHome) > MatchRules.TeamRuns(m, RosterRules.TeamAway);
     }
 
+    // The result of a game that ends now: by the runs, a tie when they are even.
+    public static int ResultNow(int[] m)
+    {
+        int away = MatchRules.TeamRuns(m, RosterRules.TeamAway);
+        int home = MatchRules.TeamRuns(m, RosterRules.TeamHome);
+        return away > home ? MatchRules.ResultAwayWin : home > away ? MatchRules.ResultHomeWin : MatchRules.ResultTie;
+    }
+
     public static void EndGame(int[] m, int result)
     {
         m[MatchRules.Phase] = MatchRules.PhaseEnded;

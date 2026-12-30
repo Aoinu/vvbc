@@ -12043,7 +12043,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: d045bc66f0de3f745909d4fa2b8026fd, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: fcf4c490f30f5d2d7ed8953cc89dfb7fe3b21f495a152c2875daec4fb7b3500e
+  sourceFingerprint: 14a9afc91034e8ef0a8c5a8f58f42b928ee58cd213f2e32858189a1565d24b7a
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -36256,9 +36256,9 @@ MonoBehaviour:
   - "=lockedColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0.663\x01Single:=0.718\x01Single:=0.749\x01Single:=1\t"
   - "=emptyColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0.498\x01Single:=0.549\x01Single:=0.58\x01Single:=1\t"
   - "=onAccentColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0.031\x01Single:=0.094\x01Single:=0.11\x01Single:=1\t"
-  - "=texts\tArrayConst\t=SystemStringArray\t13\t\t\t\t\t=String:=4-seam FF\x01String:=2-seam
-    FT\x01String:=Sinker SI\x01String:=Cutter FC\x01String:=Slider SL\x01String:=Sweeper
-    ST\x01String:=Curve CU\x01String:=Splitter FS\x01String:=Changeup CH\x01String:=Knuckle
+  - "=texts\tArrayConst\t=SystemStringArray\t13\t\t\t\t\t=String:=4-Seam 4SFB\x01String:=2-Seam
+    2SFB\x01String:=Sinker SNK\x01String:=Cutter CUT\x01String:=Slider SL\x01String:=Sweeper
+    SWP\x01String:=Curve CB\x01String:=Splitter SPL\x01String:=Changeup CH\x01String:=Knuckle
     KN\x01String:=Loading your saved data\x01String:=Could not change it\x01String:=Empty"
   - "=__castStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=2674305983921144756\t\t\t\t"
@@ -36320,9 +36320,9 @@ MonoBehaviour:
   - "=lockedColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0.663\x01Single:=0.718\x01Single:=0.749\x01Single:=1\t"
   - "=emptyColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0.498\x01Single:=0.549\x01Single:=0.58\x01Single:=1\t"
   - "=onAccentColor\tCtorConst\t\t0\t\t\t=UnityEngineColor.__ctor__SystemSingle_SystemSingle_SystemSingle_SystemSingle__UnityEngineColor\t=Single:=0.031\x01Single:=0.094\x01Single:=0.11\x01Single:=1\t"
-  - "=texts\tArrayConst\t=SystemStringArray\t13\t\t\t\t\t=String:=4-seam FF\x01String:=2-seam
-    FT\x01String:=Sinker SI\x01String:=Cutter FC\x01String:=Slider SL\x01String:=Sweeper
-    ST\x01String:=Curve CU\x01String:=Splitter FS\x01String:=Changeup CH\x01String:=Knuckle
+  - "=texts\tArrayConst\t=SystemStringArray\t13\t\t\t\t\t=String:=4-Seam 4SFB\x01String:=2-Seam
+    2SFB\x01String:=Sinker SNK\x01String:=Cutter CUT\x01String:=Slider SL\x01String:=Sweeper
+    SWP\x01String:=Curve CB\x01String:=Splitter SPL\x01String:=Changeup CH\x01String:=Knuckle
     KN\x01String:=Loading your saved data\x01String:=Could not change it\x01String:=Empty"
   - "=__castStop\tArrayAlloc\t=SystemObjectArray\t0\t\t\t\t\t"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=2674305983921144756\t\t\t\t"

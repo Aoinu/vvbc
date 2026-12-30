@@ -22,7 +22,7 @@ namespace VVBC.Simulation
             double settle = Settle(condition);
             Record("operator", "machine Owner", "player " + op);
             yield return Click(BattingMainField, op);
-            yield return Click(BattingStartHere, op);
+            yield return Click(BattingStart, op);
             yield return Agree("START: running", v => v.pitcherRunning, settle);
             yield return SamePitches(PitchesToWatch, settle + 30);
 

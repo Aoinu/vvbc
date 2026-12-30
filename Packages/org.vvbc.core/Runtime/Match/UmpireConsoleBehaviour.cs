@@ -123,12 +123,14 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public const int ActAuthority = 16;
     public const int ActEffect = 17;       // MatchPresentationBehaviour.Effect*
     public const int ActBaseIcon = 18;     // base 1..3
-    public const int ActResetMatch = 19;
+    public const int ActAskMatch = 19;     // asks before ending the match, or before a new one
     public const int ActAiField = 20;      // team * 10 + role: the slot's AI field duty, to its next mode
     public const int ActTeamColor = 21;    // team: opens or closes its list of colours
     public const int ActPickColor = 22;    // pattern (TeamColorRules)
     public const int ActSwapColors = 23;
     public const int ActTime = 24;
+    public const int ActConfirmMatch = 25; // the two answers
+    public const int ActCancelMatch = 26;
 
     public const int Innings = 12;         // inning columns shown (the data keeps MatchRules.MaxInnings)
     public const int Rows = 9;
@@ -155,8 +157,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public float claimTimeoutSeconds = 5f;
     [Tooltip("Seconds the umpire line shows a change (new ← old). Default 5.")]
     public float umpireNoticeSeconds = 5f;
-    [Tooltip("Seconds the reset button stays armed for the confirming second press. Default 3.")]
-    public float resetConfirmSeconds = 3f;
 
     [Header("Colors")]
     public Color lampBallColor = new Color(0.20f, 0.85f, 0.35f, 1f);
@@ -206,9 +206,16 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public TMP_InputField[] teamNameInputs = new TMP_InputField[2];
     public Image[] baseIcons = new Image[3];
     public TextMeshProUGUI statusText;
-    public Button resetButton;
-    public Image resetImage;
-    public TextMeshProUGUI resetLabel;
+    [Tooltip("Ends the match in progress; otherwise starts over with a new one.")]
+    public Button matchButton;
+    public TextMeshProUGUI matchButtonLabel;
+
+    [Header("The question before it (set by the prefab)")]
+    public GameObject askWindow;
+    public TextMeshProUGUI askTitle;
+    public TextMeshProUGUI askScore;
+    public TextMeshProUGUI askNote;
+    public TextMeshProUGUI askConfirmLabel;
 
     [Header("Orders (set by the prefab)")]
     public TextMeshProUGUI[] headerTeamTexts = new TextMeshProUGUI[2];
@@ -271,8 +278,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     private int _noticeCount;
     // Notices still showing: each change adds one, its _NoticeEnd removes it (no clock read to draw).
     private int _noticesShown;
-    private bool _resetArmed;
-    private float _resetArmedAt;
+    // The question is open, and what it asks: the end of the match, or a new one.
+    private bool _asking;
+    private bool _askEnds;
     private int _pressCount;
     private int _sentCount;
 
@@ -299,6 +307,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public void _OnPageHidden()
     {
         _visible = false;
+        _asking = false;
     }
 
     // ---- Redraw requests ----
@@ -453,6 +462,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     {
         _pressCount++;
         if (action == ActAuthority) { PressAuthority(); return; }
+        if (action == ActCancelMatch) { _asking = false; Refresh(); return; }
         if (!UmpireReady()) return;
         switch (action)
         {
@@ -475,7 +485,8 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case ActCountLamp: PressLamp(index); break;
             case ActEffect: if (presentation != null) presentation.SubmitEffect(index); break;
             case ActBaseIcon: PressBaseIcon(index); break;
-            case ActResetMatch: PressReset(); break;
+            case ActAskMatch: AskMatch(match.GetPhase() == MatchRules.PhaseInProgress); break;
+            case ActConfirmMatch: ConfirmMatch(); break;
             case ActAiField: PressAiField(index / RosterRules.RoleCount, index % RosterRules.RoleCount); break;
             case ActTeamColor: if (teamColors != null) teamColors.PressTeam(index); break;
             case ActPickColor: if (teamColors != null) teamColors.PressPattern(index); break;
@@ -684,43 +695,48 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         return MatchEditRules.EstimateRunner(_view, baseIndex, _batters, outs, kinds, actors, bases, times, count, PlayEventLogSyncBehaviour.KindTouch);
     }
 
-    private void PressReset()
+    // ---- The end of the match, and a new one ----
+
+    // Neither can be taken back, so a window over the page asks first.
+    private void AskMatch(bool ends)
     {
-        if (!_resetArmed || Time.time - _resetArmedAt > resetConfirmSeconds)
-        {
-            _resetArmed = true;
-            _resetArmedAt = Time.time;
-            SendCustomEventDelayedSeconds(nameof(_ResetDisarm), Mathf.Max(0.5f, resetConfirmSeconds));
-            return;
-        }
-        _resetArmed = false;
-        Queue(MatchEditRules.OpResetMatch, 0, 0, 0);
+        if (match != null && match.IsLive()) return;
+        _asking = true;
+        _askEnds = ends;
     }
 
-#if VVBC_PROFILING
-    public void _ResetDisarm()
+    // The question goes away when it can no longer be answered: PLAY, another umpire, or the match
+    // ended or started meanwhile.
+    private void KeepAsking(bool canAnswer, bool playing)
     {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_ResetDisarm();
-        VvbcEnd(vvbcStart);
+        if (!canAnswer || playing != _askEnds) _asking = false;
     }
-    private void VvbcBodyU_ResetDisarm()
-#else
-    public void _ResetDisarm()
-#endif
+
+    private void ConfirmMatch()
     {
-        if (_resetArmed)
-        {
-            // Fired early (or left over from an earlier arming): the armed state must still end.
-            float remaining = resetConfirmSeconds - (Time.time - _resetArmedAt);
-            if (remaining > 0.05f)
-            {
-                SendCustomEventDelayedSeconds(nameof(_ResetDisarm), remaining);
-                return;
-            }
-            _resetArmed = false;
-        }
-        Refresh();
+        if (!_asking) return;
+        _asking = false;
+        Queue(_askEnds ? MatchEditRules.OpEndMatch : MatchEditRules.OpResetMatch, 0, 0, 0);
+    }
+
+    private void DrawAsk()
+    {
+        SetText(askTitle, texts[_askEnds ? TextEndMatchAsk : TextNewMatchAsk]);
+        SetText(askNote, texts[_askEnds ? TextEndMatchNote : TextNewMatchNote]);
+        SetText(askConfirmLabel, texts[_askEnds ? TextEndMatch : TextNewMatch]);
+        SetText(askScore, TeamLabel(RosterRules.TeamAway) + "  " + MatchRules.TeamRuns(_view, RosterRules.TeamAway) + " - "
+            + MatchRules.TeamRuns(_view, RosterRules.TeamHome) + "  " + TeamLabel(RosterRules.TeamHome));
+    }
+
+    private string TeamLabel(int team)
+    {
+        return teamNames != null ? teamNames.GetTeamName(team) : team == RosterRules.TeamAway ? "AWAY" : "HOME";
+    }
+
+    // Public so that it stays a small method of its own (SetActive can run other code on the spot).
+    public void ShowAsk(bool shown)
+    {
+        if (askWindow != null && askWindow.activeSelf != shown) askWindow.SetActive(shown);
     }
 
     private void ReadBatters()
@@ -1050,8 +1066,12 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         bool playable = umpire && _view[MatchRules.Phase] != MatchRules.PhaseEnded;
         SetInteractable(playButton, playable && !live);
         SetInteractable(timeButton, playable && live);
-        SetInteractable(resetButton, umpire && dead);
-        DrawAgain(resetImage, resetLabel, _resetArmed, texts[_resetArmed ? TextResetAgain : TextReset]);
+        bool playing = _view[MatchRules.Phase] == MatchRules.PhaseInProgress;
+        SetInteractable(matchButton, umpire && dead);
+        SetText(matchButtonLabel, texts[playing ? TextEndMatch : TextNewMatch]);
+        KeepAsking(umpire && dead, playing);
+        if (_asking) DrawAsk();
+        ShowAsk(_asking);
         DrawStatus(ready, live);
     }
 
@@ -1245,7 +1265,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         if (!_visible) return;
         for (int team = 0; team < RosterRules.TeamCount; team++)
         {
-            string name = teamNames != null ? teamNames.GetTeamName(team) : team == RosterRules.TeamAway ? "AWAY" : "HOME";
+            string name = TeamLabel(team);
             if (team < headerTeamTexts.Length) SetText(headerTeamTexts[team], name);
             if (team >= teamNameInputs.Length || teamNameInputs[team] == null) continue;
             TMP_InputField input = teamNameInputs[team];

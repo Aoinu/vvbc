@@ -26,7 +26,7 @@ public partial class PitchRepertoirePageBehaviour
     [TsukimiTest]
     public void ThePitchNamesFollowTheTypes()
     {
-        Assert.AreEqual("4-seam FF", texts[TextPitch + PitchRepertoire.FourSeam]);
+        Assert.AreEqual("4-Seam 4SFB", texts[TextPitch + PitchRepertoire.FourSeam]);
         Assert.AreEqual("Slider SL", texts[TextPitch + PitchRepertoire.Slider]);
         Assert.AreEqual("Knuckle KN", texts[TextPitch + PitchRepertoire.TypeCount - 1]);
     }

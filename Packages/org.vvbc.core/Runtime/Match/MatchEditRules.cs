@@ -23,7 +23,8 @@ public static class MatchEditRules
     public const int OpBallToPitcher = 13;   // the ball into the glove of a team's P (a = team)
     public const int OpSetFieldMode = 14;    // a = MatchRules.FieldPractice / FieldMatch
     public const int OpSetAiDuty = 15;       // a team, b role, c duty * 4 + mode (AiActorRules)
-    public const int OpMax = 15;
+    public const int OpEndMatch = 16;        // the umpire ends the match with the score as it stands
+    public const int OpMax = 16;
 
     public const int StatHits = 0;
     public const int StatErrors = 1;
