@@ -58,6 +58,8 @@
 - Ballpark: new flags under the roof, with those of Virtual League Baseball and VRChat in the middle.
 - Ballpark: players start in the clubhouse, a locker room apart from the ballpark; its double door leads to the field,
   in front of the main menu (#111).
+- Ballpark: the camera wells beside the dugouts have padded walls, a counter with stools, benches, electric panels, a
+  door and lights; the dugout benches stand on cast feet with a foot rail, and the stairs have a handrail.
 - Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
 - Broadcast: the shots that follow a batted ball zoom in once and hold their width, no longer out and in again with
