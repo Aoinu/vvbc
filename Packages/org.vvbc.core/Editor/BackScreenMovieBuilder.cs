@@ -30,11 +30,13 @@ namespace VVBC.Editor
         private const string MaterialFolder = RuntimeFolder + "Materials/";
         private const string DisplayFontFolder = RuntimeFolder + "Fonts/Archivo/";
         private const string DisplayFontPath = DisplayFontFolder + "Archivo-SemiExpandedBlack SDF.asset";
-        private const string TextFontPath = RuntimeFolder + "Fonts/BarlowSemiCondensed/BarlowSemiCondensed-Bold SDF.asset";
+        internal const string TextFontPath = RuntimeFolder + "Fonts/BarlowSemiCondensed/BarlowSemiCondensed-Bold SDF.asset";
         private const string PrefabName = "BackScreenMovies";
         private const string MovieProgram = nameof(BackScreenMovieBehaviour);
         private const string AdapterProgram = nameof(BackScreenMovieBallAdapterBehaviour);
         private const string AdapterName = "BallAdapter";
+        private const string IntroProgram = nameof(BackScreenIntroBehaviour);
+        private const string IntroName = "Introductions";
         private const string MainBallPath = "HomePlateSet/SharedRig/Ball";
         private const string HoldGlobal = "_UdonBackScreenMovieHold";
 
@@ -56,7 +58,7 @@ namespace VVBC.Editor
 
         private static readonly Color32 Ink = Hex(0x0e1618), Panel = Hex(0x24353a), Green = Hex(0x0f4a3b), Green2 = Hex(0x2f8f6f),
             Ivory = Hex(0xf4efdf), White = Hex(0xffffff), Gold = Hex(0xffd36e), Cyan = Hex(0x4cc3e6), Red = Hex(0xee6a5c),
-            BallGreen = Hex(0x55d87a), Yellow = Hex(0xf5cc55), Seam = Hex(0xd2493a), Quiet = Hex(0x93a5a6);
+            BallGreen = Hex(0x55d87a), Yellow = Hex(0xf5cc55), Seam = Hex(0xd2493a), Quiet = Hex(0x93a5a6), IntroInk = Hex(0x091315), IntroSide = Hex(0x22343a), IntroCareer = Hex(0x18262b);
 
         private static Color32 Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
 
@@ -65,6 +67,7 @@ namespace VVBC.Editor
         {
             UmpireConsoleBuilder.EnsureProgram(MovieProgram, MatchFolder);
             UmpireConsoleBuilder.EnsureProgram(AdapterProgram, RuntimeFolder);
+            UmpireConsoleBuilder.EnsureProgram(IntroProgram, RuntimeFolder);
             BuildPrefab();
             Connect(SceneManager.GetActiveScene());
         }
@@ -325,6 +328,17 @@ namespace VVBC.Editor
                 Polygon(e, color, x, y, x + w, y, x + w, y + h, x, y + h);
             }
 
+            // A picture, upright; its place in the picture goes where confetti has its piece.
+            internal void Picture(Element e, float x, float y, float side)
+            {
+                int first = points.Count;
+                Point(e, White, x, y, 0f, 0f, new Vector4(0f, 1f, 0f, 0f), Vector4.zero);
+                Point(e, White, x + side, y, 0f, 0f, new Vector4(1f, 1f, 0f, 0f), Vector4.zero);
+                Point(e, White, x + side, y + side, 0f, 0f, new Vector4(1f, 0f, 0f, 0f), Vector4.zero);
+                Point(e, White, x, y + side, 0f, 0f, new Vector4(0f, 0f, 0f, 0f), Vector4.zero);
+                Fan(first, 4);
+            }
+
             // A surface with slanted ends, from x0 to x1 at the lower edge of the screen.
             internal void Slab(Element e, Color32 color, float x0, float x1)
             {
@@ -434,6 +448,9 @@ namespace VVBC.Editor
 
         private enum Side { Left, Middle, Right }
 
+        // The texts of the introductions (BackScreenIntroBehaviour.Label*) count from here.
+        private const int IntroLabels = 1000;
+
         // How a text comes in: the letters of our own fixed words are cut close; names may be in any script.
         private enum Kind { Word, Name, Rich }
 
@@ -503,7 +520,8 @@ namespace VVBC.Editor
                 rect.anchoredPosition3D = new Vector3(0f, 0f, -1f);
                 tmp.text = text;
                 Dress(go.GetComponent<MeshRenderer>(), 3);
-                if (label >= 0) studio.Labels[label] = tmp;
+                if (label >= IntroLabels) studio.Intros[label - IntroLabels] = tmp;
+                else if (label >= 0) studio.Labels[label] = tmp;
                 return element;
             }
 
@@ -528,7 +546,7 @@ namespace VVBC.Editor
             {
                 var go = Child(Object.transform, name);
                 go.transform.localPosition = new Vector3(0f, 0f, -0.5f);
-                studio.Flat(go, shapes, Name + name, 2);
+                if (shapes != null) studio.Flat(go, shapes, Name + name, 2);
                 return go;
             }
         }
@@ -552,8 +570,12 @@ namespace VVBC.Editor
             internal readonly float[] Seconds = new float[BackScreenMovieBehaviour.MovieCount];
             internal readonly TextMeshPro[] Labels = new TextMeshPro[BackScreenMovieBehaviour.LabelCount];
             internal GameObject ChangeMiddle, ChangeAfter;
+            internal readonly TextMeshPro[] Intros = new TextMeshPro[BackScreenIntroBehaviour.LabelCount];
+            internal readonly GameObject[] IntroParts = new GameObject[2 * BackScreenIntroBehaviour.PartCount];
+            internal readonly MeshRenderer[] Pictures = new MeshRenderer[2];
+            internal MeshFilter Tiles;
             internal TMP_FontAsset DisplayFont, TextFont;
-            internal Material FlatMaterial, DisplayMaterial, TextMaterial;
+            internal Material FlatMaterial, DisplayMaterial, TextMaterial, PictureMaterial;
             private readonly List<float[]> texts = new List<float[]> { new float[Columns * 4] };
             private readonly List<float[]> shapes = new List<float[]>();
             private readonly HashSet<string> meshes = new HashSet<string>();
@@ -588,6 +610,16 @@ namespace VVBC.Editor
                 renderer.sharedMaterial = FlatMaterial;
                 Dress(renderer, order);
                 meshes.Add(name);
+            }
+
+            internal MeshRenderer PictureOn(GameObject go, Shapes drawn, string name)
+            {
+                Flat(go, drawn, name, 2);
+                go.transform.localPosition = new Vector3(0f, 0f, -0.25f);
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = PictureMaterial;
+                renderer.sortingOrder = 3;
+                return renderer;
             }
 
             internal Texture2D Table()
@@ -862,6 +894,109 @@ namespace VVBC.Editor
             m.Finish();
         }
 
+        // ---- Introductions (BackScreenIntroBehaviour) ----
+
+        private const float IntroSeconds = 4f, IntroPicture = 430f, IntroText = 478f;
+
+        // What both have: the ground, the picture or the team's colour with a large letter, the stripe, the career, the
+        // name beside it or over its place as well.
+        private static Movie DrawIntro(Studio studio, bool pitching, out Wipe wipe, float right, float careerH)
+        {
+            int parts = pitching ? BackScreenIntroBehaviour.PartCount : 0;
+            var m = new Movie(studio, pitching ? BackScreenMovieBehaviour.MoviePitcher : BackScreenMovieBehaviour.MovieBatter, pitching ? "Pitcher" : "Batter", IntroSeconds);
+            float w = m.W, h = m.H;
+            var all = m.Wipe(0f, 0.4f, IntroSeconds - 0.4f, IntroSeconds).Left(0f, 0f, 0f, w).Right(0f, 0f, w, 0f);
+            wipe = all;
+            Element In() => m.New().Inside(all);
+            m.Shapes.Rect(In(), IntroInk, 0f, 0f, w, h);
+
+            var shapes = new Shapes(m.Screen);
+            shapes.Rect(In().Team(Own, TeamColorRules.RoleSurface), Gold, 0f, 0f, IntroPicture + 10f, h);
+            if (!pitching) shapes.Rect(In().Team(Own, TeamColorRules.RoleSurface), Gold, IntroText, 44f, 96f, 76f);
+            var with = studio.IntroParts[parts + BackScreenIntroBehaviour.PartPicture] = m.Variant("WithPicture", shapes);
+            var picture = new Shapes(m.Screen);
+            picture.Picture(In().Team(Own, TeamColorRules.RoleSurface), 0f, 0f, IntroPicture);
+            studio.Pictures[pitching ? 1 : 0] = studio.PictureOn(Child(with.transform, "Picture"), picture, m.Name + "Picture");
+
+            shapes = new Shapes(m.Screen);
+            shapes.Rect(In().Team(Own, TeamColorRules.RoleSurface), Gold, 0f, 0f, IntroPicture + 10f, h);
+            var plain = studio.IntroParts[parts + BackScreenIntroBehaviour.PartPlain] = m.Variant("WithoutPicture", shapes);
+            m.Text("Large", pitching ? -1 : IntroLabels + BackScreenIntroBehaviour.LabelOrder + 1, pitching ? "P" : "", true, 330f, 220f, h * 0.5f, Side.Middle, Ink, fit: 400f, parent: plain.transform)
+                .Inside(all).Team(Own, TeamColorRules.RoleOnSurface);
+
+            float careerX = w - right - 10f - 310f, nameEnd = w - right - 20f;
+            shapes = new Shapes(m.Screen);
+            shapes.Rect(In(), IntroCareer, careerX, 0f, 310f, careerH);
+            var career = studio.IntroParts[parts + BackScreenIntroBehaviour.PartCareer] = m.Variant("Career", shapes);
+            m.Text("CareerWord", -1, "CAREER", false, 34f, careerX + 26f, 42f, Side.Left, Quiet, parent: career.transform).Inside(all);
+            for (int i = 0; i < CareerStatsSourceBehaviour.MaxValues; i++)
+            {
+                float x = careerX + 26f + i % 2 * 144f, y = 110f + i / 2 * 100f;
+                int at = (pitching ? CareerStatsSourceBehaviour.MaxValues : 0) + i;
+                m.Text("CareerValue" + i, IntroLabels + BackScreenIntroBehaviour.LabelCareerValue + at, "", false, 54f, x, y, Side.Left, White, fit: 132f, parent: career.transform).Inside(all);
+                m.Text("CareerCaption" + i, IntroLabels + BackScreenIntroBehaviour.LabelCareerCaption + at, "", false, 28f, x, y + 42f, Side.Left, Quiet, fit: 132f, parent: career.transform).Inside(all);
+            }
+            var wide = studio.IntroParts[parts + BackScreenIntroBehaviour.PartWide] = m.Variant("NameWide", null);
+            int name = IntroLabels + (pitching ? BackScreenIntroBehaviour.LabelPitcherName : BackScreenIntroBehaviour.LabelName);
+            float size = pitching ? 140f : 132f;
+            m.Text("Name", name, "", false, size, IntroText, 215f, Side.Left, White, Kind.Name, nameEnd - IntroText, parent: wide.transform).Inside(all).Arrive(0.2f, 0.6f, Out, 160f);
+            m.Text("NameBesideCareer", name + 1, "", false, size, IntroText, 215f, Side.Left, White, Kind.Name, careerX - 20f - IntroText, parent: career.transform).Inside(all).Arrive(0.2f, 0.6f, Out, 160f);
+            return m;
+        }
+
+        private static void DrawBatter(Studio studio)
+        {
+            const float right = 300f;
+            var m = DrawIntro(studio, false, out var wipe, right, 300f);
+            float x = m.W - right;
+            Transform Part(int part) => studio.IntroParts[part].transform;
+            m.Text("Position", IntroLabels + BackScreenIntroBehaviour.LabelPosition, "", false, 54f, IntroText + 122f, 82f, Side.Left, Gold, fit: 480f, parent: Part(BackScreenIntroBehaviour.PartPicture))
+                .Inside(wipe).Team(Own, TeamColorRules.RoleAccent);
+            m.Text("Order", IntroLabels + BackScreenIntroBehaviour.LabelOrder, "", false, 60f, IntroText + 48f, 82f, Side.Middle, Ink, parent: Part(BackScreenIntroBehaviour.PartPicture))
+                .Inside(wipe).Team(Own, TeamColorRules.RoleOnSurface);
+            m.Text("Position", IntroLabels + BackScreenIntroBehaviour.LabelPosition + 1, "", false, 54f, IntroText, 82f, Side.Left, Gold, fit: 600f, parent: Part(BackScreenIntroBehaviour.PartPlain))
+                .Inside(wipe).Team(Own, TeamColorRules.RoleAccent);
+
+            var today = new Shapes(m.Screen);
+            today.Rect(m.New().Inside(wipe), IntroSide, x, 0f, right, 300f);
+            studio.IntroParts[BackScreenIntroBehaviour.PartToday] = m.Variant("Today", today);
+            m.Text("TodayWord", -1, "TODAY", false, 36f, x + 28f, 46f, Side.Left, Quiet, parent: Part(BackScreenIntroBehaviour.PartToday)).Inside(wipe);
+            m.Text("Average", IntroLabels + BackScreenIntroBehaviour.LabelAverage, "", false, 118f, x + 28f, 144f, Side.Left, Yellow, fit: 250f, parent: Part(BackScreenIntroBehaviour.PartToday)).Inside(wipe);
+            m.Text("Totals", IntroLabels + BackScreenIntroBehaviour.LabelTotals, "", false, 44f, x + 28f, 244f, Side.Left, White, fit: 250f, parent: Part(BackScreenIntroBehaviour.PartToday)).Inside(wipe);
+
+            // The plates' places and colours are written for each batter.
+            var tiles = new Shapes(m.Screen);
+            var row = m.New().Inside(wipe);
+            for (int i = 0; i < TodayRecordBehaviour.MaxTiles; i++) tiles.Rect(row, IntroSide, IntroText, BackScreenIntroBehaviour.TileTop, 0f, BackScreenIntroBehaviour.TileHeight);
+            studio.Tiles = m.Variant("Results", tiles).GetComponent<MeshFilter>();
+            m.Text("ResultTexts", IntroLabels + BackScreenIntroBehaviour.LabelResults, "", false, BackScreenIntroBehaviour.TileSize, IntroText,
+                BackScreenIntroBehaviour.TileTop + BackScreenIntroBehaviour.TileHeight * 0.5f, Side.Left, White, Kind.Rich).Inside(wipe);
+            m.Finish();
+        }
+
+        private static void DrawPitcher(Studio studio)
+        {
+            const float right = 184f;
+            var m = DrawIntro(studio, true, out var wipe, right, 280f);
+            float x = m.W - right, middle = x + right * 0.5f;
+            m.Text("NowPitching", -1, "NOW PITCHING", false, 54f, IntroText, 82f, Side.Left, Gold).Inside(wipe).Team(Own, TeamColorRules.RoleAccent);
+            string[] captions = { "PITCHES", "STRIKEOUTS", "WALKS", "HITS", "RUNS" };
+            float column = (x - IntroText - 20f) / captions.Length;
+            for (int i = 0; i < captions.Length; i++)
+            {
+                float at = IntroText + (i + 0.5f) * column;
+                m.Text("Number" + i, IntroLabels + BackScreenIntroBehaviour.LabelPitcherNumbers + i, "", false, 84f, at, 340f, Side.Middle, White, fit: column - 12f).Inside(wipe);
+                m.Text("Caption" + i, -1, captions[i], false, 30f, at, 395f, Side.Middle, Quiet).Inside(wipe);
+            }
+            var top = new Shapes(m.Screen);
+            top.Rect(m.New().Inside(wipe).Team(Own, TeamColorRules.RoleSurface), Gold, x, 0f, right, m.H);
+            var part = studio.IntroParts[BackScreenIntroBehaviour.PartCount + BackScreenIntroBehaviour.PartToday] = m.Variant("TopSpeed", top);
+            m.Text("TopWord", -1, "TOP", false, 40f, middle, 116f, Side.Middle, Ink, parent: part.transform).Inside(wipe).Team(Own, TeamColorRules.RoleOnSurface);
+            m.Text("TopSpeed", IntroLabels + BackScreenIntroBehaviour.LabelTopSpeed, "", false, 112f, middle, 210f, Side.Middle, Ink, fit: 164f, parent: part.transform).Inside(wipe).Team(Own, TeamColorRules.RoleOnSurface);
+            m.Text("Unit", -1, "km/h", false, 40f, middle, 302f, Side.Middle, Ink, parent: part.transform).Inside(wipe).Team(Own, TeamColorRules.RoleOnSurface);
+            m.Finish();
+        }
+
         // ---- Prefab ----
 
         private static void BuildPrefab()
@@ -879,6 +1014,7 @@ namespace VVBC.Editor
                 if (studio.TextFont == null) throw new InvalidOperationException("No font at " + TextFontPath);
                 studio.FlatMaterial = EnsureMaterial("MT_BackScreenMovieFlat", "VVBC/Back Screen Movie Flat", null);
                 studio.DisplayMaterial = EnsureMaterial("MT_BackScreenMovieArchivo", "VVBC/Back Screen Movie Text", studio.DisplayFont);
+                studio.PictureMaterial = EnsureMaterial("MT_BackScreenMoviePicture", "VVBC/Back Screen Movie Picture", null);
                 studio.TextMaterial = EnsureMaterial("MT_BackScreenMovieBarlow", "VVBC/Back Screen Movie Text", studio.TextFont);
                 for (int i = 0; i < ScreenNames.Length; i++)
                 {
@@ -897,9 +1033,11 @@ namespace VVBC.Editor
                 DrawHomeRun(studio);
                 DrawFinal(studio);
                 DrawDraw(studio);
+                DrawBatter(studio);
+                DrawPitcher(studio);
                 studio.RemoveOldMeshes();
                 var table = studio.Table();
-                foreach (var material in new[] { studio.FlatMaterial, studio.DisplayMaterial, studio.TextMaterial })
+                foreach (var material in new[] { studio.FlatMaterial, studio.DisplayMaterial, studio.TextMaterial, studio.PictureMaterial })
                 {
                     material.SetTexture("_Motion", table);
                     EditorUtility.SetDirty(material);
@@ -914,6 +1052,13 @@ namespace VVBC.Editor
                 var adapterObject = Child(root.transform, AdapterName);
                 var adapter = Find(adapterObject, AdapterProgram) ?? AddUdon(adapterObject, AdapterProgram, RuntimeFolder);
                 Set(adapter, "movies", udon);
+                var introObject = Child(root.transform, IntroName);
+                var intros = Find(introObject, IntroProgram) ?? AddUdon(introObject, IntroProgram, RuntimeFolder);
+                Set(intros, "parts", studio.IntroParts);
+                Set(intros, "labels", studio.Intros);
+                Set(intros, "pictureViews", studio.Pictures);
+                Set(intros, "tiles", studio.Tiles);
+                Set(udon, "intros", intros);
                 UploadReadiness.ApplySuperSampledUi(root);
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
                 AssetDatabase.SaveAssets();
@@ -937,13 +1082,18 @@ namespace VVBC.Editor
             }
             var movies = Find(instance, MovieProgram);
             var adapter = Find(instance, AdapterProgram);
+            var intros = Find(instance, IntroProgram);
             // An instance overrides the whole table, so it starts from the prefab's again.
-            foreach (var udon in new[] { movies, adapter })
+            foreach (var udon in new[] { movies, adapter, intros })
                 if (PrefabUtility.GetObjectOverrides(instance).Exists(o => o.instanceObject == udon)) PrefabUtility.RevertObjectOverride(udon, InteractionMode.AutomatedAction);
             SceneSet(movies, "match", InScene(scene, "MatchControllerBehaviour"));
             SceneSet(movies, "roster", InScene(scene, "RosterManagerBehaviour"));
             SceneSet(movies, "teamNames", InScene(scene, "MatchTeamMetadataBehaviour"));
             SceneSet(movies, "colors", InScene(scene, "StadiumColorsBehaviour"));
+            SceneSet(intros, "match", InScene(scene, "MatchControllerBehaviour"));
+            SceneSet(intros, "roster", InScene(scene, "RosterManagerBehaviour"));
+            SceneSet(intros, "record", InScene(scene, nameof(TodayRecordBehaviour)));
+            SceneSet(intros, "pictures", InScene(scene, nameof(PlayerPicturesBehaviour)));
             var ballObject = GameObject.Find(MainBallPath);
             SceneSet(adapter, "ball", ballObject != null ? Find(ballObject, "BallBehaviour") : null);
             SceneSet(InScene(scene, "UmpireCallBehaviour"), "movies", movies);
@@ -1130,9 +1280,8 @@ namespace VVBC.Editor
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath), scene);
                 var view = host.AddComponent<BackScreenMovieBehaviour>();
                 var udon = Find(instance, MovieProgram);
-                foreach (var field in typeof(BackScreenMovieBehaviour).GetFields(BindingFlags.Instance | BindingFlags.Public))
-                    if (udon.publicVariables.TryGetVariableValue(field.Name, out object value) && value != null && field.FieldType.IsInstanceOfType(value))
-                        field.SetValue(view, value);
+                CopyFields(udon, view);
+                var intros = SampleIntros(host, Find(instance, IntroProgram));
                 view.colors = host.AddComponent<StadiumColorsBehaviour>();
                 view.colors.Take(awayPattern, homePattern);
                 Shader.SetGlobalVectorArray(StadiumColorsBehaviour.TableGlobal, Array.ConvertAll(view.colors.shown, c => (Vector4)c));
@@ -1158,6 +1307,7 @@ namespace VVBC.Editor
                     camera.orthographicSize = ScreenSizes[screen].y * ScreenScales[screen] * 0.5f;
                     foreach (float time in times)
                     {
+                        if (movie >= BackScreenMovieBehaviour.MovieBatter) ShowIntroSample(intros, movie == BackScreenMovieBehaviour.MoviePitcher, time);
                         view.CountAt(movie == BackScreenMovieBehaviour.MovieFinal ? movie : BackScreenMovieBehaviour.MovieDraw, time);
                         foreach (var label in instance.GetComponentsInChildren<TextMeshPro>()) label.ForceMeshUpdate(true, true);
                         Shader.SetGlobalVector(HoldGlobal, screen == 0 ? new Vector4(time + 1f, 0f) : new Vector4(0f, time + 1f));
@@ -1188,6 +1338,8 @@ namespace VVBC.Editor
             (BackScreenMovieBehaviour.MovieHomeRun, new[] { 0.5f, 1.8f, 3f, 5f }),
             (BackScreenMovieBehaviour.MovieFinal, new[] { 1f, 3.4f, 4.6f, 6f }),
             (BackScreenMovieBehaviour.MovieDraw, new[] { 3f, 5f }),
+            (BackScreenMovieBehaviour.MovieBatter, new[] { 0.3f, 2f, 2.1f, 2.2f }),
+            (BackScreenMovieBehaviour.MoviePitcher, new[] { 0.3f, 2f, 2.1f, 2.2f }),
         };
 
         private static void ShowSample(BackScreenMovieBehaviour view, int movie)
@@ -1208,6 +1360,55 @@ namespace VVBC.Editor
                 case BackScreenMovieBehaviour.MovieHomeRun: view.ShowHomeRun(batter, info, BackScreenMovieBehaviour.HomeRunKind(3)); break;
                 case BackScreenMovieBehaviour.MovieFinal: view.ShowFinal(away, home, 5, 2); break;
                 case BackScreenMovieBehaviour.MovieDraw: view.ShowDraw(away, home, 4, 4); break;
+            }
+        }
+
+        // An introduction with a day behind it: Aoi's three plate appearances against Chihiro.
+        private static BackScreenIntroBehaviour SampleIntros(GameObject host, UdonBehaviour udon)
+        {
+            var intros = host.AddComponent<BackScreenIntroBehaviour>();
+            CopyFields(udon, intros);
+            var record = intros.record = host.AddComponent<TodayRecordBehaviour>();
+            record.complete = true;
+            record.lastPa = 3;
+            int[] results = { BroadcastRules.ResultHomeRun, BroadcastRules.ResultFlyOut, BroadcastRules.ResultStrikeout };
+            for (int i = 0; i < results.Length; i++)
+            {
+                int at = (i + 1) * TodayRecordBehaviour.PaStride;
+                record.pas[at] = 1;
+                record.pas[at + 1] = 2;
+                record.pas[at + 2] = (byte)(results[i] * 16 + (i == 0 ? 2 : 0));
+            }
+            record.counts[TodayRecordBehaviour.CountStride + TodayRecordBehaviour.CountRuns] = 2;
+            record.counts[TodayRecordBehaviour.CountStride + TodayRecordBehaviour.CountKmh] = 148;
+            return intros;
+        }
+
+        // By time: 2 s a picture, 2.1 s none, 2.2 s a picture, a long name and a career.
+        private static void ShowIntroSample(BackScreenIntroBehaviour intros, bool pitching, float time)
+        {
+            bool career = time > 2.15f, plain = !career && time > 2.05f;
+            string[] captions = pitching ? new[] { "GAMES", "SO", "BB", "TOP" } : new[] { "AVG", "HR", "RBI", "OPS" };
+            string[] values = pitching ? new[] { "14", "96", "21", "151" } : new[] { ".312", "12", "41", ".905" };
+            intros.WriteCareer(pitching, career ? values.Length : 0, captions, values);
+            var picture = plain ? null : Texture2D.grayTexture;
+            if (pitching) intros.Write(true, "CHIHIRO", 0, RosterRules.RoleP, 2, true, 86, picture);
+            else intros.Write(false, career ? "MaximilianTheLeftFielder" : "AOI", 4, RosterRules.Role1B, plain ? 3 : 1, true, -1, picture);
+        }
+
+        private static void CopyFields(UdonBehaviour from, Component to)
+        {
+            foreach (var field in to.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+            {
+                if (!from.publicVariables.TryGetVariableValue(field.Name, out object value) || value == null) continue;
+                // The table keeps an array of components as Component[].
+                if (!field.FieldType.IsInstanceOfType(value) && value is Array items && field.FieldType.IsArray)
+                {
+                    var typed = Array.CreateInstance(field.FieldType.GetElementType(), items.Length);
+                    Array.Copy(items, typed, items.Length);
+                    value = typed;
+                }
+                if (field.FieldType.IsInstanceOfType(value)) field.SetValue(to, value);
             }
         }
 
@@ -1274,5 +1475,4 @@ namespace VVBC.Editor
         }
 
         private static void Set(UdonBehaviour udon, string symbol, object value) => UmpireConsoleBuilder.Set(udon, symbol, value);
-    }
-}
+    }}

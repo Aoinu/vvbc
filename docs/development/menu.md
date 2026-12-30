@@ -236,10 +236,10 @@ Always there, whatever the page:
 |---|---|
 | Home (0) | Home (0) |
 | Match (1) | Roster (1), All perks (2) |
-| Prepare (2) | Glove (3), Pitch types (4), Perks (5), Bat (6), Pitch & throw (7) |
-| Practice (3) | Batting (8), Pitching (9), Fielding (10) with its details (21), Batting result (11) |
-| Umpire (4) | Umpire (12), Match settings (13), Regulations (14) |
-| Settings (5) | Ball (15), Sound (16), Ballpark (17), Display (18), FPS (19) with the play record's notice (22), Licences (20) |
+| Prepare (2) | Glove (3), Pitch types (4), Perks (5), Bat (6), Pitch & throw (7), Profile (8) |
+| Practice (3) | Batting (9), Pitching (10), Fielding (11) with its details (22), Batting result (12) |
+| Umpire (4) | Umpire (13), Match settings (14), Regulations (15) |
+| Settings (5) | Ball (16), Sound (17), Ballpark (18), Display (19), FPS (20) with the play record's notice (23), Licences (21) |
 
 - **The page it opens on** is chosen on every summon (`_OnMenuSummoned`, sent by the Main Menu before it is
   placed), never while it stays open: `modeRoute` (`FieldModeMenuBehaviour`) answers `_UpdateMenuRoute` in its
@@ -275,6 +275,7 @@ trigger that pressed the menu must not toggle the course lock of the mound the p
 | Perks | `PerkPageBehaviour` (`Logic/Perks`) | [player perks](player-perks.md#menu-pages) |
 | Bat | none | the place of the bat's settings: every control is off and marked as coming |
 | Pitch & throw | `ManualPitchPanelBehaviour`, `FieldingPlayerSettingsBehaviour` | [manual pitching](manual-pitching.md), [throwing settings](fielding-system.md#player-settings) |
+| Profile | `ProfilePageBehaviour` (`Logic/Profile`) | [player profile](player-profile.md) |
 | Batting | `PitchSettingsBehaviour`, `PracticeStartBehaviour` | [batting pitcher](batting-pitcher.md) |
 | Pitching | `PracticeStartBehaviour`, `ManualPitchPanelBehaviour` | [manual pitching](manual-pitching.md) |
 | Fielding, its details | `AutomaticKnockPanelBehaviour`, `PracticeStartBehaviour` | [automatic knock](automatic-knock.md) |
@@ -285,7 +286,7 @@ trigger that pressed the menu must not toggle the course lock of the mound the p
 | Ball | `BallVisibilitySettingsBehaviour` (`Logic/VVBCBallVisibility`) | [ball visibility](ball-visibility.md) |
 | Sound | `CrowdSoundSettingsBehaviour` (`Logic/VVBCSoundSettings`) | [crowd audio](crowd-audio.md#personal-volume-d6) |
 | Ballpark | `StadiumSettingsBehaviour` (`Logic/StadiumSettings`) | [below](#settings) |
-| Display | `GloveDisplaySettingsBehaviour`, `BattingPanelSettingsBehaviour`, `FieldingPlayerSettingsBehaviour` | [glove variants](glove-variants.md), [batting result panel](batting-result-panel.md) |
+| Display | `GloveDisplaySettingsBehaviour`, `PlayerPicturesBehaviour` (`Logic/VVBCPlayerPictures`), `BattingPanelSettingsBehaviour`, `FieldingPlayerSettingsBehaviour` | [glove variants](glove-variants.md), [player pictures](player-profile.md#on-and-off), [batting result panel](batting-result-panel.md) |
 | FPS | `FpsPageBehaviour` (`Logic/Fps`) | [FPS page](fps-page.md) |
 | Licences | none | [below](#settings) |
 
@@ -362,6 +363,10 @@ each heading says that it is being prepared.
 
 **Pitch & throw.** Where a pitch counts from ([rubber contact](manual-pitching.md#rubber-contact)), the release
 plate's position and its reset, what the glove's grip aims a throw at and what lets go of the ball.
+
+**Profile.** The player's [profile picture](player-profile.md): the present one with its state and **Remove** (pressed
+twice), the address field, and the preview of the address in the forms it will have on the stadium screen and in the
+broadcast. The player alone sees it until **Use this picture**. **How to** covers the preview with the hosts that work.
 
 ### Practice
 
@@ -454,7 +459,8 @@ objects of the scene's `BallparkStadium`: run it again after the ballpark is pla
 
 **Display.** What this client draws of gloves, batting results and calls: the own glove, the others' gloves (AI
 fielders included) and their custom skins ([glove variants](glove-variants.md), `Logic/VVBCGloveDisplay`), the
-[batting result panel](batting-result-panel.md) and whether it shows a miss, and the barrier of a call.
+[batting result panel](batting-result-panel.md) and whether it shows a miss, and the barrier of a call. Whether the
+[players' pictures](player-profile.md#on-and-off) are shown on the stadium screen and in the broadcast.
 
 **FPS.** The local client's frame rate graph and every player's average and lowest frame rate, measured
 only while somebody has the page open ([FPS page](fps-page.md)). A row opens the standing notice that recent swing

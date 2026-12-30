@@ -75,6 +75,8 @@ namespace VVBC.Editor
             UmpireConsoleBuilder.EnsureProgram(nameof(TeamColorPanelBehaviour), MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("TeamProfilePanelBehaviour", MatchFolder);
             UmpireConsoleBuilder.EnsureProgram("HomePageBehaviour", RuntimeFolder);
+            UmpireConsoleBuilder.EnsureProgram("ProfilePageBehaviour", RuntimeFolder);
+            PlayerPictureBuilder.CreatePrograms();
             UmpireConsoleBuilder.EnsureProgram("RosterPanelBehaviour", RosterFolder);
             UmpireConsoleBuilder.EnsureProgram("ManualPitchPanelBehaviour", BallFolder);
             UmpireConsoleBuilder.EnsureProgram("GloveLockerBehaviour", FieldingFolder);
@@ -168,6 +170,12 @@ namespace VVBC.Editor
             var perkRules = Logic("PerkRules", "PerkRulesPageBehaviour", PerkFolder);
             var repertoire = Logic("PitchRepertoire", "PitchRepertoirePageBehaviour", PerkFolder);
             var fps = Logic("Fps", "FpsPageBehaviour", PlayerFpsBuilder.ProfilingFolder);
+            var profile = Logic("Profile", "ProfilePageBehaviour", RuntimeFolder);
+            // Found by name by every player's picture address, by the lower screen and the broadcast (player-profile.md).
+            var pictures = Logic(PlayerPicturesBehaviour.ObjectName, nameof(PlayerPicturesBehaviour), RuntimeFolder);
+            var queue = Logic(ImageQueueBehaviour.ObjectName, nameof(ImageQueueBehaviour), RuntimeFolder);
+            Set(pictures, "queue", queue);
+            Set(profile, "pictures", pictures);
             var record = Logic("Record", "RecordPageBehaviour", PlayRecordBuilder.RuntimeFolder);
 
             // Category column (left) and content host (right), on the menu's one background.
@@ -188,7 +196,8 @@ namespace VVBC.Editor
             {
                 new (int, string)[0],
                 new[] { (Nav.PageRoster, "roster"), (Nav.PagePerkPlayers, "perkPlayers") },
-                new[] { (Nav.PageGlove, "glove"), (Nav.PagePitchTypes, "pitchTypes"), (Nav.PagePerks, "perks"), (Nav.PageBat, "bat"), (Nav.PageThrowing, "throwing") },
+                new[] { (Nav.PageGlove, "glove"), (Nav.PagePitchTypes, "pitchTypes"), (Nav.PagePerks, "perks"), (Nav.PageBat, "bat"), (Nav.PageThrowing, "throwing"),
+                    (Nav.PageProfile, "profile") },
                 new[] { (Nav.PageBatting, "batting"), (Nav.PagePitching, "pitching"), (Nav.PageKnock, "fielding"), (Nav.PageBattingInfo, "battingResult") },
                 new[] { (Nav.PageUmpire, "umpire"), (Nav.PageMatchSettings, "matchSettings"), (Nav.PagePerkRules, "perkRules") },
                 new[] { (Nav.PageBall, "ball"), (Nav.PageSound, "sound"), (Nav.PageStadium, "stadium"), (Nav.PageDisplay, "display"), (Nav.PageFps, "fps"),
@@ -231,6 +240,7 @@ namespace VVBC.Editor
             Add(Nav.PagePerks, BuildPerksPage(pageHost, perks, cardSprites), perks);
             Add(Nav.PageBat, BuildBatPage(pageHost), null);
             Add(Nav.PageThrowing, BuildThrowingPage(pageHost, pitch, pitcherSettings, fielding), pitch);
+            Add(Nav.PageProfile, BuildProfilePage(pageHost, profile), profile);
             Add(Nav.PageBatting, BuildBattingPage(pageHost, machine, practice, start), machine);
             Add(Nav.PagePitching, BuildPitchingPage(pageHost, pitch, practice, navigation, start), practice);
             Add(Nav.PageKnock, BuildKnockPage(pageHost, knock, practice, navigation, start), knock);
@@ -242,7 +252,7 @@ namespace VVBC.Editor
             Add(Nav.PageBall, BuildBallVisibilityPage(pageHost, visibility), visibility);
             Add(Nav.PageSound, BuildSoundPage(pageHost, sound), sound);
             Add(Nav.PageStadium, BuildStadiumPage(pageHost, stadium), stadium);
-            Add(Nav.PageDisplay, BuildDisplayPage(pageHost, gloveDisplay, panelSettings, fielding), gloveDisplay);
+            Add(Nav.PageDisplay, BuildDisplayPage(pageHost, gloveDisplay, pictures, panelSettings, fielding), gloveDisplay);
             Add(Nav.PageFps, BuildFpsPage(pageHost, fps, navigation), fps);
             Add(Nav.PageRecord, BuildRecordPage(pageHost, navigation), null);
             Add(Nav.PageLicences, BuildLicencesPage(pageHost), null);
@@ -291,7 +301,7 @@ namespace VVBC.Editor
             {
                 (Nav.PageHome, practice), (Nav.PageGlove, glove), (Nav.PageThrowing, fielding), (Nav.PageBatting, practice), (Nav.PagePitching, pitch),
                 (Nav.PageKnock, practice), (Nav.PageMatchSettings, teamProfile), (Nav.PageMatchSettings, record),
-                (Nav.PageDisplay, panelSettings), (Nav.PageDisplay, fielding),
+                (Nav.PageDisplay, panelSettings), (Nav.PageDisplay, fielding), (Nav.PageDisplay, pictures),
             };
             Set(navigation, "extraViews", others.Select(o => o.view).ToArray());
             Set(navigation, "extraViewPages", others.Select(o => o.page).ToArray());
@@ -686,6 +696,7 @@ namespace VVBC.Editor
             var practice = InMenu("PracticeStartBehaviour");
             var home = InMenu("HomePageBehaviour");
             var teamProfile = InMenu("TeamProfilePanelBehaviour");
+            var pictures = InMenu(nameof(PlayerPicturesBehaviour));
             var knockPanel = InMenu("AutomaticKnockPanelBehaviour");
             var pitcherSettings = InMenu("ManualPitchPlayerSettingsBehaviour");
             var pitchPage = InMenu("PitchSettingsBehaviour");
@@ -699,7 +710,7 @@ namespace VVBC.Editor
                 roster.publicVariables.TryGetVariableValue("teamTeleportPoints", out keptPoints);
                 roster.publicVariables.TryGetVariableValue("teamRespawnPoints", out keptSpawns);
             }
-            foreach (var udon in new[] { console, roster, pitch, fieldMode, practice, home, knockPanel, pitcherSettings, pitchPage, visibility, stadium, summon, teamColors, teamProfile })
+            foreach (var udon in new[] { console, roster, pitch, fieldMode, practice, home, knockPanel, pitcherSettings, pitchPage, visibility, stadium, summon, teamColors, teamProfile, pictures })
                 if (udon != null && PrefabUtility.IsPartOfPrefabInstance(udon))
                     PrefabUtility.RevertObjectOverride(udon, InteractionMode.UserAction);
 
@@ -711,6 +722,9 @@ namespace VVBC.Editor
             DugoutRosterPanelBuilder.LinkTeamColors(teamColors);
             Link(teamProfile, "teamNames", "MatchTeamMetadataBehaviour");
             Link(teamProfile, "match", "MatchControllerBehaviour");
+            Link(pictures, "match", "MatchControllerBehaviour");
+            Link(pictures, "roster", "RosterManagerBehaviour");
+            PlayerPictureBuilder.PlaceIn(scene);
             Link(home, "match", "MatchControllerBehaviour");
             Link(home, "roster", "RosterManagerBehaviour");
             Link(home, "authority", "ProductionMatchOperatorAuthorityBehaviour");

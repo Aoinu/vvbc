@@ -143,6 +143,8 @@ URL は同期され、他のクライアントもそれぞれダウンロード�
 | 最大 2048 × 2048 | ミップマップ込みで約 22 MB/枚。推奨は 1024² 以下（約 5.6 MB）とメニューに書く |
 | 信頼済みドメイン以外は「Untrusted URL を許可」した人しか読めない | 失敗理由を表示する |
 
+ダウンロードの順番は、ワールド全体の画像をまとめる `ImageQueueBehaviour` が決める（[player profile](player-profile.md#loading)）。グローブの画像は最後の順位。
+
 **URL の保存**
 
 1. スキン用 PlayerObject の永続化（同期 `VRCUrl[] customSkinUrls` を `VRCEnablePersistence` で保存）を実装した。実機で復元されるか未確認。

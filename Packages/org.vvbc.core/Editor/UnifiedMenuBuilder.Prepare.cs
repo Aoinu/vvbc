@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEditor;
 using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,7 +7,7 @@ using VRC.Udon;
 
 namespace VVBC.Editor
 {
-    // The Prepare category: Glove, Pitch types, Perks, Bat, Pitch & throw (docs/development/menu.md).
+    // The Prepare category: Glove, Pitch types, Perks, Bat, Pitch & throw, Profile (docs/development/menu.md).
     internal static partial class UnifiedMenuBuilder
     {
         private const float HalfW = (InnerW - CardGap) / 2f, RightX = HalfW + CardGap;
@@ -156,6 +157,171 @@ namespace VVBC.Editor
             field.lineType = VRC.SDK3.Components.VRCUrlInputField.LineType.SingleLine;
             field.navigation = new Navigation { mode = Navigation.Mode.None };
             return field;
+        }
+
+        // ---- Profile (docs/development/player-profile.md) ----
+
+        // The hosts to put a picture on and the address to copy: names and addresses, the same in every language.
+        private static readonly (string host, string address)[] PictureHosts =
+        {
+            ("Imgur", "i.imgur.com/\u2026.png"), ("ImgBB", "i.ibb.co/\u2026"), ("Postimages", "i.postimg.cc/\u2026"),
+            ("Dropbox", "dl.dropboxusercontent.com/\u2026"), ("GitHub Pages", "\u2026.github.io/\u2026"),
+        };
+
+        private const float ProfileLeftW = 1040f, ProfileRightX = ProfileLeftW + CardGap, ProfileRightW = InnerW - ProfileRightX;
+        private const float ProfilePad = 28f, ProfileColumnH = 848f;
+
+        private static GameObject BuildProfilePage(RectTransform host, UdonBehaviour view)
+        {
+            var page = Page(host, "ProfilePage");
+            const float leftW = ProfileLeftW, pad = ProfilePad;
+
+            // The published picture.
+            float y = Heading(page, "NowHeading", 0f, 0f, leftW, "@profile.now");
+            var now = Card.At(page, "Now", 0f, y, leftW);
+            var row = now.Row("Picture", 164f);
+            Set(view, "ownEmpty", EmptyPicture(row, "None", 20f, 20f, 124f));
+            Set(view, "ownImage", PictureView(row, "Picture", 20f, 20f, 124f));
+            Set(view, "ownStateText", Text(row, "State", 172f, 28f, 510f, 48f, "", TextRow, TextColor));
+            var note = Paragraph(row, "Note", 172f, 78f, 510f, 68f, "", TextMin, SubText);
+            note.richText = false;
+            note.lineSpacing = 0f;
+            Set(view, "ownNoteText", note);
+            Set(view, "removeButton", Flat(row, "Remove", leftW - pad - 300f, 50f, 300f, 64f, "", Look.Plain, view, "_Remove", out var removeText));
+            Set(view, "removeText", removeText);
+
+            // Another one.
+            y = Heading(page, "ChangeHeading", 0f, now.End(), leftW, "@profile.change");
+            var change = Card.At(page, "Change", 0f, y, leftW);
+            row = change.Row("Address", 116f, pad);
+            var url = UrlField(row, "Url", pad, 22f, 728f, 72f, "https://");
+            UnityEventTools.AddStringPersistentListener(url.onEndEdit, view.SendCustomEvent, "_UrlEdited");
+            Set(view, "urlInput", url);
+            Flat(row, "HowTo", leftW - pad - 240f, 22f, 240f, 72f, "@profile.howTo", Look.Plain, view, "_HowTo");
+            row = change.Row("Check", 120f, pad);
+            Set(view, "stateBar", Box(row, "Bar", pad, 22f, 14f, 76f, LineColor, 4f));
+            var state = Paragraph(row, "Text", 64f, 14f, leftW - 64f - pad, 92f, "", TextButton, TextColor);
+            state.alignment = TextAlignmentOptions.MidlineLeft;
+            state.lineSpacing = 0f;
+            Set(view, "stateText", state);
+            row = change.Row("Buttons", 120f, pad);
+            Set(view, "useButton", Flat(row, "Use", pad, 22f, 584f, 76f, "@profile.use", Look.Main, view, "_Use"));
+            Set(view, "cancelButton", Flat(row, "Cancel", pad + 600f, 22f, 384f, 76f, "@profile.cancel", Look.Plain, view, "_Cancel"));
+
+            y = change.End() - 4f;
+            string[] lines = { "@profile.everyone", "@profile.host", "@profile.kept" };
+            for (int i = 0; i < lines.Length; i++)
+                Text(page, "Line" + i, RowPad, y + i * 44f, leftW - RowPad, 44f, lines[i], TextSub, i == 0 ? TextColor : SubText);
+
+            BuildPicturePreview(page, view);
+            BuildPictureHelp(page, view);
+            return page.gameObject;
+        }
+
+        // How it will look: large, on the stadium screen, and the smallest on the broadcast. The number and the
+        // position are samples, in colours of the first team colours.
+        private static void BuildPicturePreview(RectTransform page, UdonBehaviour view)
+        {
+            const float w = ProfileRightW, pad = ProfilePad, plateW = w - 2f * pad, plateH = 139f, rowH = 68f, large = 430f;
+            var column = Area(page, "Preview", ProfileRightX, 0f, w, InnerH);
+            var card = Card.At(column, "Card", 0f, Heading(column, "Heading", 0f, 0f, w, "@profile.preview"), w);
+            card.End(ProfileColumnH);
+            var root = card.Root;
+            var images = new RawImage[3];
+            var empties = new GameObject[3];
+            Color team = Hex("#F97704"), ink = Hex("#091315"), gold = Hex("#FFD36E");
+
+            empties[0] = EmptyPicture(root, "None", (w - large) / 2f, 28f, large);
+            images[0] = PictureView(root, "Large", (w - large) / 2f, 28f, large);
+            Text(root, "Stadium", pad, 470f, plateW, HeadingH, "@profile.stadium", TextMin, SubText, TextAlignmentOptions.Center);
+            var plate = Flush(root, "Plate", pad, 524f, plateW, plateH, ink);
+            empties[1] = Flush(plate, "Number", 0f, 0f, plateH, plateH, team).gameObject;
+            Sample(empties[1].transform, "Text", 0f, 0f, plateH, plateH, "4", 100f, ink, TextAlignmentOptions.Center);
+            images[1] = PictureView(plate, "Picture", 0f, 0f, plateH);
+            Flush(plate, "Stripe", plateH, 0f, 4f, plateH, team);
+            Sample(plate, "Position", plateH + 27f, 18f, 300f, 36f, "FIRST BASE", TextMin, team, TextAlignmentOptions.MidlineLeft);
+            var name = Sample(plate, "PlayerName", plateH + 27f, 56f, plateW - plateH - 40f, 62f, "", 44f, Color.white, TextAlignmentOptions.MidlineLeft);
+            Set(view, "previewName", name);
+
+            Text(root, "Broadcast", pad, 684f, plateW, HeadingH, "@profile.broadcast", TextMin, SubText, TextAlignmentOptions.Center);
+            var row = Flush(root, "Row", pad, 738f, plateW, rowH, Hex("#111E2A"));
+            Sample(row, "Number", 0f, 0f, rowH, rowH, "4", 46f, Color.white, TextAlignmentOptions.Center);
+            empties[2] = Flush(row, "None", rowH, 0f, rowH, rowH, team).gameObject;
+            images[2] = PictureView(row, "Picture", rowH, 0f, rowH);
+            Sample(row, "Position", 158f, 0f, 90f, rowH, "1B", 34f, gold, TextAlignmentOptions.MidlineLeft);
+            Set(view, "previewImages", images);
+            Set(view, "previewEmpties", empties);
+            Set(view, "previewColumn", column.gameObject);
+        }
+
+        // A plain rectangle, as the screens outside the menu have them.
+        private static Transform Flush(Transform parent, string name, float x, float y, float w, float h, Color color)
+        {
+            var box = Box(parent, name, x, y, w, h, color, 1f);
+            box.sprite = null;
+            box.type = Image.Type.Simple;
+            return box.transform;
+        }
+
+        // A text in the letters of the stadium screen and the broadcast.
+        private static TextMeshProUGUI Sample(Transform parent, string name, float x, float y, float w, float h, string text, float size, Color color,
+            TextAlignmentOptions align)
+        {
+            var label = Text(parent, name, x, y, w, h, text, size, color, align);
+            label.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BackScreenMovieBuilder.TextFontPath);
+            label.richText = false;
+            return label;
+        }
+
+        // How to get an address, in the place of the preview.
+        private static void BuildPictureHelp(RectTransform page, UdonBehaviour view)
+        {
+            const float w = ProfileRightW, pad = ProfilePad, inW = w - 2f * pad;
+            var column = Area(page, "HowToPanel", ProfileRightX, 0f, w, InnerH);
+            var card = Card.At(column, "Card", 0f, Heading(column, "Heading", 0f, 0f, w, "@profile.howTo"), w);
+            TextMeshProUGUI Lines(RectTransform row, string name, float y, float h, string text, Color color)
+            {
+                var lines = Paragraph(row, name, pad, y, inW, h, text, TextMin, color);
+                lines.lineSpacing = 0f;
+                return lines;
+            }
+            var steps = card.Row("Steps", 266f);
+            for (int i = 0; i < 3; i++) Lines(steps, "Step" + i, 22f + i * 80f, 72f, "@profile.step" + (i + 1), TextColor);
+            var hosts = card.Row("Hosts", 288f, pad);
+            Text(hosts, "Heading", pad, 14f, inW, HeadingH, "@profile.hosts", TextMin, SubText);
+            for (int i = 0; i < PictureHosts.Length; i++)
+            {
+                float y = 60f + i * 44f;
+                Text(hosts, "Host" + i, pad, y, 176f, HeadingH, PictureHosts[i].host, TextMin, TextColor);
+                Text(hosts, "Address" + i, pad + 180f, y, inW - 180f, HeadingH, PictureHosts[i].address, TextMin, AccentText);
+            }
+            var notes = card.Row("Notes", 294f, pad);
+            Lines(notes, "Page", 16f, 72f, "@profile.notPage", SubText);
+            Lines(notes, "Discord", 94f, 72f, "@profile.discord", SubText);
+            Lines(notes, "Vr", 172f, 104f, "@profile.vr", SubText);
+            card.End(ProfileColumnH);
+            Set(view, "howToPanel", column.gameObject);
+            column.gameObject.SetActive(false);
+        }
+
+        private static RawImage PictureView(Transform parent, string name, float x, float y, float side)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            go.layer = parent.gameObject.layer;
+            go.transform.SetParent(parent, false);
+            Place((RectTransform)go.transform, x, y, side, side, 1f);
+            var image = go.GetComponent<RawImage>();
+            image.raycastTarget = false;
+            image.enabled = false;
+            return image;
+        }
+
+        // Where a picture goes while there is none.
+        private static GameObject EmptyPicture(Transform parent, string name, float x, float y, float side)
+        {
+            var box = Box(parent, name, x, y, side, side, ButtonColor, 4f);
+            Text(box.transform, "Dash", 0f, 0f, side, side, "-", TextMain, SubText, TextAlignmentOptions.Center);
+            return box.gameObject;
         }
 
         // ---- Pitch types (docs/development/player-perks.md, "Pitch page") ----

@@ -162,6 +162,9 @@ public partial class BroadcastBoardsBehaviour : TsukimiBehaviour
     public TextMeshProUGUI[] dueTotals = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] dueLabels = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] dueFirsts = new TextMeshProUGUI[0];
+    public RawImage[] duePictures = new RawImage[0];
+    public TextMeshProUGUI[] dueCareerLabels = new TextMeshProUGUI[0];
+    public TextMeshProUGUI[] dueCareers = new TextMeshProUGUI[0];
     public Image[] tilePlates = new Image[0];
     public TextMeshProUGUI[] tileNumbers = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] tileTexts = new TextMeshProUGUI[0];
@@ -170,9 +173,10 @@ public partial class BroadcastBoardsBehaviour : TsukimiBehaviour
 
     [Header("Line-ups")]
     [Tooltip("Away, home.")] public TextMeshProUGUI[] lineupTeams = new TextMeshProUGUI[0];
-    [Tooltip("Away 1-9, home 1-9.")] public TextMeshProUGUI[] lineupNames = new TextMeshProUGUI[0];
+    [Tooltip("Away 1-9, home 1-9, away and home pitcher.")] public TextMeshProUGUI[] lineupNames = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] lineupPositions = new TextMeshProUGUI[0];
-    public TextMeshProUGUI[] lineupPitchers = new TextMeshProUGUI[0];
+    public RawImage[] lineupPictures = new RawImage[0];
+    public TextMeshProUGUI[] lineupCareers = new TextMeshProUGUI[0];
 
     [Header("Final score")]
     [Tooltip("Away, home.")] public Image[] finalSides = new Image[0];
@@ -405,8 +409,9 @@ public partial class BroadcastBoardsBehaviour : TsukimiBehaviour
         SetShown(dueCards[i], used);
         if (!used) return;
         if (dueChips[i] != null) dueChips[i].sprite = chipSprites[side];
-        BroadcastText.Fit(dueOrders[i], stats.cardOrder[card].ToString(), 88f, 88f);
-        BroadcastText.Fit(dueNames[i], name, 330f, 48f);
+        bool pictured = LayDueCard(i, stats.cardPicture[card]);
+        BroadcastText.Fit(dueOrders[i], stats.cardOrder[card].ToString(), pictured ? 66f : 88f, pictured ? 72f : 88f);
+        BroadcastText.Fit(dueNames[i], name, pictured ? 224f : 330f, 48f);
         BroadcastText.Fit(duePositions[i], BroadcastRules.PositionName(stats.cardPosition[card]), 250f, 28f);
         BroadcastText.Fit(dueAverages[i], stats.cardAverage[card], 130f, 60f);
         string totals = stats.cardFirstTotal[card];
@@ -415,6 +420,45 @@ public partial class BroadcastBoardsBehaviour : TsukimiBehaviour
         BroadcastText.Tiles(stats, card, tilePlates, tileNumbers, tileTexts, i * BroadcastStatsSourceBehaviour.MaxTiles, 25f, 568f, goldSprite, plainSprite);
         BroadcastText.Fit(dueLabels[i], stats.complete ? "TODAY" : "", 100f, 20f);
         BroadcastText.Fit(dueFirsts[i], stats.complete && stats.cardTileCount[card] == 0 ? "FIRST AT-BAT" : "", 400f, 28f);
+        int career = card * BroadcastStatsSourceBehaviour.CareerValues;
+        string line = "";
+        for (int k = 0; k < stats.cardCareerCount[card] && k < 2; k++)
+            line += (k > 0 ? "   " : "") + stats.cardCareerCaptions[career + k] + " " + stats.cardCareerValues[career + k];
+        BroadcastText.Fit(dueCareerLabels[i], line.Length > 0 ? "CAREER" : "", 80f, 20f);
+        BroadcastText.Fit(dueCareers[i], line, 210f, 26f);
+    }
+
+    public const float DuePicture = 132f;
+    public const float DueChip = 96f;
+    public const float DueChipPictured = 72f;
+
+    // The chip is the team's colour behind the picture too. True with a picture.
+    private bool LayDueCard(int i, Texture shown)
+    {
+        RawImage image = duePictures[i];
+        bool pictured = shown != null;
+        // Its number and name are set anew: they have other sizes.
+        if (image.enabled != pictured)
+        {
+            dueOrders[i].text = "";
+            dueNames[i].text = "";
+        }
+        image.texture = shown;
+        image.enabled = pictured;
+        float left = pictured ? DuePicture : 0f;
+        float chip = pictured ? DueChipPictured : DueChip;
+        RectTransform plate = (RectTransform)((Component)dueChips[i]).transform;
+        plate.sizeDelta = new Vector2(left + chip, plate.sizeDelta.y);
+        MoveTo(dueOrders[i], left + chip * 0.5f);
+        MoveTo(dueNames[i], left + chip + 20f);
+        MoveTo(duePositions[i], left + chip + 20f);
+        return pictured;
+    }
+
+    private static void MoveTo(TextMeshProUGUI label, float x)
+    {
+        RectTransform box = (RectTransform)((Component)label).transform;
+        box.anchoredPosition = new Vector2(x, box.anchoredPosition.y);
     }
 
     // ---- Line-ups, final score ----
@@ -422,16 +466,19 @@ public partial class BroadcastBoardsBehaviour : TsukimiBehaviour
     private void FillLineups()
     {
         stats.PrepareLineups();
-        for (int side = 0; side < 2; side++)
-        {
-            BroadcastText.Fit(lineupTeams[side], TeamName(side), 640f, 56f);
-            BroadcastText.Fit(lineupPitchers[side], stats.lineupPitchers[side], 640f, 46f);
-        }
+        for (int side = 0; side < 2; side++) BroadcastText.Fit(lineupTeams[side], TeamName(side), 640f, 56f);
         for (int i = 0; i < lineupNames.Length; i++)
         {
-            BroadcastText.Fit(lineupNames[i], stats.lineupNames[i], 640f, 42f);
-            BroadcastText.Fit(lineupPositions[i], stats.lineupPositions[i], 96f, 34f);
+            string career = stats.lineupCareerValues[i];
+            bool pitcher = i >= BroadcastStatsSourceBehaviour.LineupPitcher;
+            float left = pitcher ? 196f : 284f;
+            BroadcastText.Fit(lineupNames[i], stats.lineupNames[i], (career.Length > 0 ? 714f : 864f) - left, pitcher ? 46f : 42f);
+            BroadcastText.Fit(lineupCareers[i], career, 134f, 38f);
+            Texture picture = stats.lineupPictures[i];
+            lineupPictures[i].texture = picture;
+            lineupPictures[i].enabled = picture != null;
         }
+        for (int i = 0; i < lineupPositions.Length; i++) BroadcastText.Fit(lineupPositions[i], stats.lineupPositions[i], 90f, 34f);
     }
 
     private void FillFinal()
