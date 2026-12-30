@@ -32,6 +32,8 @@ namespace VVBC.Toolchain
         const int KindField = 3, KindCover = 4, KindThrow = 6, KindBackup = 8, KindRelay = 9;
         const int RoleCatcher = 1;
         // The bodies' names by role (AiFieldersBuilder finds them by these).
+        // The uniform's materials: the team's body and, per team, the numbers 0 to 9.
+        const string UniformPath = "Assets/VVBCPrivate/Anagura_Works/PUDDLE/Titans/Materials/PUDDLE_Titans_";
         static readonly string[] RoleNames = { "P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH" };
 
         // ---------------------------------------------------------------- the controller
@@ -240,6 +242,19 @@ namespace VVBC.Toolchain
             if (PrefabUtility.IsPartOfPrefabInstance(animator)) PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
         }
 
+        // The bodies' slots are Away then Home, ten roles each. A body wears its team's uniform with
+        // the fielding position as the number (P 1 to RF 9); the DH has none and wears 0.
+        static void Dress(GameObject body, int slot)
+        {
+            string team = UniformPath + (slot < RoleNames.Length ? "Away" : "Home");
+            var uniform = AssetDatabase.LoadAssetAtPath<Material>(team + ".mat");
+            var number = AssetDatabase.LoadAssetAtPath<Material>(team + "_" + (slot + 1) % RoleNames.Length + ".mat");
+            if (!uniform || !number) throw new InvalidOperationException("The uniform's materials are missing: " + team);
+            var renderer = body.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            renderer.sharedMaterials = new[] { uniform, number };
+            PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+        }
+
         [MenuItem("Tools/VVBC/AI/Build Puddle Fielder Prefab")]
         public static void BuildPrefab()
         {
@@ -266,7 +281,7 @@ namespace VVBC.Toolchain
         // ---------------------------------------------------------------- the scene
 
         // Every AI body of the open scene becomes the avatar prefab; the catchers get the
-        // catcher's controller.
+        // catcher's controller, and each body its uniform.
         [MenuItem("Tools/VVBC/AI/Use Puddle Fielders In Open Scene")]
         public static string UseInOpenScene()
         {
@@ -298,6 +313,7 @@ namespace VVBC.Toolchain
                     PrefabUtility.RecordPrefabInstancePropertyModifications(body);
                 }
                 Configure(body, slot % RoleNames.Length == RoleCatcher ? (RuntimeAnimatorController)catcher : controller);
+                Dress(body, slot);
             }
             EditorSceneManager.MarkSceneDirty(scene);
             string result = bodies.Length + " bodies in " + scene.name + ", " + replaced + " replaced by " + prefab.name;
