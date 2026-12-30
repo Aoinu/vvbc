@@ -22,7 +22,7 @@ public partial class BallBehaviour
     // Multiplier on the glove's catch capsule radius (perk included) for a Throw flight.
     private float throwCatchRadiusMultiplier = 2f;
     // The mound the local player is ready to pitch from; set and cleared by it. While its offRubber
-    // is on (rubber contact, no foot on the pitcher's plate) a release is an ordinary throw.
+    // is on (rubber contact, the pivot foot is not on the pitcher's plate) a release is an ordinary throw.
     [HideInInspector] public ManualPitchBehaviour manualPitcher;
 
     // Diagnostics for catch-check frequency: broad-phase tests and those that reached the narrow phase.
