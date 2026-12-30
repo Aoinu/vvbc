@@ -863,7 +863,7 @@ namespace VVBC.Editor
             var tmp = text.GetComponent<TextMeshProUGUI>();
             if (_font != null) tmp.font = _font;
             tmp.text = label;
-            tmp.fontSize = 90f;
+            tmp.fontSize = 60f; // "BROADCAST ROOM" is 0.58 m wide on the 0.70 m plate
             tmp.color = Color.white;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.enableWordWrapping = false;

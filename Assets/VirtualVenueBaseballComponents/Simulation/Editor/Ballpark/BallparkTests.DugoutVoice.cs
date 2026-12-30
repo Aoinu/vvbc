@@ -138,6 +138,42 @@ namespace VVBC.Simulation
             Pass();
         }
 
+        // The doors at the ends of the corridor behind each dugout (locomotion.md): out into the bullpen and the
+        // camera well and back, each by its own interaction on the remote client. Walking into one does nothing.
+        [Category("DugoutVoice")] public IEnumerator F6_S5_DugoutDoors_LeadOutAndBack() => DugoutDoors(Net.Agreement);
+
+        IEnumerator DugoutDoors(Net net)
+        {
+            yield return Connect(net);
+            PuppetsKnowTheirOwnPosition();
+            yield return JoinLooksDone("start");
+            VoiceTeleport(RemoteId, new Vector3(3f, 0f, -20f));
+            yield return ExpectVoiceZones("everyone outside", net, new Dictionary<int, int>());
+            int side = 0;
+            foreach (string root in new[] { "DugoutBullpenAccess/FirstBase/", "DugoutBullpenAccess/ThirdBase/" })
+            {
+                side++;
+                foreach (var (door, arrival, zone) in new[]
+                {
+                    ("BullpenDoorGate", "DugoutArrival", side), ("CorridorBullpenDoorGate", "BullpenDoorArrival", 0),
+                    ("CameraWellDoorGate", "CorridorCameraWellArrival", side), ("CorridorCameraWellDoorGate", "CameraWellArrival", 0),
+                })
+                {
+                    var gate = At(root + door, "TeleportGateBehaviour", RemoteId);
+                    var target = Object(root + arrival).transform;
+                    RunAs(RemoteId, gate, () => gate.RunEvent("_onPlayerTriggerEnter", ("player", VRCPlayerApi.GetPlayerById(RemoteId))));
+                    Assert.Greater(Vector3.Distance(PuppetOf(RemoteId).SimPosition, target.position), 1f, $"{root}{door}: walking into it");
+                    RunAs(RemoteId, gate, () => gate.RunEvent("_interact"));
+                    float off = Vector3.Distance(PuppetOf(RemoteId).SimPosition, target.position);
+                    Record($"{root}{door}: distance to {arrival}", "0", off.ToString("0.###"));
+                    Assert.Less(off, .05f, $"{root}{door}: interacting with it");
+                    yield return ExpectVoiceZones($"the remote player through {root}{door}", net,
+                        zone == 0 ? new Dictionary<int, int>() : new Dictionary<int, int> { { RemoteId, zone } });
+                }
+            }
+            Pass();
+        }
+
         // The dugouts' wall panels (dugout-roster-panel.md): each client sees the one of the dugout the
         // player is in, the passage behind it included, and it works as the menu page does.
         const string WallPanels = "DugoutRosterPanels";

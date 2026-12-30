@@ -239,14 +239,22 @@ collider, so an arrival never sends the player straight back. Unlike `Locomotion
 which never moves the player, a gate teleports once per entry or interaction. After it, the
 gate sends `_LocalTeleported` to its `teleportListener`, the [dugout voice](dugout-voice.md).
 
-**Ballpark.** Each side pairs its dugout with its own bullpen (first base with first base):
+**Ballpark.** The corridor behind each dugout can be walked freely (its two doorways are open) and has a
+door at each end. Nothing teleports on entry: every door is a gate that only answers to an interaction
+(a trigger collider 1.05 × 2.1 × 0.2 m on the door leaf), and a player comes out of the same door on its
+other side, facing away from it. `DugoutBullpenAccess/<Side>/` (`<Side>` is `FirstBase` or `ThirdBase`;
+first base leads to the first-base bullpen and camera well):
 
-- `DugoutBullpenAccess/<Side>/DugoutCorridorGate` (`<Side>` is `FirstBase` or `ThirdBase`) covers the corridor behind the dugout's rear
-  wall (both doorways lead into it) and teleports on entry to `BullpenArrival`, behind the
-  middle of the two bullpen mounds, facing home, clear of the end net.
-- `BullpenDoorGate` covers the door model on the bullpen rear wall (a trigger, interact text
-  `To Dugout`) and teleports on interaction to `DugoutArrival`, on the dugout floor
-  in front of the outfield-side doorway, facing the field.
+| Gate | Where | Text | Destination |
+| --- | --- | --- | --- |
+| `CorridorBullpenDoorGate` | corridor, outfield end | `To Bullpen` | `BullpenDoorArrival`, in front of the door in the bullpen's rear wall |
+| `BullpenDoorGate` | bullpen, rear wall | `To Dugout` | `DugoutArrival`, in the corridor, in front of its outfield-end door |
+| `CorridorCameraWellDoorGate` | corridor, home end | `To Camera Well` | `CameraWellArrival`, in front of the door in the camera well's rear wall |
+| `CameraWellDoorGate` | camera well, rear wall | `To Dugout` | `CorridorCameraWellArrival`, in the corridor, in front of its home-end door |
+
+The door models are part of `BallparkDugouts` in `org.vvbc.assets`; the walls, floor and ceiling of the
+corridor that players stand against are box colliders of the same prefab. `BullpenArrival`, behind the
+middle of the two bullpen mounds, has no gate at present.
 
 The start room has one more gate, from the clubhouse to the field, and two more lead to the
 tutorial space and back ([clubhouse](clubhouse.md)).

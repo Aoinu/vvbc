@@ -66,8 +66,9 @@ boxes on `Ignore Raycast` (it collides with players and does not block interacti
 the dugout, 5.55 × 2.8 × 17.6 m: from the inside of the padded rail to the far wall of the
 corridor behind the dugout, from 0.25 m below the floor to the ceiling, and between the end walls. The
 corridor belongs to its dugout since 2026-12-27: whoever stands there talks with the dugout and is no
-longer heard on the field. The bullpen and the field side of the rail are outside. The four gates of
-`DugoutBullpenAccess`, the menu's roster panel, the two wall panels and the broadcast room's two gates
+longer heard on the field. The bullpen, the camera well and the field side of the rail are outside. The
+eight door gates of `DugoutBullpenAccess` ([locomotion](locomotion.md#teleport-gates-and-climbable-fences)),
+the menu's roster panel, the two wall panels and the broadcast room's two gates
 (they start or end in the first-base corridor; `BroadcastBuilder` wires them) and the
 [clubhouse](clubhouse.md)'s gate have the behaviour as `teleportListener`.
 
@@ -97,6 +98,8 @@ One line per change of the record; `source` is `enter`, `exit`, `teleport`, `rem
   wall panels ([dugout roster panel](dugout-roster-panel.md#7-検証)).
 - ClientSim (`F6_S1` / `F6_S2_DugoutVoice_*`): the same record on every client after the bullpen door,
   teleports, walking in and out and a late join, with and without latency; the voice distances set.
+- ClientSim (`F6_S5_DugoutDoors_LeadOutAndBack`): the doors at the ends of both corridors, out and back by
+  interaction; walking into one does nothing.
 - Real clients, three accounts (same dugout, other dugout, field): silence and recovery when walking
   in and out, the corridor, the broadcast room, TP into and out of the dugout, team respawn, both bullpen gates, climbing the rail, a late joiner with
   players already inside, and how long the voice leaks after a teleport.
