@@ -431,8 +431,9 @@ The bodies register with `Logic/VVBCGloveDisplay`, and OTHERS' GLOVES hides them
 ### Avatar and animations (Ballpark, 2026-12-14)
 
 The Ballpark uses `AiActor Puddle.prefab`, a variant of the core prefab with the right-handed
-PUDDLE Baseball avatar at scale 1.4 and a glove on the left hand. The model is licensed separately
-and stays outside the repository. Both controllers and all eleven humanoid clips live in
+PUDDLE Titans avatar (PUDDLE in the uniform of the fictional team TITANS) at scale 1.4 and a glove
+on the left hand. The model is licensed separately and stays outside the repository
+(`VVBCPrivate/Anagura_Works/PUDDLE/Titans`). Both controllers and all eleven humanoid clips live in
 `Assets/VirtualVenueBaseballComponents/Animations/AiFielder`. The controllers can be built
 without the model or any external motions.
 
@@ -456,6 +457,10 @@ the GUIDs referenced by the prefab and scene.
 With the local avatar installed, `AiFielderAnimationBuilder.Report` samples the authored keys
 and `RenderSheet` renders a contact sheet. `Build Puddle Fielder Prefab` and
 `Use Puddle Fielders In Open Scene` configure the avatar and scene bodies.
+
+Each scene body overrides the avatar's two materials: the uniform (Home white, Away black) and the
+number, which is the fielding position (P 1 to RF 9, DH 0). `Use Puddle Fielders In Open Scene`
+sets them again. The colours are fixed and do not follow the [team colours](team-colors.md).
 
 Known limits: the catch clip starts at the catch (the plan does not tell a body when the ball will
 arrive, so the reach is the Ready position before it); a catch on the run plays with the feet
