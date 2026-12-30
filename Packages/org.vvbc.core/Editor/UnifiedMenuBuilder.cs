@@ -182,7 +182,7 @@ namespace VVBC.Editor
             var views = new UdonBehaviour[Nav.PageCount];
             // By UnifiedMenuNavigationBehaviour's category ids, shown in that order.
             string[] categoryNames = { "Home", "Match", "Prepare", "Practice", "Umpire", "Settings" };
-            string[] icons = { MenuIconFolder + "CategoryHome.svg", MenuIconFolder + "CategoryMatch.svg", MenuIconFolder + "Glove.svg",
+            string[] icons = { MenuIconFolder + "CategoryHome.svg", MenuIconFolder + "CategoryMatch.svg", MenuIconFolder + "CatchRadius.svg",
                 MenuIconFolder + "CategoryPractice.svg", Icons + "Shield.svg", MenuIconFolder + "CategoryConfig.svg" };
             (int page, string key)[][] tabPages =
             {
@@ -252,7 +252,6 @@ namespace VVBC.Editor
             Set(practice, "pitchSettings", machine);
             Set(practice, "knockPanel", knock);
             Set(practice, "gloveLocker", glove);
-            Set(practice, "mainMenu", mainMenu);
             Set(home, "gloveStyle", gloveStyle);
 
             // Field-mode overlays: the Umpire page in practice mode, the knock in match mode (each the
@@ -545,7 +544,9 @@ namespace VVBC.Editor
         {
             chip = Part("Atoms/Panels/Panel", parent, name + "Chip", panelX + 16f, panelY + 14f, 12f, 28f).GetComponent<Image>();
             chip.raycastTarget = false;
-            var heading = Label(parent, name + "Heading", panelX + 36f, panelY + 8f, 420f, 40f, text, TextButton, TextColor);
+            // Twice the text's height: a line of VRChat's Japanese and Korean fonts is about 1.45 times its
+            // size, and a line higher than its label is cut to "…".
+            var heading = Label(parent, name + "Heading", panelX + 36f, panelY, 420f, 56f, text, TextButton, TextColor);
             heading.alignment = TextAlignmentOptions.MidlineLeft;
             return heading;
         }
@@ -719,11 +720,7 @@ namespace VVBC.Editor
 
             Link(roster, "manager", "RosterManagerBehaviour");
             // Optional (docs/development/dugout-voice.md): only a scene with dugout voice zones has it.
-            if (First("DugoutVoiceBehaviour") != null)
-            {
-                Link(roster, "teleportListener", "DugoutVoiceBehaviour");
-                Link(practice, "teleportListener", "DugoutVoiceBehaviour");
-            }
+            if (First("DugoutVoiceBehaviour") != null) Link(roster, "teleportListener", "DugoutVoiceBehaviour");
             if (roster != null)
             {
                 if (HasAny(keptPoints)) SetInScene(roster, "teamTeleportPoints", keptPoints);
@@ -735,11 +732,6 @@ namespace VVBC.Editor
             Link(practice, "knockSet", "AutomaticKnockSetBehaviour");
             Link(knockPanel, "knock", "AutomaticKnockBehaviour");
             Link(knockPanel, "presets", "KnockPresetTableBehaviour");
-
-            // Fielding practice starts at the home team's place of the position the balls go to.
-            if (practice != null && HasAny(keptPoints))
-                SetInScene(practice, "fieldPoints", Enumerable.Range(0, KnockPresetTableBehaviour.PositionCount)
-                    .Select(p => RosterPanelBehaviour.TeamPointIndex(1, p, keptPoints.Length)).Select(at => at >= 0 ? keptPoints[at] : null).ToArray());
 
             // Every mound: one page, one set of the player's settings.
             var mounds = Outside("ManualPitchBehaviour");

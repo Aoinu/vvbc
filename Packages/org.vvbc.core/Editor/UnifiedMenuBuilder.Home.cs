@@ -105,7 +105,7 @@ namespace VVBC.Editor
             var page = Area(root, "Content", PadX, 0f, InnerW, HomeH);
             string batting = MenuIconFolder + "CategoryPractice.svg", pitching = MenuIconFolder + "CategoryPitch.svg", fielding = MenuIconFolder + "CatchRadius.svg";
             string match = MenuIconFolder + "CategoryMatch.svg", umpire = Icons + "Shield.svg", perk = MenuIconFolder + "CategoryPerks.svg";
-            string pitches = MenuIconFolder + "PitchRepertoire.svg", bat = MenuIconFolder + "Bat.svg", glove = MenuIconFolder + "Glove.svg";
+            string pitches = MenuIconFolder + "PitchRepertoire.svg", bat = MenuIconFolder + "Bat.svg", glove = fielding;
             const float lowY = HomeH - HomeSmallH;
             var layouts = new GameObject[3];
             var dots = new List<Image>();

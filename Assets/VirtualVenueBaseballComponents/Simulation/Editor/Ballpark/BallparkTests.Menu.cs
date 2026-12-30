@@ -20,9 +20,9 @@ namespace VVBC.Simulation
         protected const string BattingTab = MenuScreen + "/ContentHost/TabNavigation/PracticeTabs/TabBatting";
         protected const string BattingPage = MenuScreen + "/ContentHost/PageHost/BattingPage/Content/Controls";
         protected const string BattingMainField = BattingPage + "/Machine/Place/Choices/Field";
-        // Start here, without moving; the other button starts and moves, and stops a running practice.
-        protected const string BattingStartHere = BattingPage + "/Bar/Side";
-        protected const string BattingStop = BattingPage + "/Bar/Main";
+        // One button starts, without moving the player, and stops a running practice.
+        protected const string BattingStart = BattingPage + "/Bar/Main";
+        protected const string BattingStop = BattingStart;
 
         // The scene object as one player's client has it.
         protected static GameObject ObjectOf(string path, int playerId)

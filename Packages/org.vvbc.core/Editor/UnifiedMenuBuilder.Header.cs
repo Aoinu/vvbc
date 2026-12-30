@@ -87,7 +87,7 @@ namespace VVBC.Editor
             // The glove: pressed anywhere from its icon to its switch.
             const float gloveX = 234f, trackX = 416f - gloveX, trackW = 160f, knob = 48f;
             var gloveArea = Area(header, "Glove", gloveX, y, trackX + trackW, h);
-            var gloveIcon = IconImage(gloveArea, "Icon", 0f, 12f, 40f, MenuIconFolder + "Glove.svg");
+            var gloveIcon = IconImage(gloveArea, "Icon", 0f, 12f, 40f, MenuIconFolder + "CatchRadius.svg");
             var gloveName = Text(gloveArea, "Name", 56f, 0f, trackX - 56f - 12f, h, "@page.glove", TextButton, TextColor);
             var track = Box(gloveArea, "Track", trackX, 0f, trackW, h, ChosenColor, h / 2f);
             var knobImage = Box(track.transform, "Knob", (trackW - knob) / 2f, (h - knob) / 2f, knob, knob, AccentColor, knob / 2f);

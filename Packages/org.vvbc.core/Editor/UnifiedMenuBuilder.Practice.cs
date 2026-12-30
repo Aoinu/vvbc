@@ -12,17 +12,17 @@ namespace VVBC.Editor
     // (docs/development/menu.md). The machine's controls are the same ones on a bullpen's own panel.
     internal static partial class UnifiedMenuBuilder
     {
-        private const float SideW = 420f, BarGap = 20f, PlaceW = 230f;
+        private const float VrOnlyW = 420f, BarGap = 20f, PlaceW = 230f;
 
         // ---- What the three practices share ----
 
         // PracticeStartBehaviour's parts, filled in by the pages.
         private sealed class PracticeParts
         {
-            internal readonly Button[] PlaceButtons = new Button[4], Mains = new Button[3], Sides = new Button[3];
+            internal readonly Button[] PlaceButtons = new Button[4], Mains = new Button[3];
             internal readonly Image[] PlaceImages = new Image[4], MainImages = new Image[3];
             internal readonly TextMeshProUGUI[] BullpenTexts = new TextMeshProUGUI[2], Notes = new TextMeshProUGUI[3];
-            internal readonly TextMeshProUGUI[] MainTexts = new TextMeshProUGUI[3], SideTexts = new TextMeshProUGUI[3];
+            internal readonly TextMeshProUGUI[] MainTexts = new TextMeshProUGUI[3];
             internal readonly GameObject[] Pins = new GameObject[2];
 
             internal void Assign(UdonBehaviour view)
@@ -35,8 +35,6 @@ namespace VVBC.Editor
                 Set(view, "mainButtons", Mains);
                 Set(view, "mainImages", MainImages);
                 Set(view, "mainTexts", MainTexts);
-                Set(view, "sideButtons", Sides);
-                Set(view, "sideTexts", SideTexts);
             }
         }
 
@@ -83,14 +81,12 @@ namespace VVBC.Editor
             return row;
         }
 
-        // The bar at the bottom of a practice page: start without moving (or move there), and start or stop.
+        // The bar at the bottom of a practice page: start or stop.
         private static RectTransform StartBar(RectTransform page, int kind, UdonBehaviour start, PracticeParts parts)
         {
             var bar = InLine(page, "Bar", 0f, BarY, InnerW, BarH, BarGap, TextAnchor.MiddleLeft);
             string name = PracticeNames[kind];
-            parts.Sides[kind] = Flat(bar, "Side", 0f, 0f, SideW, BarH, "", Look.Plain, start, "_Side" + name, out parts.SideTexts[kind], TextRow);
-            Wide(parts.Sides[kind], SideW);
-            parts.Mains[kind] = Flat(bar, "Main", 0f, 0f, InnerW - SideW - BarGap, BarH, "@=PracticeStart.Start", Look.Main, start, "_Main" + name, out parts.MainTexts[kind], TextMain);
+            parts.Mains[kind] = Flat(bar, "Main", 0f, 0f, InnerW, BarH, "@=PracticeStart.Start", Look.Main, start, "_Main" + name, out parts.MainTexts[kind], TextMain);
             parts.MainImages[kind] = parts.Mains[kind].GetComponent<Image>();
             Wide(parts.Mains[kind], 400f, 1f);
             // It takes the room the others leave.
@@ -339,10 +335,9 @@ namespace VVBC.Editor
         // The batter's view of the courses: the strike zone in a white frame, balls around it.
         private static void BuildCourses(RectTransform card, float x, float y, UdonBehaviour machine)
         {
-            const float cellW = 84f, cellH = 70f, pitchX = 89f, pitchY = 76f, zoneGap = 4f, mark = 34f;
+            const float cellW = 84f, cellH = 70f, pitchX = 89f, pitchY = 76f, zoneGap = 4f;
             var grid = Area(card, "Courses", x, y, 448f, 382f);
             var images = new Image[PitchPlaylist.CourseCount];
-            var marks = new Image[images.Length];
             for (int i = 0; i < images.Length; i++)
             {
                 int column = i % PitchPlaylist.CourseSide, row = i / PitchPlaylist.CourseSide;
@@ -350,9 +345,8 @@ namespace VVBC.Editor
                 bool zone = PitchSettingsBehaviour.InZone(i);
                 if (!zone) Box(grid, "Edge" + (i + 1), cx, cy, cellW, cellH, LineColor, 12f);
                 float inset = zone ? 0f : 2f;
-                var button = SegmentButton(grid, "Course" + (i + 1), cx + inset, cy + inset, cellW - 2f * inset, cellH - 2f * inset, "", machine, "_Course" + i, out images[i], out var label);
+                SegmentButton(grid, "Course" + (i + 1), cx + inset, cy + inset, cellW - 2f * inset, cellH - 2f * inset, "", machine, "_Course" + i, out images[i], out var label);
                 Object.DestroyImmediate(label.gameObject);
-                marks[i] = Box(button.transform, "Mark", (cellW - mark) / 2f - inset, (cellH - mark) / 2f - inset, mark, mark, Color.clear, mark / 2f);
             }
             const float zx = 86f, zy = 73f, zw = 279f, zh = 240f, line = 4f;
             Plain(grid, "ZoneTop", zx, zy, zw, line, Color.white);
@@ -360,7 +354,6 @@ namespace VVBC.Editor
             Plain(grid, "ZoneLeft", zx, zy, line, zh, Color.white);
             Plain(grid, "ZoneRight", zx + zw - line, zy, line, zh, Color.white);
             Set(machine, "courseImages", images);
-            Set(machine, "courseMarks", marks);
         }
 
         // ---- A bullpen's own panel (docs/development/local-practice-lane.md) ----
@@ -458,10 +451,10 @@ namespace VVBC.Editor
             }
 
             var bar = StartBar(page, 1, start, parts);
-            var vr = Area(bar, "VrOnly", 0f, 0f, SideW, BarH);
-            Wide(vr, SideW);
+            var vr = Area(bar, "VrOnly", 0f, 0f, VrOnlyW, BarH);
+            Wide(vr, VrOnlyW);
             IconImage(vr, "Icon", RowPad, (BarH - 40f) / 2f, 40f, LockIcon).color = SubText;
-            Text(vr, "Text", 88f, 0f, SideW - 88f, BarH, "@practice.vrOnly", TextRow, SubText);
+            Text(vr, "Text", 88f, 0f, VrOnlyW - 88f, BarH, "@practice.vrOnly", TextRow, SubText);
             var call = Flat(bar, "CallBall", 0f, 0f, 360f, BarH, "@practice.callBall", Look.Plain, start, "_CallBall", TextRow, Icons + "Return.svg");
             Wide(call, 360f);
             parts.Mains[1].transform.SetAsLastSibling();

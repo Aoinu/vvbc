@@ -309,6 +309,50 @@ public partial class MatchControllerBehaviour
         Assert.AreEqual(0, MatchRules.FindViolation(_match));
     }
 
+    // The umpire's end of the match is the end the rules make, not a correction (the presentations
+    // pass over a corrected state).
+    [TsukimiTest]
+    public void TheUmpireEndsTheMatchWithTheScoreAsItStands()
+    {
+        Mimic.Join();
+        ResetEditForTest();
+        _match[MatchRules.Inning] = 4;
+        _match[MatchRules.InningRunsIndex(0, 2)] = 3;
+        _match[MatchRules.InningRunsIndex(1, 3)] = 1;
+        _match[MatchRules.Balls] = 2;
+        _match[MatchRules.Runners] = 12;
+        _match[MatchRules.Attention] = MatchRules.AttentionGameEndReview;
+        int serial = GetMatchSerial();
+        int corrections = _match[MatchRules.CorrectionRevision];
+        Assert.AreEqual(Applied, EditForTest(MatchEditRules.OpEndMatch, 0, 0, 0));
+        Assert.AreEqual(MatchRules.PhaseEnded, GetPhase());
+        Assert.AreEqual(MatchRules.ResultAwayWin, GetResult());
+        Assert.AreEqual(3, GetRuns(0), "the score stays");
+        Assert.AreEqual(4, GetInning());
+        Assert.AreEqual(0, _match[MatchRules.Attention], "nothing left to ask the umpire");
+        Assert.AreEqual(serial, GetMatchSerial(), "still the same match");
+        Assert.AreEqual(corrections, _match[MatchRules.CorrectionRevision], "not a correction");
+        Assert.AreEqual(0, MatchRules.FindViolation(_match));
+        Assert.AreEqual(RejectedPhase, EditForTest(MatchEditRules.OpEndMatch, 0, 0, 0), "it has ended already");
+        Assert.AreEqual(Applied, EditForTest(MatchEditRules.OpResetMatch, 0, 0, 0), "then a new match");
+        Assert.AreEqual(MatchRules.PhaseNotStarted, GetPhase());
+        Assert.AreEqual(RejectedPhase, EditForTest(MatchEditRules.OpEndMatch, 0, 0, 0), "not started: nothing to end");
+    }
+
+    [TsukimiTest]
+    public void TheResultOfAnEndNowIsByTheRuns()
+    {
+        int[] m = MatchRules.NewState();
+        int tie = GameFlowRules.ResultNow(m);
+        Assert.AreEqual(MatchRules.ResultTie, tie);
+        m[MatchRules.InningRunsIndex(1, 1)] = 2;
+        int home = GameFlowRules.ResultNow(m);
+        Assert.AreEqual(MatchRules.ResultHomeWin, home);
+        m[MatchRules.InningRunsIndex(0, 5)] = 3;
+        int away = GameFlowRules.ResultNow(m);
+        Assert.AreEqual(MatchRules.ResultAwayWin, away);
+    }
+
     // ---- Pitch counts ----
 
     [TsukimiTest]

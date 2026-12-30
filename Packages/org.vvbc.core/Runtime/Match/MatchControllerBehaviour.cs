@@ -879,6 +879,8 @@ public partial class MatchControllerBehaviour : TsukimiBehaviour
         if (_match[MatchRules.Phase] != MatchRules.PhaseInProgress) return RejectedPhase;
         if (result < MatchRules.ResultAwayWin || result > MatchRules.ResultTie) return RejectedInvalid;
         GameFlowRules.EndGame(_match, result);
+        // The end answers whatever the rules had flagged for the umpire.
+        _match[MatchRules.Attention] = 0;
         PublishMatch();
         return Applied;
     }

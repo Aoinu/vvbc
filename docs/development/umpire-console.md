@@ -80,7 +80,7 @@ on. Requests carry no physical position and nothing is applied locally before th
 | ClearPlayerBases(player) | off every base, no longer tied to it |
 | PitchCount(team, ±1) | the team's **registered P only** (no P: refused, nobody else shown) |
 | ClearAttention | attention 0 |
-| ResetMatch | see Reset |
+| ResetMatch, EndMatch | see [End of the match, and a new match](#end-of-the-match-and-a-new-match) |
 | SetFieldMode(mode) | practice / match ([field mode](match-state.md#field-mode)): to practice only while the match is not in progress; the same mode: applied, no change |
 | SetAiDuty(team, role, duty * 4 + mode) | an AI duty mode of one role ([AI fielders](ai-fielders.md#settings)): only the Field duty of C … RF (`IfEmpty` 0, `Off` 1, `Always` 2); the same mode: no change; match and practice alike |
 | StartLive(ack) | PLAY: an unstarted match starts (match mode only), flagged attention is confirmed (cleared), then the normal live start |
@@ -304,9 +304,20 @@ CATCH, HOMER; rulings `rulingColor`, PLAY `playColor`, END `timeColor`), By
 console's `engine` field is unused since the review rows were removed (issue #24; kept so placed
 instances keep their object indices); the menu's Connect (`UnifiedMenuBuilder`) may still link it.
 
-## Reset
+## End of the match, and a new match
 
-`ResetMatch` (console, two presses within 3 s; also the panel's Initialize): inning, half, count,
+One button beside the scoreboard, for the umpire during TIME. While the match is in progress it is **End game**,
+otherwise (before the first PLAY, or after the end) **New game**. Either opens a window over the page that shows the
+score and asks (`askWindow`); nothing is sent before the answer. The question goes away by itself when it cannot be
+answered any more: PLAY, another umpire, the match ended or started meanwhile, or the page left.
+
+`EndMatch` ends the match by hand with the score as it stands (`GameFlowRules.ResultNow`; even: a tie) and clears the
+attention. It is the end the rules make themselves (`DecideEndMatch`, `GameFlowRules.EndGame`) and **not a
+correction**: `CorrectionRevision` stays, so the crowd, the back screen and the broadcast present it like an
+automatic end. An ended match is not resumed; the next one begins with New game.
+Simulation: `BallparkTests.MatchEnd.cs` (`VVBC/Simulation/Run Match End Tests`).
+
+`ResetMatch` (New game; also the panel's Initialize): inning, half, count,
 outs, runs, H / E / BB, bases, cursors, attention and the pitch counts start over; the match serial
 moves on (the old event log is not shown). Team names and colours, the roster, the batting order and the world
 settings are kept. Play ids keep increasing (`LastCommittedPlayId` is kept), so a late ruling or pitch
@@ -317,7 +328,7 @@ of an earlier match is a late event of a committed play and never applied.
 Tsukimi tests (default path): `MatchControllerBehaviour.Edit.Tests.cs` (14: cell edits, half
 selection and its kept / cleared fields, H / E / BB, lamps, batter up with the count kept and the
 runner freed, runner overwrite and no double placement, the estimate, umpire / generation / stale /
-duplicate / live / not-ready refusals, PLAY starting and confirming, reset, pitch counting once and
+duplicate / live / not-ready refusals, PLAY starting and confirming, the end by hand, reset, pitch counting once and
 only while live, P-only correction, counts to late joiners and in the snapshot, the table rules),
 `MatchControllerBehaviour.Rules.Tests.cs` (+3 and 2 changed: virtual runners in forces, walks, runs
 and outs; Time skipping virtual runners; HBP no BB; one-batter loop; runs kept past the reached
@@ -357,6 +368,7 @@ AudioSource playback, rendering and fonts.
 10. Event log: touches / tags / catches appear within about 3 s on every client, and all of them
     when the play ends; a new PLAY clears
     it; nothing of the old play appears after.
-11. Reset: everything listed resets, names and order stay; late joiners see the same.
+11. New game: everything listed resets, names and order stay; late joiners see the same. End game: the final
+    score stays, every client hears and sees the end of the game (crowd, back screen, broadcast), PLAY is refused.
 12. Field mode (menu Match settings): PRACTICE -> MATCH hides and stops the main batting pitcher or knock on every client; PLAY is refused
     in practice; MATCH -> PRACTICE is refused while the match is in progress; late joiners see the mode.

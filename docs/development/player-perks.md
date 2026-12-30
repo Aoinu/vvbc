@@ -531,10 +531,10 @@ mound or plate, and nothing of another player's pitching is changed.
 ## Menu pages
 
 The perks are chosen on the VVBC Main Menu's Prepare / **Perks** page ([menu](menu.md#prepare)); every
-player's perks in force are on Match / **All perks**, the instance rules on Umpire / **Perk rules**
+player's perks in force are on Match / **All perks**, the instance rules on Umpire / **Regulations**
 ([perk build](perk-build.md#6-メニュー)). Every page Behaviour sits on the menu's always-active Logic
 object (Sync None), finds what it shows by itself (the local `Perks`, retrying once a second for
-60 s) and registers for `_OnPerksChanged` (Perk rules for `_OnPerkRulesChanged`). The series stand in
+60 s) and registers for `_OnPerksChanged` (Regulations for `_OnPerkRulesChanged`). The series stand in
 the same order on every page (`PerkCards.AllCards`: categories in order, a series' stages
 together; Batting 6, Pitching 4, Running 3, Fielding 2, Visual Aids 2).
 
@@ -547,7 +547,7 @@ together; Batting 6, Pitching 4, Running 3, Fielding 2, Visual Aids 2).
   owner can press, and only after the saved builds are restored.
 - **All perks** (`PerkPlayersPageBehaviour`, `Logic/PerkPlayers`): every player's perks in force
   ([perk build](perk-build.md#122-全員の-perk-ページ)).
-- **Perk rules** (`PerkRulesPageBehaviour`, `Logic/PerkRules`): BAN and FREE, edited by the
+- **Regulations** (`PerkRulesPageBehaviour`, `Logic/PerkRules`): BAN and FREE, edited by the
   umpire ([perk build](perk-build.md#62-perk-規則ページ)).
 - A page draws only while it is shown: on `_OnPageShown`, a press and its change events. Nothing
   runs per frame. All rules stay in `PlayerPerkBehaviour` and `PerkInstanceRulesBehaviour`.
@@ -609,7 +609,7 @@ The design is [Perk build](perk-build.md); this section lists where it lives in 
 - **Builds**: three builds in PlayerData (`vvbc.perks.active`, `vvbc.perks.build0-2`, string
   `1|ids|optouts`); edits save the active build after `OnPlayerRestored`; loading drops banned or
   unaffordable perks without rewriting the saved build and reports them in the status line.
-- Menu: the Perks, All perks and Perk rules pages (device check pending). Menu connected in Ballpark, PracticeSpace and TestStadium; `instanceRules` wired in
+- Menu: the Perks, All perks and Regulations pages (device check pending). Menu connected in Ballpark, PracticeSpace and TestStadium; `instanceRules` wired in
   Ballpark and TestStadium (PracticeSpace has no MatchManager: no bans or grants there).
 
 ## Validation

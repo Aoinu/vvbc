@@ -48,14 +48,14 @@ public partial class PitchSettingsBehaviour
         "In order",
         "{0} s after a catch",
         "Every {0} s",
-        "4-seam FF", // pitch.FF
-        "2-seam FT", // pitch.FT
-        "Sinker SI", // pitch.SI
-        "Cutter FC", // pitch.FC
+        "4-Seam 4SFB", // pitch.FF
+        "2-Seam 2SFB", // pitch.FT
+        "Sinker SNK", // pitch.SI
+        "Cutter CUT", // pitch.FC
         "Slider SL", // pitch.SL
-        "Sweeper ST", // pitch.ST
-        "Curve CU", // pitch.CU
-        "Splitter FS", // pitch.FS
+        "Sweeper SWP", // pitch.ST
+        "Curve CB", // pitch.CU
+        "Splitter SPL", // pitch.FS
         "Changeup CH", // pitch.CH
         "Knuckle KN", // pitch.KN
         "Run", // parameter.FT

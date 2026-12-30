@@ -45,22 +45,22 @@ MonoBehaviour:
     missPointColor: %UnityEngineColor, null\n    .export missPointColor\n    contactPointDiameter:
     %SystemSingle, 0.03\n    .export contactPointDiameter\n    _sequence: %SystemInt32,
     -1\n    _entered: %SystemBoolean, null\n    _exited: %SystemBoolean, null\n   
-    _hasClosest: %SystemBoolean, null\n    _shown: %SystemBoolean, null\n    _metricsDirty:
-    %SystemBoolean, null\n    hasResult: %SystemBoolean, null\n    .export hasResult\n   
-    resultIsContact: %SystemBoolean, null\n    .export resultIsContact\n    resultBatPosition:
-    %UnityEngineVector3, null\n    .export resultBatPosition\n    resultBallPosition:
-    %UnityEngineVector3, null\n    .export resultBallPosition\n    resultBatRotation:
-    %UnityEngineQuaternion, null\n    .export resultBatRotation\n    timingYaw: %SystemSingle,
-    0\n    .export timingYaw\n    _timingOffset: %SystemSingle, 0\n    PanelNoticeNone:
-    %SystemInt32, 0\n    PanelNoticeContact: %SystemInt32, 1\n    PanelNoticeMiss:
-    %SystemInt32, 2\n    _panelNotice: %SystemInt32, 0\n    _scanTime: %SystemDouble,
-    0\n    _entryTime: %SystemDouble, 0\n    _exitTime: %SystemDouble, 0\n    _showAt:
-    %SystemDouble, 0\n    _distance: %SystemSingle, null\n    _time: %SystemDouble,
-    0\n    _speed: %SystemSingle, 0\n    _angular: %SystemSingle, 0\n    _rawPower:
-    %SystemSingle, 0\n    _powerCap: %SystemSingle, 0\n    _power: %SystemSingle,
-    0\n    _planeX: %SystemSingle, 0\n    _planeY: %SystemSingle, 0\n    _normalizedX:
-    %SystemSingle, 0\n    _normalizedY: %SystemSingle, 0\n    _peakSpeed: %SystemSingle,
-    0\n    _peakAngular: %SystemSingle, 0\n    _quality: %SystemSingle, 0\n    _capReason:
+    _hasClosest: %SystemBoolean, null\n    _hasResult: %SystemBoolean, null\n   
+    _shown: %SystemBoolean, null\n    _metricsDirty: %SystemBoolean, null\n    resultIsContact:
+    %SystemBoolean, null\n    .export resultIsContact\n    resultBatPosition: %UnityEngineVector3,
+    null\n    .export resultBatPosition\n    resultBallPosition: %UnityEngineVector3,
+    null\n    .export resultBallPosition\n    resultBatRotation: %UnityEngineQuaternion,
+    null\n    .export resultBatRotation\n    timingYaw: %SystemSingle, 0\n    .export
+    timingYaw\n    _timingOffset: %SystemSingle, 0\n    PanelNoticeNone: %SystemInt32,
+    0\n    PanelNoticeContact: %SystemInt32, 1\n    PanelNoticeMiss: %SystemInt32,
+    2\n    _panelNotice: %SystemInt32, 0\n    _scanTime: %SystemDouble, 0\n    _entryTime:
+    %SystemDouble, 0\n    _exitTime: %SystemDouble, 0\n    _showAt: %SystemDouble,
+    0\n    _distance: %SystemSingle, null\n    _time: %SystemDouble, 0\n    _speed:
+    %SystemSingle, 0\n    _angular: %SystemSingle, 0\n    _rawPower: %SystemSingle,
+    0\n    _powerCap: %SystemSingle, 0\n    _power: %SystemSingle, 0\n    _planeX:
+    %SystemSingle, 0\n    _planeY: %SystemSingle, 0\n    _normalizedX: %SystemSingle,
+    0\n    _normalizedY: %SystemSingle, 0\n    _peakSpeed: %SystemSingle, 0\n   
+    _peakAngular: %SystemSingle, 0\n    _quality: %SystemSingle, 0\n    _capReason:
     %SystemInt32, 0\n    _buntPattern: %SystemInt32, 0\n    _buntPulled: %SystemBoolean,
     null\n    _homingRate: %SystemSingle, 0\n    _buntCap: %SystemSingle, 0\n   
     _resultVelocity: %UnityEngineVector3, null\n    _resultSpin: %UnityEngineVector3,
@@ -3007,7 +3007,7 @@ MonoBehaviour:
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32___t3\n        COPY\n    __ConfirmSwingMiss__SystemInt32_SystemInt32_L13:\n       
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32___t3\n        JUMP_IF_FALSE,
     __ConfirmSwingMiss__SystemInt32_SystemInt32_L15\n        PUSH, __const_45\n       
-    PUSH, hasResult\n        COPY\n        PUSH, __const_46\n        PUSH, _shown\n       
+    PUSH, _hasResult\n        COPY\n        PUSH, __const_46\n        PUSH, _shown\n       
     COPY\n        PUSH, __const_45\n        PUSH, _metricsDirty\n        COPY\n       
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32_intnl_8\n        EXTERN, \"UnityEngineTime.__get_timeAsDouble__SystemDouble\"\n       
     PUSH, __const_49\n        PUSH, displayDelay\n        PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32_intnl_9\n       
@@ -7774,7 +7774,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_Update___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n    __VvbcBody_Update_L52:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_Update___t38\n        COPY\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_Update___t38\n        COPY\n       
     PUSH, __VvbcBody_Update___t38\n        JUMP_IF_FALSE, __VvbcBody_Update_L55\n       
     PUSH, _shown\n        PUSH, __VvbcBody_Update_intnl_47\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __VvbcBody_Update_intnl_47\n        PUSH, __VvbcBody_Update___t38\n       
@@ -8444,7 +8444,7 @@ MonoBehaviour:
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_Update___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __const_45\n        PUSH, _shown\n        COPY\n    __VvbcBody_Update_L61:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_Update___t39\n        COPY\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_Update___t39\n        COPY\n       
     PUSH, __VvbcBody_Update___t39\n        JUMP_IF_FALSE, __VvbcBody_Update_L64\n       
     PUSH, _metricsDirty\n        PUSH, __VvbcBody_Update___t39\n        COPY\n   
     __VvbcBody_Update_L64:\n        PUSH, __VvbcBody_Update___t39\n        JUMP_IF_FALSE,
@@ -9302,7 +9302,7 @@ MonoBehaviour:
     PUSH, __const_12\n        PUSH, _panelNotice\n        COPY\n        PUSH, __const_46\n       
     PUSH, _entered\n        COPY\n        PUSH, __const_46\n        PUSH, _exited\n       
     COPY\n        PUSH, __const_46\n        PUSH, _hasClosest\n        COPY\n       
-    PUSH, __const_46\n        PUSH, hasResult\n        COPY\n        PUSH, __const_46\n       
+    PUSH, __const_46\n        PUSH, _hasResult\n        COPY\n        PUSH, __const_46\n       
     PUSH, _farPhaseOver\n        COPY\n        PUSH, __const_46\n        PUSH, resultIsContact\n       
     COPY\n        PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH,
     __const_75\n        PUSH, _distance\n        COPY\n        PUSH, __const_46\n       
@@ -10525,19 +10525,20 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_OnContactConfirmed___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n    __VvbcBody_OnContactConfirmed_L9:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n        COPY\n       
-    PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L12\n       
-    PUSH, resultIsContact\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
-    COPY\n    __VvbcBody_OnContactConfirmed_L12:\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
-    JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L14\n        JUMP_INDIRECT, __VvbcBody_OnContactConfirmed_retjump\n   
-    __VvbcBody_OnContactConfirmed_L14:\n        PUSH, __const_45\n        PUSH, _swingDelivered\n       
-    COPY\n        PUSH, __const_46\n        PUSH, resultTimingMissing\n        COPY\n       
-    PUSH, __const_45\n        PUSH, hasResult\n        COPY\n        PUSH, __const_45\n       
-    PUSH, resultIsContact\n        COPY\n        PUSH, __const_46\n        PUSH,
-    _shown\n        COPY\n        PUSH, __const_45\n        PUSH, _metricsDirty\n       
-    COPY\n        PUSH, contact\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n       
-    COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n        PUSH, __const_79\n       
-    PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
+    COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE,
+    __VvbcBody_OnContactConfirmed_L12\n        PUSH, resultIsContact\n        PUSH,
+    __VvbcBody_OnContactConfirmed___t15\n        COPY\n    __VvbcBody_OnContactConfirmed_L12:\n       
+    PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L14\n       
+    JUMP_INDIRECT, __VvbcBody_OnContactConfirmed_retjump\n    __VvbcBody_OnContactConfirmed_L14:\n       
+    PUSH, __const_45\n        PUSH, _swingDelivered\n        COPY\n        PUSH,
+    __const_46\n        PUSH, resultTimingMissing\n        COPY\n        PUSH, __const_45\n       
+    PUSH, _hasResult\n        COPY\n        PUSH, __const_45\n        PUSH, resultIsContact\n       
+    COPY\n        PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH,
+    __const_45\n        PUSH, _metricsDirty\n        COPY\n        PUSH, contact\n       
+    PUSH, __VvbcBody_OnContactConfirmed___t16\n        COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n       
+    PUSH, __const_79\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_16\n       
     COPY\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_16\n        PUSH, __VvbcBody_OnContactConfirmed___t17\n       
     COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t17\n        PUSH, _time\n       
@@ -45023,7 +45024,7 @@ MonoBehaviour:
     PUSH, _adjudicated\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     COPY\n        PUSH, __FinalizeMiss__SystemDouble___t2\n        JUMP_IF_FALSE,
     __FinalizeMiss__SystemDouble_L0\n        JUMP, __FinalizeMiss__SystemDouble_L1\n   
-    __FinalizeMiss__SystemDouble_L0:\n        PUSH, hasResult\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
+    __FinalizeMiss__SystemDouble_L0:\n        PUSH, _hasResult\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     COPY\n    __FinalizeMiss__SystemDouble_L1:\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     PUSH, __FinalizeMiss__SystemDouble___t1\n        COPY\n        PUSH, __FinalizeMiss__SystemDouble___t1\n       
     JUMP_IF_FALSE, __FinalizeMiss__SystemDouble_L2\n        JUMP, __FinalizeMiss__SystemDouble_L3\n   
@@ -45039,7 +45040,7 @@ MonoBehaviour:
     COPY\n    __FinalizeMiss__SystemDouble_L5:\n        PUSH, __FinalizeMiss__SystemDouble___t0\n       
     JUMP_IF_FALSE, __FinalizeMiss__SystemDouble_L7\n        JUMP_INDIRECT, __FinalizeMiss__SystemDouble_retjump\n   
     __FinalizeMiss__SystemDouble_L7:\n        PUSH, __const_46\n        PUSH, resultIsContact\n       
-    COPY\n        PUSH, __const_45\n        PUSH, hasResult\n        COPY\n       
+    COPY\n        PUSH, __const_45\n        PUSH, _hasResult\n        COPY\n       
     PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH, __const_45\n       
     PUSH, _metricsDirty\n        COPY\n        PUSH, __const_49\n        PUSH, displayDelay\n       
     PUSH, __FinalizeMiss__SystemDouble_intnl_2\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -47523,7 +47524,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateTrailCore___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateTrailCore_L28:\n       
-    PUSH, hasResult\n        JUMP_IF_FALSE, __UpdateTrailCore_L30\n        JUMP,
+    PUSH, _hasResult\n        JUMP_IF_FALSE, __UpdateTrailCore_L30\n        JUMP,
     __UpdateTrailCore_L31\n    __UpdateTrailCore_L30:\n        PUSH, _trailEndKnown\n       
     PUSH, __UpdateTrailCore___t20\n        COPY\n        PUSH, __UpdateTrailCore___t20\n       
     JUMP_IF_FALSE, __UpdateTrailCore_L33\n        PUSH, _poseCount\n        PUSH,
@@ -59726,7 +59727,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 9f086c0d21eba2f438b8833f94036b5d, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 6c91204a920050a5e44ea0b5d402ac1c739cfe39cf65bdfdb748bd7bba7410d6
+  sourceFingerprint: cbffbbad746036b215390c9d999fb4bd062c1a4440d2455dc06e264e946b950e
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -59761,14 +59762,6 @@ MonoBehaviour:
     rangeMin: 0
     rangeMax: 0
   - symbol: resultTimingMissing
-    header: 
-    tooltip: 
-    hidden: 1
-    space: 0
-    hasRange: 0
-    rangeMin: 0
-    rangeMax: 0
-  - symbol: hasResult
     header: 
     tooltip: 
     hidden: 1
@@ -59883,7 +59876,6 @@ MonoBehaviour:
   - contactPointColor
   - missPointColor
   - contactPointDiameter
-  - hasResult
   - resultIsContact
   - resultBatPosition
   - resultBallPosition
@@ -59899,7 +59891,6 @@ MonoBehaviour:
   - trailLastPoseTime
   - trailRejectionReason
   inspectorPaths:
-  - 
   - 
   - 
   - 
@@ -59971,22 +59962,22 @@ MonoBehaviour:
     missPointColor: %UnityEngineColor, null\n    .export missPointColor\n    contactPointDiameter:
     %SystemSingle, 0.03\n    .export contactPointDiameter\n    _sequence: %SystemInt32,
     -1\n    _entered: %SystemBoolean, null\n    _exited: %SystemBoolean, null\n   
-    _hasClosest: %SystemBoolean, null\n    _shown: %SystemBoolean, null\n    _metricsDirty:
-    %SystemBoolean, null\n    hasResult: %SystemBoolean, null\n    .export hasResult\n   
-    resultIsContact: %SystemBoolean, null\n    .export resultIsContact\n    resultBatPosition:
-    %UnityEngineVector3, null\n    .export resultBatPosition\n    resultBallPosition:
-    %UnityEngineVector3, null\n    .export resultBallPosition\n    resultBatRotation:
-    %UnityEngineQuaternion, null\n    .export resultBatRotation\n    timingYaw: %SystemSingle,
-    0\n    .export timingYaw\n    _timingOffset: %SystemSingle, 0\n    PanelNoticeNone:
-    %SystemInt32, 0\n    PanelNoticeContact: %SystemInt32, 1\n    PanelNoticeMiss:
-    %SystemInt32, 2\n    _panelNotice: %SystemInt32, 0\n    _scanTime: %SystemDouble,
-    0\n    _entryTime: %SystemDouble, 0\n    _exitTime: %SystemDouble, 0\n    _showAt:
-    %SystemDouble, 0\n    _distance: %SystemSingle, null\n    _time: %SystemDouble,
-    0\n    _speed: %SystemSingle, 0\n    _angular: %SystemSingle, 0\n    _rawPower:
-    %SystemSingle, 0\n    _powerCap: %SystemSingle, 0\n    _power: %SystemSingle,
-    0\n    _planeX: %SystemSingle, 0\n    _planeY: %SystemSingle, 0\n    _normalizedX:
-    %SystemSingle, 0\n    _normalizedY: %SystemSingle, 0\n    _peakSpeed: %SystemSingle,
-    0\n    _peakAngular: %SystemSingle, 0\n    _quality: %SystemSingle, 0\n    _capReason:
+    _hasClosest: %SystemBoolean, null\n    _hasResult: %SystemBoolean, null\n   
+    _shown: %SystemBoolean, null\n    _metricsDirty: %SystemBoolean, null\n    resultIsContact:
+    %SystemBoolean, null\n    .export resultIsContact\n    resultBatPosition: %UnityEngineVector3,
+    null\n    .export resultBatPosition\n    resultBallPosition: %UnityEngineVector3,
+    null\n    .export resultBallPosition\n    resultBatRotation: %UnityEngineQuaternion,
+    null\n    .export resultBatRotation\n    timingYaw: %SystemSingle, 0\n    .export
+    timingYaw\n    _timingOffset: %SystemSingle, 0\n    PanelNoticeNone: %SystemInt32,
+    0\n    PanelNoticeContact: %SystemInt32, 1\n    PanelNoticeMiss: %SystemInt32,
+    2\n    _panelNotice: %SystemInt32, 0\n    _scanTime: %SystemDouble, 0\n    _entryTime:
+    %SystemDouble, 0\n    _exitTime: %SystemDouble, 0\n    _showAt: %SystemDouble,
+    0\n    _distance: %SystemSingle, null\n    _time: %SystemDouble, 0\n    _speed:
+    %SystemSingle, 0\n    _angular: %SystemSingle, 0\n    _rawPower: %SystemSingle,
+    0\n    _powerCap: %SystemSingle, 0\n    _power: %SystemSingle, 0\n    _planeX:
+    %SystemSingle, 0\n    _planeY: %SystemSingle, 0\n    _normalizedX: %SystemSingle,
+    0\n    _normalizedY: %SystemSingle, 0\n    _peakSpeed: %SystemSingle, 0\n   
+    _peakAngular: %SystemSingle, 0\n    _quality: %SystemSingle, 0\n    _capReason:
     %SystemInt32, 0\n    _buntPattern: %SystemInt32, 0\n    _buntPulled: %SystemBoolean,
     null\n    _homingRate: %SystemSingle, 0\n    _buntCap: %SystemSingle, 0\n   
     _resultVelocity: %UnityEngineVector3, null\n    _resultSpin: %UnityEngineVector3,
@@ -62933,7 +62924,7 @@ MonoBehaviour:
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32___t3\n        COPY\n    __ConfirmSwingMiss__SystemInt32_SystemInt32_L13:\n       
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32___t3\n        JUMP_IF_FALSE,
     __ConfirmSwingMiss__SystemInt32_SystemInt32_L15\n        PUSH, __const_45\n       
-    PUSH, hasResult\n        COPY\n        PUSH, __const_46\n        PUSH, _shown\n       
+    PUSH, _hasResult\n        COPY\n        PUSH, __const_46\n        PUSH, _shown\n       
     COPY\n        PUSH, __const_45\n        PUSH, _metricsDirty\n        COPY\n       
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32_intnl_8\n        EXTERN, \"UnityEngineTime.__get_timeAsDouble__SystemDouble\"\n       
     PUSH, __const_49\n        PUSH, displayDelay\n        PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32_intnl_9\n       
@@ -67700,7 +67691,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_Update___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n    __VvbcBody_Update_L52:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_Update___t38\n        COPY\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_Update___t38\n        COPY\n       
     PUSH, __VvbcBody_Update___t38\n        JUMP_IF_FALSE, __VvbcBody_Update_L55\n       
     PUSH, _shown\n        PUSH, __VvbcBody_Update_intnl_47\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __VvbcBody_Update_intnl_47\n        PUSH, __VvbcBody_Update___t38\n       
@@ -68370,7 +68361,7 @@ MonoBehaviour:
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_Update___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __const_45\n        PUSH, _shown\n        COPY\n    __VvbcBody_Update_L61:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_Update___t39\n        COPY\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_Update___t39\n        COPY\n       
     PUSH, __VvbcBody_Update___t39\n        JUMP_IF_FALSE, __VvbcBody_Update_L64\n       
     PUSH, _metricsDirty\n        PUSH, __VvbcBody_Update___t39\n        COPY\n   
     __VvbcBody_Update_L64:\n        PUSH, __VvbcBody_Update___t39\n        JUMP_IF_FALSE,
@@ -69228,7 +69219,7 @@ MonoBehaviour:
     PUSH, __const_12\n        PUSH, _panelNotice\n        COPY\n        PUSH, __const_46\n       
     PUSH, _entered\n        COPY\n        PUSH, __const_46\n        PUSH, _exited\n       
     COPY\n        PUSH, __const_46\n        PUSH, _hasClosest\n        COPY\n       
-    PUSH, __const_46\n        PUSH, hasResult\n        COPY\n        PUSH, __const_46\n       
+    PUSH, __const_46\n        PUSH, _hasResult\n        COPY\n        PUSH, __const_46\n       
     PUSH, _farPhaseOver\n        COPY\n        PUSH, __const_46\n        PUSH, resultIsContact\n       
     COPY\n        PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH,
     __const_75\n        PUSH, _distance\n        COPY\n        PUSH, __const_46\n       
@@ -70451,19 +70442,20 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_OnContactConfirmed___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n    __VvbcBody_OnContactConfirmed_L9:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n        COPY\n       
-    PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L12\n       
-    PUSH, resultIsContact\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
-    COPY\n    __VvbcBody_OnContactConfirmed_L12:\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
-    JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L14\n        JUMP_INDIRECT, __VvbcBody_OnContactConfirmed_retjump\n   
-    __VvbcBody_OnContactConfirmed_L14:\n        PUSH, __const_45\n        PUSH, _swingDelivered\n       
-    COPY\n        PUSH, __const_46\n        PUSH, resultTimingMissing\n        COPY\n       
-    PUSH, __const_45\n        PUSH, hasResult\n        COPY\n        PUSH, __const_45\n       
-    PUSH, resultIsContact\n        COPY\n        PUSH, __const_46\n        PUSH,
-    _shown\n        COPY\n        PUSH, __const_45\n        PUSH, _metricsDirty\n       
-    COPY\n        PUSH, contact\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n       
-    COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n        PUSH, __const_79\n       
-    PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
+    COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE,
+    __VvbcBody_OnContactConfirmed_L12\n        PUSH, resultIsContact\n        PUSH,
+    __VvbcBody_OnContactConfirmed___t15\n        COPY\n    __VvbcBody_OnContactConfirmed_L12:\n       
+    PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L14\n       
+    JUMP_INDIRECT, __VvbcBody_OnContactConfirmed_retjump\n    __VvbcBody_OnContactConfirmed_L14:\n       
+    PUSH, __const_45\n        PUSH, _swingDelivered\n        COPY\n        PUSH,
+    __const_46\n        PUSH, resultTimingMissing\n        COPY\n        PUSH, __const_45\n       
+    PUSH, _hasResult\n        COPY\n        PUSH, __const_45\n        PUSH, resultIsContact\n       
+    COPY\n        PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH,
+    __const_45\n        PUSH, _metricsDirty\n        COPY\n        PUSH, contact\n       
+    PUSH, __VvbcBody_OnContactConfirmed___t16\n        COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n       
+    PUSH, __const_79\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_16\n       
     COPY\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_16\n        PUSH, __VvbcBody_OnContactConfirmed___t17\n       
     COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t17\n        PUSH, _time\n       
@@ -104949,7 +104941,7 @@ MonoBehaviour:
     PUSH, _adjudicated\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     COPY\n        PUSH, __FinalizeMiss__SystemDouble___t2\n        JUMP_IF_FALSE,
     __FinalizeMiss__SystemDouble_L0\n        JUMP, __FinalizeMiss__SystemDouble_L1\n   
-    __FinalizeMiss__SystemDouble_L0:\n        PUSH, hasResult\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
+    __FinalizeMiss__SystemDouble_L0:\n        PUSH, _hasResult\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     COPY\n    __FinalizeMiss__SystemDouble_L1:\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     PUSH, __FinalizeMiss__SystemDouble___t1\n        COPY\n        PUSH, __FinalizeMiss__SystemDouble___t1\n       
     JUMP_IF_FALSE, __FinalizeMiss__SystemDouble_L2\n        JUMP, __FinalizeMiss__SystemDouble_L3\n   
@@ -104965,7 +104957,7 @@ MonoBehaviour:
     COPY\n    __FinalizeMiss__SystemDouble_L5:\n        PUSH, __FinalizeMiss__SystemDouble___t0\n       
     JUMP_IF_FALSE, __FinalizeMiss__SystemDouble_L7\n        JUMP_INDIRECT, __FinalizeMiss__SystemDouble_retjump\n   
     __FinalizeMiss__SystemDouble_L7:\n        PUSH, __const_46\n        PUSH, resultIsContact\n       
-    COPY\n        PUSH, __const_45\n        PUSH, hasResult\n        COPY\n       
+    COPY\n        PUSH, __const_45\n        PUSH, _hasResult\n        COPY\n       
     PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH, __const_45\n       
     PUSH, _metricsDirty\n        COPY\n        PUSH, __const_49\n        PUSH, displayDelay\n       
     PUSH, __FinalizeMiss__SystemDouble_intnl_2\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -107449,7 +107441,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateTrailCore___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateTrailCore_L28:\n       
-    PUSH, hasResult\n        JUMP_IF_FALSE, __UpdateTrailCore_L30\n        JUMP,
+    PUSH, _hasResult\n        JUMP_IF_FALSE, __UpdateTrailCore_L30\n        JUMP,
     __UpdateTrailCore_L31\n    __UpdateTrailCore_L30:\n        PUSH, _trailEndKnown\n       
     PUSH, __UpdateTrailCore___t20\n        COPY\n        PUSH, __UpdateTrailCore___t20\n       
     JUMP_IF_FALSE, __UpdateTrailCore_L33\n        PUSH, _poseCount\n        PUSH,
@@ -119680,22 +119672,22 @@ MonoBehaviour:
     missPointColor: %UnityEngineColor, null\n    .export missPointColor\n    contactPointDiameter:
     %SystemSingle, 0.03\n    .export contactPointDiameter\n    _sequence: %SystemInt32,
     -1\n    _entered: %SystemBoolean, null\n    _exited: %SystemBoolean, null\n   
-    _hasClosest: %SystemBoolean, null\n    _shown: %SystemBoolean, null\n    _metricsDirty:
-    %SystemBoolean, null\n    hasResult: %SystemBoolean, null\n    .export hasResult\n   
-    resultIsContact: %SystemBoolean, null\n    .export resultIsContact\n    resultBatPosition:
-    %UnityEngineVector3, null\n    .export resultBatPosition\n    resultBallPosition:
-    %UnityEngineVector3, null\n    .export resultBallPosition\n    resultBatRotation:
-    %UnityEngineQuaternion, null\n    .export resultBatRotation\n    timingYaw: %SystemSingle,
-    0\n    .export timingYaw\n    _timingOffset: %SystemSingle, 0\n    PanelNoticeNone:
-    %SystemInt32, 0\n    PanelNoticeContact: %SystemInt32, 1\n    PanelNoticeMiss:
-    %SystemInt32, 2\n    _panelNotice: %SystemInt32, 0\n    _scanTime: %SystemDouble,
-    0\n    _entryTime: %SystemDouble, 0\n    _exitTime: %SystemDouble, 0\n    _showAt:
-    %SystemDouble, 0\n    _distance: %SystemSingle, null\n    _time: %SystemDouble,
-    0\n    _speed: %SystemSingle, 0\n    _angular: %SystemSingle, 0\n    _rawPower:
-    %SystemSingle, 0\n    _powerCap: %SystemSingle, 0\n    _power: %SystemSingle,
-    0\n    _planeX: %SystemSingle, 0\n    _planeY: %SystemSingle, 0\n    _normalizedX:
-    %SystemSingle, 0\n    _normalizedY: %SystemSingle, 0\n    _peakSpeed: %SystemSingle,
-    0\n    _peakAngular: %SystemSingle, 0\n    _quality: %SystemSingle, 0\n    _capReason:
+    _hasClosest: %SystemBoolean, null\n    _hasResult: %SystemBoolean, null\n   
+    _shown: %SystemBoolean, null\n    _metricsDirty: %SystemBoolean, null\n    resultIsContact:
+    %SystemBoolean, null\n    .export resultIsContact\n    resultBatPosition: %UnityEngineVector3,
+    null\n    .export resultBatPosition\n    resultBallPosition: %UnityEngineVector3,
+    null\n    .export resultBallPosition\n    resultBatRotation: %UnityEngineQuaternion,
+    null\n    .export resultBatRotation\n    timingYaw: %SystemSingle, 0\n    .export
+    timingYaw\n    _timingOffset: %SystemSingle, 0\n    PanelNoticeNone: %SystemInt32,
+    0\n    PanelNoticeContact: %SystemInt32, 1\n    PanelNoticeMiss: %SystemInt32,
+    2\n    _panelNotice: %SystemInt32, 0\n    _scanTime: %SystemDouble, 0\n    _entryTime:
+    %SystemDouble, 0\n    _exitTime: %SystemDouble, 0\n    _showAt: %SystemDouble,
+    0\n    _distance: %SystemSingle, null\n    _time: %SystemDouble, 0\n    _speed:
+    %SystemSingle, 0\n    _angular: %SystemSingle, 0\n    _rawPower: %SystemSingle,
+    0\n    _powerCap: %SystemSingle, 0\n    _power: %SystemSingle, 0\n    _planeX:
+    %SystemSingle, 0\n    _planeY: %SystemSingle, 0\n    _normalizedX: %SystemSingle,
+    0\n    _normalizedY: %SystemSingle, 0\n    _peakSpeed: %SystemSingle, 0\n   
+    _peakAngular: %SystemSingle, 0\n    _quality: %SystemSingle, 0\n    _capReason:
     %SystemInt32, 0\n    _buntPattern: %SystemInt32, 0\n    _buntPulled: %SystemBoolean,
     null\n    _homingRate: %SystemSingle, 0\n    _buntCap: %SystemSingle, 0\n   
     _resultVelocity: %UnityEngineVector3, null\n    _resultSpin: %UnityEngineVector3,
@@ -122642,7 +122634,7 @@ MonoBehaviour:
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32___t3\n        COPY\n    __ConfirmSwingMiss__SystemInt32_SystemInt32_L13:\n       
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32___t3\n        JUMP_IF_FALSE,
     __ConfirmSwingMiss__SystemInt32_SystemInt32_L15\n        PUSH, __const_45\n       
-    PUSH, hasResult\n        COPY\n        PUSH, __const_46\n        PUSH, _shown\n       
+    PUSH, _hasResult\n        COPY\n        PUSH, __const_46\n        PUSH, _shown\n       
     COPY\n        PUSH, __const_45\n        PUSH, _metricsDirty\n        COPY\n       
     PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32_intnl_8\n        EXTERN, \"UnityEngineTime.__get_timeAsDouble__SystemDouble\"\n       
     PUSH, __const_49\n        PUSH, displayDelay\n        PUSH, __ConfirmSwingMiss__SystemInt32_SystemInt32_intnl_9\n       
@@ -127409,7 +127401,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_Update___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n    __VvbcBody_Update_L52:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_Update___t38\n        COPY\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_Update___t38\n        COPY\n       
     PUSH, __VvbcBody_Update___t38\n        JUMP_IF_FALSE, __VvbcBody_Update_L55\n       
     PUSH, _shown\n        PUSH, __VvbcBody_Update_intnl_47\n        EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, __VvbcBody_Update_intnl_47\n        PUSH, __VvbcBody_Update___t38\n       
@@ -128079,7 +128071,7 @@ MonoBehaviour:
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_Update___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n        PUSH,
     __const_45\n        PUSH, _shown\n        COPY\n    __VvbcBody_Update_L61:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_Update___t39\n        COPY\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_Update___t39\n        COPY\n       
     PUSH, __VvbcBody_Update___t39\n        JUMP_IF_FALSE, __VvbcBody_Update_L64\n       
     PUSH, _metricsDirty\n        PUSH, __VvbcBody_Update___t39\n        COPY\n   
     __VvbcBody_Update_L64:\n        PUSH, __VvbcBody_Update___t39\n        JUMP_IF_FALSE,
@@ -128937,7 +128929,7 @@ MonoBehaviour:
     PUSH, __const_12\n        PUSH, _panelNotice\n        COPY\n        PUSH, __const_46\n       
     PUSH, _entered\n        COPY\n        PUSH, __const_46\n        PUSH, _exited\n       
     COPY\n        PUSH, __const_46\n        PUSH, _hasClosest\n        COPY\n       
-    PUSH, __const_46\n        PUSH, hasResult\n        COPY\n        PUSH, __const_46\n       
+    PUSH, __const_46\n        PUSH, _hasResult\n        COPY\n        PUSH, __const_46\n       
     PUSH, _farPhaseOver\n        COPY\n        PUSH, __const_46\n        PUSH, resultIsContact\n       
     COPY\n        PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH,
     __const_75\n        PUSH, _distance\n        COPY\n        PUSH, __const_46\n       
@@ -130160,19 +130152,20 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack_SystemBoolean\n        PUSH, __recSp\n        PUSH, __VvbcBody_OnContactConfirmed___t0\n       
     EXTERN, \"SystemBooleanArray.__Get__SystemInt32__SystemBoolean\"\n    __VvbcBody_OnContactConfirmed_L9:\n       
-    PUSH, hasResult\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n        COPY\n       
-    PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L12\n       
-    PUSH, resultIsContact\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
-    COPY\n    __VvbcBody_OnContactConfirmed_L12:\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
-    JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L14\n        JUMP_INDIRECT, __VvbcBody_OnContactConfirmed_retjump\n   
-    __VvbcBody_OnContactConfirmed_L14:\n        PUSH, __const_45\n        PUSH, _swingDelivered\n       
-    COPY\n        PUSH, __const_46\n        PUSH, resultTimingMissing\n        COPY\n       
-    PUSH, __const_45\n        PUSH, hasResult\n        COPY\n        PUSH, __const_45\n       
-    PUSH, resultIsContact\n        COPY\n        PUSH, __const_46\n        PUSH,
-    _shown\n        COPY\n        PUSH, __const_45\n        PUSH, _metricsDirty\n       
-    COPY\n        PUSH, contact\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n       
-    COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n        PUSH, __const_79\n       
-    PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, _hasResult\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n       
+    COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE,
+    __VvbcBody_OnContactConfirmed_L12\n        PUSH, resultIsContact\n        PUSH,
+    __VvbcBody_OnContactConfirmed___t15\n        COPY\n    __VvbcBody_OnContactConfirmed_L12:\n       
+    PUSH, __VvbcBody_OnContactConfirmed___t15\n        JUMP_IF_FALSE, __VvbcBody_OnContactConfirmed_L14\n       
+    JUMP_INDIRECT, __VvbcBody_OnContactConfirmed_retjump\n    __VvbcBody_OnContactConfirmed_L14:\n       
+    PUSH, __const_45\n        PUSH, _swingDelivered\n        COPY\n        PUSH,
+    __const_46\n        PUSH, resultTimingMissing\n        COPY\n        PUSH, __const_45\n       
+    PUSH, _hasResult\n        COPY\n        PUSH, __const_45\n        PUSH, resultIsContact\n       
+    COPY\n        PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH,
+    __const_45\n        PUSH, _metricsDirty\n        COPY\n        PUSH, contact\n       
+    PUSH, __VvbcBody_OnContactConfirmed___t16\n        COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t16\n       
+    PUSH, __const_79\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n       
+    EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, __VvbcBody_OnContactConfirmed_intnl_15\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_16\n       
     COPY\n        PUSH, __VvbcBody_OnContactConfirmed_intnl_16\n        PUSH, __VvbcBody_OnContactConfirmed___t17\n       
     COPY\n        PUSH, __VvbcBody_OnContactConfirmed___t17\n        PUSH, _time\n       
@@ -164658,7 +164651,7 @@ MonoBehaviour:
     PUSH, _adjudicated\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     COPY\n        PUSH, __FinalizeMiss__SystemDouble___t2\n        JUMP_IF_FALSE,
     __FinalizeMiss__SystemDouble_L0\n        JUMP, __FinalizeMiss__SystemDouble_L1\n   
-    __FinalizeMiss__SystemDouble_L0:\n        PUSH, hasResult\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
+    __FinalizeMiss__SystemDouble_L0:\n        PUSH, _hasResult\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     COPY\n    __FinalizeMiss__SystemDouble_L1:\n        PUSH, __FinalizeMiss__SystemDouble___t2\n       
     PUSH, __FinalizeMiss__SystemDouble___t1\n        COPY\n        PUSH, __FinalizeMiss__SystemDouble___t1\n       
     JUMP_IF_FALSE, __FinalizeMiss__SystemDouble_L2\n        JUMP, __FinalizeMiss__SystemDouble_L3\n   
@@ -164674,7 +164667,7 @@ MonoBehaviour:
     COPY\n    __FinalizeMiss__SystemDouble_L5:\n        PUSH, __FinalizeMiss__SystemDouble___t0\n       
     JUMP_IF_FALSE, __FinalizeMiss__SystemDouble_L7\n        JUMP_INDIRECT, __FinalizeMiss__SystemDouble_retjump\n   
     __FinalizeMiss__SystemDouble_L7:\n        PUSH, __const_46\n        PUSH, resultIsContact\n       
-    COPY\n        PUSH, __const_45\n        PUSH, hasResult\n        COPY\n       
+    COPY\n        PUSH, __const_45\n        PUSH, _hasResult\n        COPY\n       
     PUSH, __const_46\n        PUSH, _shown\n        COPY\n        PUSH, __const_45\n       
     PUSH, _metricsDirty\n        COPY\n        PUSH, __const_49\n        PUSH, displayDelay\n       
     PUSH, __FinalizeMiss__SystemDouble_intnl_2\n        EXTERN, \"UnityEngineMathf.__Max__SystemSingle_SystemSingle__SystemSingle\"\n       
@@ -167158,7 +167151,7 @@ MonoBehaviour:
     __recSp\n        PUSH, __const_0\n        PUSH, __recSp\n        EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recStack\n        PUSH, __recSp\n        PUSH, __UpdateTrailCore___t0\n       
     EXTERN, \"SystemObjectArray.__Get__SystemInt32__SystemObject\"\n    __UpdateTrailCore_L28:\n       
-    PUSH, hasResult\n        JUMP_IF_FALSE, __UpdateTrailCore_L30\n        JUMP,
+    PUSH, _hasResult\n        JUMP_IF_FALSE, __UpdateTrailCore_L30\n        JUMP,
     __UpdateTrailCore_L31\n    __UpdateTrailCore_L30:\n        PUSH, _trailEndKnown\n       
     PUSH, __UpdateTrailCore___t20\n        COPY\n        PUSH, __UpdateTrailCore___t20\n       
     JUMP_IF_FALSE, __UpdateTrailCore_L33\n        PUSH, _poseCount\n        PUSH,
