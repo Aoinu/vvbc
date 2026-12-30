@@ -20,7 +20,7 @@ namespace VVBC.Simulation
         // the runs for the hit before them.
         const double MovieWaitSeconds = 12;
         // BackScreenMovieBehaviour.Label*: the texts that count runs. The score and the ruling arrive in any order.
-        const int MovieLabelRunGain = 6, MovieLabelHomeRunKind = 28;
+        const int MovieLabelRunGain = 6, MovieLabelHomeRunName = 27, MovieLabelHomeRunKind = 28;
 
         static readonly string[] MovieNames = { "Hit", "Strikeout", "Run", "Walk", "PlayBall", "Change", "HomeRun", "Final", "Draw" };
         // BackScreenMovieBehaviour.BandOf, by movie: what the LED bands show with it, 0 = nothing.
@@ -55,6 +55,13 @@ namespace VVBC.Simulation
         static string MovieLabel(UdonBehaviour screens, int label) =>
             screens.GetProgramVariable("labels") is Component[] labels && label < labels.Length && labels[label]
                 ? labels[label].GetType().GetProperty("text").GetValue(labels[label]) as string : null;
+
+        // The home run movie names the batter who hit it, not the next one, who is up once the FAIR is ruled.
+        static string HomeRunNameFinding(int id, UdonBehaviour screens, int batter)
+        {
+            string text = MovieLabel(screens, MovieLabelHomeRunName) ?? "", name = VRCPlayerApi.GetPlayerById(batter).displayName;
+            return text.StartsWith($"<noparse>{name}</noparse>") ? null : $"player {id}'s home run movie names \"{text}\", expected \"{name}\"";
+        }
 
         void TickMovies(int id, double now)
         {
@@ -119,6 +126,7 @@ namespace VVBC.Simulation
                 var shown = moviesShown[id].Skip(before[id]).Select(x => x.movie).ToArray();
                 if (homeRun ? shown.Length != 1 || shown[0] != MovieHomeRun : shown.Length > 0)
                     yield return $"player {id}'s back screen showed [{string.Join(" ", shown.Select(MovieName))}]{(homeRun ? ", expected the home run once" : " in practice")}";
+                else if (homeRun && HomeRunNameFinding(id, movieScreens[id], batterId) is string finding) yield return finding;
             }
             foreach (var f in movieFindings.Select(f => f.finding).Distinct().Take(3).ToArray()) yield return f;
             movieFindings.Clear();
@@ -127,7 +135,7 @@ namespace VVBC.Simulation
         bool MoviesSeen(StepWindow w, HashSet<int> e) =>
             movieScreens == null || Clients.All(id => !movieScreens[id] || e.All(m => moviesShown[id].Skip(w.movies[id]).Any(x => x.movie == m)));
 
-        IEnumerable<string> CheckMovies(StepWindow w, HashSet<int> e, out string line)
+        IEnumerable<string> CheckMovies(StepWindow w, HashSet<int> e, int homeRunBatter, out string line)
         {
             var verdicts = new List<string>();
             line = "";
@@ -149,6 +157,8 @@ namespace VVBC.Simulation
                     verdicts.Add($"player {id}'s run movie says \"{MovieLabel(movieScreens[id], MovieLabelRunGain)}\", expected \"+{gained}\"");
                 if (gained > 0 && e.Contains(MovieHomeRun) && shown.Contains(MovieHomeRun) && MovieLabel(movieScreens[id], MovieLabelHomeRunKind) != homer)
                     verdicts.Add($"player {id}'s home run movie says \"{MovieLabel(movieScreens[id], MovieLabelHomeRunKind)}\", expected \"{homer}\"");
+                if (homeRunBatter > 0 && shown.Contains(MovieHomeRun) && HomeRunNameFinding(id, movieScreens[id], homeRunBatter) is string finding)
+                    verdicts.Add(finding);
                 foreach (var m in e.Where(m => !shown.Contains(m))) verdicts.Add($"player {id}'s back screen did not show {MovieName(m)}");
                 foreach (var m in shown.Where(m => !e.Contains(m)).Distinct()) verdicts.Add($"player {id}'s back screen showed {MovieName(m)}, not expected here");
                 foreach (var m in shown.GroupBy(m => m).Where(g => g.Count() > 1 && e.Contains(g.Key)))

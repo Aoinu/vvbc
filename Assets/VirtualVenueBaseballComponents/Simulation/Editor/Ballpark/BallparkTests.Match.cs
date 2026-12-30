@@ -688,6 +688,7 @@ namespace VVBC.Simulation
             public double[] tags = new double[0];
             public bool homeRun;
             public double homeRunTime;
+            public int homeRunBatter;
             public string expectedFailure;
             // A caught strikeout: the OUT that follows its STRIKE THREE is said by that call when it
             // is queued behind it (UmpireCallBehaviour.Enqueue), or played after it otherwise; its
@@ -776,7 +777,7 @@ namespace VVBC.Simulation
             verdicts.AddRange(CheckTags(o.tags, w.tags));
             verdicts.AddRange(CheckPresentation(o.homeRun, o.homeRunTime, o.homeRunTime, w.presented, out string presented));
             verdicts.AddRange(CheckCrowd(w, crowdExpected, out string crowdLine));
-            verdicts.AddRange(CheckMovies(w, moviesExpected, out string movieLine));
+            verdicts.AddRange(CheckMovies(w, moviesExpected, o.homeRunBatter, out string movieLine));
             verdicts.AddRange(displayFindings.Where(f => f.time >= w.opened).Select(f => f.finding).Distinct().Take(12));
             foreach (var track in displayTracks)
             {
@@ -2009,7 +2010,7 @@ namespace VVBC.Simulation
             WantBases(0, 0, 0);
             WantCount(0, 0);
             wantLive = false;
-            yield return CloseStep("#14 A2 home run to center", w, new StepOutcome { homeRun = true, homeRunTime = exitTime });
+            yield return CloseStep("#14 A2 home run to center", w, new StepOutcome { homeRun = true, homeRunTime = exitTime, homeRunBatter = a2 });
             // Both round the bases: the broadcast follows A2 until he is home.
             yield return LeaveBox(a2);
             for (int b = 1; b <= 4; b++)

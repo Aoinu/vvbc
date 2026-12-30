@@ -2589,9 +2589,8 @@ MonoBehaviour:
     %SystemDouble, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_108:
     %SystemBoolean, null\n    __const_392: %SystemSingle, 45\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_111:
     %SystemSingle, 0\n    __const_393: %SystemSingle, 0.2\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_112:
-    %SystemSingle, 0\n    __const_394: %SystemSingle, -0.2\n    __const_395: %SystemSingle,
-    60\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120:
-    %SystemSingle, 0\n    __const_396: %SystemSingle, 5\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_122:
+    %SystemSingle, 0\n    __const_394: %SystemSingle, 60\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120:
+    %SystemSingle, 0\n    __const_395: %SystemSingle, 5\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_122:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_124:
     %SystemSingle, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_125:
     %SystemSingle, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_126:
@@ -2606,13 +2605,13 @@ MonoBehaviour:
     %SystemDouble, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Deadline_intnl_8:
     %SystemDouble, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Deadline_intnl_9:
     %SystemDouble, 0\n    __X10zSwingRules__m__Close_intnl_0: %SystemBoolean, null\n   
-    __X10zSwingRules__m__Close_intnl_2: %SystemBoolean, null\n    __const_397: %SystemDouble,
+    __X10zSwingRules__m__Close_intnl_2: %SystemBoolean, null\n    __const_396: %SystemDouble,
     0.25\n    __retaddr_334: %SystemUInt32, 0x00086A48\n    __X10zSwingRules__m__Crosses_intnl_0:
     %UnityEngineVector2, null\n    __X10zSwingRules__m__Crosses_intnl_1: %SystemSingle,
     0\n    __X10zSwingRules__m__Crosses_intnl_2: %SystemSingle, 0\n    __X10zSwingRules__m__Crosses_intnl_3:
     %SystemSingle, 0\n    __X10zSwingRules__m__Eligible_intnl_2: %SystemDouble, 0\n   
     __X10zSwingRules__m__Eligible_intnl_4: %SystemDouble, 0\n    __X10zSwingRules__m__Eligible_intnl_9:
-    %SystemDouble, 0\n    __const_398: %SystemSingle, 0.3\n    __X10zSwingRules__m__Offers_intnl_0:
+    %SystemDouble, 0\n    __const_397: %SystemSingle, 0.3\n    __X10zSwingRules__m__Offers_intnl_0:
     %SystemSingle, 0\n    __retaddr_335: %SystemUInt32, 0x00086E24\n    __X10zSwingRules__m__Offers_intnl_1:
     %UnityEngineVector2, null\n    __X10zSwingRules__m__Offers_intnl_2: %SystemSingle,
     0\n    __X10zSwingRules__m__Offers_intnl_3: %SystemSingle, 0\n    __X10zSwingRules__m__Offers_intnl_4:
@@ -2623,7 +2622,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_11: %SystemSingle, 0\n   
     __X10zSwingRules__m__Spans_intnl_12: %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_13:
     %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_14: %SystemSingle, 0\n   
-    __const_399: %SystemSingle, 0.02\n    __retaddr_336: %SystemUInt32, 0x00087130\n   
+    __const_398: %SystemSingle, 0.02\n    __retaddr_336: %SystemUInt32, 0x00087130\n   
     __X10zSwingRules__m__Spans_intnl_16: %UnityEngineVector2, null\n    __X10zSwingRules__m__Spans_intnl_17:
     %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_18: %SystemSingle, 0\n   
     __X10zSwingRules__m__Spans_intnl_19: %SystemBoolean, null\n    __retaddr_337:
@@ -2640,7 +2639,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_20: %SystemSingle, 0\n   
     __X10zSwingRules__m__Sweeps_intnl_21: %SystemDouble, 0\n    __X10zSwingRules__m__Sweeps_intnl_22:
     %SystemDouble, 0\n    __X10zSwingRules__m__Sweeps_intnl_23: %SystemInt32, 0\n   
-    __const_400: %SystemSingle, 0.017453292\n    __X10zSwingRules__m__Sweeps_intnl_25:
+    __const_399: %SystemSingle, 0.017453292\n    __X10zSwingRules__m__Sweeps_intnl_25:
     %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_26: %SystemSingle, 0\n   
     __X10zSwingRules__m__Sweeps_intnl_28: %SystemBoolean, null\n    __X10zSwingRules__m__Sweeps_intnl_30:
     %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_32: %SystemSingle, 0\n   
@@ -2665,17 +2664,17 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X13zContactLookup__m__LocalCollector_intnl_4: %SystemInt32,
     0\n    __X13zContactLookup__m__LocalCollector_intnl_5: %SystemBoolean, null\n   
     __X13zContactLookup__m__LocalCollector_intnl_6: %UnityEngineGameObject, null\n   
-    __X13zContactLookup__m__LocalCollector_intnl_7: %SystemBoolean, null\n    __const_401:
+    __X13zContactLookup__m__LocalCollector_intnl_7: %SystemBoolean, null\n    __const_400:
     %SystemInt64, null\n    __retaddr_339: %SystemUInt32, 0x00087ED8\n    __X13zContactLookup__m__LocalCollector_intnl_11:
     %VRCUdonUdonBehaviour, null\n    __X13zContactLookup__m__LocalCollector_intnl_12:
     %SystemBoolean, null\n    __retaddr_340: %SystemUInt32, 0x00088030\n    __X15zPlayRecordRules__m__Milliseconds_intnl_0:
-    %SystemBoolean, null\n    __const_402: %SystemInt32, null\n    __retaddr_341:
+    %SystemBoolean, null\n    __const_401: %SystemInt32, null\n    __retaddr_341:
     %SystemUInt32, 0x00088094\n    __X15zPlayRecordRules__m__Milliseconds_intnl_1:
-    %SystemDouble, 0\n    __const_403: %SystemDouble, 2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_3:
-    %SystemBoolean, null\n    __const_404: %SystemInt32, 2147483000\n    __const_405:
+    %SystemDouble, 0\n    __const_402: %SystemDouble, 2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_3:
+    %SystemBoolean, null\n    __const_403: %SystemInt32, 2147483000\n    __const_404:
     %SystemDouble, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_4:
-    %SystemBoolean, null\n    __const_406: %SystemInt32, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_5:
-    %SystemDouble, 0\n    __const_407: %SystemSingle, -2000000000\n    __const_408:
+    %SystemBoolean, null\n    __const_405: %SystemInt32, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_5:
+    %SystemDouble, 0\n    __const_406: %SystemSingle, -2000000000\n    __const_407:
     %SystemSingle, 2000000000\n    __retaddr_342: %SystemUInt32, 0x00088294\n   
     __X15zServerTimeRules__m__Add_intnl_1: %SystemDouble, 0\n    __retaddr_343: %SystemUInt32,
     0x000882F4\n    __X15zServerTimeRules__m__Delta_intnl_1: %SystemDouble, 0\n   
@@ -2713,28 +2712,28 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Inside_intnl_42: %SystemSingle, 0\n   
     __X10zSwingRules__m__Inside_intnl_43: %SystemSingle, 0\n    __retaddr_350: %SystemUInt32,
     0x00088A20\n    __X10zSwingRules__m__Inside_intnl_44: %UnityEngineVector2, null\n   
-    __const_409: %SystemDouble, null\n    __const_410: %SystemDouble, null\n    __const_411:
-    %SystemDouble, null\n    __const_412: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_2:
-    %SystemDouble, 0\n    __const_413: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_3:
+    __const_408: %SystemDouble, null\n    __const_409: %SystemDouble, null\n    __const_410:
+    %SystemDouble, null\n    __const_411: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_2:
+    %SystemDouble, 0\n    __const_412: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_3:
     %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_4: %SystemDouble,
     0\n    __X15zServerTimeRules__m__Fold_intnl_5: %SystemDouble, 0\n    __X10zSwingRules__m__Clip_intnl_0:
-    %SystemSingle, 0\n    __const_414: %SystemSingle, 0.000001\n    __X10zSwingRules__m__Clip_intnl_1:
+    %SystemSingle, 0\n    __const_413: %SystemSingle, 0.000001\n    __X10zSwingRules__m__Clip_intnl_1:
     %SystemBoolean, null\n    __X10zSwingRules__m__Clip_intnl_2: %SystemBoolean,
     null\n    __X10zSwingRules__m__Clip_intnl_5: %SystemBoolean, null\n    __X10zSwingRules__m__Clip_intnl_6:
     %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_7: %SystemSingle, 0\n   
     __X10zSwingRules__m__Clip_intnl_8: %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_10:
     %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_11: %SystemSingle, 0\n   
-    __X10zSwingRules__m__Clip_intnl_12: %SystemSingle, 0\n    __const_415: %SystemString,
+    __X10zSwingRules__m__Clip_intnl_12: %SystemSingle, 0\n    __const_414: %SystemString,
     \"__refl_typeid\"\n    ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1:
-    %SystemBoolean, null\n    __const_416: %SystemString, \"__refl_typeids\"\n   
+    %SystemBoolean, null\n    __const_415: %SystemString, \"__refl_typeids\"\n   
     ____typeid__has_intnl_3: %SystemType, null\n    ____typeid__has_intnl_4: %SystemBoolean,
     null\n    ____typeid__has_intnl_5: %SystemObject, null\n    ____typeid__has_intnl_6:
     %SystemBoolean, null\n    ____typeid__has_intnl_7: %SystemInt32, 0\n    ____typeid__has_intnl_9:
     %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_351: %SystemUInt32,
-    0x00089144\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_417:
-    %SystemInt32, 10000\n    __const_418: %SystemInt32, 9999\n.data_end\n.code_start\n   
+    0x00089144\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_416:
+    %SystemInt32, 10000\n    __const_417: %SystemInt32, 9999\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
     PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
@@ -33980,7 +33979,7 @@ MonoBehaviour:
     COPY\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t60\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L177\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_p_28\n       
-    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t59\n       
+    PUSH, __const_79\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t59\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L177:\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t59\n       
@@ -34005,7 +34004,7 @@ MonoBehaviour:
     COPY\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t63\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L183\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_yaw\n       
-    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t62\n       
+    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t62\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L183:\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t62\n       
@@ -34019,7 +34018,7 @@ MonoBehaviour:
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L185\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_yaw\n       
-    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
+    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L185:\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
@@ -34031,7 +34030,7 @@ MonoBehaviour:
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120\n       
     EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120\n       
-    PUSH, __const_396\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t64\n       
+    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t64\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L187:\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t64\n       
@@ -34244,7 +34243,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Close___t3\n        EXTERN, \"SystemDouble.__op_LessThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n   
     __X10zSwingRules__m__Close_L5:\n        PUSH, __X10zSwingRules__m__Close___t3\n       
     JUMP_IF_FALSE, __X10zSwingRules__m__Close_L6\n        PUSH, __X10zSwingRules__m__Close_p_2\n       
-    PUSH, __const_397\n        PUSH, __X10zSwingRules__m__Close___t2\n        EXTERN,
+    PUSH, __const_396\n        PUSH, __X10zSwingRules__m__Close___t2\n        EXTERN,
     \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
     JUMP, __X10zSwingRules__m__Close_L7\n    __X10zSwingRules__m__Close_L6:\n       
     PUSH, __X10zSwingRules__m__Close_limit\n        PUSH, __X10zSwingRules__m__Close___t2\n       
@@ -34317,7 +34316,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Eligible___t3\n        PUSH, __X10zSwingRules__m__Eligible_ret\n       
     COPY\n        JUMP_INDIRECT, __X10zSwingRules__m__Eligible_retjump\n        JUMP_INDIRECT,
     __X10zSwingRules__m__Eligible_retjump\n    X10zSwingRules__m__Offers:\n       
-    PUSH, __X10zSwingRules__m__Offers_p_4\n        PUSH, __const_398\n        PUSH,
+    PUSH, __X10zSwingRules__m__Offers_p_4\n        PUSH, __const_397\n        PUSH,
     __X10zSwingRules__m__Offers_intnl_0\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Offers_p_0\n        PUSH, __X10zSwingRules__m__Inside_p_0\n       
     COPY\n        PUSH, __X10zSwingRules__m__Offers_p_1\n        PUSH, __X10zSwingRules__m__Inside_p_1\n       
@@ -34374,7 +34373,7 @@ MonoBehaviour:
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_5\n        PUSH, __X10zSwingRules__m__Inside_p_3\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_4\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_5\n       
-    COPY\n        PUSH, __const_399\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
+    COPY\n        PUSH, __const_398\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
     COPY\n        PUSH, __retaddr_336\n        PUSH, __X10zSwingRules__m__Inside_retjump\n       
     COPY\n        JUMP, X10zSwingRules__m__Inside\n        PUSH, __X10zSwingRules__m__Inside_ret\n       
     PUSH, __X10zSwingRules__m__Spans_part\n        COPY\n        PUSH, __X10zSwingRules__m__Spans_part\n       
@@ -34392,7 +34391,7 @@ MonoBehaviour:
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_5\n        PUSH, __X10zSwingRules__m__Inside_p_3\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_4\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_5\n       
-    COPY\n        PUSH, __const_399\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
+    COPY\n        PUSH, __const_398\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
     COPY\n        PUSH, __retaddr_337\n        PUSH, __X10zSwingRules__m__Inside_retjump\n       
     COPY\n        JUMP, X10zSwingRules__m__Inside\n        PUSH, __X10zSwingRules__m__Inside_ret\n       
     PUSH, __X10zSwingRules__m__Spans_part\n        COPY\n        PUSH, __X10zSwingRules__m__Spans_part\n       
@@ -34439,7 +34438,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Sweeps_rise1\n        EXTERN, \"UnityEngineMathf.__Atan2__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_19\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __X10zSwingRules__m__Sweeps_intnl_19\n        PUSH, __const_396\n        PUSH,
+    __X10zSwingRules__m__Sweeps_intnl_19\n        PUSH, __const_395\n        PUSH,
     __X10zSwingRules__m__Sweeps_intnl_20\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_intnl_20\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_21\n       
     EXTERN, \"SystemConvert.__ToDouble__SystemSingle__SystemDouble\"\n        PUSH,
@@ -34449,7 +34448,7 @@ MonoBehaviour:
     EXTERN, \"SystemConvert.__ToInt32__SystemDouble__SystemInt32\"\n        PUSH,
     __X10zSwingRules__m__Sweeps_intnl_23\n        PUSH, __const_0\n        PUSH,
     __X10zSwingRules__m__Sweeps_steps\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __const_400\n        PUSH,
+    PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __const_399\n        PUSH,
     __X10zSwingRules__m__Sweeps_intnl_25\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_steps\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_26\n       
     EXTERN, \"SystemConvert.__ToSingle__SystemInt32__SystemSingle\"\n        PUSH,
@@ -34617,7 +34616,7 @@ MonoBehaviour:
     PUSH, __const_46\n        PUSH, __X13zContactLookup__m__LocalCollector___t2\n       
     EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
     PUSH, __X13zContactLookup__m__LocalCollector___t2\n        PUSH, ____typeid__first_p_0\n       
-    COPY\n        PUSH, __const_401\n        PUSH, ____typeid__first_p_1\n       
+    COPY\n        PUSH, __const_400\n        PUSH, ____typeid__first_p_1\n       
     COPY\n        PUSH, __const_45\n        PUSH, ____typeid__first_p_2\n       
     COPY\n        PUSH, __retaddr_339\n        PUSH, ____typeid__first_retjump\n       
     COPY\n        JUMP, __typeid__first\n        PUSH, ____typeid__first_ret\n       
@@ -34648,7 +34647,7 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_340\n        PUSH, __X15zServerTimeRules__m__Finite_retjump\n       
     COPY\n        JUMP, X15zServerTimeRules__m__Finite\n        PUSH, __X15zServerTimeRules__m__Finite_ret\n       
     JUMP_IF_FALSE, __X15zPlayRecordRules__m__Milliseconds_L0\n        JUMP, __X15zPlayRecordRules__m__Milliseconds_L1\n   
-    __X15zPlayRecordRules__m__Milliseconds_L0:\n        PUSH, __const_402\n       
+    __X15zPlayRecordRules__m__Milliseconds_L0:\n        PUSH, __const_401\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zPlayRecordRules__m__Milliseconds_retjump\n    __X15zPlayRecordRules__m__Milliseconds_L1:\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_p_0\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
@@ -34656,16 +34655,16 @@ MonoBehaviour:
     COPY\n        JUMP, X15zServerTimeRules__m__Fold\n        PUSH, __X15zServerTimeRules__m__Fold_ret\n       
     PUSH, __const_31\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n       
     EXTERN, \"SystemDouble.__op_Multiplication__SystemDouble_SystemDouble__SystemDouble\"\n       
-    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_403\n       
+    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_402\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_3\n        EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_3\n        JUMP_IF_FALSE,
-    __X15zPlayRecordRules__m__Milliseconds_L3\n        PUSH, __const_404\n       
+    __X15zPlayRecordRules__m__Milliseconds_L3\n        PUSH, __const_403\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zPlayRecordRules__m__Milliseconds_retjump\n    __X15zPlayRecordRules__m__Milliseconds_L3:\n       
-    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_405\n       
+    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_404\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_4\n        EXTERN, \"SystemDouble.__op_LessThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_4\n        JUMP_IF_FALSE,
-    __X15zPlayRecordRules__m__Milliseconds_L5\n        PUSH, __const_406\n       
+    __X15zPlayRecordRules__m__Milliseconds_L5\n        PUSH, __const_405\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zPlayRecordRules__m__Milliseconds_retjump\n    __X15zPlayRecordRules__m__Milliseconds_L5:\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_5\n       
@@ -34676,14 +34675,14 @@ MonoBehaviour:
     X15zPlayRecordRules__m__Scaled:\n        PUSH, __X15zPlayRecordRules__m__Scaled_p_0\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_p_1\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n       
     EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_407\n       
+    PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_406\n       
     PUSH, __X15zPlayRecordRules__m__Scaled___t0\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Scaled___t0\n        JUMP_IF_FALSE, __X15zPlayRecordRules__m__Scaled_L1\n       
-    PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_408\n       
+    PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_407\n       
     PUSH, __X15zPlayRecordRules__m__Scaled___t0\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __X15zPlayRecordRules__m__Scaled_L1:\n        PUSH, __X15zPlayRecordRules__m__Scaled___t0\n       
     JUMP_IF_FALSE, __X15zPlayRecordRules__m__Scaled_L2\n        JUMP, __X15zPlayRecordRules__m__Scaled_L3\n   
-    __X15zPlayRecordRules__m__Scaled_L2:\n        PUSH, __const_402\n        PUSH,
+    __X15zPlayRecordRules__m__Scaled_L2:\n        PUSH, __const_401\n        PUSH,
     __X15zPlayRecordRules__m__Scaled_ret\n        COPY\n        JUMP_INDIRECT, __X15zPlayRecordRules__m__Scaled_retjump\n   
     __X15zPlayRecordRules__m__Scaled_L3:\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_ret\n        EXTERN, \"UnityEngineMathf.__RoundToInt__SystemSingle__SystemInt32\"\n       
@@ -34820,31 +34819,31 @@ MonoBehaviour:
     COPY\n        JUMP, X10zSwingRules__m__Clip\n        PUSH, __X10zSwingRules__m__Clip_ret\n       
     PUSH, __X10zSwingRules__m__Inside_ret\n        COPY\n        JUMP_INDIRECT, __X10zSwingRules__m__Inside_retjump\n       
     JUMP_INDIRECT, __X10zSwingRules__m__Inside_retjump\n    X15zServerTimeRules__m__Finite:\n       
-    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_409\n       
+    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_408\n       
     PUSH, __X15zServerTimeRules__m__Finite___t0\n        EXTERN, \"SystemDouble.__op_GreaterThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zServerTimeRules__m__Finite___t0\n        JUMP_IF_FALSE, __X15zServerTimeRules__m__Finite_L1\n       
-    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_410\n       
+    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_409\n       
     PUSH, __X15zServerTimeRules__m__Finite___t0\n        EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n   
     __X15zServerTimeRules__m__Finite_L1:\n        PUSH, __X15zServerTimeRules__m__Finite___t0\n       
     PUSH, __X15zServerTimeRules__m__Finite_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zServerTimeRules__m__Finite_retjump\n        JUMP_INDIRECT, __X15zServerTimeRules__m__Finite_retjump\n   
     X15zServerTimeRules__m__Fold:\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
-    PUSH, __const_411\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
+    PUSH, __const_410\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
     EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zServerTimeRules__m__Fold___t0\n        JUMP_IF_FALSE, __X15zServerTimeRules__m__Fold_L1\n       
-    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_412\n       
+    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_411\n       
     PUSH, __X15zServerTimeRules__m__Fold___t0\n        EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n   
     __X15zServerTimeRules__m__Fold_L1:\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
     JUMP_IF_FALSE, __X15zServerTimeRules__m__Fold_L3\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
     PUSH, __X15zServerTimeRules__m__Fold_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zServerTimeRules__m__Fold_retjump\n    __X15zServerTimeRules__m__Fold_L3:\n       
-    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_412\n       
+    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_411\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
-    PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        PUSH, __const_413\n       
+    PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        PUSH, __const_412\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_3\n        EXTERN, \"SystemDouble.__op_Division__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_3\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_4\n       
     EXTERN, \"SystemMath.__Floor__SystemDouble__SystemDouble\"\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_4\n       
-    PUSH, __const_413\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
+    PUSH, __const_412\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
     EXTERN, \"SystemDouble.__op_Multiplication__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
     PUSH, __X15zServerTimeRules__m__Fold_ret\n        EXTERN, \"SystemDouble.__op_Subtraction__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -34852,7 +34851,7 @@ MonoBehaviour:
     __X15zServerTimeRules__m__Fold_retjump\n    X10zSwingRules__m__Clip:\n       
     PUSH, __X10zSwingRules__m__Clip_p_1\n        PUSH, __X10zSwingRules__m__Clip_intnl_0\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __X10zSwingRules__m__Clip_intnl_0\n        PUSH, __const_414\n        PUSH, __X10zSwingRules__m__Clip_intnl_1\n       
+    __X10zSwingRules__m__Clip_intnl_0\n        PUSH, __const_413\n        PUSH, __X10zSwingRules__m__Clip_intnl_1\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X10zSwingRules__m__Clip_intnl_1\n        JUMP_IF_FALSE, __X10zSwingRules__m__Clip_L1\n       
     PUSH, __X10zSwingRules__m__Clip_p_2\n        PUSH, __const_79\n        PUSH,
@@ -34887,19 +34886,19 @@ MonoBehaviour:
     EXTERN, \"UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\"\n       
     JUMP_INDIRECT, __X10zSwingRules__m__Clip_retjump\n        JUMP_INDIRECT, __X10zSwingRules__m__Clip_retjump\n   
     __typeid__has:\n        PUSH, ____typeid__has_p_2\n        JUMP_IF_FALSE, ____typeid__has_L1\n       
-    PUSH, ____typeid__has_p_0\n        PUSH, __const_415\n        PUSH, ____typeid__has_intnl_0\n       
+    PUSH, ____typeid__has_p_0\n        PUSH, __const_414\n        PUSH, ____typeid__has_intnl_0\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_0\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_1\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_1\n        PUSH, ____typeid__has_ret\n        EXTERN,
     \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n        JUMP_INDIRECT,
     ____typeid__has_retjump\n    ____typeid__has_L1:\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_416\n        PUSH, ____typeid__has_intnl_3\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
+    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_3\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_3\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_4\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_4\n        JUMP_IF_FALSE, ____typeid__has_L2\n       
     JUMP, ____typeid__has_L5\n    ____typeid__has_L2:\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_416\n        PUSH, ____typeid__has_intnl_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ____typeid__has_intnl_5\n        PUSH, ____typeid__has_raw\n        COPY\n       
     PUSH, ____typeid__has_intnl_5\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_6\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -34910,13 +34909,13 @@ MonoBehaviour:
     ____typeid__has_intnl_7\n        PUSH, __const_85\n        PUSH, ____typeid__has_ret\n       
     EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     JUMP_INDIRECT, ____typeid__has_retjump\n    ____typeid__has_L5:\n        PUSH,
-    ____typeid__has_p_0\n        PUSH, __const_415\n        PUSH, ____typeid__has_intnl_9\n       
+    ____typeid__has_p_0\n        PUSH, __const_414\n        PUSH, ____typeid__has_intnl_9\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_9\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_10\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_10\n        JUMP_IF_FALSE, ____typeid__has_L6\n       
     JUMP, ____typeid__has_L9\n    ____typeid__has_L6:\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_11\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __const_414\n        PUSH, ____typeid__has_intnl_11\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ____typeid__has_intnl_11\n        PUSH, ____typeid__has_raw\n        COPY\n       
     PUSH, ____typeid__has_intnl_11\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_12\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -34951,7 +34950,7 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_417\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_416\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -35003,17 +35002,17 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowEdge\n        PUSH, __const_418\n        PUSH, __recGrowCond\n       
+    __recGrowEdge\n        PUSH, __const_417\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_418\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_417\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: a61654db22f10954782cb7eeb4f59f44, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: bb5313229edf20f9446614299ea5fbdde8d6534b482f2dd308663ec9fecda240
+  sourceFingerprint: 17e461287ecd509876fc4b53924bfeb413297dd0ceb26272a79bef968bacb41a
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -38127,14 +38126,14 @@ MonoBehaviour:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_111:
     %SystemSingle, 0\n    __const_393: %SystemSingle, 0.2\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_112:
     %SystemSingle, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_113:
-    %SystemBoolean, null\n    __const_394: %SystemSingle, -0.2\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_114:
+    %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_114:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_115:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_116:
-    %SystemBoolean, null\n    __const_395: %SystemSingle, 60\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_117:
+    %SystemBoolean, null\n    __const_394: %SystemSingle, 60\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_117:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_118:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_119:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120:
-    %SystemSingle, 0\n    __const_396: %SystemSingle, 5\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_121:
+    %SystemSingle, 0\n    __const_395: %SystemSingle, 5\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_121:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_122:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_123:
     %SystemInt32, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_124:
@@ -38161,7 +38160,7 @@ MonoBehaviour:
     __X10zSwingRules__m__Close_intnl_1: %SystemDouble, 0\n    __X10zSwingRules__m__Close_intnl_2:
     %SystemBoolean, null\n    __X10zSwingRules__m__Close_intnl_3: %SystemDouble,
     0\n    __X10zSwingRules__m__Close_intnl_4: %SystemBoolean, null\n    __X10zSwingRules__m__Close_intnl_5:
-    %SystemBoolean, null\n    __const_397: %SystemDouble, 0.25\n    __X10zSwingRules__m__Close_intnl_6:
+    %SystemBoolean, null\n    __const_396: %SystemDouble, 0.25\n    __X10zSwingRules__m__Close_intnl_6:
     %SystemDouble, 0\n    __retaddr_334: %SystemUInt32, 0x0008B6D4\n    __X10zSwingRules__m__Crosses_intnl_0:
     %UnityEngineVector2, null\n    __X10zSwingRules__m__Crosses_intnl_1: %SystemSingle,
     0\n    __X10zSwingRules__m__Crosses_intnl_2: %SystemSingle, 0\n    __X10zSwingRules__m__Crosses_intnl_3:
@@ -38173,7 +38172,7 @@ MonoBehaviour:
     null\n    __X10zSwingRules__m__Eligible_intnl_6: %SystemBoolean, null\n    __X10zSwingRules__m__Eligible_intnl_7:
     %SystemBoolean, null\n    __X10zSwingRules__m__Eligible_intnl_8: %SystemBoolean,
     null\n    __X10zSwingRules__m__Eligible_intnl_9: %SystemDouble, 0\n    __X10zSwingRules__m__Eligible_intnl_10:
-    %SystemBoolean, null\n    __const_398: %SystemSingle, 0.3\n    __X10zSwingRules__m__Offers_intnl_0:
+    %SystemBoolean, null\n    __const_397: %SystemSingle, 0.3\n    __X10zSwingRules__m__Offers_intnl_0:
     %SystemSingle, 0\n    __retaddr_335: %SystemUInt32, 0x0008BB78\n    __X10zSwingRules__m__Offers_intnl_1:
     %UnityEngineVector2, null\n    __X10zSwingRules__m__Offers_intnl_2: %SystemSingle,
     0\n    __X10zSwingRules__m__Offers_intnl_3: %SystemSingle, 0\n    __X10zSwingRules__m__Offers_intnl_4:
@@ -38188,7 +38187,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_11: %SystemSingle, 0\n   
     __X10zSwingRules__m__Spans_intnl_12: %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_13:
     %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_14: %SystemSingle, 0\n   
-    __X10zSwingRules__m__Spans_intnl_15: %UnityEngineVector3, null\n    __const_399:
+    __X10zSwingRules__m__Spans_intnl_15: %UnityEngineVector3, null\n    __const_398:
     %SystemSingle, 0.02\n    __retaddr_336: %SystemUInt32, 0x0008BF24\n    __X10zSwingRules__m__Spans_intnl_16:
     %UnityEngineVector2, null\n    __X10zSwingRules__m__Spans_intnl_17: %SystemSingle,
     0\n    __X10zSwingRules__m__Spans_intnl_18: %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_19:
@@ -38212,7 +38211,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_20: %SystemSingle, 0\n   
     __X10zSwingRules__m__Sweeps_intnl_21: %SystemDouble, 0\n    __X10zSwingRules__m__Sweeps_intnl_22:
     %SystemDouble, 0\n    __X10zSwingRules__m__Sweeps_intnl_23: %SystemInt32, 0\n   
-    __X10zSwingRules__m__Sweeps_intnl_24: %SystemInt32, 0\n    __const_400: %SystemSingle,
+    __X10zSwingRules__m__Sweeps_intnl_24: %SystemInt32, 0\n    __const_399: %SystemSingle,
     0.017453292\n    __X10zSwingRules__m__Sweeps_intnl_25: %SystemSingle, 0\n   
     __X10zSwingRules__m__Sweeps_intnl_26: %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_27:
     %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_28: %SystemBoolean, null\n   
@@ -38254,24 +38253,24 @@ MonoBehaviour:
     __X13zContactLookup__m__LocalCollector_intnl_7: %SystemBoolean, null\n    __X13zContactLookup__m__LocalCollector_intnl_8:
     %UnityEngineGameObject, null\n    __X13zContactLookup__m__LocalCollector_intnl_9:
     %UnityEngineTransform, null\n    __X13zContactLookup__m__LocalCollector_intnl_10:
-    %UnityEngineComponentArray, null\n    __const_401: %SystemInt64, null\n    __retaddr_339:
+    %UnityEngineComponentArray, null\n    __const_400: %SystemInt64, null\n    __retaddr_339:
     %SystemUInt32, 0x0008CFE4\n    __X13zContactLookup__m__LocalCollector_intnl_11:
     %VRCUdonUdonBehaviour, null\n    __X13zContactLookup__m__LocalCollector_intnl_12:
     %SystemBoolean, null\n    __X13zContactLookup__m__LocalCollector_intnl_13: %SystemBoolean,
     null\n    __X13zContactLookup__m__LocalCollector_intnl_14: %SystemBoolean, null\n   
     __X13zContactLookup__m__LocalCollector_intnl_15: %SystemInt32, 0\n    __retaddr_340:
     %SystemUInt32, 0x0008D1A0\n    __X15zPlayRecordRules__m__Milliseconds_intnl_0:
-    %SystemBoolean, null\n    __const_402: %SystemInt32, null\n    __retaddr_341:
+    %SystemBoolean, null\n    __const_401: %SystemInt32, null\n    __retaddr_341:
     %SystemUInt32, 0x0008D218\n    __X15zPlayRecordRules__m__Milliseconds_intnl_1:
     %SystemDouble, 0\n    __X15zPlayRecordRules__m__Milliseconds_intnl_2: %SystemDouble,
-    0\n    __const_403: %SystemDouble, 2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_3:
-    %SystemBoolean, null\n    __const_404: %SystemInt32, 2147483000\n    __const_405:
+    0\n    __const_402: %SystemDouble, 2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_3:
+    %SystemBoolean, null\n    __const_403: %SystemInt32, 2147483000\n    __const_404:
     %SystemDouble, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_4:
-    %SystemBoolean, null\n    __const_406: %SystemInt32, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_5:
+    %SystemBoolean, null\n    __const_405: %SystemInt32, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_5:
     %SystemDouble, 0\n    __X15zPlayRecordRules__m__Milliseconds_intnl_6: %SystemInt32,
-    0\n    __X15zPlayRecordRules__m__Scaled_intnl_0: %SystemSingle, 0\n    __const_407:
+    0\n    __X15zPlayRecordRules__m__Scaled_intnl_0: %SystemSingle, 0\n    __const_406:
     %SystemSingle, -2000000000\n    __X15zPlayRecordRules__m__Scaled_intnl_1: %SystemBoolean,
-    null\n    __const_408: %SystemSingle, 2000000000\n    __X15zPlayRecordRules__m__Scaled_intnl_2:
+    null\n    __const_407: %SystemSingle, 2000000000\n    __X15zPlayRecordRules__m__Scaled_intnl_2:
     %SystemBoolean, null\n    __X15zPlayRecordRules__m__Scaled_intnl_3: %SystemInt32,
     0\n    __X15zServerTimeRules__m__Add_intnl_0: %SystemDouble, 0\n    __retaddr_342:
     %SystemUInt32, 0x0008D4B8\n    __X15zServerTimeRules__m__Add_intnl_1: %SystemDouble,
@@ -38315,16 +38314,16 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Inside_intnl_42: %SystemSingle, 0\n   
     __X10zSwingRules__m__Inside_intnl_43: %SystemSingle, 0\n    __retaddr_350: %SystemUInt32,
     0x0008DDC0\n    __X10zSwingRules__m__Inside_intnl_44: %UnityEngineVector2, null\n   
-    __const_409: %SystemDouble, null\n    __X15zServerTimeRules__m__Finite_intnl_0:
-    %SystemBoolean, null\n    __const_410: %SystemDouble, null\n    __X15zServerTimeRules__m__Finite_intnl_1:
-    %SystemBoolean, null\n    __const_411: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_0:
-    %SystemBoolean, null\n    __const_412: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_1:
+    __const_408: %SystemDouble, null\n    __X15zServerTimeRules__m__Finite_intnl_0:
+    %SystemBoolean, null\n    __const_409: %SystemDouble, null\n    __X15zServerTimeRules__m__Finite_intnl_1:
+    %SystemBoolean, null\n    __const_410: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_0:
+    %SystemBoolean, null\n    __const_411: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_1:
     %SystemBoolean, null\n    __X15zServerTimeRules__m__Fold_intnl_2: %SystemDouble,
-    0\n    __const_413: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_3:
+    0\n    __const_412: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_3:
     %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_4: %SystemDouble,
     0\n    __X15zServerTimeRules__m__Fold_intnl_5: %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_6:
     %SystemDouble, 0\n    __X10zSwingRules__m__Clip_intnl_0: %SystemSingle, 0\n   
-    __const_414: %SystemSingle, 0.000001\n    __X10zSwingRules__m__Clip_intnl_1:
+    __const_413: %SystemSingle, 0.000001\n    __X10zSwingRules__m__Clip_intnl_1:
     %SystemBoolean, null\n    __X10zSwingRules__m__Clip_intnl_2: %SystemBoolean,
     null\n    __X10zSwingRules__m__Clip_intnl_3: %UnityEngineVector2, null\n    __X10zSwingRules__m__Clip_intnl_4:
     %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_5: %SystemBoolean, null\n   
@@ -38333,9 +38332,9 @@ MonoBehaviour:
     __X10zSwingRules__m__Clip_intnl_9: %UnityEngineVector2, null\n    __X10zSwingRules__m__Clip_intnl_10:
     %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_11: %SystemSingle, 0\n   
     __X10zSwingRules__m__Clip_intnl_12: %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_13:
-    %UnityEngineVector2, null\n    __const_415: %SystemString, \"__refl_typeid\"\n   
+    %UnityEngineVector2, null\n    __const_414: %SystemString, \"__refl_typeid\"\n   
     ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1: %SystemBoolean,
-    null\n    ____typeid__has_intnl_2: %SystemBoolean, null\n    __const_416: %SystemString,
+    null\n    ____typeid__has_intnl_2: %SystemBoolean, null\n    __const_415: %SystemString,
     \"__refl_typeids\"\n    ____typeid__has_intnl_3: %SystemType, null\n    ____typeid__has_intnl_4:
     %SystemBoolean, null\n    ____typeid__has_intnl_5: %SystemObject, null\n    ____typeid__has_intnl_6:
     %SystemBoolean, null\n    ____typeid__has_intnl_7: %SystemInt32, 0\n    ____typeid__has_intnl_8:
@@ -38345,8 +38344,8 @@ MonoBehaviour:
     %SystemBoolean, null\n    ____typeid__first_intnl_0: %SystemInt32, 0\n    ____typeid__first_intnl_1:
     %SystemBoolean, null\n    ____typeid__first_intnl_2: %UnityEngineComponent, null\n   
     __retaddr_351: %SystemUInt32, 0x0008E688\n    ____typeid__first_intnl_3: %SystemBoolean,
-    null\n    ____typeid__first_intnl_4: %SystemInt32, 0\n    __const_417: %SystemInt32,
-    10000\n    __const_418: %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
+    null\n    ____typeid__first_intnl_4: %SystemInt32, 0\n    __const_416: %SystemInt32,
+    10000\n    __const_417: %SystemInt32, 9999\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
     PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n       
     PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n        PUSH,
     __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
@@ -70668,7 +70667,7 @@ MonoBehaviour:
     COPY\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t59\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L177\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_p_28\n       
-    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_114\n       
+    PUSH, __const_79\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_114\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_114\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t59\n       
@@ -70699,7 +70698,7 @@ MonoBehaviour:
     COPY\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t62\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L183\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_yaw\n       
-    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_117\n       
+    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_117\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_117\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t62\n       
@@ -70717,7 +70716,7 @@ MonoBehaviour:
     COPY\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L185\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_yaw\n       
-    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_119\n       
+    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_119\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_119\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
@@ -70731,7 +70730,7 @@ MonoBehaviour:
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120\n       
     EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120\n       
-    PUSH, __const_396\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_121\n       
+    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_121\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_121\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t64\n       
@@ -70970,7 +70969,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Close_intnl_5\n        PUSH, __X10zSwingRules__m__Close___t3\n       
     COPY\n    __X10zSwingRules__m__Close_L5:\n        PUSH, __X10zSwingRules__m__Close___t3\n       
     JUMP_IF_FALSE, __X10zSwingRules__m__Close_L6\n        PUSH, __X10zSwingRules__m__Close_p_2\n       
-    PUSH, __const_397\n        PUSH, __X10zSwingRules__m__Close_intnl_6\n       
+    PUSH, __const_396\n        PUSH, __X10zSwingRules__m__Close_intnl_6\n       
     EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __X10zSwingRules__m__Close_intnl_6\n        PUSH, __X10zSwingRules__m__Close___t2\n       
     COPY\n        JUMP, __X10zSwingRules__m__Close_L7\n    __X10zSwingRules__m__Close_L6:\n       
@@ -71057,7 +71056,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Eligible___t3\n        PUSH, __X10zSwingRules__m__Eligible_ret\n       
     COPY\n        JUMP_INDIRECT, __X10zSwingRules__m__Eligible_retjump\n        JUMP_INDIRECT,
     __X10zSwingRules__m__Eligible_retjump\n    X10zSwingRules__m__Offers:\n       
-    PUSH, __X10zSwingRules__m__Offers_p_4\n        PUSH, __const_398\n        PUSH,
+    PUSH, __X10zSwingRules__m__Offers_p_4\n        PUSH, __const_397\n        PUSH,
     __X10zSwingRules__m__Offers_intnl_0\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Offers_p_0\n        PUSH, __X10zSwingRules__m__Inside_p_0\n       
     COPY\n        PUSH, __X10zSwingRules__m__Offers_p_1\n        PUSH, __X10zSwingRules__m__Inside_p_1\n       
@@ -71122,7 +71121,7 @@ MonoBehaviour:
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_5\n        PUSH, __X10zSwingRules__m__Inside_p_3\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_4\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_5\n       
-    COPY\n        PUSH, __const_399\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
+    COPY\n        PUSH, __const_398\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
     COPY\n        PUSH, __retaddr_336\n        PUSH, __X10zSwingRules__m__Inside_retjump\n       
     COPY\n        JUMP, X10zSwingRules__m__Inside\n        PUSH, __X10zSwingRules__m__Inside_ret\n       
     PUSH, __X10zSwingRules__m__Spans_intnl_16\n        COPY\n        PUSH, __X10zSwingRules__m__Spans_intnl_16\n       
@@ -71141,7 +71140,7 @@ MonoBehaviour:
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_5\n        PUSH, __X10zSwingRules__m__Inside_p_3\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_4\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_5\n       
-    COPY\n        PUSH, __const_399\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
+    COPY\n        PUSH, __const_398\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
     COPY\n        PUSH, __retaddr_337\n        PUSH, __X10zSwingRules__m__Inside_retjump\n       
     COPY\n        JUMP, X10zSwingRules__m__Inside\n        PUSH, __X10zSwingRules__m__Inside_ret\n       
     PUSH, __X10zSwingRules__m__Spans_intnl_20\n        COPY\n        PUSH, __X10zSwingRules__m__Spans_intnl_20\n       
@@ -71202,7 +71201,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Sweeps_intnl_18\n        PUSH, __X10zSwingRules__m__Sweeps_rise1\n       
     COPY\n        PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_19\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __X10zSwingRules__m__Sweeps_intnl_19\n        PUSH, __const_396\n        PUSH,
+    __X10zSwingRules__m__Sweeps_intnl_19\n        PUSH, __const_395\n        PUSH,
     __X10zSwingRules__m__Sweeps_intnl_20\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_intnl_20\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_21\n       
     EXTERN, \"SystemConvert.__ToDouble__SystemSingle__SystemDouble\"\n        PUSH,
@@ -71213,7 +71212,7 @@ MonoBehaviour:
     __X10zSwingRules__m__Sweeps_intnl_23\n        PUSH, __const_0\n        PUSH,
     __X10zSwingRules__m__Sweeps_intnl_24\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_intnl_24\n        PUSH, __X10zSwingRules__m__Sweeps_steps\n       
-    COPY\n        PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __const_400\n       
+    COPY\n        PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __const_399\n       
     PUSH, __X10zSwingRules__m__Sweeps_intnl_25\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_steps\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_26\n       
     EXTERN, \"SystemConvert.__ToSingle__SystemInt32__SystemSingle\"\n        PUSH,
@@ -71410,7 +71409,7 @@ MonoBehaviour:
     EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
     PUSH, __X13zContactLookup__m__LocalCollector_intnl_10\n        PUSH, __X13zContactLookup__m__LocalCollector___t2\n       
     COPY\n        PUSH, __X13zContactLookup__m__LocalCollector___t2\n        PUSH,
-    ____typeid__first_p_0\n        COPY\n        PUSH, __const_401\n        PUSH,
+    ____typeid__first_p_0\n        COPY\n        PUSH, __const_400\n        PUSH,
     ____typeid__first_p_1\n        COPY\n        PUSH, __const_45\n        PUSH,
     ____typeid__first_p_2\n        COPY\n        PUSH, __retaddr_339\n        PUSH,
     ____typeid__first_retjump\n        COPY\n        JUMP, __typeid__first\n       
@@ -71451,7 +71450,7 @@ MonoBehaviour:
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_0\n        COPY\n        PUSH,
     __X15zPlayRecordRules__m__Milliseconds_intnl_0\n        JUMP_IF_FALSE, __X15zPlayRecordRules__m__Milliseconds_L0\n       
     JUMP, __X15zPlayRecordRules__m__Milliseconds_L1\n    __X15zPlayRecordRules__m__Milliseconds_L0:\n       
-    PUSH, __const_402\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n       
+    PUSH, __const_401\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n       
     COPY\n        JUMP_INDIRECT, __X15zPlayRecordRules__m__Milliseconds_retjump\n   
     __X15zPlayRecordRules__m__Milliseconds_L1:\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_p_0\n       
     PUSH, __X15zServerTimeRules__m__Fold_p_0\n        COPY\n        PUSH, __retaddr_341\n       
@@ -71462,16 +71461,16 @@ MonoBehaviour:
     EXTERN, \"SystemDouble.__op_Multiplication__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_2\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n       
     COPY\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH,
-    __const_403\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_3\n       
+    __const_402\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_3\n       
     EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_3\n        JUMP_IF_FALSE,
-    __X15zPlayRecordRules__m__Milliseconds_L3\n        PUSH, __const_404\n       
+    __X15zPlayRecordRules__m__Milliseconds_L3\n        PUSH, __const_403\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zPlayRecordRules__m__Milliseconds_retjump\n    __X15zPlayRecordRules__m__Milliseconds_L3:\n       
-    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_405\n       
+    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_404\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_4\n        EXTERN, \"SystemDouble.__op_LessThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_4\n        JUMP_IF_FALSE,
-    __X15zPlayRecordRules__m__Milliseconds_L5\n        PUSH, __const_406\n       
+    __X15zPlayRecordRules__m__Milliseconds_L5\n        PUSH, __const_405\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zPlayRecordRules__m__Milliseconds_retjump\n    __X15zPlayRecordRules__m__Milliseconds_L5:\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_5\n       
@@ -71484,17 +71483,17 @@ MonoBehaviour:
     PUSH, __X15zPlayRecordRules__m__Scaled_p_0\n        PUSH, __X15zPlayRecordRules__m__Scaled_p_1\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_intnl_0\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_intnl_0\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n       
-    COPY\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_407\n       
+    COPY\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_406\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_intnl_1\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_intnl_1\n        PUSH, __X15zPlayRecordRules__m__Scaled___t0\n       
     COPY\n        PUSH, __X15zPlayRecordRules__m__Scaled___t0\n        JUMP_IF_FALSE,
     __X15zPlayRecordRules__m__Scaled_L1\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n       
-    PUSH, __const_408\n        PUSH, __X15zPlayRecordRules__m__Scaled_intnl_2\n       
+    PUSH, __const_407\n        PUSH, __X15zPlayRecordRules__m__Scaled_intnl_2\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_intnl_2\n        PUSH, __X15zPlayRecordRules__m__Scaled___t0\n       
     COPY\n    __X15zPlayRecordRules__m__Scaled_L1:\n        PUSH, __X15zPlayRecordRules__m__Scaled___t0\n       
     JUMP_IF_FALSE, __X15zPlayRecordRules__m__Scaled_L2\n        JUMP, __X15zPlayRecordRules__m__Scaled_L3\n   
-    __X15zPlayRecordRules__m__Scaled_L2:\n        PUSH, __const_402\n        PUSH,
+    __X15zPlayRecordRules__m__Scaled_L2:\n        PUSH, __const_401\n        PUSH,
     __X15zPlayRecordRules__m__Scaled_ret\n        COPY\n        JUMP_INDIRECT, __X15zPlayRecordRules__m__Scaled_retjump\n   
     __X15zPlayRecordRules__m__Scaled_L3:\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_intnl_3\n        EXTERN, \"UnityEngineMathf.__RoundToInt__SystemSingle__SystemInt32\"\n       
@@ -71653,37 +71652,37 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Inside_intnl_44\n        COPY\n        PUSH, __X10zSwingRules__m__Inside_intnl_44\n       
     PUSH, __X10zSwingRules__m__Inside_ret\n        COPY\n        JUMP_INDIRECT, __X10zSwingRules__m__Inside_retjump\n       
     JUMP_INDIRECT, __X10zSwingRules__m__Inside_retjump\n    X15zServerTimeRules__m__Finite:\n       
-    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_409\n       
+    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_408\n       
     PUSH, __X15zServerTimeRules__m__Finite_intnl_0\n        EXTERN, \"SystemDouble.__op_GreaterThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zServerTimeRules__m__Finite_intnl_0\n        PUSH, __X15zServerTimeRules__m__Finite___t0\n       
     COPY\n        PUSH, __X15zServerTimeRules__m__Finite___t0\n        JUMP_IF_FALSE,
     __X15zServerTimeRules__m__Finite_L1\n        PUSH, __X15zServerTimeRules__m__Finite_p_0\n       
-    PUSH, __const_410\n        PUSH, __X15zServerTimeRules__m__Finite_intnl_1\n       
+    PUSH, __const_409\n        PUSH, __X15zServerTimeRules__m__Finite_intnl_1\n       
     EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zServerTimeRules__m__Finite_intnl_1\n        PUSH, __X15zServerTimeRules__m__Finite___t0\n       
     COPY\n    __X15zServerTimeRules__m__Finite_L1:\n        PUSH, __X15zServerTimeRules__m__Finite___t0\n       
     PUSH, __X15zServerTimeRules__m__Finite_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zServerTimeRules__m__Finite_retjump\n        JUMP_INDIRECT, __X15zServerTimeRules__m__Finite_retjump\n   
     X15zServerTimeRules__m__Fold:\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
-    PUSH, __const_411\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_0\n       
+    PUSH, __const_410\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_0\n       
     EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_0\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
     COPY\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n        JUMP_IF_FALSE,
     __X15zServerTimeRules__m__Fold_L1\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
-    PUSH, __const_412\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_1\n       
+    PUSH, __const_411\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_1\n       
     EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_1\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
     COPY\n    __X15zServerTimeRules__m__Fold_L1:\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
     JUMP_IF_FALSE, __X15zServerTimeRules__m__Fold_L3\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
     PUSH, __X15zServerTimeRules__m__Fold_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zServerTimeRules__m__Fold_retjump\n    __X15zServerTimeRules__m__Fold_L3:\n       
-    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_412\n       
+    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_411\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
-    PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        PUSH, __const_413\n       
+    PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        PUSH, __const_412\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_3\n        EXTERN, \"SystemDouble.__op_Division__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_3\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_4\n       
     EXTERN, \"SystemMath.__Floor__SystemDouble__SystemDouble\"\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_4\n       
-    PUSH, __const_413\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
+    PUSH, __const_412\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
     EXTERN, \"SystemDouble.__op_Multiplication__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_6\n        EXTERN, \"SystemDouble.__op_Subtraction__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -71692,7 +71691,7 @@ MonoBehaviour:
     JUMP_INDIRECT, __X15zServerTimeRules__m__Fold_retjump\n    X10zSwingRules__m__Clip:\n       
     PUSH, __X10zSwingRules__m__Clip_p_1\n        PUSH, __X10zSwingRules__m__Clip_intnl_0\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __X10zSwingRules__m__Clip_intnl_0\n        PUSH, __const_414\n        PUSH, __X10zSwingRules__m__Clip_intnl_1\n       
+    __X10zSwingRules__m__Clip_intnl_0\n        PUSH, __const_413\n        PUSH, __X10zSwingRules__m__Clip_intnl_1\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X10zSwingRules__m__Clip_intnl_1\n        JUMP_IF_FALSE, __X10zSwingRules__m__Clip_L1\n       
     PUSH, __X10zSwingRules__m__Clip_p_2\n        PUSH, __const_79\n        PUSH,
@@ -71732,7 +71731,7 @@ MonoBehaviour:
     COPY\n        JUMP_INDIRECT, __X10zSwingRules__m__Clip_retjump\n        JUMP_INDIRECT,
     __X10zSwingRules__m__Clip_retjump\n    __typeid__has:\n        PUSH, ____typeid__has_p_2\n       
     JUMP_IF_FALSE, ____typeid__has_L1\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_0\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
+    PUSH, __const_414\n        PUSH, ____typeid__has_intnl_0\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_0\n        PUSH, ____typeid__has_ty\n        COPY\n       
     PUSH, ____typeid__has_ty\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_1\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -71740,14 +71739,14 @@ MonoBehaviour:
     EXTERN, \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_2\n        PUSH, ____typeid__has_ret\n        COPY\n       
     JUMP_INDIRECT, ____typeid__has_retjump\n    ____typeid__has_L1:\n        PUSH,
-    ____typeid__has_p_0\n        PUSH, __const_416\n        PUSH, ____typeid__has_intnl_3\n       
+    ____typeid__has_p_0\n        PUSH, __const_415\n        PUSH, ____typeid__has_intnl_3\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_3\n        PUSH, ____typeid__has_ty\n        COPY\n       
     PUSH, ____typeid__has_ty\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_4\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_4\n        JUMP_IF_FALSE, ____typeid__has_L2\n       
     JUMP, ____typeid__has_L5\n    ____typeid__has_L2:\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_416\n        PUSH, ____typeid__has_intnl_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ____typeid__has_intnl_5\n        PUSH, ____typeid__has_raw\n        COPY\n       
     PUSH, ____typeid__has_raw\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_6\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -71761,14 +71760,14 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_8\n        PUSH, ____typeid__has_ret\n        COPY\n       
     JUMP_INDIRECT, ____typeid__has_retjump\n    ____typeid__has_L5:\n        PUSH,
-    ____typeid__has_p_0\n        PUSH, __const_415\n        PUSH, ____typeid__has_intnl_9\n       
+    ____typeid__has_p_0\n        PUSH, __const_414\n        PUSH, ____typeid__has_intnl_9\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_9\n        PUSH, ____typeid__has_ty\n        COPY\n       
     PUSH, ____typeid__has_ty\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_10\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_10\n        JUMP_IF_FALSE, ____typeid__has_L6\n       
     JUMP, ____typeid__has_L9\n    ____typeid__has_L6:\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_11\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __const_414\n        PUSH, ____typeid__has_intnl_11\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ____typeid__has_intnl_11\n        PUSH, ____typeid__has_raw\n        COPY\n       
     PUSH, ____typeid__has_raw\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_12\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -71809,7 +71808,7 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_417\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_416\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -71861,10 +71860,10 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowBase\n        PUSH, __const_418\n        PUSH, __recGrowCond\n       
+    __recGrowBase\n        PUSH, __const_417\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_418\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_417\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
@@ -74443,9 +74442,8 @@ MonoBehaviour:
     %SystemDouble, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_108:
     %SystemBoolean, null\n    __const_392: %SystemSingle, 45\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_111:
     %SystemSingle, 0\n    __const_393: %SystemSingle, 0.2\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_112:
-    %SystemSingle, 0\n    __const_394: %SystemSingle, -0.2\n    __const_395: %SystemSingle,
-    60\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120:
-    %SystemSingle, 0\n    __const_396: %SystemSingle, 5\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_122:
+    %SystemSingle, 0\n    __const_394: %SystemSingle, 60\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120:
+    %SystemSingle, 0\n    __const_395: %SystemSingle, 5\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_122:
     %SystemBoolean, null\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_124:
     %SystemSingle, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_125:
     %SystemSingle, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_126:
@@ -74460,13 +74458,13 @@ MonoBehaviour:
     %SystemDouble, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Deadline_intnl_8:
     %SystemDouble, 0\n    __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Deadline_intnl_9:
     %SystemDouble, 0\n    __X10zSwingRules__m__Close_intnl_0: %SystemBoolean, null\n   
-    __X10zSwingRules__m__Close_intnl_2: %SystemBoolean, null\n    __const_397: %SystemDouble,
+    __X10zSwingRules__m__Close_intnl_2: %SystemBoolean, null\n    __const_396: %SystemDouble,
     0.25\n    __retaddr_334: %SystemUInt32, 0x00086A48\n    __X10zSwingRules__m__Crosses_intnl_0:
     %UnityEngineVector2, null\n    __X10zSwingRules__m__Crosses_intnl_1: %SystemSingle,
     0\n    __X10zSwingRules__m__Crosses_intnl_2: %SystemSingle, 0\n    __X10zSwingRules__m__Crosses_intnl_3:
     %SystemSingle, 0\n    __X10zSwingRules__m__Eligible_intnl_2: %SystemDouble, 0\n   
     __X10zSwingRules__m__Eligible_intnl_4: %SystemDouble, 0\n    __X10zSwingRules__m__Eligible_intnl_9:
-    %SystemDouble, 0\n    __const_398: %SystemSingle, 0.3\n    __X10zSwingRules__m__Offers_intnl_0:
+    %SystemDouble, 0\n    __const_397: %SystemSingle, 0.3\n    __X10zSwingRules__m__Offers_intnl_0:
     %SystemSingle, 0\n    __retaddr_335: %SystemUInt32, 0x00086E24\n    __X10zSwingRules__m__Offers_intnl_1:
     %UnityEngineVector2, null\n    __X10zSwingRules__m__Offers_intnl_2: %SystemSingle,
     0\n    __X10zSwingRules__m__Offers_intnl_3: %SystemSingle, 0\n    __X10zSwingRules__m__Offers_intnl_4:
@@ -74477,7 +74475,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_11: %SystemSingle, 0\n   
     __X10zSwingRules__m__Spans_intnl_12: %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_13:
     %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_14: %SystemSingle, 0\n   
-    __const_399: %SystemSingle, 0.02\n    __retaddr_336: %SystemUInt32, 0x00087130\n   
+    __const_398: %SystemSingle, 0.02\n    __retaddr_336: %SystemUInt32, 0x00087130\n   
     __X10zSwingRules__m__Spans_intnl_16: %UnityEngineVector2, null\n    __X10zSwingRules__m__Spans_intnl_17:
     %SystemSingle, 0\n    __X10zSwingRules__m__Spans_intnl_18: %SystemSingle, 0\n   
     __X10zSwingRules__m__Spans_intnl_19: %SystemBoolean, null\n    __retaddr_337:
@@ -74494,7 +74492,7 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_20: %SystemSingle, 0\n   
     __X10zSwingRules__m__Sweeps_intnl_21: %SystemDouble, 0\n    __X10zSwingRules__m__Sweeps_intnl_22:
     %SystemDouble, 0\n    __X10zSwingRules__m__Sweeps_intnl_23: %SystemInt32, 0\n   
-    __const_400: %SystemSingle, 0.017453292\n    __X10zSwingRules__m__Sweeps_intnl_25:
+    __const_399: %SystemSingle, 0.017453292\n    __X10zSwingRules__m__Sweeps_intnl_25:
     %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_26: %SystemSingle, 0\n   
     __X10zSwingRules__m__Sweeps_intnl_28: %SystemBoolean, null\n    __X10zSwingRules__m__Sweeps_intnl_30:
     %SystemSingle, 0\n    __X10zSwingRules__m__Sweeps_intnl_32: %SystemSingle, 0\n   
@@ -74519,17 +74517,17 @@ MonoBehaviour:
     %SystemBoolean, null\n    __X13zContactLookup__m__LocalCollector_intnl_4: %SystemInt32,
     0\n    __X13zContactLookup__m__LocalCollector_intnl_5: %SystemBoolean, null\n   
     __X13zContactLookup__m__LocalCollector_intnl_6: %UnityEngineGameObject, null\n   
-    __X13zContactLookup__m__LocalCollector_intnl_7: %SystemBoolean, null\n    __const_401:
+    __X13zContactLookup__m__LocalCollector_intnl_7: %SystemBoolean, null\n    __const_400:
     %SystemInt64, null\n    __retaddr_339: %SystemUInt32, 0x00087ED8\n    __X13zContactLookup__m__LocalCollector_intnl_11:
     %VRCUdonUdonBehaviour, null\n    __X13zContactLookup__m__LocalCollector_intnl_12:
     %SystemBoolean, null\n    __retaddr_340: %SystemUInt32, 0x00088030\n    __X15zPlayRecordRules__m__Milliseconds_intnl_0:
-    %SystemBoolean, null\n    __const_402: %SystemInt32, null\n    __retaddr_341:
+    %SystemBoolean, null\n    __const_401: %SystemInt32, null\n    __retaddr_341:
     %SystemUInt32, 0x00088094\n    __X15zPlayRecordRules__m__Milliseconds_intnl_1:
-    %SystemDouble, 0\n    __const_403: %SystemDouble, 2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_3:
-    %SystemBoolean, null\n    __const_404: %SystemInt32, 2147483000\n    __const_405:
+    %SystemDouble, 0\n    __const_402: %SystemDouble, 2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_3:
+    %SystemBoolean, null\n    __const_403: %SystemInt32, 2147483000\n    __const_404:
     %SystemDouble, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_4:
-    %SystemBoolean, null\n    __const_406: %SystemInt32, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_5:
-    %SystemDouble, 0\n    __const_407: %SystemSingle, -2000000000\n    __const_408:
+    %SystemBoolean, null\n    __const_405: %SystemInt32, -2147483000\n    __X15zPlayRecordRules__m__Milliseconds_intnl_5:
+    %SystemDouble, 0\n    __const_406: %SystemSingle, -2000000000\n    __const_407:
     %SystemSingle, 2000000000\n    __retaddr_342: %SystemUInt32, 0x00088294\n   
     __X15zServerTimeRules__m__Add_intnl_1: %SystemDouble, 0\n    __retaddr_343: %SystemUInt32,
     0x000882F4\n    __X15zServerTimeRules__m__Delta_intnl_1: %SystemDouble, 0\n   
@@ -74567,28 +74565,28 @@ MonoBehaviour:
     %SystemSingle, 0\n    __X10zSwingRules__m__Inside_intnl_42: %SystemSingle, 0\n   
     __X10zSwingRules__m__Inside_intnl_43: %SystemSingle, 0\n    __retaddr_350: %SystemUInt32,
     0x00088A20\n    __X10zSwingRules__m__Inside_intnl_44: %UnityEngineVector2, null\n   
-    __const_409: %SystemDouble, null\n    __const_410: %SystemDouble, null\n    __const_411:
-    %SystemDouble, null\n    __const_412: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_2:
-    %SystemDouble, 0\n    __const_413: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_3:
+    __const_408: %SystemDouble, null\n    __const_409: %SystemDouble, null\n    __const_410:
+    %SystemDouble, null\n    __const_411: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_2:
+    %SystemDouble, 0\n    __const_412: %SystemDouble, null\n    __X15zServerTimeRules__m__Fold_intnl_3:
     %SystemDouble, 0\n    __X15zServerTimeRules__m__Fold_intnl_4: %SystemDouble,
     0\n    __X15zServerTimeRules__m__Fold_intnl_5: %SystemDouble, 0\n    __X10zSwingRules__m__Clip_intnl_0:
-    %SystemSingle, 0\n    __const_414: %SystemSingle, 0.000001\n    __X10zSwingRules__m__Clip_intnl_1:
+    %SystemSingle, 0\n    __const_413: %SystemSingle, 0.000001\n    __X10zSwingRules__m__Clip_intnl_1:
     %SystemBoolean, null\n    __X10zSwingRules__m__Clip_intnl_2: %SystemBoolean,
     null\n    __X10zSwingRules__m__Clip_intnl_5: %SystemBoolean, null\n    __X10zSwingRules__m__Clip_intnl_6:
     %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_7: %SystemSingle, 0\n   
     __X10zSwingRules__m__Clip_intnl_8: %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_10:
     %SystemSingle, 0\n    __X10zSwingRules__m__Clip_intnl_11: %SystemSingle, 0\n   
-    __X10zSwingRules__m__Clip_intnl_12: %SystemSingle, 0\n    __const_415: %SystemString,
+    __X10zSwingRules__m__Clip_intnl_12: %SystemSingle, 0\n    __const_414: %SystemString,
     \"__refl_typeid\"\n    ____typeid__has_intnl_0: %SystemType, null\n    ____typeid__has_intnl_1:
-    %SystemBoolean, null\n    __const_416: %SystemString, \"__refl_typeids\"\n   
+    %SystemBoolean, null\n    __const_415: %SystemString, \"__refl_typeids\"\n   
     ____typeid__has_intnl_3: %SystemType, null\n    ____typeid__has_intnl_4: %SystemBoolean,
     null\n    ____typeid__has_intnl_5: %SystemObject, null\n    ____typeid__has_intnl_6:
     %SystemBoolean, null\n    ____typeid__has_intnl_7: %SystemInt32, 0\n    ____typeid__has_intnl_9:
     %SystemType, null\n    ____typeid__has_intnl_10: %SystemBoolean, null\n    ____typeid__has_intnl_11:
     %SystemObject, null\n    ____typeid__has_intnl_12: %SystemBoolean, null\n   
     ____typeid__first_intnl_1: %SystemBoolean, null\n    __retaddr_351: %SystemUInt32,
-    0x00089144\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_417:
-    %SystemInt32, 10000\n    __const_418: %SystemInt32, 9999\n.data_end\n.code_start\n   
+    0x00089144\n    ____typeid__first_intnl_3: %SystemBoolean, null\n    __const_416:
+    %SystemInt32, 10000\n    __const_417: %SystemInt32, 9999\n.data_end\n.code_start\n   
     VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __const_0\n       
     PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
@@ -105834,7 +105832,7 @@ MonoBehaviour:
     COPY\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t60\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L177\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_p_28\n       
-    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t59\n       
+    PUSH, __const_79\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t59\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L177:\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t59\n       
@@ -105859,7 +105857,7 @@ MonoBehaviour:
     COPY\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t63\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L183\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_yaw\n       
-    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t62\n       
+    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t62\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L183:\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t62\n       
@@ -105873,7 +105871,7 @@ MonoBehaviour:
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
     JUMP_IF_FALSE, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L185\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_yaw\n       
-    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
+    PUSH, __const_394\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L185:\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t65\n       
@@ -105885,7 +105883,7 @@ MonoBehaviour:
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120\n       
     EXTERN, \"SystemSingle.__op_Subtraction__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_intnl_120\n       
-    PUSH, __const_396\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t64\n       
+    PUSH, __const_395\n        PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t64\n       
     EXTERN, \"SystemSingle.__op_GreaterThanOrEqual__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe_L187:\n       
     PUSH, __G11zSwingStroke2z25P11zSystemInt32P11zSystemInt32P11zSystemInt32P11zSystemInt32P12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleX18zUnityEngineVector3X18zUnityEngineVector3P12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemSingleP12zSystemDoubleP12zSystemDoubleP12zSystemDoubleP13zSystemBoolean__m__Observe___t64\n       
@@ -106098,7 +106096,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Close___t3\n        EXTERN, \"SystemDouble.__op_LessThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n   
     __X10zSwingRules__m__Close_L5:\n        PUSH, __X10zSwingRules__m__Close___t3\n       
     JUMP_IF_FALSE, __X10zSwingRules__m__Close_L6\n        PUSH, __X10zSwingRules__m__Close_p_2\n       
-    PUSH, __const_397\n        PUSH, __X10zSwingRules__m__Close___t2\n        EXTERN,
+    PUSH, __const_396\n        PUSH, __X10zSwingRules__m__Close___t2\n        EXTERN,
     \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
     JUMP, __X10zSwingRules__m__Close_L7\n    __X10zSwingRules__m__Close_L6:\n       
     PUSH, __X10zSwingRules__m__Close_limit\n        PUSH, __X10zSwingRules__m__Close___t2\n       
@@ -106171,7 +106169,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Eligible___t3\n        PUSH, __X10zSwingRules__m__Eligible_ret\n       
     COPY\n        JUMP_INDIRECT, __X10zSwingRules__m__Eligible_retjump\n        JUMP_INDIRECT,
     __X10zSwingRules__m__Eligible_retjump\n    X10zSwingRules__m__Offers:\n       
-    PUSH, __X10zSwingRules__m__Offers_p_4\n        PUSH, __const_398\n        PUSH,
+    PUSH, __X10zSwingRules__m__Offers_p_4\n        PUSH, __const_397\n        PUSH,
     __X10zSwingRules__m__Offers_intnl_0\n        EXTERN, \"SystemSingle.__op_Addition__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Offers_p_0\n        PUSH, __X10zSwingRules__m__Inside_p_0\n       
     COPY\n        PUSH, __X10zSwingRules__m__Offers_p_1\n        PUSH, __X10zSwingRules__m__Inside_p_1\n       
@@ -106228,7 +106226,7 @@ MonoBehaviour:
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_5\n        PUSH, __X10zSwingRules__m__Inside_p_3\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_4\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_5\n       
-    COPY\n        PUSH, __const_399\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
+    COPY\n        PUSH, __const_398\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
     COPY\n        PUSH, __retaddr_336\n        PUSH, __X10zSwingRules__m__Inside_retjump\n       
     COPY\n        JUMP, X10zSwingRules__m__Inside\n        PUSH, __X10zSwingRules__m__Inside_ret\n       
     PUSH, __X10zSwingRules__m__Spans_part\n        COPY\n        PUSH, __X10zSwingRules__m__Spans_part\n       
@@ -106246,7 +106244,7 @@ MonoBehaviour:
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_5\n        PUSH, __X10zSwingRules__m__Inside_p_3\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_4\n       
     COPY\n        PUSH, __X10zSwingRules__m__Spans_p_6\n        PUSH, __X10zSwingRules__m__Inside_p_5\n       
-    COPY\n        PUSH, __const_399\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
+    COPY\n        PUSH, __const_398\n        PUSH, __X10zSwingRules__m__Inside_p_6\n       
     COPY\n        PUSH, __retaddr_337\n        PUSH, __X10zSwingRules__m__Inside_retjump\n       
     COPY\n        JUMP, X10zSwingRules__m__Inside\n        PUSH, __X10zSwingRules__m__Inside_ret\n       
     PUSH, __X10zSwingRules__m__Spans_part\n        COPY\n        PUSH, __X10zSwingRules__m__Spans_part\n       
@@ -106293,7 +106291,7 @@ MonoBehaviour:
     PUSH, __X10zSwingRules__m__Sweeps_rise1\n        EXTERN, \"UnityEngineMathf.__Atan2__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_19\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __X10zSwingRules__m__Sweeps_intnl_19\n        PUSH, __const_396\n        PUSH,
+    __X10zSwingRules__m__Sweeps_intnl_19\n        PUSH, __const_395\n        PUSH,
     __X10zSwingRules__m__Sweeps_intnl_20\n        EXTERN, \"SystemSingle.__op_Division__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_intnl_20\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_21\n       
     EXTERN, \"SystemConvert.__ToDouble__SystemSingle__SystemDouble\"\n        PUSH,
@@ -106303,7 +106301,7 @@ MonoBehaviour:
     EXTERN, \"SystemConvert.__ToInt32__SystemDouble__SystemInt32\"\n        PUSH,
     __X10zSwingRules__m__Sweeps_intnl_23\n        PUSH, __const_0\n        PUSH,
     __X10zSwingRules__m__Sweeps_steps\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __const_400\n        PUSH,
+    PUSH, __X10zSwingRules__m__Sweeps_p_4\n        PUSH, __const_399\n        PUSH,
     __X10zSwingRules__m__Sweeps_intnl_25\n        EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
     PUSH, __X10zSwingRules__m__Sweeps_steps\n        PUSH, __X10zSwingRules__m__Sweeps_intnl_26\n       
     EXTERN, \"SystemConvert.__ToSingle__SystemInt32__SystemSingle\"\n        PUSH,
@@ -106471,7 +106469,7 @@ MonoBehaviour:
     PUSH, __const_46\n        PUSH, __X13zContactLookup__m__LocalCollector___t2\n       
     EXTERN, \"UnityEngineComponent.__GetComponentsInChildren__SystemType_SystemBoolean__UnityEngineComponentArray\"\n       
     PUSH, __X13zContactLookup__m__LocalCollector___t2\n        PUSH, ____typeid__first_p_0\n       
-    COPY\n        PUSH, __const_401\n        PUSH, ____typeid__first_p_1\n       
+    COPY\n        PUSH, __const_400\n        PUSH, ____typeid__first_p_1\n       
     COPY\n        PUSH, __const_45\n        PUSH, ____typeid__first_p_2\n       
     COPY\n        PUSH, __retaddr_339\n        PUSH, ____typeid__first_retjump\n       
     COPY\n        JUMP, __typeid__first\n        PUSH, ____typeid__first_ret\n       
@@ -106502,7 +106500,7 @@ MonoBehaviour:
     COPY\n        PUSH, __retaddr_340\n        PUSH, __X15zServerTimeRules__m__Finite_retjump\n       
     COPY\n        JUMP, X15zServerTimeRules__m__Finite\n        PUSH, __X15zServerTimeRules__m__Finite_ret\n       
     JUMP_IF_FALSE, __X15zPlayRecordRules__m__Milliseconds_L0\n        JUMP, __X15zPlayRecordRules__m__Milliseconds_L1\n   
-    __X15zPlayRecordRules__m__Milliseconds_L0:\n        PUSH, __const_402\n       
+    __X15zPlayRecordRules__m__Milliseconds_L0:\n        PUSH, __const_401\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zPlayRecordRules__m__Milliseconds_retjump\n    __X15zPlayRecordRules__m__Milliseconds_L1:\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_p_0\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
@@ -106510,16 +106508,16 @@ MonoBehaviour:
     COPY\n        JUMP, X15zServerTimeRules__m__Fold\n        PUSH, __X15zServerTimeRules__m__Fold_ret\n       
     PUSH, __const_31\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n       
     EXTERN, \"SystemDouble.__op_Multiplication__SystemDouble_SystemDouble__SystemDouble\"\n       
-    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_403\n       
+    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_402\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_3\n        EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_3\n        JUMP_IF_FALSE,
-    __X15zPlayRecordRules__m__Milliseconds_L3\n        PUSH, __const_404\n       
+    __X15zPlayRecordRules__m__Milliseconds_L3\n        PUSH, __const_403\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zPlayRecordRules__m__Milliseconds_retjump\n    __X15zPlayRecordRules__m__Milliseconds_L3:\n       
-    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_405\n       
+    PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __const_404\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_4\n        EXTERN, \"SystemDouble.__op_LessThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_4\n        JUMP_IF_FALSE,
-    __X15zPlayRecordRules__m__Milliseconds_L5\n        PUSH, __const_406\n       
+    __X15zPlayRecordRules__m__Milliseconds_L5\n        PUSH, __const_405\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zPlayRecordRules__m__Milliseconds_retjump\n    __X15zPlayRecordRules__m__Milliseconds_L5:\n       
     PUSH, __X15zPlayRecordRules__m__Milliseconds_ms\n        PUSH, __X15zPlayRecordRules__m__Milliseconds_intnl_5\n       
@@ -106530,14 +106528,14 @@ MonoBehaviour:
     X15zPlayRecordRules__m__Scaled:\n        PUSH, __X15zPlayRecordRules__m__Scaled_p_0\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_p_1\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n       
     EXTERN, \"SystemSingle.__op_Multiplication__SystemSingle_SystemSingle__SystemSingle\"\n       
-    PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_407\n       
+    PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_406\n       
     PUSH, __X15zPlayRecordRules__m__Scaled___t0\n        EXTERN, \"SystemSingle.__op_GreaterThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X15zPlayRecordRules__m__Scaled___t0\n        JUMP_IF_FALSE, __X15zPlayRecordRules__m__Scaled_L1\n       
-    PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_408\n       
+    PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n        PUSH, __const_407\n       
     PUSH, __X15zPlayRecordRules__m__Scaled___t0\n        EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n   
     __X15zPlayRecordRules__m__Scaled_L1:\n        PUSH, __X15zPlayRecordRules__m__Scaled___t0\n       
     JUMP_IF_FALSE, __X15zPlayRecordRules__m__Scaled_L2\n        JUMP, __X15zPlayRecordRules__m__Scaled_L3\n   
-    __X15zPlayRecordRules__m__Scaled_L2:\n        PUSH, __const_402\n        PUSH,
+    __X15zPlayRecordRules__m__Scaled_L2:\n        PUSH, __const_401\n        PUSH,
     __X15zPlayRecordRules__m__Scaled_ret\n        COPY\n        JUMP_INDIRECT, __X15zPlayRecordRules__m__Scaled_retjump\n   
     __X15zPlayRecordRules__m__Scaled_L3:\n        PUSH, __X15zPlayRecordRules__m__Scaled_scaled\n       
     PUSH, __X15zPlayRecordRules__m__Scaled_ret\n        EXTERN, \"UnityEngineMathf.__RoundToInt__SystemSingle__SystemInt32\"\n       
@@ -106674,31 +106672,31 @@ MonoBehaviour:
     COPY\n        JUMP, X10zSwingRules__m__Clip\n        PUSH, __X10zSwingRules__m__Clip_ret\n       
     PUSH, __X10zSwingRules__m__Inside_ret\n        COPY\n        JUMP_INDIRECT, __X10zSwingRules__m__Inside_retjump\n       
     JUMP_INDIRECT, __X10zSwingRules__m__Inside_retjump\n    X15zServerTimeRules__m__Finite:\n       
-    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_409\n       
+    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_408\n       
     PUSH, __X15zServerTimeRules__m__Finite___t0\n        EXTERN, \"SystemDouble.__op_GreaterThan__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zServerTimeRules__m__Finite___t0\n        JUMP_IF_FALSE, __X15zServerTimeRules__m__Finite_L1\n       
-    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_410\n       
+    PUSH, __X15zServerTimeRules__m__Finite_p_0\n        PUSH, __const_409\n       
     PUSH, __X15zServerTimeRules__m__Finite___t0\n        EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n   
     __X15zServerTimeRules__m__Finite_L1:\n        PUSH, __X15zServerTimeRules__m__Finite___t0\n       
     PUSH, __X15zServerTimeRules__m__Finite_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zServerTimeRules__m__Finite_retjump\n        JUMP_INDIRECT, __X15zServerTimeRules__m__Finite_retjump\n   
     X15zServerTimeRules__m__Fold:\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
-    PUSH, __const_411\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
+    PUSH, __const_410\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
     EXTERN, \"SystemDouble.__op_GreaterThanOrEqual__SystemDouble_SystemDouble__SystemBoolean\"\n       
     PUSH, __X15zServerTimeRules__m__Fold___t0\n        JUMP_IF_FALSE, __X15zServerTimeRules__m__Fold_L1\n       
-    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_412\n       
+    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_411\n       
     PUSH, __X15zServerTimeRules__m__Fold___t0\n        EXTERN, \"SystemDouble.__op_LessThan__SystemDouble_SystemDouble__SystemBoolean\"\n   
     __X15zServerTimeRules__m__Fold_L1:\n        PUSH, __X15zServerTimeRules__m__Fold___t0\n       
     JUMP_IF_FALSE, __X15zServerTimeRules__m__Fold_L3\n        PUSH, __X15zServerTimeRules__m__Fold_p_0\n       
     PUSH, __X15zServerTimeRules__m__Fold_ret\n        COPY\n        JUMP_INDIRECT,
     __X15zServerTimeRules__m__Fold_retjump\n    __X15zServerTimeRules__m__Fold_L3:\n       
-    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_412\n       
+    PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __const_411\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        EXTERN, \"SystemDouble.__op_Addition__SystemDouble_SystemDouble__SystemDouble\"\n       
-    PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        PUSH, __const_413\n       
+    PUSH, __X15zServerTimeRules__m__Fold_intnl_2\n        PUSH, __const_412\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_3\n        EXTERN, \"SystemDouble.__op_Division__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __X15zServerTimeRules__m__Fold_intnl_3\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_4\n       
     EXTERN, \"SystemMath.__Floor__SystemDouble__SystemDouble\"\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_4\n       
-    PUSH, __const_413\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
+    PUSH, __const_412\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
     EXTERN, \"SystemDouble.__op_Multiplication__SystemDouble_SystemDouble__SystemDouble\"\n       
     PUSH, __X15zServerTimeRules__m__Fold_p_0\n        PUSH, __X15zServerTimeRules__m__Fold_intnl_5\n       
     PUSH, __X15zServerTimeRules__m__Fold_ret\n        EXTERN, \"SystemDouble.__op_Subtraction__SystemDouble_SystemDouble__SystemDouble\"\n       
@@ -106706,7 +106704,7 @@ MonoBehaviour:
     __X15zServerTimeRules__m__Fold_retjump\n    X10zSwingRules__m__Clip:\n       
     PUSH, __X10zSwingRules__m__Clip_p_1\n        PUSH, __X10zSwingRules__m__Clip_intnl_0\n       
     EXTERN, \"UnityEngineMathf.__Abs__SystemSingle__SystemSingle\"\n        PUSH,
-    __X10zSwingRules__m__Clip_intnl_0\n        PUSH, __const_414\n        PUSH, __X10zSwingRules__m__Clip_intnl_1\n       
+    __X10zSwingRules__m__Clip_intnl_0\n        PUSH, __const_413\n        PUSH, __X10zSwingRules__m__Clip_intnl_1\n       
     EXTERN, \"SystemSingle.__op_LessThan__SystemSingle_SystemSingle__SystemBoolean\"\n       
     PUSH, __X10zSwingRules__m__Clip_intnl_1\n        JUMP_IF_FALSE, __X10zSwingRules__m__Clip_L1\n       
     PUSH, __X10zSwingRules__m__Clip_p_2\n        PUSH, __const_79\n        PUSH,
@@ -106741,19 +106739,19 @@ MonoBehaviour:
     EXTERN, \"UnityEngineVector2.__ctor__SystemSingle_SystemSingle__UnityEngineVector2\"\n       
     JUMP_INDIRECT, __X10zSwingRules__m__Clip_retjump\n        JUMP_INDIRECT, __X10zSwingRules__m__Clip_retjump\n   
     __typeid__has:\n        PUSH, ____typeid__has_p_2\n        JUMP_IF_FALSE, ____typeid__has_L1\n       
-    PUSH, ____typeid__has_p_0\n        PUSH, __const_415\n        PUSH, ____typeid__has_intnl_0\n       
+    PUSH, ____typeid__has_p_0\n        PUSH, __const_414\n        PUSH, ____typeid__has_intnl_0\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_0\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_1\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_1\n        PUSH, ____typeid__has_ret\n        EXTERN,
     \"SystemBoolean.__op_UnaryNegation__SystemBoolean__SystemBoolean\"\n        JUMP_INDIRECT,
     ____typeid__has_retjump\n    ____typeid__has_L1:\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_416\n        PUSH, ____typeid__has_intnl_3\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
+    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_3\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_3\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_4\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_4\n        JUMP_IF_FALSE, ____typeid__has_L2\n       
     JUMP, ____typeid__has_L5\n    ____typeid__has_L2:\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_416\n        PUSH, ____typeid__has_intnl_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_5\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ____typeid__has_intnl_5\n        PUSH, ____typeid__has_raw\n        COPY\n       
     PUSH, ____typeid__has_intnl_5\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_6\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -106764,13 +106762,13 @@ MonoBehaviour:
     ____typeid__has_intnl_7\n        PUSH, __const_85\n        PUSH, ____typeid__has_ret\n       
     EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
     JUMP_INDIRECT, ____typeid__has_retjump\n    ____typeid__has_L5:\n        PUSH,
-    ____typeid__has_p_0\n        PUSH, __const_415\n        PUSH, ____typeid__has_intnl_9\n       
+    ____typeid__has_p_0\n        PUSH, __const_414\n        PUSH, ____typeid__has_intnl_9\n       
     EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariableType__SystemString__SystemType\"\n       
     PUSH, ____typeid__has_intnl_9\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_10\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
     PUSH, ____typeid__has_intnl_10\n        JUMP_IF_FALSE, ____typeid__has_L6\n       
     JUMP, ____typeid__has_L9\n    ____typeid__has_L6:\n        PUSH, ____typeid__has_p_0\n       
-    PUSH, __const_415\n        PUSH, ____typeid__has_intnl_11\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
+    PUSH, __const_414\n        PUSH, ____typeid__has_intnl_11\n        EXTERN, \"VRCUdonCommonInterfacesIUdonEventReceiver.__GetProgramVariable__SystemString__SystemObject\"\n       
     PUSH, ____typeid__has_intnl_11\n        PUSH, ____typeid__has_raw\n        COPY\n       
     PUSH, ____typeid__has_intnl_11\n        PUSH, __const_49\n        PUSH, ____typeid__has_intnl_12\n       
     EXTERN, \"SystemObject.__op_Equality__SystemObject_SystemObject__SystemBoolean\"\n       
@@ -106805,7 +106803,7 @@ MonoBehaviour:
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowDepth\n        PUSH, __recGrowZeros\n        PUSH, __recGrowTotal\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __recGrowTotal\n        PUSH, __const_417\n        PUSH, __recGrowCond\n       
+    PUSH, __recGrowTotal\n        PUSH, __const_416\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockGrow\n        PUSH,
     __recGrowStop\n        PUSH, __const_12\n        PUSH, __recGrowStopOut\n       
@@ -106857,10 +106855,10 @@ MonoBehaviour:
     PUSH, __recGrowEdge\n        PUSH, __recGrowFrame\n        PUSH, __recGrowEdge\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __recGrowEdge\n        PUSH, __recGrowBase\n        COPY\n        PUSH,
-    __recGrowEdge\n        PUSH, __const_418\n        PUSH, __recGrowCond\n       
+    __recGrowEdge\n        PUSH, __const_417\n        PUSH, __recGrowCond\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __recGrowCond\n        JUMP_IF_FALSE, __recGrowBlockBase\n        PUSH,
-    __const_418\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
+    __const_417\n        PUSH, __recGrowBase\n        COPY\n    __recGrowBlockBase:\n       
     PUSH, __recGrowBase\n        PUSH, __recGrowZeros\n        PUSH, __recGrowSpLimit\n       
     EXTERN, \"SystemInt32.__op_Subtraction__SystemInt32_SystemInt32__SystemInt32\"\n   
     __recGrowBlockDone:\n        JUMP_INDIRECT, __recGrowJump\n.code_end\n"
@@ -107052,13 +107050,13 @@ MonoBehaviour:
   - "=__const_382\tPrimConst\t=SystemDouble\t0\tDouble:=0.030001\t\t\t\t"
   - "=__const_386\tPrimConst\t=SystemDouble\t0\tDouble:=0.120001\t\t\t\t"
   - "=__const_390\tPrimConst\t=SystemDouble\t0\tDouble:=0.110001\t\t\t\t"
-  - "=__const_401\tPrimConst\t=SystemInt64\t0\tInt64:=4720372646633222265\t\t\t\t"
-  - "=__const_402\tPrimConst\t=SystemInt32\t0\tInt32:=-2147483648\t\t\t\t"
-  - "=__const_409\tPrimConst\t=SystemDouble\t0\tDouble:=-1000000000000\t\t\t\t"
-  - "=__const_410\tPrimConst\t=SystemDouble\t0\tDouble:=1000000000000\t\t\t\t"
-  - "=__const_411\tPrimConst\t=SystemDouble\t0\tDouble:=-2147483.648\t\t\t\t"
-  - "=__const_412\tPrimConst\t=SystemDouble\t0\tDouble:=2147483.648\t\t\t\t"
-  - "=__const_413\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"
+  - "=__const_400\tPrimConst\t=SystemInt64\t0\tInt64:=4720372646633222265\t\t\t\t"
+  - "=__const_401\tPrimConst\t=SystemInt32\t0\tInt32:=-2147483648\t\t\t\t"
+  - "=__const_408\tPrimConst\t=SystemDouble\t0\tDouble:=-1000000000000\t\t\t\t"
+  - "=__const_409\tPrimConst\t=SystemDouble\t0\tDouble:=1000000000000\t\t\t\t"
+  - "=__const_410\tPrimConst\t=SystemDouble\t0\tDouble:=-2147483.648\t\t\t\t"
+  - "=__const_411\tPrimConst\t=SystemDouble\t0\tDouble:=2147483.648\t\t\t\t"
+  - "=__const_412\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"
   optAfterInject:
   - "=__sf__X14zBroadcastRules__ShotCameras\tArrayConst\t=SystemInt32Array\t30\t\t\t\t\t=Int32:=1\x01Int32:=2\x01Int32:=2\x01Int32:=2\x01Int32:=1\x01Int32:=10\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=4\x01Int32:=4\x01Int32:=5\x01Int32:=5\x01Int32:=5\x01Int32:=6\x01Int32:=7\x01Int32:=8\x01Int32:=11\x01Int32:=12\x01Int32:=9\x01Int32:=13\x01Int32:=14\x01Int32:=15\x01Int32:=1\x01Int32:=5\x01Int32:=5\x01Int32:=2\x01Int32:=2\x01Int32:=3"
   - "=__sf__X14zBroadcastRules__ShotViews\tArrayConst\t=SystemInt32Array\t30\t\t\t\t\t=Int32:=1\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=1\x01Int32:=0\x01Int32:=0\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=0\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=0\x01Int32:=0\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3\x01Int32:=3"
@@ -107243,13 +107241,13 @@ MonoBehaviour:
   - "=__const_382\tPrimConst\t=SystemDouble\t0\tDouble:=0.030001\t\t\t\t"
   - "=__const_386\tPrimConst\t=SystemDouble\t0\tDouble:=0.120001\t\t\t\t"
   - "=__const_390\tPrimConst\t=SystemDouble\t0\tDouble:=0.110001\t\t\t\t"
-  - "=__const_401\tPrimConst\t=SystemInt64\t0\tInt64:=4720372646633222265\t\t\t\t"
-  - "=__const_402\tPrimConst\t=SystemInt32\t0\tInt32:=-2147483648\t\t\t\t"
-  - "=__const_409\tPrimConst\t=SystemDouble\t0\tDouble:=-1000000000000\t\t\t\t"
-  - "=__const_410\tPrimConst\t=SystemDouble\t0\tDouble:=1000000000000\t\t\t\t"
-  - "=__const_411\tPrimConst\t=SystemDouble\t0\tDouble:=-2147483.648\t\t\t\t"
-  - "=__const_412\tPrimConst\t=SystemDouble\t0\tDouble:=2147483.648\t\t\t\t"
-  - "=__const_413\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"
+  - "=__const_400\tPrimConst\t=SystemInt64\t0\tInt64:=4720372646633222265\t\t\t\t"
+  - "=__const_401\tPrimConst\t=SystemInt32\t0\tInt32:=-2147483648\t\t\t\t"
+  - "=__const_408\tPrimConst\t=SystemDouble\t0\tDouble:=-1000000000000\t\t\t\t"
+  - "=__const_409\tPrimConst\t=SystemDouble\t0\tDouble:=1000000000000\t\t\t\t"
+  - "=__const_410\tPrimConst\t=SystemDouble\t0\tDouble:=-2147483.648\t\t\t\t"
+  - "=__const_411\tPrimConst\t=SystemDouble\t0\tDouble:=2147483.648\t\t\t\t"
+  - "=__const_412\tPrimConst\t=SystemDouble\t0\tDouble:=4294967.296\t\t\t\t"
   networkCallableSlots: []
   optExternBefore: 15453
   optExternAfter: 15449

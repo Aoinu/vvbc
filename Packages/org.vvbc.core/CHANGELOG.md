@@ -75,6 +75,8 @@
   the next batter while the runs were shown. Building the broadcast or the back screen movies keeps the other's place
   among the home run receivers.
 - Broadcast: with a runner on second base every return throw from the catcher to the pitcher was shown as a pickoff.
+- The picture froze for 20 to 34 ms when a crowd sound played for the first time, often at the moment of contact; the
+  crowd, organ and umpire call sounds are now loaded when the world loads (#126).
 - Homing: a pitch that passes behind the grip end no longer hits a bat held still in the stance (#108).
 - Broadcast: the low cameras are farther from the wall, and the close-up of a batter who is out ends when he enters the
   dugout, so the picture no longer fills with the wall (#106).
@@ -91,6 +93,8 @@
 - Balls fly the same course at every refresh rate (90 Hz is as before; at 72 Hz a fly carries a little farther, at 120 and
   144 Hz a little less far), and the batter's view of the fence and the first bounce decides for everyone and for the
   umpire (#125).
+- Back screen: the home run movie named the next batter, or nobody in practice, instead of the batter who hit it; the
+  umpire console's record of the play did the same.
 
 ## [0.1.0]
 

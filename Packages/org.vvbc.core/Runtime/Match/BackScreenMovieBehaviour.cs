@@ -241,6 +241,8 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
     private int _hitBatter;
     private int _walkBatter;
     private int _homeRunBatter;
+    // The batter of the newest fair ball until the next pitch is thrown, also once its hit is counted.
+    private int _lastHitter;
     // The newest pitch: who threw it by hand (0 = nobody) and how fast.
     private int _pitcher;
     private int _pitchKmh;
@@ -402,6 +404,7 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
             _homeRunBatter = player;
             return;
         }
+        if (code == PlayRules.JudgeFairBall && result == PlayRules.ResultApplied) _lastHitter = player;
         if (practice) return;
         if (result != PlayRules.ResultApplied && result != PlayRules.ResultEndsLive && result != PlayRules.ResultAppliedFromPending) return;
         int ended = PlayEvents.OutcomePaResult(outcome);
@@ -454,6 +457,7 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         _pitchKmh = kmh;
         _fairBatter = 0;
         _homeRunBatter = 0;
+        _lastHitter = 0;
         _due = 0;
         if (_known)
         {
@@ -713,12 +717,16 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         return true;
     }
 
+    // Whose home run it is: the award's batter; without an award (the umpire's button) the batter of the
+    // last fair ball, since the next one is up as soon as that is ruled. 0 = neither is known.
+    public int HomeRunHitter() { return _homeRunBatter > 0 ? _homeRunBatter : _lastHitter; }
+
     // How many runs it brought is what the board gained since the pitch (the score can still be on its way: Look);
     // without a match (practice) nothing is said of it.
     private void PrepareHomeRun()
     {
         int gained = 0;
-        int batter = _homeRunBatter;
+        int batter = HomeRunHitter();
         if (Refresh())
         {
             gained = RunsSincePitch();

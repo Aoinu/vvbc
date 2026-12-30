@@ -257,6 +257,14 @@ public static class PlayRules
     public static int ShownBatter(int[] p, int batter)
     {
         if (batter <= 0 || RunnerRules.FindActiveByPlayer(p, batter) < 0) return batter;
+        int hitter = LastHitter(p);
+        return hitter > 0 ? hitter : batter;
+    }
+
+    // Who hit the play's newest batted ball, also once the plate appearance ended with it and the
+    // next batter is up; 0 when nobody did. A hitter who is a virtual runner by now is passed over.
+    public static int LastHitter(int[] p)
+    {
         int hitter = 0;
         int latest = -1;
         for (int s = 0; s < RunnerRules.SlotCount; s++)
@@ -267,7 +275,7 @@ public static class PlayRules
             latest = pa;
             hitter = p[RunnerRules.At(s, RunnerRules.Player)];
         }
-        return hitter > 0 ? hitter : batter;
+        return hitter;
     }
 
     // A next batter who is still a runner of the batted ball that ended the last plate appearance
@@ -490,7 +498,8 @@ public static class PlayRules
             return RejectedFull;
         }
         int paEnded = p[DPaEnded];
-        int player = RulingPlayer(p, m, runnerId);
+        // An award follows the FAIR that ended the plate appearance: the batter up is the next one by now.
+        int player = code == JudgeOutOfPlayAward ? LastHitter(p) : RulingPlayer(p, m, runnerId);
         int result = Dispatch(p, t, m, code, runnerId, arg, source, seq, serverTime, umpire);
         if (Settles(result))
         {

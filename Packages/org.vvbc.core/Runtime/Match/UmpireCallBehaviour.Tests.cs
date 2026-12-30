@@ -513,6 +513,22 @@ public partial class UmpireCallBehaviour
         Assert.AreEqual(batter, LogFieldForTest(1, PlayEvents.LogPlayer), "pitches are about the batter too");
     }
 
+    // The FAIR a home run rules first ends the plate appearance: the award is still about who hit it.
+    [TsukimiTest]
+    public void AHomeRunIsLoggedOverTheBatterWhoHitIt()
+    {
+        NewPlayForTest();
+        int batter = PlayRules.PaBatter(_tp, _tm);
+        Assert.IsTrue(batter > 0, "a batter is up");
+        RuleForTest(PlayRules.JudgeFairBall, 101.0);
+        Assert.AreNotEqual(batter, PlayRules.PaBatter(_tp, _tm), "the next batter is already up");
+        _tseq++;
+        Assert.AreEqual(PlayRules.ResultEndsLive, PlayRules.Apply(_tp, _tt, _tm, PlayRules.JudgeOutOfPlayAward, 0, RunnerRules.Scored, PlayEvents.SourceEngineBase + 1, _tseq, 105.0, false));
+        Assert.AreEqual(PlayRules.JudgeOutOfPlayAward, LogFieldForTest(0, PlayEvents.LogCode));
+        Assert.AreEqual(batter, LogFieldForTest(0, PlayEvents.LogPlayer), "the award is about the batter who hit it");
+        Assert.AreEqual(batter, LogFieldForTest(1, PlayEvents.LogPlayer), "and so is its FAIR");
+    }
+
     [TsukimiTest]
     public void ARunnerRulingNamesTheRunnersPlayer()
     {

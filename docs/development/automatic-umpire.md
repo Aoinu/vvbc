@@ -172,7 +172,7 @@ the previous one, so a follow-through past the half turn keeps counting up (190�
 | M | Optional onset. Advance ≥12° and ≥5% bat length toward the pitcher within 120 ms of a ready pose. |
 | S | First yaw in [−10°, 155°] within 220 ms of A. |
 | P | While yaw and sweet spot both advance between A and D, at least one endpoint intersects the plate. Two observations ≤110 ms apart may also bridge it: a pose between them intersects the plate (the yaw turned in steps of at most 5°, with elevation and root moved linearly), or, for a strict zero crossing, both zero-yaw projections share a barrel interval 20 mm inside the edges and above the ground. |
-| D | Yaw ≥45°, sweet spot ≥20% bat length farther forward than A and at most 0.2 m behind the rear tip of the plate. |
+| D | Yaw ≥45°, sweet spot ≥20% bat length farther forward than A and not behind the rear tip of the plate. |
 | Q | A later observation than D, at least 5° farther and ≥60°, within 300 ms of S. When D falls between two observations of the stroke (the earlier below 45°, a later one already ≥60°), that later observation is both D and Q. |
 
 D is the swing at a pitch (rule version 2, 2026-12-19): what follows it does not matter, and neither
@@ -180,10 +180,12 @@ does P. The follow-through often leaves the measurable range, a hand leaving the
 two-hand axis back by 20° or more right after D, and a steep swing from far off the plate never has
 its barrel over it (device logs 2026-12-18). P and Q remain for the swing sound only.
 
-The place of the sweet spot at D tells a swing from a bat waggled in the stance, which can turn past
-45° and move 20% forward behind the batter (device logs 2026-12-27: 0.52 m behind the rear tip; the
-other 710 deep poses of the logs were 0.15 m or more in front of it). A stroke that is not there yet
-goes on and reaches D when it gets there.
+The place of the sweet spot at D tells a swing from a bat turned in the stance, which can pass 45° and
+move 20% forward behind the batter. In the device logs of 2026-12-18, 12-25, 12-27 and 12-29 (1,315
+pitches, 924 deep poses) three such turns were 0.52, 0.37 and 0.20 m behind the rear tip and never came
+nearer; the other 921 deep poses were 0.22 m or more in front of it. The bound was 0.2 m behind it until
+2026-12-29, which the third turn passed by 2 mm. A stroke that is not there yet goes on and reaches D
+when it gets there. A turn in the stance large enough to come in front of the rear tip is still a swing.
 
 A retreat of more than 10° from the peak before D cancels that attempt (a checked swing), and one
 before Q cancels the sound, only when it lasts: the first observation more than 10° back is held, and
@@ -850,7 +852,8 @@ works (text only).
 Every OUT and SAFE is also shown over the player it was about, so everyone sees whom it was for.
 **Whom:** each log entry carries `PlayEvents.LogPlayer` (stride 9), fixed by `PlayRules.Apply` before
 the ruling changes the play (`RulingPlayer`): the runner's playerId, or the batter's for runner id 0
-(pitches, the batter's catch, the batter's out); a stashed ruling applied later takes its runner's.
+(pitches, the batter's catch, the batter's out); a stashed ruling applied later takes its runner's; an award (home run, two bases) takes the batter who
+hit the ball (`LastHitter`), because the FAIR before it already ended the plate appearance.
 Reading the batter later would name the next batter, since a strikeout starts the next plate
 appearance in the same ruling. 0 (none, a virtual runner) shows nothing, as does an id that is no
 player in the instance.
@@ -904,7 +907,8 @@ The WAV files are 48 kHz stereo, imported 3D with normalize (one variation per c
 none, so in a consumer project these references are simply empty.
 
 No Fair, Strike three, Walk or Hit by pitch recording exists; those calls are text only (or
-fall back as listed). Import: 3D, normalize, default load type. The files carry no license
+fall back as listed). Import: 3D, normalize, default load type, `Preload Audio Data` on
+([crowd audio](crowd-audio.md#import-settings-2026-12-29)). The files carry no license
 information; they are referenced only from the development sample scene and are **not** packaged.
 
 ## Scoreboard and displays
