@@ -104,6 +104,8 @@ Each client holds one lane state, never synced. The two switches move it:
 - The menu's Batting and Pitching pages start, stop and move to a lane too
   (`PracticeStartBehaviour.localLanes`, wired by Connect; [menu](menu.md#practice)). They ask with the same
   `RequestState` as the switches.
+- A lane with `createOnRequest` belongs to another Behaviour (the [tutorial](tutorial.md)'s two): its parts are made by
+  `_EnsureParts` instead of at Start, the menu leaves it out, and its switches and settings panel may be inactive.
 
 There is no request from another client, no ownership and no late-join state (the parts are
 instantiated per client): a player arriving, leaving or standing in the same lane at the same time

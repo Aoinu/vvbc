@@ -48,7 +48,7 @@ The room must stay above the respawn height (−100 m) and more than 1000 m from
 
 ## Tutorial space
 
-The room for the [tutorial](tutorial.md). The room and its two doors are in place; what happens in it is still a design.
+The room for the [tutorial](tutorial.md). What happens in it is that document's.
 
 | Object | What it is |
 |---|---|
@@ -56,6 +56,8 @@ The room for the [tutorial](tutorial.md). The room and its two doors are in plac
 | `TutorialSpace/Room` | the prefab `org.vvbc.assets/Runtime/TutorialRoom/Prefabs/TutorialRoom.prefab` |
 | `TutorialSpace/Arrival` | the destination of `Clubhouse/TutorialGate` |
 | `TutorialSpace/LockerRoomGate` | `TeleportGateBehaviour` (interact) in front of the room's door |
+| `TutorialSpace/Tutorial` | the prefab `org.vvbc.core/Runtime/Prefabs/Tutorial.prefab`: the lessons, their panels and two practice lanes |
+| `TutorialSpace/Base` | the field's base, only to look at, with a brighter material (the field's sun does not reach the room) |
 
 It is on the other side of the ballpark, 1500 m from it and 3000 m from the clubhouse, for the same reasons: neither is
 drawn or heard from here, and the ballpark's light probes give an even light (0.28 to 0.30 in the whole room). The
