@@ -184,7 +184,7 @@ namespace VVBC.Editor
 
         [Header("Organ interludes (crowd-audio.md#interludes-d8)")]
         public AudioClip[] crowdOrganHalfInningClips = new AudioClip[0];
-        public AudioClip[] crowdOrganTimeClips = new AudioClip[0];
+        [Tooltip("At TIME, and on a walk (with its cheer).")] public AudioClip[] crowdOrganTimeClips = new AudioClip[0];
         public AudioClip[] crowdOrganGameStartClips = new AudioClip[0];
         public AudioClip[] crowdOrganGameEndClips = new AudioClip[0];
         [Tooltip("Short sting on a strikeout that puts the batter out, over the applause.")] public AudioClip[] crowdOrganStrikeoutClips = new AudioClip[0];

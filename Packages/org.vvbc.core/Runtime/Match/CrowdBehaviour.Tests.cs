@@ -280,13 +280,78 @@ public partial class CrowdBehaviour
         int ok = PlayRules.ResultApplied;
         int walk = PlayEvents.OutcomePaEnded | (PlayRules.PaWalk << PlayEvents.OutcomePaShift);
         PlayingState(5, MatchRules.HalfBottom, 0, 7);
-        Assert.AreEqual(ReactionNone, ReactionForRuling(10, PlayRules.JudgeBall, ok, walk, 0, 7), "a walk that loads the bases, no run");
+        Assert.AreEqual(ReactionCheerSmall, ReactionForRuling(10, PlayRules.JudgeBall, ok, walk, 0, 7), "a walk that loads the bases, no run");
         Assert.AreEqual(ReactionNone, ReactionForRuling(10, PlayRules.JudgeBall, ok, 0, 0, 7), "ball three");
         _state[MatchRules.InningRunsIndex(RosterRules.TeamHome, 5)] = 1;
         Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(10, PlayRules.JudgeBall, ok, walk, 0, 7), "forced in");
         _state[MatchRules.InningRunsIndex(RosterRules.TeamHome, 5)] = 2;
         Assert.AreEqual(ReactionCheerLarge, ReactionForRuling(11, PlayRules.JudgeHitByPitch, ok, 0, 0, 7), "hit by pitch, forced in");
         Assert.AreEqual(ReactionSurprise, ReactionForRuling(12, PlayRules.JudgeHitByPitch, ok, 0, 0, 7), "hit by pitch, no run");
+    }
+
+    [TsukimiTest]
+    public void OnlyAWalkCuesItsOrgan()
+    {
+        int ok = PlayRules.ResultApplied;
+        int walk = PlayEvents.OutcomePaEnded | (PlayRules.PaWalk << PlayEvents.OutcomePaShift);
+        int hit = PlayEvents.OutcomePaEnded | (PlayRules.PaHitByPitch << PlayEvents.OutcomePaShift);
+        PlayingState(5, MatchRules.HalfBottom, 0, 7);
+        _walkCue = false;
+        ReactionForRuling(10, PlayRules.JudgeBall, ok, 0, 0, 7);
+        Assert.IsFalse(_walkCue, "ball three");
+        ReactionForRuling(10, PlayRules.JudgeHitByPitch, ok, hit, 0, 7);
+        Assert.IsFalse(_walkCue, "hit by pitch");
+        ReactionForRuling(10, PlayRules.JudgeWalk, PlayRules.ResultDuplicate, walk, 0, 7);
+        Assert.IsFalse(_walkCue, "not applied");
+        Assert.AreEqual(ReactionCheerSmall, ReactionForRuling(10, PlayRules.JudgeWalk, ok, walk, 0, 7), "an intentional walk");
+        Assert.IsTrue(_walkCue);
+        _walkCue = false;
+        ReactionForRuling(11, PlayRules.JudgeBall, ok, walk, 0, 8);
+        Assert.IsTrue(_walkCue, "ball four");
+    }
+
+    [TsukimiTest]
+    public void AWalkOffWalkLeavesTheOrganToTheGameEnd()
+    {
+        PlayingState(9, MatchRules.HalfBottom, 2, 40);
+        Follow(true, true, 9);
+        Assert.IsTrue(WalkOrganPlays(9), "tied: the game goes on");
+        _state[MatchRules.InningRunsIndex(RosterRules.TeamHome, 9)] = 1;
+        Assert.IsFalse(WalkOrganPlays(9), "the winning run, still live");
+        PlayingState(9, MatchRules.HalfTop, 0, 40);
+        _state[MatchRules.InningRunsIndex(RosterRules.TeamHome, 8)] = 1;
+        Assert.IsTrue(WalkOrganPlays(9), "the home team leads in the top");
+        _state[MatchRules.Phase] = MatchRules.PhaseEnded;
+        Follow(true, false, 9);
+        Assert.IsFalse(WalkOrganPlays(9), "the game has ended");
+    }
+
+    [TsukimiTest]
+    public void TheNextPitchEndsAWalksOrgan()
+    {
+        matchPlaying = true;
+        interludeActive = true;
+        _organMoment = MomentTime;
+        OnPitchReleased();
+        Assert.IsTrue(interludeActive, "only a walk's piece ends at a pitch");
+        _organMoment = MomentWalk;
+        _organSlotVolume[_organSlot] = 1f;
+        _organSlotTarget[_organSlot] = 1f;
+        OnTime(5);
+        Assert.IsTrue(interludeActive, "TIME does not end it");
+        Assert.AreEqual(MomentWalk, GetInterludeMoment(), "nor replace it");
+        OnPitchReleased();
+        Assert.IsFalse(interludeActive, "the next pitch ends it");
+        StepFades(0.5f);
+        Assert.IsTrue(_organSlotVolume[_organSlot] > 0.4f && _organSlotVolume[_organSlot] < 0.6f, "over a second");
+        StepFades(0.6f);
+        Assert.AreEqual(0f, _organSlotVolume[_organSlot]);
+        _deferredMoment = MomentWalk;
+        OnPitchReleased();
+        Assert.AreEqual(MomentNone, _deferredMoment, "one that waited for a sting does not start late");
+        _deferredMoment = MomentHalfInning;
+        OnPitchReleased();
+        Assert.AreEqual(MomentHalfInning, _deferredMoment);
     }
 
     [TsukimiTest]

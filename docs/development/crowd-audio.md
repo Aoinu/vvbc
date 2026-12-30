@@ -20,7 +20,7 @@ sequencer package designed elsewhere; this document only fixes the small hand-ov
 | D5 | **No chants** (掛け声) in the crowd. |
 | D6 | **Personal volume sliders per kind** (PlayerData): ambient, reactions, organ, cheer songs (2026-12-20). |
 | D7 | The current crowd clip mapping (`crowd.*`) is replaced by the categories below. |
-| D8 | Short **organ interludes** at breaks (half-inning changes, Time, and similar): a few prepared organ clips (2026-12-20). Short organ **stings** on a strikeout and a home run, over the crowd's reaction (2026-12-20). See *Interludes*. |
+| D8 | Short **organ interludes** at breaks (half-inning changes, Time, and similar): a few prepared organ clips (2026-12-20). Short organ **stings** on a strikeout and a home run, over the crowd's reaction (2026-12-20). A piece on a **walk**, with its cheer (2026-12-30, [#154](https://github.com/Aoinu/vvbc/issues/154)). See *Interludes*. |
 | D9 | **Voice budget**: explicit AudioSource priorities, crowd ≤ 8 voices, cheer songs ≤ 8 voices, and a device measurement of virtualized voices (2026-12-20). See *Voice budget*. |
 
 ## Current state (replaced)
@@ -36,7 +36,7 @@ receivers (`_OnFireworks`, `_OnHomeRun`) are kept as they are.
 |---|---|---|---|
 | Ambient | two looping layers (base murmur, excitement) on one emitter over the middle of the ballpark | a **tension** value from the synced match state | none: every client computes it |
 | Reactions | one-shots (contact cheer, cheer, sigh, applause, surprise, boo) | applied rulings, ball flight, pickoffs, the umpire's buttons | none (the buttons: the existing network event) |
-| Interludes | short prepared organ clips at breaks | half-inning change, Time, game start / end | none |
+| Interludes | short prepared organ clips at breaks and on a walk | half-inning change, Time, a walk, game start / end | none |
 
 Nothing new is synced. A late joiner hears the ambient level of the current state at once and no
 reaction of the past (as with the umpire calls).
@@ -47,7 +47,7 @@ reaction of the past (as with the umpire calls).
 |---|---|---|
 | `CrowdBehaviour` (new) | `Runtime/Match/` (on `MatchManager/Crowd`, with its 6 voices as children) | tension, ambient layers, reaction slots, organ interludes, voice probe. Reads the match itself (`_OnMatchChanged` listener). Local only, no sync (`None`). |
 | `CrowdSoundSettingsBehaviour` (new) | `Runtime/Match/` (menu `Logic/VVBCSoundSettings`) | the Settings / Sound page and the PlayerData volumes; the crowd registers with it at Start and is pushed the values. |
-| `CrowdBallAdapterBehaviour` (new) | `Runtime/` (root adapter) | Match/ cannot see Ball/ ([match module layout](match-state.md)): registers as the main Ball's presentation listener and forwards one call per event to `CrowdBehaviour`: a batted flight's speed and angle (`OnBattedFlight`), and every newly accepted Throw state's publisher and distance from the pitching plate (`OnBallThrow`; the crowd checks the defence's pitcher and counts). A Throw state republished under a new sequence (same accepted time) is not counted again. |
+| `CrowdBallAdapterBehaviour` (new) | `Runtime/` (root adapter) | Match/ cannot see Ball/ ([match module layout](match-state.md)): registers as the main Ball's presentation listener and forwards one call per event to `CrowdBehaviour`: a pitch's release (`OnPitchReleased`), a batted flight's speed and angle (`OnBattedFlight`), and every newly accepted Throw state's publisher and distance from the pitching plate (`OnBallThrow`; the crowd checks the defence's pitcher and counts). A Throw state republished under a new sequence (same accepted time) is not counted again. |
 | `UmpireCallBehaviour` (changed) | `Runtime/Match/` | already reads each applied ruling once (event id, `maxCallAgeSeconds`): forwards each new ruling to `CrowdBehaviour.OnRuling(playId, code, result, outcome, arg, player)` and each play Time commits to `OnTime(playId)`, from small public methods (`ForwardRuling`, `ForwardTime`), so the log is not read twice. |
 | `MatchPresentationBehaviour` (changed) | `Runtime/Match/` | keeps the umpire's network event, the receivers and the home-run entry; its sound goes to `CrowdBehaviour.PlayReaction(kind, manual)`. Its AudioSource field stays, unused, so the variable tables of placed instances keep their object indices. |
 
@@ -215,6 +215,7 @@ age rules as the calls):
 |---|---|---|
 | Home run | `IsHomeRunAward` (the existing home-run path) | `HomeRun` (+ `_OnHomeRun` receivers, unchanged) |
 | Run scores | `JudgeRunScored`; a walk or hit by pitch with the bases loaded (no `JudgeRunScored` is logged for a forced-in run) | `CheerLarge` |
+| Walk, an intentional one too (2026-12-30) | `JudgeBall` / `JudgeWalk` that ends the plate appearance as `PaWalk` (the back screen's WALK), no run forced in | `CheerSmall`, with the `Walk` organ |
 | Batter-runner reaches 2B or 3B on a fair ball | batter-runner advance / force advance to base 2–3 | `CheerLarge` |
 | Batter-runner reaches 1B on a fair ball | batter-runner safe or advance to base 1 after `JudgeFairBall` | `CheerSmall` |
 | Fly caught | `JudgeCatch` (runner 0) | `CheerLarge` for a big fly (a strong hit from 15°, toward fair territory; 2026-12-25), else `Applause` |
@@ -270,14 +271,22 @@ per moment, made in advance); this section fixes when and how they play.
 |---|---|---|
 | `HalfInning` | the half inning ends (after the third-out `Applause`) | the next plate appearance's first live play, or the clip ends |
 | `Time` | a play is committed by Time (`DeadTime`, `DeadForcedTime`: the same condition as the TIME call) | the next live play, or the clip ends |
+| `Walk` (2026-12-30) | a walk is ruled (*Triggers*; also one that forces a run in, not one that wins the game), with its cheer | the next pitch is released, the next live play, or the clip ends |
 | `GameStart` | the match phase becomes playing (before the first pitch) | the clip ends (never faded by the first live play, 2026-12-24) |
 | `GameEnd` | after the `GameEnd` reaction | the clip ends |
 | `Strikeout` (sting) | a strikeout that puts the batter out (strike three with `PaStrikeout`, `StrikeoutCaught`; not an uncaught third strike the batter runs on), either team | the clip ends |
 | `HomeRun` (sting) | the `HomeRun` reaction: the automatic home-run award or the umpire's HOME RUN button (every mode, D2) | the next live play, or the clip ends |
 
 Each moment has a clip pool (0 or more clips; empty = nothing plays, so a world can leave any
-moment out). One clip is picked at random. Interludes play in matches only, never in practice; the `HomeRun` sting is the exception and plays
+moment out); `Walk` has none of its own and uses `Time`'s clips and volume. One clip is picked at random. Interludes play in matches only, never in practice; the `HomeRun` sting is the exception and plays
 in every mode (D2).
+
+**A walk** (decided 2026-12-30). The play stays live after a walk, so the next live play alone would let the
+piece run into the next pitch: `CrowdBallAdapterBehaviour` forwards the main ball's `_OnBallPitchReleased` (every
+client, when it shows the pitch) and the piece fades over `interludeFadeSeconds`. A TIME while it plays does not
+replace it. A walk that forces in the winning run has the `CheerLarge` of its run only: the game's end, committed
+later, brings its own cheer and organ. The clip's seed is the ruling's play and batter, as one live play can hold
+several walks. A walk ruled while a sting plays waits for it like a break's piece, and is dropped at the next pitch.
 
 **Stings** (decided 2026-12-20): `Strikeout` and `HomeRun` play at the same time as the crowd's
 reaction (`Applause`, `HomeRun`) on the organ voices, so they never take a reaction slot. A break
@@ -431,7 +440,7 @@ their `VRCSpatialAudioSource`), not in the config.
 ## Tests and checks
 
 - T# tests: the tension function (table of states), the ruling → reaction mapping, priority and
-  same-frame selection, the contact cheer, the delayed strikeout, pickoff counting and reset, interlude start / early end
+  same-frame selection, the contact cheer, the delayed strikeout, the walk's organ (cue, walk-off, end at the pitch), pickoff counting and reset, interlude start / early end
   and the seeded pick, the volume setting, the background lift and its envelope, the voice probe's
   counting and log line.
 - ClientSim: the official match (F5_S1, [clientsim-simulation.md](clientsim-simulation.md)) checks
