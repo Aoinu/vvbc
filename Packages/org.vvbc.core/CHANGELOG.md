@@ -61,6 +61,10 @@
 - Ballpark: new flags under the roof, with those of Virtual League Baseball and VRChat in the middle.
 - Ballpark: players start in the clubhouse, a locker room apart from the ballpark; its double door leads to the field,
   in front of the main menu (#111).
+- Ballpark: the dugouts, the camera wells beside them and the corridors behind them are modelled in detail, from the
+  seats, the bat rack and the water unit to the lights, pipes and signs; the exit lights follow the Japanese standard.
+- Ballpark: the corridor behind each dugout can be walked, with a door at each end. Using a door leads to its other side:
+  to the bullpen of that side or into the camera well, and back. Nothing moves a player on entry any more.
 - Dugout voice: the corridor behind a dugout belongs to the dugout, so players there are no longer heard on the field.
 - Broadcast: the backstop net is not in the feed, and the swing stays in the picture for 0.8 seconds after contact.
 - Broadcast: the shots that follow a batted ball zoom in once and hold their width, no longer out and in again with
@@ -69,6 +73,9 @@
 
 ### Fixed
 
+- Ballpark: a ball that rolled to the wall in front of a camera well or dugout fell through a 17 cm gap in the ground's
+  collider.
+- Ballpark: the name on the broadcast room's door ran over both edges of its plate.
 - On a display of 200 Hz or more, other players' hits and throws were stopped and hidden, so the broadcast's automatic
   camera did not follow them either; pitching machines and automatic knocks did not launch there.
 - Automatic knock: the other players could not see the knocker or hear the hit, because the knock's state never reached

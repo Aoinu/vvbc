@@ -81,6 +81,8 @@ Issue で進める。
 - スイッチの START を押してもマシンは止まったままで、パネルの START をもう一度押す必要がある。
 - ダグアウトの裏通路からブルペンへ移る扉（`DugoutCorridorGate`）は、シーンでは両側とも無効になっている。
   `locomotion.md` は使える前提で書かれている。戻る側の扉（To Dugout）は有効なので、**行きだけがない**。
+  → 2026-12-30 に解消。`DugoutCorridorGate` を外し、裏通路の両端に、手で開けて移る扉を置いた
+  （[locomotion](locomotion.md#teleport-gates-and-climbable-fences)）。
 
 振った後の表示（タイミング、当たった位置、打球速度と角度）は充実しており、このまま生かせる。
 
@@ -517,5 +519,6 @@ Super Mega Baseball は、練習画面そのものの画像が手に入らず、
 ## 10. 見つかった仕様書とのずれ
 
 - `locomotion.md` の「Teleport gates」: `DugoutCorridorGate` は有効とあるが、シーンでは両側とも無効。
+  → 2026-12-30 に解消（裏通路の両端の扉に置き換えた）。
 - `menu.md` の表: `BattingPanelSettingsBehaviour` の行は未作成とあるが、プレハブにはある。
 - `menu.md` の「Navigation」: 投手モードで呼び出すと Fielding が開くとあるが、VR では投手モード中の呼び出しが無効なので、通常の操作では起きない。
