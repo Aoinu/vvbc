@@ -20,7 +20,7 @@ public partial class TutorialPitchingBehaviour
     public void ATypeIsNamedWithoutItsCode()
     {
         Assert.AreEqual("Sweeper", TypeName(PitchType.Sweeper));
-        Assert.AreEqual("4-seam", TypeName(PitchType.FourSeam));
+        Assert.AreEqual("4-Seam", TypeName(PitchType.FourSeam));
         _perks = null;
         Assert.AreEqual(PitchType.Sweeper, TargetType(), "before the player's own types are known");
     }

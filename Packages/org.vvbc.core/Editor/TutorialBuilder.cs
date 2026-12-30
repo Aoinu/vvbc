@@ -19,7 +19,7 @@ namespace VVBC.Editor
         internal const string PrefabPath = Prefabs + "Tutorial.prefab", PartsPath = Prefabs + "TutorialPartnerParts.prefab";
         internal const string SpaceName = "TutorialSpace", BallName = "TutorialBall", AimName = "TutorialThrowAim";
         private const string Prefabs = "Packages/org.vvbc.core/Runtime/Prefabs/", RuntimeFolder = "Packages/org.vvbc.core/Runtime/";
-        private const string BaseModel = "Packages/org.vvbc.assets/Runtime/Props/Models/Base.fbx";
+        private const string BaseModelGuid = "8044f62ec37cf9a46935cc32f2dd1ebc";
         private const int IgnoreRaycast = 2;
 
         private static readonly string[] Programs =
@@ -77,10 +77,13 @@ namespace VVBC.Editor
             var root = new GameObject("Tutorial") { layer = IgnoreRaycast };
             try
             {
-                var room = UnifiedMenuBuilder.AddUdon(root, "TutorialBehaviour", RuntimeFolder);
+                // Beside the lanes, not over them: batting feedback does not move its 3D parts under a collider.
+                var space = new GameObject("Room") { layer = IgnoreRaycast };
+                space.transform.SetParent(root.transform, false);
+                var room = UnifiedMenuBuilder.AddUdon(space, "TutorialBehaviour", RuntimeFolder);
                 var min = UdonFields.Read(room, "roomMin", Vector3.zero);
                 var max = UdonFields.Read(room, "roomMax", Vector3.zero);
-                var box = root.AddComponent<BoxCollider>();
+                var box = space.AddComponent<BoxCollider>();
                 box.isTrigger = true;
                 box.center = (min + max) / 2f;
                 box.size = max - min;
@@ -227,7 +230,7 @@ namespace VVBC.Editor
                 Undo.RegisterCreatedObjectUndo(placed, "Place tutorial");
             }
             // The core has no model of a base: the field's own, where the assets package is there.
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(BaseModel);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(BaseModelGuid));
             if (model != null && space.transform.Find("Base") == null)
             {
                 var bag = (GameObject)PrefabUtility.InstantiatePrefab(model, space.transform);
@@ -247,7 +250,8 @@ namespace VVBC.Editor
             foreach (var room in all.Where(u => HomePlateConnections.IsProgram(u, "TutorialBehaviour")))
             {
                 // Each keeps its whole variable table as one override: start again from the prefab.
-                var parts = room.GetComponentsInChildren<UdonBehaviour>(true);
+                var tutorial = room.transform.parent;
+                var parts = tutorial.GetComponentsInChildren<UdonBehaviour>(true);
                 UdonBehaviour Own(string program)
                 {
                     var found = parts.First(u => HomePlateConnections.IsProgram(u, program));
@@ -266,7 +270,7 @@ namespace VVBC.Editor
                 var body = all.FirstOrDefault(u => HomePlateConnections.IsProgram(u, "AiActorBehaviour"));
                 var bodyAsset = body != null ? PrefabUtility.GetCorrespondingObjectFromSource(body.gameObject) : null;
                 if (bodyAsset != null) UnifiedMenuBuilder.SetInScene(fielding, "bodyPrefab", bodyAsset.transform.root.gameObject);
-                var other = all.FirstOrDefault(u => HomePlateConnections.IsProgram(u, "LocalLaneBehaviour") && !u.transform.IsChildOf(room.transform));
+                var other = all.FirstOrDefault(u => HomePlateConnections.IsProgram(u, "LocalLaneBehaviour") && !u.transform.IsChildOf(tutorial));
                 var lanePart = other != null ? UdonFields.Read<GameObject>(other, "partsPrefab") : null;
                 foreach (var lane in parts.Where(u => HomePlateConnections.IsProgram(u, "LocalLaneBehaviour")))
                     if (lanePart != null) UnifiedMenuBuilder.SetInScene(lane, "partsPrefab", lanePart);

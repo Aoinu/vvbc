@@ -23,7 +23,7 @@ namespace VVBC.Simulation
         [Category("Tutorial"), ScenarioSeconds(420)] public IEnumerator F6_S2_Tutorial_AssistNeverReachesAMatch() => AssistNeverReachesAMatch(Net.Latency);
         [Category("Tutorial"), ScenarioSeconds(300)] public IEnumerator F6_S1_Tutorial_PartsAreEachPlayersOwn() => PartsAreEachPlayersOwn();
 
-        UdonBehaviour TutorialOf(int id) => At(TutorialPath, "TutorialBehaviour", id);
+        UdonBehaviour TutorialOf(int id) => At(TutorialPath + "/Room", "TutorialBehaviour", id);
         UdonBehaviour PerksOf(int id) => In(PlayerProgram(Player(id), "PlayerPerkBehaviour"), id);
 
         // Every ability as it is in force, with what the bat, the glove, the ball and the mound reported.
