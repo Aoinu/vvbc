@@ -298,6 +298,9 @@ first catch / bounce of the shot in play. Nothing is sent per frame.
   ([diagnostic logging](diagnostic-logging.md#311-自動ノックknock全クライアント)). They were
   added (2026-12-19) to find out why players other than the Owner see no knocker, swing or hit
   sound.
+- `_syncCarrier` is an empty synced array that must stay. Without a synced array or string this many
+  fixed-size fields never reach the other clients, although the send is reported as successful: the
+  likely cause of #100 ([details](udon-pitfall-hardening.md#synced-fields-that-never-arrive-2026-12-30)).
 
 ## Main field: knock and batting pitcher
 

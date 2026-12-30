@@ -27,6 +27,10 @@ DEVELOPMENT_SCENES = 'Assets/VirtualVenueBaseballComponents'
 # Written by the SDK and TextMesh Pro in every project that uses the packages.
 GENERATED_ASSETS = ('SerializedUdonPrograms', 'TextMesh Pro')
 SERIALIZED = {'.anim', '.asset', '.controller', '.mat', '.overrideController', '.prefab', '.unity', '.meta'}
+# Largest layout of fixed-size synced fields seen to arrive without a synced array or string (26 float),
+# in 4-byte units; a type not listed counts as one unit.
+SYNC_UNITS_LIMIT = 26
+SYNC_UNITS = {'double': 2, 'long': 2, 'ulong': 2, 'Vector2': 2, 'Vector3': 3, 'Vector4': 4, 'Quaternion': 4, 'Color': 4}
 UNITY_EVENTS = {'Start', 'Update', 'LateUpdate', 'FixedUpdate', 'OnEnable', 'OnDisable', 'OnDestroy'}
 
 
@@ -84,6 +88,7 @@ class Toolchain:
             raise ValueError('Fixture Program Asset/source GUID mismatch')
         self.check_local_entries()
         self.check_sync_modes()
+        self.check_sync_delivery()
         self.check_project_references()
         return metadata
 
@@ -207,6 +212,44 @@ class Toolchain:
                 'NoVariableSync one to Manual): ' + ', '.join(
                     f'{file}: {name} is {names.get(stored, "Unknown")}, declared {mode}'
                     for file, name, stored, mode in mismatches))
+
+    def check_sync_delivery(self):
+        """A Behaviour with many fixed-size synced fields also syncs an array or a string.
+
+        Without one, VRChat reports the send as successful but the other clients keep the initial
+        values (docs/development/udon-pitfall-hardening.md, "Synced fields that never arrive").
+        ClientSim does not reproduce it. The exact condition is unknown, so the limit is on the safe side.
+        """
+        classes = {}
+        for path in sorted((self.root / RUNTIME).rglob('*.cs')):
+            if path.name.endswith('.Tests.cs'):
+                continue
+            text = re.sub(r'//[^\n]*', '', path.read_text(encoding='utf-8-sig'))
+            match = re.search(r'\bclass\s+(\w+)(?:\s*:\s*(\w+))?', text)
+            if not match:
+                continue
+            entry = classes.setdefault(match.group(1), {'base': None, 'units': 0, 'carrier': False})
+            entry['base'] = entry['base'] or match.group(2)
+            for kind, names in re.findall(
+                    r'\[[^\]]*\bUdonSynced\b[^\]]*\]\s*(?:\[[^\]]*\]\s*)*'
+                    r'(?:(?:public|private|protected|internal|new)\s+)*([\w.]+(?:\[\])?)\s+([^;]+);', text):
+                if kind.endswith('[]') or kind == 'string':
+                    entry['carrier'] = True
+                else:
+                    # Commas inside an initial value are not further fields.
+                    count = len(re.sub(r'\([^()]*\)', '', names).split(','))
+                    entry['units'] += count * SYNC_UNITS.get(kind.split('.')[-1], 1)
+        problems = []
+        for name in sorted(classes):
+            units, carrier, current = 0, False, name
+            while current in classes:
+                units += classes[current]['units']
+                carrier |= classes[current]['carrier']
+                current = classes[current]['base']
+            if units > SYNC_UNITS_LIMIT and not carrier:
+                problems.append(f'{name} ({units} units)')
+        if problems:
+            raise ValueError('Synced fields may never arrive (add an empty synced array): ' + ', '.join(problems))
 
     def fixture_files(self):
         for source in sorted((self.root / FIXTURE / 'Source/Toolchain').glob('*')):
