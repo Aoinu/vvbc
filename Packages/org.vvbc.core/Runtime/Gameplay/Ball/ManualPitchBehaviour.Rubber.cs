@@ -3,8 +3,9 @@ using VRC.SDKBase;
 
 // Pitcher mode by contact with the pitcher's plate (the rubber): the player's own choice
 // (ManualPitchPlayerSettingsBehaviour) for foot tracking. Standing on the mound makes the player
-// ready (state): the type, the course, the lock and the catcher's lead work as ever. A foot on the
-// rubber then decides whether a release is a pitch (pitcher mode) or an ordinary throw (offRubber).
+// ready (state): the type, the course, the lock and the catcher's lead work as ever. The pivot foot
+// (the throwing arm's side: right for a right-hander) on the rubber then decides whether a release is
+// a pitch (pitcher mode) or an ordinary throw (offRubber). The other foot is never read.
 // Without the setting offRubber is never on, and being ready is pitcher mode.
 //
 // Contact changes nothing the catcher lead publishes, so it never calls Notify.
@@ -18,20 +19,20 @@ public partial class ManualPitchBehaviour
     public float rubberDepth = 0.15f;
     [Tooltip("Distance of the pitcher's plate's centre behind MoundCenter (which lies on its front edge), in metres. Default 0.076.")]
     public float rubberBehindCentre = 0.076f;
-    [Tooltip("A foot touches within this distance around the pitcher's plate, in metres. Default 0.10.")]
+    [Tooltip("The pivot foot touches within this distance around the pitcher's plate, in metres. Default 0.10.")]
     public float rubberMargin = 0.10f;
-    [Tooltip("A foot touches up to this height above the pitcher's plate, in metres (the bone is the ankle). Default 0.20.")]
+    [Tooltip("The pivot foot touches up to this height above the pitcher's plate, in metres (the bone is the ankle). Default 0.20.")]
     public float rubberHeight = 0.20f;
     [Tooltip("A touching foot keeps touching this much farther out and up, in metres. Default 0.03.")]
     public float rubberKeepMargin = 0.03f;
-    [Tooltip("Pitcher mode starts after a foot touched for this long, in seconds. Default 0.15.")]
+    [Tooltip("Pitcher mode starts after the pivot foot touched for this long, in seconds. Default 0.15.")]
     public float rubberEnterSeconds = 0.15f;
-    [Tooltip("With the ball in the hand, pitcher mode stays on this long after the last foot left toward home or upward, in seconds. Default 0.5.")]
+    [Tooltip("With the ball in the hand, pitcher mode stays on this long after the pivot foot left toward home or upward, in seconds. Default 0.5.")]
     public float rubberGraceSeconds = 0.5f;
 
     // The player's setting, handed to every mound by ManualPitchPlayerSettingsBehaviour.
     [HideInInspector] public bool rubberContact;
-    // Ready, but not in pitcher mode: no foot is on the rubber. Read by the Ball at a release.
+    // Ready, but not in pitcher mode: the pivot foot is not on the rubber. Read by the Ball at a release.
     [HideInInspector] public bool offRubber;
 
     public const int FootNone = 0;
@@ -42,18 +43,18 @@ public partial class ManualPitchBehaviour
 
     // The rubber's centre on its surface and the horizontal direction to home.
     private Vector3 _rubberCentre, _rubberForward;
-    // Feet as bits: 1 left, 2 right. _feetOn touch now, _feetLast left last.
-    private int _feetOn, _feetLast;
+    // The pivot foot touches now.
+    private bool _footOn;
     private double _rubberSince = -1.0;
     private double _rubberLeaveAt = -1.0;
 
-    // The player became ready: with rubber contact off the rubber until a foot has touched it.
+    // The player became ready: with rubber contact off the rubber until the pivot foot has touched it.
     private void BeginRubber()
     {
         Transform centre = moundCenter != null ? moundCenter : transform;
         PlaceRubberAt(centre.position, strikeZone.PlateTransform().position);
         offRubber = rubberContact;
-        _feetOn = 0;
+        _footOn = false;
         _rubberSince = -1.0;
         _rubberLeaveAt = -1.0;
     }
@@ -69,8 +70,13 @@ public partial class ManualPitchBehaviour
     {
         VRCPlayerApi player = Networking.LocalPlayer;
         if (!Utilities.IsValid(player)) return;
-        TrackRubberAt(Time.timeAsDouble, player.GetBonePosition(HumanBodyBones.LeftFoot),
-            player.GetBonePosition(HumanBodyBones.RightFoot), _frameSession);
+        TrackRubberAt(Time.timeAsDouble, player.GetBonePosition(PivotFoot()), _frameSession);
+    }
+
+    // The foot on the throwing arm's side.
+    public HumanBodyBones PivotFoot()
+    {
+        return _activeHand == GloveBehaviour.HandLeft ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot;
     }
 
     // VRChat gives zero for a bone the avatar does not have.
@@ -79,43 +85,40 @@ public partial class ManualPitchBehaviour
         return foot != Vector3.zero && ManualPitchMath.FiniteVector(foot);
     }
 
-    // One sample of both feet. session is the hold of the ball in the throwing hand (-1: none).
-    // Without foot bones the player is in pitcher mode as without the setting.
-    public void TrackRubberAt(double time, Vector3 left, Vector3 right, int session)
+    // One sample of the pivot foot. session is the hold of the ball in the throwing hand (-1: none).
+    // Without its bone the player is in pitcher mode as without the setting.
+    public void TrackRubberAt(double time, Vector3 foot, int session)
     {
-        int zoneLeft = FootZone(left, (_feetOn & 1) != 0);
-        int zoneRight = FootZone(right, (_feetOn & 2) != 0);
-        if (zoneLeft == FootNone && zoneRight == FootNone)
+        int zone = FootZone(foot, _footOn);
+        if (zone == FootNone)
         {
             if (offRubber) SetOffRubber(false);
             return;
         }
-        int on = (zoneLeft == FootOn ? 1 : 0) | (zoneRight == FootOn ? 2 : 0);
+        bool on = zone == FootOn;
         if (offRubber)
         {
-            _feetOn = on;
-            if (on == 0) _rubberSince = -1.0;
+            _footOn = on;
+            if (!on) _rubberSince = -1.0;
             else if (_rubberSince < 0.0) _rubberSince = time;
-            if (on != 0 && time - _rubberSince >= rubberEnterSeconds) SetOffRubber(false);
+            if (on && time - _rubberSince >= rubberEnterSeconds) SetOffRubber(false);
             return;
         }
-        if (on != 0)
+        if (on)
         {
-            _feetOn = on;
+            _footOn = true;
             return;
         }
         // The hand crossed the release plate: this hold is a pitch until its release.
         if (session >= 0 && HasCrossing(session)) return;
-        if (_feetOn != 0)
+        if (_footOn)
         {
-            _feetLast = _feetOn;
-            _feetOn = 0;
+            _footOn = false;
             _rubberLeaveAt = time + rubberGraceSeconds;
         }
         // The pivot foot usually leaves before the ball does: toward home or upward is the pitching
         // motion, behind or to the side is stepping off.
-        bool motion = ((_feetLast & 1) != 0 && (zoneLeft == FootHome || zoneLeft == FootLifted)) ||
-            ((_feetLast & 2) != 0 && (zoneRight == FootHome || zoneRight == FootLifted));
+        bool motion = zone == FootHome || zone == FootLifted;
         if (session < 0 || !motion || time >= _rubberLeaveAt) SetOffRubber(true);
     }
 
@@ -141,7 +144,7 @@ public partial class ManualPitchBehaviour
     private void SetOffRubber(bool off)
     {
         offRubber = off;
-        if (off) _feetOn = 0;
+        if (off) _footOn = false;
         _rubberSince = -1.0;
         _rubberLeaveAt = -1.0;
         // No crossing outlives pitcher mode, and none is joined to a sample from before it.

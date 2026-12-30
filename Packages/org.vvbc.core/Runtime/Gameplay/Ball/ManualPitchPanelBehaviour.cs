@@ -110,7 +110,7 @@ public partial class ManualPitchPanelBehaviour : TsukimiBehaviour
     public TextMeshProUGUI guideText;
     [Tooltip("The local player's pitching settings (the menu's PitcherSettings).")]
     public ManualPitchPlayerSettingsBehaviour settings;
-    [Tooltip("Pitch from: anywhere on the mound, a foot on the pitcher's plate (one ToggleGroup; both send _RubberContactToggled).")]
+    [Tooltip("Pitch from: anywhere on the mound, the pivot foot on the pitcher's plate (one ToggleGroup; both send _RubberContactToggled).")]
     public Toggle[] rubberToggles = new Toggle[0];
     [Tooltip("Why the choice does nothing for this avatar.")]
     public TextMeshProUGUI rubberText;

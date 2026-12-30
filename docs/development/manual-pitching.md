@@ -29,7 +29,7 @@ T# source in `Packages/org.vvbc.core/Runtime/Gameplay/Ball` is authoritative.
 | `Ball/PitchPropertiesCalculator.cs` | The physical definition of every type (shared with the batting pitcher): also `SpeedMultiplier` and `MirrorForLeftHand`. |
 | `Ball/ReleasePlateMath.cs` | Pure math of the release plate: plate frame, segment crossing, early-release prediction, position score, binary timing cap, maximum and random control error. |
 | `Ball/ManualPitchBehaviour.cs` | Mound component (local, no sync of its own; see [manual pitch sync](manual-pitch-sync.md)): mound trigger, pitcher-mode state, fixed release point and release plate, throwing-controller sampling and crossing, auto release, cursor, glove-hand lock, solver, release resolution, control, feedback, debug. |
-| `Ball/ManualPitchBehaviour.Rubber.cs` | [Rubber contact](#rubber-contact): a foot on the pitcher's plate decides whether a player ready on the mound is in pitcher mode. |
+| `Ball/ManualPitchBehaviour.Rubber.cs` | [Rubber contact](#rubber-contact): the pivot foot on the pitcher's plate decides whether a player ready on the mound is in pitcher mode. |
 | `Ball/ManualPitchPlayerSettingsBehaviour.cs` | The local player's settings for every mound: the timing cap and the PITCHER MODE choice (PlayerData) and sharing a set release plate with every mound. |
 | `Ball/ManualPitchBehaviour.Calibration.cs` | The player's release plate position: moving the plate by its grip, the hold that sets it, cancel, reset, the view of the move, PlayerData persistence. |
 | `Ball/ReleasePlateGripBehaviour.cs` | The plate's grip (a VRCPickup): hands its pickup events to the mound. |
@@ -99,7 +99,9 @@ stops or moves the ball. Every release (pitch or throw) returns to `Targeting` w
 The conditions above make the player **ready** on the mound (`state` is not `Inactive`). By default
 (PITCHER MODE: Mound) being ready is pitcher mode, and this section changes nothing. With PITCHER MODE:
 Plate (issue #127, for foot tracking; VRChat has no documented way to tell whether feet are tracked, so
-the player chooses) a ready player is in pitcher mode only while a foot touches the pitcher's plate.
+the player chooses) a ready player is in pitcher mode only while the **pivot foot** touches the pitcher's plate: the foot on the throwing arm's
+side, right for a right-hander and left for a left-hander (`PivotFoot`, from the glove's throwing hand). The other
+foot is never read, so standing on the rubber with it alone is off the rubber.
 Otherwise `offRubber` is on:
 
 | | Ready, off the rubber | Pitcher mode |
@@ -112,26 +114,27 @@ Otherwise `offRubber` is on:
 
 Elsewhere in this document "pitcher mode" means ready for the first two rows and pitcher mode proper for
 the others. Both choices share every condition above: outside the mound, on desktop, without the glove or
-while pitching is held the feet are not read at all.
+while pitching is held the foot is not read at all.
 
-**Contact.** `TrackRubberAt` reads the avatar's ankle bones once per frame while ready. A foot touches within
+**Contact.** `TrackRubberAt` reads the pivot foot's ankle bone once per frame while ready. It touches within
 `rubberMargin` (0.10 m) around the rubber (`rubberWidth` x `rubberDepth`, 0.61 x 0.15 m) and up to
 `rubberHeight` (0.20 m) above it. `MoundCenter` lies on the rubber's front edge, so its centre is
-`rubberBehindCentre` (0.076 m) behind it. A touching foot keeps touching `rubberKeepMargin` (0.03 m) farther
-out and up. Pitcher mode starts after a foot touched for `rubberEnterSeconds` (0.15 s). All are first values,
-to be tuned on devices.
+`rubberBehindCentre` (0.076 m) behind it. Once touching, it keeps touching `rubberKeepMargin` (0.03 m) farther
+out and up. Pitcher mode starts after it touched for `rubberEnterSeconds` (0.15 s). All are first values,
+to be tuned on devices. When the throwing hand changes on the mound, pitcher mode ends until the new pivot foot
+touches.
 
-**Leaving.** The pivot foot usually leaves the rubber before the ball leaves the hand. When no foot touches any
-more, the foot that left last decides (`FootZone`):
+**Leaving.** The pivot foot usually leaves the rubber before the ball leaves the hand. When it
+touches no more, its place decides (`FootZone`):
 
 | Case | |
 |---|---|
 | It is behind the rubber or beside it | pitcher mode ends at once |
 | The throwing hand holds no ball | ends at once |
 | It is toward home, or lifted above the rubber, with the ball in the hand | stays on for `rubberGraceSeconds` (0.5 s): the pitching motion |
-| The hand has crossed the release plate in this hold | stays on until the release or the auto release, wherever the feet are |
-| A foot touches again within the 0.5 s | goes on, without the 0.15 s |
-| The 0.5 s are over, the ball is released, or the foot goes behind or beside the rubber | ends |
+| The hand has crossed the release plate in this hold | stays on until the release or the auto release, wherever the foot is |
+| It touches again within the 0.5 s | goes on, without the 0.15 s |
+| The 0.5 s are over, the ball is released, or it goes behind or beside the rubber | ends |
 
 A foot both ahead of the rubber and beside it counts as toward home. When pitcher mode ends the ball stays in the
 hand and ThrowAim's targets change at once (`_UpdateAimPitcherMode`); a crossing is forgotten. The lock stays, the
@@ -141,10 +144,10 @@ pitch's result, its palm and the arrival measurement stay too.
 **Sync.** The [catcher lead](catcher-lead.md)'s authority follows ready, not contact, and contact never calls `Notify`:
 feet cause no serialization.
 
-**No feet.** With neither foot bone (`GetBonePosition` gives zero) the mound works as with PITCHER MODE: Mound, and the
-menu says so. One bone is enough to track.
+**No feet.** Without the pivot foot's bone (`GetBonePosition` gives zero) the mound works as with PITCHER MODE: Mound, and the
+menu says so.
 
-A pickoff with a foot on the rubber can still be a pitch (the arm's direction never refuses one); stepping off first
+A pickoff with the pivot foot on the rubber can still be a pitch (the arm's direction never refuses one); stepping off first
 makes it a throw.
 
 ## Moving the release plate

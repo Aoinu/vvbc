@@ -758,7 +758,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     }
 
     // The local player becomes ready to pitch on this mound (state) or stops being so. Being ready
-    // is pitcher mode itself, except with rubber contact, where a foot on the pitcher's plate
+    // is pitcher mode itself, except with rubber contact, where the pivot foot on the pitcher's plate
     // decides it (ManualPitchBehaviour.Rubber.cs, offRubber). Leaving clears the lock and the cursor; it never touches
     // the ball, whether held or flying.
     public void Evaluate()
@@ -772,7 +772,12 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
             // The other hand's plate is the mirror image: a plate held now goes back first.
             if (CancelAdjust("Throwing hand changed: the release plate went back.")) EndAdjustView();
             SwitchThrowingHand(glove.throwHand);
-            if (state != StateInactive) Unlock();
+            if (state != StateInactive)
+            {
+                // The other foot is the pivot foot now and has to touch the rubber itself.
+                if (rubberContact) SetOffRubber(true);
+                Unlock();
+            }
             else
             {
                 statusText = "";

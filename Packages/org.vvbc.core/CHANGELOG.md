@@ -22,8 +22,8 @@
   centre screen (#119).
 - Dugout panels: the rear wall of each dugout shows its team's positions and batting order; a player in that dugout can
   register, change the order and move to a position without opening the menu.
-- Pitch & throw: where a pitch counts from. With the plate, for players with foot tracking, a release is a pitch only with a foot on
-  the pitcher's plate; off it the ball is thrown normally, to home and the catcher too. The mound (default) is as before (#127).
+- Pitch & throw: where a pitch counts from. With the plate, for players with foot tracking, a release is a pitch only with the
+  pivot foot (right for a right-hander, left for a left-hander) on the pitcher's plate; off it the ball is thrown normally, to home and the catcher too. The mound (default) is as before (#127).
 - Bullpen practice lanes show the batting result panel, the bat trail and the contact point, and their results appear on
   the Batting result page. The panel's settings cover the lanes too (#112).
 - Broadcast: steals, pickoffs and runs at home plate have their own shots.
