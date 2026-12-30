@@ -15,12 +15,12 @@ public partial class ManualPitchBehaviour
         return _rubberCentre + new Vector3(-seen.x, seen.y, -seen.z);
     }
 
-    private void FeetForTest(double time, Vector3 left, Vector3 right, int session)
+    private void PivotForTest(double time, Vector3 foot, int session)
     {
-        TrackRubberAt(time, FootForTest(left), FootForTest(right), session);
+        TrackRubberAt(time, FootForTest(foot), session);
     }
 
-    // Ready with rubber contact and both feet behind the rubber.
+    // Ready with rubber contact and the pivot foot not on it yet.
     private void RubberForTest()
     {
         ActiveForTest(GloveBehaviour.HandRight);
@@ -29,12 +29,12 @@ public partial class ManualPitchBehaviour
         offRubber = true;
     }
 
-    // In pitcher mode at 1 s: both feet touch, the ball is in the hand.
+    // In pitcher mode at 1 s: the pivot foot touches, the ball is in the hand.
     private void OnRubberForTest()
     {
         RubberForTest();
-        FeetForTest(0.0, OnRubber, OnRubber, RubberHold);
-        FeetForTest(1.0, OnRubber, OnRubber, RubberHold);
+        PivotForTest(0.0, OnRubber, RubberHold);
+        PivotForTest(1.0, OnRubber, RubberHold);
     }
 
     [TsukimiTest]
@@ -64,18 +64,27 @@ public partial class ManualPitchBehaviour
     }
 
     [TsukimiTest]
-    public void PitcherModeStartsAfterAFootStayed()
+    public void ThePivotFootIsTheThrowingArmsSide()
+    {
+        ActiveForTest(GloveBehaviour.HandRight);
+        Assert.IsTrue(PivotFoot() == HumanBodyBones.RightFoot, "right-hander");
+        ActiveForTest(GloveBehaviour.HandLeft);
+        Assert.IsTrue(PivotFoot() == HumanBodyBones.LeftFoot, "left-hander");
+    }
+
+    [TsukimiTest]
+    public void PitcherModeStartsAfterThePivotFootStayed()
     {
         RubberForTest();
-        FeetForTest(1.0, BehindRubber, OnRubber, RubberHold);
-        FeetForTest(1.1, BehindRubber, OnRubber, RubberHold);
+        PivotForTest(1.0, OnRubber, RubberHold);
+        PivotForTest(1.1, OnRubber, RubberHold);
         Assert.IsTrue(offRubber, "not yet");
-        FeetForTest(1.12, BehindRubber, BehindRubber, RubberHold);
-        FeetForTest(1.14, OnRubber, BehindRubber, RubberHold);
-        FeetForTest(1.25, OnRubber, BehindRubber, RubberHold);
+        PivotForTest(1.12, BehindRubber, RubberHold);
+        PivotForTest(1.14, OnRubber, RubberHold);
+        PivotForTest(1.25, OnRubber, RubberHold);
         Assert.IsTrue(offRubber, "walking over it starts the time again");
-        FeetForTest(1.30, OnRubber, BehindRubber, RubberHold);
-        Assert.IsFalse(offRubber, "either foot");
+        PivotForTest(1.30, OnRubber, RubberHold);
+        Assert.IsFalse(offRubber);
     }
 
     [TsukimiTest]
@@ -84,9 +93,9 @@ public partial class ManualPitchBehaviour
         OnRubberForTest();
         for (int i = 0; i < 6; i++)
         {
-            FeetForTest(1.1 + i * 0.1, BehindRubber, new Vector3(0f, (i & 1) == 0 ? 0.22f : 0.19f, (i & 1) == 0 ? 0.20f : 0.17f), RubberHold);
+            PivotForTest(1.1 + i * 0.1, new Vector3(0f, (i & 1) == 0 ? 0.22f : 0.19f, (i & 1) == 0 ? 0.20f : 0.17f), RubberHold);
             Assert.IsFalse(offRubber, "sample " + i);
-            Assert.AreEqual(2, _feetOn);
+            Assert.IsTrue(_footOn);
         }
     }
 
@@ -94,18 +103,11 @@ public partial class ManualPitchBehaviour
     public void SteppingOffBehindOrToTheSideEndsItAtOnce()
     {
         OnRubberForTest();
-        FeetForTest(1.01, BehindRubber, OnRubber, RubberHold);
-        Assert.IsFalse(offRubber, "the other foot still touches");
-        FeetForTest(1.02, BehindRubber, BehindRubber, RubberHold);
+        PivotForTest(1.02, BehindRubber, RubberHold);
         Assert.IsTrue(offRubber, "behind");
         OnRubberForTest();
-        FeetForTest(1.02, BehindRubber, new Vector3(0.5f, 0.09f, 0f), RubberHold);
+        PivotForTest(1.02, new Vector3(0.5f, 0.09f, 0f), RubberHold);
         Assert.IsTrue(offRubber, "to the side");
-        // The free foot's place does not matter: the one that left last decides.
-        OnRubberForTest();
-        FeetForTest(1.01, new Vector3(0f, 0.3f, 0.8f), OnRubber, RubberHold);
-        FeetForTest(1.02, new Vector3(0f, 0.3f, 0.8f), BehindRubber, RubberHold);
-        Assert.IsTrue(offRubber);
     }
 
     [TsukimiTest]
@@ -114,19 +116,19 @@ public partial class ManualPitchBehaviour
         Vector3 home = new Vector3(0f, 0.2f, 0.4f);
         Vector3 lifted = new Vector3(0f, 0.3f, 0f);
         OnRubberForTest();
-        FeetForTest(1.0, home, lifted, RubberHold);
-        FeetForTest(1.3, home, home, RubberHold);
-        FeetForTest(1.49, home, home, RubberHold);
+        PivotForTest(1.0, lifted, RubberHold);
+        PivotForTest(1.3, home, RubberHold);
+        PivotForTest(1.49, home, RubberHold);
         Assert.IsFalse(offRubber, "lifted, then toward home");
-        FeetForTest(1.51, home, home, RubberHold);
+        PivotForTest(1.51, home, RubberHold);
         Assert.IsTrue(offRubber, "over");
         OnRubberForTest();
-        FeetForTest(1.0, home, home, RubberHold);
-        FeetForTest(1.4, home, OnRubber, RubberHold);
-        FeetForTest(2.0, home, OnRubber, RubberHold);
+        PivotForTest(1.0, home, RubberHold);
+        PivotForTest(1.4, OnRubber, RubberHold);
+        PivotForTest(2.0, OnRubber, RubberHold);
         Assert.IsFalse(offRubber, "touched again: it goes on at once");
-        FeetForTest(2.1, home, lifted, RubberHold);
-        FeetForTest(2.2, home, BehindRubber, RubberHold);
+        PivotForTest(2.1, lifted, RubberHold);
+        PivotForTest(2.2, BehindRubber, RubberHold);
         Assert.IsTrue(offRubber, "a lifted foot put down behind steps off");
     }
 
@@ -135,12 +137,12 @@ public partial class ManualPitchBehaviour
     {
         Vector3 home = new Vector3(0f, 0.2f, 0.4f);
         OnRubberForTest();
-        FeetForTest(1.02, home, home, -1);
+        PivotForTest(1.02, home, -1);
         Assert.IsTrue(offRubber);
         OnRubberForTest();
-        FeetForTest(1.02, home, home, RubberHold);
+        PivotForTest(1.02, home, RubberHold);
         Assert.IsFalse(offRubber);
-        FeetForTest(1.04, home, home, -1);
+        PivotForTest(1.04, home, -1);
         Assert.IsTrue(offRubber, "released during the motion");
     }
 
@@ -150,11 +152,11 @@ public partial class ManualPitchBehaviour
         OnRubberForTest();
         _crossed = true;
         _crossSession = RubberHold;
-        FeetForTest(1.02, BehindRubber, BehindRubber, RubberHold);
-        FeetForTest(3.0, BehindRubber, BehindRubber, RubberHold);
+        PivotForTest(1.02, BehindRubber, RubberHold);
+        PivotForTest(3.0, BehindRubber, RubberHold);
         Assert.IsFalse(offRubber, "even behind the rubber");
         ClearCrossing();
-        FeetForTest(3.02, BehindRubber, BehindRubber, -1);
+        PivotForTest(3.02, BehindRubber, -1);
         Assert.IsTrue(offRubber);
     }
 
@@ -162,12 +164,10 @@ public partial class ManualPitchBehaviour
     public void AnAvatarWithoutFeetWorksAsWithoutTheSetting()
     {
         RubberForTest();
-        TrackRubberAt(1.0, Vector3.zero, Vector3.zero, RubberHold);
+        TrackRubberAt(1.0, Vector3.zero, RubberHold);
         Assert.IsFalse(offRubber);
-        TrackRubberAt(2.0, Vector3.zero, Vector3.zero, -1);
+        TrackRubberAt(2.0, Vector3.zero, -1);
         Assert.IsFalse(offRubber);
-        TrackRubberAt(3.0, FootForTest(BehindRubber), Vector3.zero, RubberHold);
-        Assert.IsTrue(offRubber, "one foot is enough to track");
     }
 
     [TsukimiTest]
@@ -200,12 +200,12 @@ public partial class ManualPitchBehaviour
         Assert.IsTrue(LockToLeadAt(0.2f, 0.6f, PitchType.Curve, TestP0(), TestPlate, TestNormal, TestGravity, 0.02f), "a lead before the contact");
         LockForTest(new Vector3(0.2f, 0.6f, 0f));
         int epoch = _lockEpoch;
-        FeetForTest(1.0, OnRubber, OnRubber, RubberHold);
-        FeetForTest(1.2, OnRubber, OnRubber, RubberHold);
+        PivotForTest(1.0, OnRubber, RubberHold);
+        PivotForTest(1.2, OnRubber, RubberHold);
         Assert.IsFalse(offRubber);
         Assert.AreEqual(PitchType.Curve, CourseFor(PitchType.Curve).pitchType);
         Assert.IsTrue(CourseFor(PitchType.Curve).ready, "ready to pitch");
-        FeetForTest(1.3, BehindRubber, BehindRubber, RubberHold);
+        PivotForTest(1.3, BehindRubber, RubberHold);
         Assert.IsTrue(offRubber);
         Assert.AreEqual(StateLockedReady, state);
         Assert.AreEqual(epoch, _lockEpoch);
