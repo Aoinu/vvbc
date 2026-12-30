@@ -256,6 +256,11 @@ public partial class AutomaticKnockBehaviour : TsukimiBehaviour
     // First catch and first bounce (seconds after the launch, -1 none) of the shot launched at _eventLaunch.
     [UdonSynced] private double _eventLaunch;
     [UdonSynced] private float _eventCatchAt = -1f, _eventBounceAt = -1f;
+    // Keep: always empty and never read. Without a synced array or string, VRChat reports a send of
+    // this many fixed-size fields as successful but the other clients keep their initial values (#100).
+#pragma warning disable 0414
+    [UdonSynced] private bool[] _syncCarrier = new bool[0];
+#pragma warning restore 0414
 
     private UdonBehaviour[] _listeners = new UdonBehaviour[0];
     private bool _initialized, _stateKnown, _ownerReady;

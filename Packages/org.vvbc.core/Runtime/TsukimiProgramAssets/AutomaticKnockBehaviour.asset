@@ -75,7 +75,8 @@ MonoBehaviour:
     _shotCancelled: %SystemBoolean, null\n    .sync _shotCancelled, none\n    _eventLaunch:
     %SystemDouble, 0\n    .sync _eventLaunch, none\n    _eventCatchAt: %SystemSingle,
     -1\n    .sync _eventCatchAt, none\n    _eventBounceAt: %SystemSingle, -1\n   
-    .sync _eventBounceAt, none\n    _listeners: %UnityEngineComponentArray, null\n   
+    .sync _eventBounceAt, none\n    _syncCarrier: %SystemBooleanArray, null\n   
+    .sync _syncCarrier, none\n    _listeners: %UnityEngineComponentArray, null\n   
     _initialized: %SystemBoolean, null\n    _stateKnown: %SystemBoolean, null\n   
     _ownerReady: %SystemBoolean, null\n    _lane: %VRCUdonUdonBehaviour, null\n   
     _fieldMode: %VRCUdonUdonBehaviour, null\n    _startAttempts: %SystemInt32, 0\n   
@@ -19965,7 +19966,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 117e7793f6dc4114cb0f606c1d70267b, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 963996fefff9f28cfec495fa45f362b13a266dd87f55e4f8d5db174e6d365e74
+  sourceFingerprint: 9ddba1fd47dc28de4de65de1999145a279237955ec096e585dbcc716640a6979
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -20321,7 +20322,8 @@ MonoBehaviour:
     _shotCancelled: %SystemBoolean, null\n    .sync _shotCancelled, none\n    _eventLaunch:
     %SystemDouble, 0\n    .sync _eventLaunch, none\n    _eventCatchAt: %SystemSingle,
     -1\n    .sync _eventCatchAt, none\n    _eventBounceAt: %SystemSingle, -1\n   
-    .sync _eventBounceAt, none\n    _listeners: %UnityEngineComponentArray, null\n   
+    .sync _eventBounceAt, none\n    _syncCarrier: %SystemBooleanArray, null\n   
+    .sync _syncCarrier, none\n    _listeners: %UnityEngineComponentArray, null\n   
     _initialized: %SystemBoolean, null\n    _stateKnown: %SystemBoolean, null\n   
     _ownerReady: %SystemBoolean, null\n    _lane: %VRCUdonUdonBehaviour, null\n   
     _fieldMode: %VRCUdonUdonBehaviour, null\n    _startAttempts: %SystemInt32, 0\n   
@@ -40269,7 +40271,8 @@ MonoBehaviour:
     _shotCancelled: %SystemBoolean, null\n    .sync _shotCancelled, none\n    _eventLaunch:
     %SystemDouble, 0\n    .sync _eventLaunch, none\n    _eventCatchAt: %SystemSingle,
     -1\n    .sync _eventCatchAt, none\n    _eventBounceAt: %SystemSingle, -1\n   
-    .sync _eventBounceAt, none\n    _listeners: %UnityEngineComponentArray, null\n   
+    .sync _eventBounceAt, none\n    _syncCarrier: %SystemBooleanArray, null\n   
+    .sync _syncCarrier, none\n    _listeners: %UnityEngineComponentArray, null\n   
     _initialized: %SystemBoolean, null\n    _stateKnown: %SystemBoolean, null\n   
     _ownerReady: %SystemBoolean, null\n    _lane: %VRCUdonUdonBehaviour, null\n   
     _fieldMode: %VRCUdonUdonBehaviour, null\n    _startAttempts: %SystemInt32, 0\n   
@@ -60171,6 +60174,7 @@ MonoBehaviour:
   - "=rootMotionPositions\tArrayAlloc\t=UnityEngineVector3Array\t0\t\t\t\t\t"
   - "=rootMotionRotations\tArrayAlloc\t=UnityEngineQuaternionArray\t0\t\t\t\t\t"
   - "=playHitSound\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=_syncCarrier\tArrayAlloc\t=SystemBooleanArray\t0\t\t\t\t\t"
   - "=_listeners\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=_opIndex\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_opValue\tArrayAlloc\t=SystemSingleArray\t32\t\t\t\t\t"
@@ -60275,6 +60279,7 @@ MonoBehaviour:
   - "=rootMotionPositions\tArrayAlloc\t=UnityEngineVector3Array\t0\t\t\t\t\t"
   - "=rootMotionRotations\tArrayAlloc\t=UnityEngineQuaternionArray\t0\t\t\t\t\t"
   - "=playHitSound\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=_syncCarrier\tArrayAlloc\t=SystemBooleanArray\t0\t\t\t\t\t"
   - "=_listeners\tArrayAlloc\t=UnityEngineComponentArray\t0\t\t\t\t\t"
   - "=_opIndex\tArrayAlloc\t=SystemInt32Array\t32\t\t\t\t\t"
   - "=_opValue\tArrayAlloc\t=SystemSingleArray\t32\t\t\t\t\t"
