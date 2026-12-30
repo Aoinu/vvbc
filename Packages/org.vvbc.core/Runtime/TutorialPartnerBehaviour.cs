@@ -154,7 +154,9 @@ public partial class TutorialPartnerBehaviour : TsukimiBehaviour
     private void Start()
 #endif
     {
-        enabled = false;
+        // Unity calls this late when the lesson turned the Behaviour off before its first frame: at the
+        // moment the first throw turns it on. That throw must not be stopped here.
+        enabled = _throwDue || _state == BallToPartner;
     }
 
     // ---- What it is told ----
@@ -272,7 +274,7 @@ public partial class TutorialPartnerBehaviour : TsukimiBehaviour
         _throwDue = false;
         SetState(BallHere);
         if (ball == null || body == null) return;
-        ball.Stage(body.SocketPosition());
+        ball.TakeBackLocal(body.SocketPosition(), Networking.GetServerTimeInSeconds());
         if (ball.ballRenderer != null) ball.ballRenderer.enabled = true;
         body.HoldBall(ball.transform);
     }
@@ -334,9 +336,15 @@ public partial class TutorialPartnerBehaviour : TsukimiBehaviour
         Vector3 feet = local.GetPosition();
         Vector3 head = local.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
         Vector3 chest = Vector3.Lerp(feet, head, 0.75f);
+        if (!ball.LaunchKnockLocal(from, TossVelocity(from, chest, throwSpeed, ball.dragCoefficient, -Physics.gravity.y),
+            Vector3.zero, Networking.GetServerTimeInSeconds()))
+        {
+            // The ball did not leave: it stays in the glove and is thrown again.
+            Debug.LogWarning("[VVBC] tutorial partner: the ball refused the throw; trying again");
+            TakeBall();
+            return;
+        }
         body.ReleaseBall(true);
-        ball.LaunchKnockLocal(from, TossVelocity(from, chest, throwSpeed, ball.dragCoefficient, -Physics.gravity.y),
-            Vector3.zero, Networking.GetServerTimeInSeconds());
         SetState(BallToPlayer);
     }
 

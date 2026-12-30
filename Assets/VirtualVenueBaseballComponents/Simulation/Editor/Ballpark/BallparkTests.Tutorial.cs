@@ -22,6 +22,7 @@ namespace VVBC.Simulation
         [Category("Tutorial"), ScenarioSeconds(300)] public IEnumerator F6_S1_Tutorial_AssistNeverReachesAMatch() => AssistNeverReachesAMatch(Net.Agreement);
         [Category("Tutorial"), ScenarioSeconds(420)] public IEnumerator F6_S2_Tutorial_AssistNeverReachesAMatch() => AssistNeverReachesAMatch(Net.Latency);
         [Category("Tutorial"), ScenarioSeconds(300)] public IEnumerator F6_S1_Tutorial_PartsAreEachPlayersOwn() => PartsAreEachPlayersOwn();
+        [Category("Tutorial"), ScenarioSeconds(180)] public IEnumerator F6_S1_Tutorial_PartnerThrowsAfterEveryCatch() => PartnerThrowsAfterEveryCatch();
 
         UdonBehaviour TutorialOf(int id) => At(TutorialPath + "/Room", "TutorialBehaviour", id);
         UdonBehaviour PerksOf(int id) => In(PlayerProgram(Player(id), "PlayerPerkBehaviour"), id);
@@ -200,6 +201,51 @@ namespace VVBC.Simulation
             var learners = new[] { (a1, BattingSpot), (a2, PitchingSpot), (h1, FieldingSpot) };
             foreach (var (id, spot) in learners) EnterTutorial(id, spot);
             foreach (var (id, spot) in learners) yield return Assisted("before the match, player " + id, id, matchPerks[id]);
+        }
+
+        // After the first catch the partner went on moving its arm while the ball stayed in its glove (issue #161).
+        IEnumerator PartnerThrowsAfterEveryCatch()
+        {
+            const int HoldFree = 0;
+            condition = Net.Agreement;
+            using (pose = new ScenarioPose())
+            {
+                yield return Connect(condition);
+                EnterTutorial(LocalId, FieldingSpot);
+                yield return InTheRoom("the master", LocalId);
+                var fielding = At(TutorialPath + "/Fielding", "TutorialFieldingBehaviour");
+                var panel = At(TutorialPath + "/Fielding/Panel", "TutorialPanelBehaviour");
+                yield return Await("the partner and the saved steps", () => fielding.GetProgramVariable("partner") as UdonBehaviour && Equals(panel.GetProgramVariable("restored"), true), null, 10);
+                var partner = (UdonBehaviour)fielding.GetProgramVariable("partner");
+                var ball = (UdonBehaviour)partner.GetProgramVariable("ball");
+                var stand = TutorialOf(LocalId).transform.TransformPoint(FieldingSpot);
+                Hands(LocalId, stand + Vector3.up * 1.1f);
+                int Caught() => (int)partner.GetProgramVariable("playerCaught");
+                int Missed() => (int)partner.GetProgramVariable("playerMissed");
+                int Hold() => (int)Call(ball, "LocalHoldState");
+                // One lesson takes three catches; again from the start for three more.
+                for (int round = 1; round <= 2; round++)
+                {
+                    panel.SendCustomEvent("_Step3");
+                    for (int n = 1; n <= 3; n++)
+                    {
+                        int caught = Caught(), missed = Missed();
+                        string name = $"round {round}, throw {n}";
+                        yield return Await(name + " leaves the partner's glove", () => Hold() == HoldFree && ball.GetComponent<Rigidbody>().velocity.magnitude > 5f,
+                            () => $"hold {Hold()}, state {partner.GetProgramVariable("_state")}, held {Call(ball, "IsHeld")}", 8);
+                        // The gloved hand waits on the ball's way and follows it.
+                        pose.Move(Player(LocalId), HumanBodyBones.LeftHand, () =>
+                        {
+                            var at = ball.transform.position;
+                            return new Pose(Hold() == HoldFree && Vector3.Distance(at, stand) < 3f ? at : stand + Vector3.up * 1.1f, Quaternion.identity);
+                        });
+                        yield return Await(name + " is caught", () => Caught() == caught + 1, () => $"caught {Caught()}, missed {Missed() - missed}, hold {Hold()}, ball {ball.transform.position}", 6);
+                        Hands(LocalId, stand + Vector3.up * 1.1f);
+                    }
+                    yield return AwaitSeconds(2);
+                }
+            }
+            Pass();
         }
 
         // Nothing is made for a player who does not come in; two in the same place do not see each other's.

@@ -105,6 +105,8 @@ public partial class TutorialPanelBehaviour : TsukimiBehaviour
     public int againStep;
     [Tooltip("The place's Behaviour: receives _OnStep when the step in sight changed, _OnNext from the last page's main button.")]
     public UdonBehaviour station;
+    [Tooltip("Told _OnTutorialFinished whenever the last page comes up (the clubhouse's guide, on the Perk panel). Optional.")]
+    public UdonBehaviour finishListener;
 
     [Header("Head: one entry per step")]
     public GameObject[] stepButtons = new GameObject[0];
@@ -231,6 +233,7 @@ public partial class TutorialPanelBehaviour : TsukimiBehaviour
         step = stepCount - 1;
         finished = true;
         Changed();
+        if (finishListener != null) finishListener.SendCustomEvent("_OnTutorialFinished");
     }
 
     private void Changed()

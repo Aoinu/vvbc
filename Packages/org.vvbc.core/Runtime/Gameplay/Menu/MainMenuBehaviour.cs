@@ -192,6 +192,7 @@ namespace VVBC.Menu
 #endif
         {
             CaptureStart();
+            Detach();
             VRCPlayerApi player = Networking.LocalPlayer;
             bool vr = Utilities.IsValid(player) && player.IsUserInVR();
             if (vr) JoinScreenToGrab();
@@ -212,6 +213,14 @@ namespace VVBC.Menu
         {
             if (uiScreen == null || visual == null) return;
             uiScreen.SetParent(visual.transform, true);
+        }
+
+        // A root of its own from here on. Under a parent far from the origin the interpolated Rigidbody
+        // sets a local pose each frame, and the rounding of parent and child shakes a held menu (issue #159).
+        // The effect stays with the old root, which nothing moves.
+        private void Detach()
+        {
+            transform.SetParent(null, true);
         }
 
         // The world start pose, read once at world start (or the first time it is needed).
