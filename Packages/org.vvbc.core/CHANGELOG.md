@@ -29,6 +29,8 @@
   pivot foot (right for a right-hander, left for a left-hander) on the pitcher's plate; off it the ball is thrown normally, to home and the catcher too. The mound (default) is as before (#127).
 - Bullpen practice lanes show the batting result panel, the bat trail and the contact point, and their results appear on
   the Batting result page. The panel's settings cover the lanes too (#112).
+- Broadcast: hits and throws are easier to follow. Where the ball would be a few pixels, the picture (and only the
+  picture) shows it larger, white and with a black outline (#155).
 - Broadcast: steals, pickoffs and runs at home plate have their own shots.
 - Broadcast: cards for the batter (today's results), the out, the home run and the pitcher; boards for the home run,
   the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.

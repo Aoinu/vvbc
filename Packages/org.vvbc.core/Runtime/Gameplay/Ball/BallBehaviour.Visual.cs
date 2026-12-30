@@ -23,6 +23,7 @@ public partial class BallBehaviour
     public const string VisibilitySettingsName = "VVBCBallVisibility";
     private const string MarkerPath = "FlightVisual/Marker";
     private const string OutlinePath = "Visual/BallModel/Outline";
+    private const string BroadcastBallPath = "Visual/BallModel/BroadcastBall";
 
     // Values pushed by the settings store (on for the main field's ball only). Without a store:
     // today's look (flight path on, nothing else).
@@ -33,8 +34,13 @@ public partial class BallBehaviour
     private bool _visibilityLookedUp;
     // Set by the broadcast camera on the streamer's client while it runs: the enlargement scales
     // the model for every camera, so the feed would show it (docs/development/broadcast-camera.md).
+    // The feed has a ball of its own instead (_broadcastBall), drawn only while this is set.
     // Kept apart from _enlarge so a push from the settings store does not lift it.
     private bool _enlargeSuspended;
+    // The broadcast's ball (VVBC/Broadcast Ball), a child of the model on a layer only the broadcast
+    // draws; whether it is on now (kept so that clients without a broadcast do nothing).
+    private Renderer _broadcastBall;
+    private bool _broadcastBallShown;
     // The current flight is a pitch: no flight path and no enlargement (marker and outline still apply).
     private bool _pitchFlight;
     // The model's own material, read the first time the unlit material replaces it.
@@ -99,12 +105,15 @@ public partial class BallBehaviour
     public bool EnlargementSuspended() { return _enlargeSuspended; }
 
     // From the broadcast (start: true, stop: false); the model goes back to scale 1 at once and the
-    // next flight sample enlarges it again after a stop.
+    // next flight sample enlarges it again after a stop. The broadcast's own ball comes and goes with it.
     public void SuspendEnlargement(bool suspended)
     {
         _enlargeSuspended = suspended;
         if (suspended) ApplyScale(1f);
+        ShowBroadcastBall(BroadcastBallWanted());
     }
+    // Hits and throws while the broadcast runs; not a pitch, not a held or staged ball.
+    public bool BroadcastBallWanted() { return _enlargeSuspended && flying && !_pitchFlight; }
     public bool ShowsMarker() { return _showMarker; }
     public bool ShowsOutline() { return _showOutline; }
     public bool PitchFlight() { return _pitchFlight; }
@@ -125,6 +134,8 @@ public partial class BallBehaviour
             Transform outline = transform.Find(OutlinePath);
             if (outline != null) flightOutline = outline.GetComponent<Renderer>();
         }
+        Transform broadcastBall = transform.Find(BroadcastBallPath);
+        if (broadcastBall != null) _broadcastBall = broadcastBall.GetComponent<Renderer>();
         GameObject settingsObject = GameObject.Find(VisibilitySettingsName);
         if (settingsObject == null) return;
         BallVisibilitySettingsBehaviour settings = settingsObject.GetComponent<BallVisibilitySettingsBehaviour>();
@@ -158,6 +169,14 @@ public partial class BallBehaviour
     {
         if (flightMarker != null) flightMarker.enabled = _showMarker && flying;
         if (flightOutline != null) flightOutline.enabled = _showOutline && flying;
+        ShowBroadcastBall(BroadcastBallWanted());
+    }
+
+    private void ShowBroadcastBall(bool show)
+    {
+        if (show == _broadcastBallShown) return;
+        _broadcastBallShown = show;
+        if (_broadcastBall != null) _broadcastBall.enabled = show;
     }
 
     private void EndFlight()
@@ -174,6 +193,7 @@ public partial class BallBehaviour
         ApplyScale(1f);
         if (flightMarker != null) flightMarker.enabled = false;
         if (flightOutline != null) flightOutline.enabled = false;
+        ShowBroadcastBall(false);
     }
 
     private void UpdateFlightVisual()

@@ -57,6 +57,52 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void TheBroadcastBallIsShownForHitsAndThrowsWhileTheBroadcastRuns()
+    {
+        flying = true;
+        ApplyFlightRenderers();
+        Assert.IsFalse(_broadcastBallShown, "no broadcast");
+        // Started and stopped while the ball flies.
+        SuspendEnlargement(true);
+        Assert.IsTrue(_broadcastBallShown, "started mid-flight");
+        SuspendEnlargement(false);
+        Assert.IsFalse(_broadcastBallShown, "stopped mid-flight");
+        SuspendEnlargement(true);
+        EndFlight();
+        Assert.IsFalse(_broadcastBallShown, "caught or recalled");
+        flying = false;
+        SuspendEnlargement(true);
+        Assert.IsFalse(_broadcastBallShown, "a held ball");
+    }
+
+    [TsukimiTest]
+    public void TheBroadcastBallLeavesAPitchAloneUntilItIsHit()
+    {
+        SuspendEnlargement(true);
+        flying = true;
+        _pitchFlight = true;
+        ApplyFlightRenderers();
+        Assert.IsFalse(_broadcastBallShown, "a pitch");
+        _pitchFlight = false;
+        ApplyFlightRenderers();
+        Assert.IsTrue(_broadcastBallShown, "the hit on it");
+    }
+
+    [TsukimiTest]
+    public void ThePlayersSettingsDoNotChangeTheBroadcastBall()
+    {
+        SuspendEnlargement(true);
+        flying = true;
+        ApplyVisibility(false, false, false, false, 20f);
+        Assert.IsTrue(_broadcastBallShown, "all aids off");
+        ApplyVisibility(true, true, true, true, 60f);
+        Assert.IsTrue(_broadcastBallShown, "all aids on");
+        SuspendEnlargement(false);
+        ApplyVisibility(true, true, true, true, 60f);
+        Assert.IsFalse(_broadcastBallShown, "never without the broadcast");
+    }
+
+    [TsukimiTest]
     public void WithoutASettingsStoreTheBallKeepsTodaysLook()
     {
         Assert.IsTrue(ShowsPath());

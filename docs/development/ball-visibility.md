@@ -47,7 +47,9 @@ flight ends. A pitch nobody hits stays a pitch while it rolls on (a ball past th
 **Broadcast.** While the broadcast camera runs on this client the enlargement is suspended
 (`BallBehaviour.SuspendEnlargement`, from the broadcast director's start / stop): it scales the
 model for every camera, so the feed would show it. The player's setting is kept and applies again
-after the stop (docs/development/broadcast-camera.md).
+after the stop. The feed has a [ball of its own](broadcast-camera.md#broadcast-ball) instead
+(`Visual/BallModel/BroadcastBall`, on MirrorReflection), which `BallBehaviour` draws for hits and throws while
+the enlargement is suspended; none of the settings here changes it, and no player sees it.
 Throws, hits and knocks are not pitches.
 
 Batting phantoms (`BallPhantomBehaviour`), the bat swing trail of the batting feedback, the
@@ -103,7 +105,7 @@ The ball keeps private copies of the pushed values (`_showPath`, `_enlarge`, `_s
 
 The instances that override the Ball's Udon variables do not get the prefab's `flightMarker` and
 `flightOutline` references, so the ball takes `FlightVisual/Marker` and `Visual/BallModel/Outline`
-itself when they are empty.
+itself when they are empty. `Visual/BallModel/BroadcastBall` has no reference in the prefab: every ball looks it up there.
 
 ## Strike zone frame border
 
@@ -159,7 +161,8 @@ viewer. It is drawn entirely by a shader, without a texture; Udon only enables o
 Ball
 ├── Visual
 │   └── BallModel
-│       └── Outline    Quad, MeshRenderer (MT_BallOutline), disabled; no collider, no shadows
+│       ├── Outline    Quad, MeshRenderer (MT_BallOutline), disabled; no collider, no shadows
+│       └── BroadcastBall   Cube, MeshRenderer (MT_BroadcastBall), disabled; the broadcast's only
 └── FlightVisual
     └── Marker         Quad, MeshRenderer (MT_BallMarker), disabled; no collider, no shadows
 ```
@@ -232,7 +235,8 @@ prefab and sets `mainFieldBall` and `extraBallRenderers`.
 T# tests (`BallBehaviour.Visual.Tests.cs`, `BallVisibilitySettingsBehaviour.Tests.cs`):
 the scale curve; path off leaves the line disabled and empty; pushed values (outline and the
 enlargement distance included); a pitch draws no path and a hit begins a batted flight; `EndFlight`
-restores scale and trail width; defaults; each setting changes only its own value; the distances
+restores scale and trail width; the broadcast's ball (hits and throws only, started and stopped
+mid-flight, whatever the settings); defaults; each setting changes only its own value; the distances
 are whole metres and the outline width multiples of 0.005° within their ranges; the main field's ball gets the aids and any other ball none.
 PlayerData, the shader globals, renderers and head tracking are not modelled by the test runner,
 so restore, the distances in the shaders and the unlit switch are checked in ClientSim.
