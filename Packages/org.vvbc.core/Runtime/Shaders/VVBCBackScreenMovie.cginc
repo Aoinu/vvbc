@@ -9,10 +9,15 @@
 // One row per element or wipe, columns below.
 Texture2D<float4> _Motion;
 // x, y: when the movie on the lower / centre screen started (Time.timeSinceLevelLoad = _Time.y).
+// z, w: the team it is about, 0 = away, 1 = home.
 float4 _UdonBackScreenMovieStart;
 // x, y: a movie held still, time into it + 1 (the Editor's stills); 0 = it runs.
 float4 _UdonBackScreenMovieHold;
 half _Brightness;
+// The colours of both teams as they are seen (StadiumColorsBehaviour), team * MOVIE_TEAM_ROLES + role
+// (TeamColorRules); w = 0: not known, the movies keep their own colours.
+#define MOVIE_TEAM_ROLES 16
+float4 _UdonTeamColors[2 * MOVIE_TEAM_ROLES];
 
 struct MovieVaryings
 {
@@ -79,7 +84,7 @@ bool MovieMove(int row, float2 rest, float progress, float letter, out float2 p,
     float4 band = MovieCell(row, 7);       // foot, head; drawn t0, t1
     float4 edge = MovieCell(row, 8);       // right edge: from x, width, t0, t1
     float4 rise = MovieCell(row, 9);       // letters: t0, step, duration, distance (0 = they stand)
-    float4 leave = MovieCell(row, 10);     // letters leaving: t0 (below 0 = they stay), step, duration
+    float4 leave = MovieCell(row, 10);     // letters leaving: t0 (below 0 = they stay), step, duration; the colour (MovieTeamColor)
     float4 screen = MovieCell(row, 11);    // half size
 
     float t = MovieTime(wipes.w);
@@ -139,6 +144,20 @@ half MovieCover(MovieVaryings v)
     cover = min(cover, min(min(MovieSide(v.own.x), MovieSide(v.own.y)), min(MovieSide(v.own.z), MovieSide(v.own.w))));
     cover = min(cover, min(MovieInside(v.insideA), MovieInside(v.insideB)));
     return min(cover, 1.0 - MovieInside(v.outside));
+}
+
+// An element in a team's colour: 1 + side * MOVIE_TEAM_ROLES + role; side 0 = away, 1 = home, 2 = the movie's
+// team, 3 = the other one. 0 = its own colour c.
+half3 MovieTeamColor(int row, half3 c)
+{
+    int code = (int)(MovieCell(row, 10).w + 0.5) - 1;
+    if (code < 0) return c;
+    int side = code / MOVIE_TEAM_ROLES;
+    int role = code - side * MOVIE_TEAM_ROLES;
+    float own = MovieCell(row, 6).w < 0.5 ? _UdonBackScreenMovieStart.z : _UdonBackScreenMovieStart.w;
+    int team = side < 2 ? side : (own > 0.5) == (side == 2) ? 1 : 0;
+    float4 found = _UdonTeamColors[team * MOVIE_TEAM_ROLES + role];
+    return found.w > 0.5 ? (half3)found.rgb : c;
 }
 
 // Colours are kept as they are seen (sRGB bytes) in the vertices.

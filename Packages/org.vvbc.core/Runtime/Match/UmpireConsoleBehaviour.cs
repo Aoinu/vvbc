@@ -117,7 +117,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public const int ActRowBase = 10;      // (team * 9 + row) * 3 + base - 1
     public const int ActPitchPlus = 11;    // team
     public const int ActPitchMinus = 12;
-    public const int ActPlayTime = 13;
+    public const int ActPlay = 13;
     public const int ActBallToPitcher = 14;
     public const int ActCountLamp = 15;    // 0..2 balls, 3..4 strikes, 5..6 outs
     public const int ActAuthority = 16;
@@ -125,6 +125,10 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public const int ActBaseIcon = 18;     // base 1..3
     public const int ActResetMatch = 19;
     public const int ActAiField = 20;      // team * 10 + role: the slot's AI field duty, to its next mode
+    public const int ActTeamColor = 21;    // team: opens or closes its list of colours
+    public const int ActPickColor = 22;    // pattern (TeamColorRules)
+    public const int ActSwapColors = 23;
+    public const int ActTime = 24;
 
     public const int Innings = 12;         // inning columns shown (the data keeps MatchRules.MaxInnings)
     public const int Rows = 9;
@@ -136,6 +140,8 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public ProductionMatchOperatorAuthorityBehaviour authority;
     public RosterManagerBehaviour roster;
     public MatchTeamMetadataBehaviour teamNames;
+    [Tooltip("The team colours of the scoreboard panel (docs/development/team-colors.md).")]
+    public TeamColorPanelBehaviour teamColors;
     public PlayEventLogSyncBehaviour eventLog;
     public MatchPresentationBehaviour presentation;
     [Tooltip("Unused (the review rows are gone). Kept so the variable tables of placed instances keep their object indices.")]
@@ -145,9 +151,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public int nameLimit = 16;
     [Tooltip("Seconds before a request without an answer is given up and the next one goes. Default 3.")]
     public float editTimeoutSeconds = 3f;
-    [Tooltip("Seconds CONFIRM CLAIM waits for the second press, and CLAIMING… for the Ownership. Default 5.")]
+    [Tooltip("Seconds taking over waits for the second press, and then for the Ownership. Default 5.")]
     public float claimTimeoutSeconds = 5f;
-    [Tooltip("Seconds the umpire line shows a change (UMPIRE: new ← old). Default 5.")]
+    [Tooltip("Seconds the umpire line shows a change (new ← old). Default 5.")]
     public float umpireNoticeSeconds = 5f;
     [Tooltip("Seconds the reset button stays armed for the confirming second press. Default 3.")]
     public float resetConfirmSeconds = 3f;
@@ -164,14 +170,19 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public Color currentCellColor = new Color(0.15f, 0.31f, 0.38f, 1f);
     public Color currentRowColor = new Color(0.15f, 0.31f, 0.38f, 1f);
     public Color rowColor = new Color(0.08f, 0.12f, 0.16f, 1f);
-    public Color playColor = new Color(0.15f, 0.55f, 0.25f, 1f);
-    public Color timeColor = new Color(0.70f, 0.15f, 0.15f, 1f);
+    public Color playColor = new Color(0.35f, 0.81f, 0.58f, 1f);
+    public Color timeColor = new Color(1f, 0.83f, 0.43f, 1f);
     public Color touchColor = new Color(0.45f, 0.90f, 0.45f, 1f);
     public Color releaseColor = new Color(1f, 0.80f, 0.30f, 1f);
     public Color tagColor = new Color(1f, 0.45f, 0.40f, 1f);
     public Color catchColor = new Color(0.45f, 0.75f, 1f, 1f);
     public Color rulingColor = new Color(0.95f, 0.95f, 0.95f, 1f);
     public Color warningColor = new Color(1f, 0.25f, 0.25f, 1f);
+    [Tooltip("A button that waits for its second press, and its text.")]
+    public Color armedColor = new Color(1f, 0.83f, 0.43f, 1f);
+    public Color onArmedColor = new Color(0.13f, 0.10f, 0.02f, 1f);
+    public Color plainColor = new Color(0.16f, 0.25f, 0.27f, 1f);
+    public Color textColor = new Color(0.93f, 0.95f, 0.96f, 1f);
 
     [Header("Scoreboard (set by the prefab)")]
     public TextMeshProUGUI[] inningHeaders = new TextMeshProUGUI[Innings];
@@ -196,6 +207,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public Image[] baseIcons = new Image[3];
     public TextMeshProUGUI statusText;
     public Button resetButton;
+    public Image resetImage;
     public TextMeshProUGUI resetLabel;
 
     [Header("Orders (set by the prefab)")]
@@ -210,11 +222,13 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public Image[] rowBaseImages = new Image[2 * Rows * 3];
 
     [Header("Centre (set by the prefab)")]
-    public TextMeshProUGUI playTimeText;
-    public Image playTimeImage;
+    [Tooltip("Whether it is PLAY or TIME now, and its lamp.")]
+    public TextMeshProUGUI stateText;
+    public Image stateLamp;
     [Tooltip("0..2 balls, 3..4 strikes, 5..6 outs")]
     public Image[] lampImages = new Image[Lamps];
     public TextMeshProUGUI umpireNameText;
+    public Image authorityImage;
     public TextMeshProUGUI authorityText;
 
     [Header("Event log (set by the prefab; one entry per row)")]
@@ -230,7 +244,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public Button[] orderMoveButtons = new Button[0];
     [Tooltip("Effects: the umpire, live or dead.")]
     public Button[] umpireButtons = new Button[0];
-    public Button playTimeButton;
+    [Tooltip("The one that would change something: PLAY while the ball is dead, TIME while it is live.")]
+    public Button playButton;
+    public Button timeButton;
     public Button authorityButton;
 
     // ---- Local state ----
@@ -417,15 +433,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     public void _OnEventLogChanged() { RequestRedraw(DirtyLog); }
 #endif
 
-    // The main field's batter box (MatchBatterBoxBehaviour, every client): the wrong batter in the
-    // box, or "" when there is none. Shown on the status line; nothing is refused for it.
-    private string _batterWarning = "";
+    public void _OnTextsChanged() { Refresh(); }
 
-    public void SetBatterWarning(string text)
+    // The main field's batter box (MatchBatterBoxBehaviour, every client): the name of the wrong
+    // batter in the box, or "" when there is none. Shown on the status line; nothing is refused for it.
+    private string _wrongBatter = "";
+
+    public void SetWrongBatter(string name)
     {
-        string next = text != null ? text : "";
-        if (next == _batterWarning) return;
-        _batterWarning = next;
+        string next = name != null ? name : "";
+        if (next == _wrongBatter) return;
+        _wrongBatter = next;
         Refresh();
     }
 
@@ -451,20 +469,24 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case ActRowBase: PressRowBase(index / 3, index % 3 + 1); break;
             case ActPitchPlus: Queue(MatchEditRules.OpPitchCount, index, 1, 0); break;
             case ActPitchMinus: Queue(MatchEditRules.OpPitchCount, index, -1, 0); break;
-            case ActPlayTime: PressPlayTime(); break;
+            case ActPlay: if (!match.IsLive()) Queue(MatchEditRules.OpStartLive, 1, 0, 0); break;
+            case ActTime: if (match.IsLive()) Queue(MatchEditRules.OpTime, 0, 0, 0); break;
             case ActBallToPitcher: Queue(MatchEditRules.OpBallToPitcher, match.GetDefenseTeam(), 0, 0); break;
             case ActCountLamp: PressLamp(index); break;
             case ActEffect: if (presentation != null) presentation.SubmitEffect(index); break;
             case ActBaseIcon: PressBaseIcon(index); break;
             case ActResetMatch: PressReset(); break;
             case ActAiField: PressAiField(index / RosterRules.RoleCount, index % RosterRules.RoleCount); break;
+            case ActTeamColor: if (teamColors != null) teamColors.PressTeam(index); break;
+            case ActPickColor: if (teamColors != null) teamColors.PressPattern(index); break;
+            case ActSwapColors: if (teamColors != null) teamColors.PressSwap(); break;
         }
         Refresh();
     }
 
-    // ---- AI fielders (the menu's Practice Settings tab, docs/development/ai-fielders.md#settings) ----
+    // ---- AI fielders (the menu's Match settings, docs/development/ai-fielders.md#settings) ----
 
-    // A press steps a slot's AI field duty: IF EMPTY -> ALWAYS -> OFF -> IF EMPTY.
+    // A press steps a slot's AI field duty: AUTO, always, off, AUTO.
     public static int NextAiFieldMode(int mode)
     {
         return mode == AiActorRules.FieldIfEmpty ? AiActorRules.FieldAlways : mode == AiActorRules.FieldAlways ? AiActorRules.FieldOff : AiActorRules.FieldIfEmpty;
@@ -482,7 +504,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         Queue(MatchEditRules.OpSetAiDuty, team, role, AiActorRules.DutyField * 4 + NextAiFieldMode(match.GetAiFieldMode(team, role)));
     }
 
-    // ---- Field mode (the menu's Practice Settings tab and overlays, docs/development/menu.md) ----
+    // ---- Field mode (the menu's Match settings and overlays, docs/development/menu.md) ----
 
     // The umpire switches the field mode while the ball is dead; back to practice only while no
     // match is in progress. Asking for the mode the field is in already is not a switch.
@@ -505,13 +527,13 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     public string LastRejectionText() { return RejectionText(_lastRejection); }
 
-    // The authority button's label as the console shows it (CLAIM / CONFIRM CLAIM / CLAIMING… /
-    // TAKING OVER… / UMPIRE (YOU)).
+    // The authority button's label as the console shows it.
     public string ClaimLabel()
     {
-        bool ready = authority != null && authority.IsReady();
-        bool local = ready && authority.IsLocalUmpire();
-        return AuthorityLabel(ready, local, local && authority.IsHandoverPending(), _claimArmed, _claimPending);
+        if (authority == null || !authority.IsReady()) return texts[TextSyncing];
+        if (authority.IsLocalUmpire()) return texts[authority.IsHandoverPending() ? TextTakingOver : TextUmpiring];
+        if (_claimPending) return texts[TextTakingOver];
+        return texts[_claimArmed ? TextTakeOverAgain : TextTakeOver];
     }
 
     // The authority button can be pressed: anyone but the umpire, unless a claim is on its way.
@@ -523,12 +545,13 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     // The umpire line as the console shows it, with the change for a few seconds after it.
     public string UmpireText()
     {
-        bool ready = authority != null && authority.IsReady();
-        bool notice = _noticesShown > 0 && authority != null;
-        return UmpireLabel(ready, ready ? Name(authority.GetUmpireId()) : "", notice ? authority.GetPreviousUmpireName() : "");
+        if (authority == null || !authority.IsReady()) return texts[TextSyncing];
+        string name = Name(authority.GetUmpireId());
+        string previous = _noticesShown > 0 ? authority.GetPreviousUmpireName() : "";
+        if (previous != null && previous.Length > 0) return string.Format(texts[TextUmpireChanged], name, previous);
+        return authority.IsLocalUmpire() ? texts[TextUmpireYou] : string.Format(texts[TextUmpire], name);
     }
     public float ClaimTimeoutSeconds() { return Mathf.Max(0.5f, claimTimeoutSeconds); }
-    public float UmpireNoticeSeconds() { return Mathf.Max(0.5f, umpireNoticeSeconds); }
 
     public void SubmitText(int action, int index, string text)
     {
@@ -543,7 +566,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private void PressAuthority()
     {
-        // Two presses: CLAIM arms, CONFIRM CLAIM within claimTimeoutSeconds takes the Ownership.
+        // Two presses: the first arms, the second within claimTimeoutSeconds takes the Ownership.
         // There is no release: someone always holds the authority.
         if (!IsClaimable()) return;
         float timeout = Mathf.Max(0.5f, claimTimeoutSeconds);
@@ -595,12 +618,6 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     {
         if (_noticesShown > 0) _noticesShown--;
         Refresh();
-    }
-
-    private void PressPlayTime()
-    {
-        if (match.IsLive()) Queue(MatchEditRules.OpTime, 0, 0, 0);
-        else Queue(MatchEditRules.OpStartLive, 1, 0, 0);
     }
 
     private void PressLamp(int lamp)
@@ -838,83 +855,65 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     // ---- Pure display rules ----
 
-    public static string EffectLabel(int effect)
-    {
-        switch (effect)
-        {
-            case MatchPresentationBehaviour.EffectCheer: return "CHEER";
-            case MatchPresentationBehaviour.EffectGroan: return "GROAN";
-            case MatchPresentationBehaviour.EffectApplause: return "APPLAUSE";
-            case MatchPresentationBehaviour.EffectFireworks: return "FIREWORKS";
-            case MatchPresentationBehaviour.EffectHomeRun: return "HOMER";
-        }
-        return "";
-    }
-
-    public static string KindLabel(int kind)
+    // An event of the log ("" = not one).
+    public string KindLabel(int kind)
     {
         switch (kind)
         {
-            case PlayEventLogSyncBehaviour.KindTouch: return "TOUCH";
-            case PlayEventLogSyncBehaviour.KindRelease: return "LEAVE";
-            case PlayEventLogSyncBehaviour.KindTag: return "TAG";
-            case PlayEventLogSyncBehaviour.KindCatch: return "CATCH";
-            case PlayEventLogSyncBehaviour.KindHomeRun: return "HOMER";
-            case PlayEventLogSyncBehaviour.KindNotBatter: return "NOT BATTER";
+            case PlayEventLogSyncBehaviour.KindTouch: return texts[TextLogTouch];
+            case PlayEventLogSyncBehaviour.KindRelease: return texts[TextLogLeave];
+            case PlayEventLogSyncBehaviour.KindTag: return texts[TextLogTag];
+            case PlayEventLogSyncBehaviour.KindCatch: return texts[TextLogCatch];
+            case PlayEventLogSyncBehaviour.KindHomeRun: return texts[TextLogHomer];
+            case PlayEventLogSyncBehaviour.KindNotBatter: return texts[TextLogNotBatter];
         }
         return "";
     }
 
-    public static string BaseLabel(int baseIndex)
+    public string BaseLabel(int baseIndex)
     {
-        switch (baseIndex)
-        {
-            case 0: return "HOME";
-            case 1: return "1B";
-            case 2: return "2B";
-            case 3: return "3B";
-        }
-        return "-";
+        if (baseIndex == 0) return texts[TextLogHome];
+        return baseIndex >= 1 && baseIndex <= 3 ? baseIndex + "B" : "-";
     }
 
-    // A ruling of the play's log as an event log row ("" = not shown: base touches are the
-    // TOUCH / LEAVE rows already, bookkeeping codes say nothing to the umpire).
-    public static string RulingLabel(int code)
+    // A ruling of the play's log as an event log row ("" = not shown: base touches have
+    // rows already, bookkeeping codes say nothing to the umpire).
+    public string RulingLabel(int code)
     {
         switch (code)
         {
-            case PlayRules.JudgeBall: return "BALL";
-            case PlayRules.JudgeCalledStrike: return "STRIKE";
-            case PlayRules.JudgeSwingingStrike: return "SWING";
-            case PlayRules.JudgeFoul: return "FOUL";
-            case PlayRules.JudgeFoulTip: return "TIP";
-            case PlayRules.JudgeHitByPitch: return "HBP";
-            case PlayRules.JudgeWalk: return "WALK";
-            case PlayRules.JudgeStrikeoutCaught: return "K OUT";
-            case PlayRules.JudgeThirdStrikeUncaught: return "K DROP";
-            case PlayRules.JudgeFairBall: return "FAIR";
-            case PlayRules.JudgeCatch: return "CAUGHT";
-            case PlayRules.JudgeNoCatch: return "NO CATCH";
-            case PlayRules.JudgeForceOut: return "OUT";
-            case PlayRules.JudgeForceSafe: return "SAFE";
-            case PlayRules.JudgeTagOut: return "OUT";
-            case PlayRules.JudgeTagSafe: return "SAFE";
-            case PlayRules.JudgeRunnerAdvance: return "ADV";
-            case PlayRules.JudgeRunScored: return "RUN";
-            case PlayRules.JudgeDeadBall: return "DEAD";
-            case PlayRules.JudgeOutOfPlayAward: return "AWARD";
-            case PlayRules.JudgeAppealOut: return "OUT";
-            case PlayRules.JudgeForceAdvance: return "ADV";
-            case PlayRules.RulingAwardBase: return "ADV";
-            case PlayRules.RulingOut: return "OUT";
-            case PlayRules.RulingHit: return "H";
-            case PlayRules.RulingError: return "E";
+            case PlayRules.JudgeBall: return texts[TextLogBall];
+            case PlayRules.JudgeCalledStrike: return texts[TextLogStrike];
+            case PlayRules.JudgeSwingingStrike: return texts[TextLogSwing];
+            case PlayRules.JudgeFoul: return texts[TextLogFoul];
+            case PlayRules.JudgeFoulTip: return texts[TextLogTip];
+            case PlayRules.JudgeHitByPitch: return texts[TextLogHitByPitch];
+            case PlayRules.JudgeWalk: return texts[TextLogWalk];
+            case PlayRules.JudgeStrikeoutCaught: return texts[TextLogStrikeout];
+            case PlayRules.JudgeThirdStrikeUncaught: return texts[TextLogUncaught];
+            case PlayRules.JudgeFairBall: return texts[TextLogFair];
+            case PlayRules.JudgeCatch: return texts[TextLogCatch];
+            case PlayRules.JudgeNoCatch: return texts[TextLogNoCatch];
+            case PlayRules.JudgeForceOut:
+            case PlayRules.JudgeTagOut:
+            case PlayRules.JudgeAppealOut:
+            case PlayRules.RulingOut: return texts[TextLogOut];
+            case PlayRules.JudgeForceSafe:
+            case PlayRules.JudgeTagSafe: return texts[TextLogSafe];
+            case PlayRules.JudgeRunnerAdvance:
+            case PlayRules.JudgeForceAdvance:
+            case PlayRules.RulingAwardBase: return texts[TextLogAdvance];
+            case PlayRules.JudgeRunScored: return texts[TextLogRun];
+            case PlayRules.JudgeDeadBall: return texts[TextLogDead];
+            case PlayRules.JudgeOutOfPlayAward: return texts[TextLogAward];
+            case PlayRules.RulingHit: return texts[TextLogHit];
+            case PlayRules.RulingError: return texts[TextLogError];
         }
         return "";
     }
 
-    // The target column of a ruling row: the base it names, if any.
-    public static string RulingTarget(int code, int arg)
+    // Where a ruling happened: the base it names, if any.
+    public string RulingTarget(int code, int arg)
     {
         switch (code)
         {
@@ -926,9 +925,9 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             case PlayRules.JudgeAppealOut:
                 return BaseLabel(arg);
             case PlayRules.RulingAwardBase:
-                return arg >= 4 ? "HOME" : BaseLabel(arg);
-            case PlayRules.JudgeRunScored: return "HOME";
-            case PlayRules.JudgeOutOfPlayAward: return arg + " BASE";
+                return BaseLabel(arg >= 4 ? 0 : arg);
+            case PlayRules.JudgeRunScored: return BaseLabel(0);
+            case PlayRules.JudgeOutOfPlayAward: return string.Format(texts[TextLogBases], arg);
         }
         return "";
     }
@@ -940,40 +939,20 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     }
 
     // Why a committed play ended.
-    public static string EndLabel(int reason)
+    public string EndLabel(int reason)
     {
         switch (reason)
         {
-            case PlayRules.DeadTime: return "TIME";
-            case PlayRules.DeadForcedTime: return "TIME (umpire)";
-            case PlayRules.DeadHitByPitch: return "HIT BY PITCH";
-            case PlayRules.DeadFoul: return "FOUL";
-            case PlayRules.DeadOutOfPlay: return "OUT OF PLAY";
-            case PlayRules.DeadOther: return "DEAD BALL";
-            case PlayRules.DeadThreeOuts: return "THREE OUTS";
-            case PlayRules.DeadHomeRun: return "HOME RUN";
+            case PlayRules.DeadTime:
+            case PlayRules.DeadForcedTime: return "TIME";
+            case PlayRules.DeadHitByPitch: return texts[TextLogHitByPitch];
+            case PlayRules.DeadFoul: return texts[TextLogFoul];
+            case PlayRules.DeadOutOfPlay: return texts[TextLogOutOfPlay];
+            case PlayRules.DeadOther: return texts[TextLogDead];
+            case PlayRules.DeadThreeOuts: return texts[TextLogThreeOuts];
+            case PlayRules.DeadHomeRun: return texts[TextLogHomer];
         }
         return "";
-    }
-
-    // The PLAY / TIME button says what a press does: PLAY while dead, TIME while live.
-    public static string PlayTimeLabel(bool live) { return live ? "TIME" : "PLAY"; }
-
-    // The authority button. The umpire sees their own state; nobody can give the authority away.
-    public static string AuthorityLabel(bool ready, bool localUmpire, bool handover, bool armed, bool claiming)
-    {
-        if (!ready) return "SYNCING…";
-        if (localUmpire) return handover ? "TAKING OVER…" : "UMPIRE (YOU)";
-        if (claiming) return "CLAIMING…";
-        return armed ? "CONFIRM CLAIM" : "CLAIM";
-    }
-
-    // The umpire line: the name, "…" while the Owner is checked, and the previous umpire after a change.
-    public static string UmpireLabel(bool ready, string name, string previous)
-    {
-        if (!ready) return "UMPIRE: …";
-        if (previous != null && previous.Length > 0) return "UMPIRE: " + name + " ← " + previous;
-        return "UMPIRE: " + name;
     }
 
     // Lamp i of a row is lit while the count reaches it.
@@ -991,28 +970,29 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
         return shown.ToString("F2");
     }
 
-    public static string RejectionText(int result)
+    // Why a request was refused ("" = it was not).
+    public string RejectionText(int result)
     {
         switch (result)
         {
             case 0: return "";
-            case MatchControllerBehaviour.RejectedNotReady: return "not answered / not ready";
-            case MatchControllerBehaviour.RejectedDenied: return "not the umpire";
-            case MatchControllerBehaviour.RejectedStale: return "changed meanwhile (shown again)";
-            case MatchControllerBehaviour.RejectedLive: return "only during TIME";
-            case MatchControllerBehaviour.RejectedGeneration: return "umpire changed: request dropped";
-            case MatchControllerBehaviour.RejectedNoPitcher: return "no P registered";
-            case MatchControllerBehaviour.RejectedNoBatterInRow: return "empty order row";
-            case MatchControllerBehaviour.RejectedBatterOnBase: return "the batter cannot be a runner";
-            case MatchControllerBehaviour.RejectedNotInOrder: return "not in the batting order";
-            case MatchControllerBehaviour.RejectedAttention: return "needs the umpire";
-            case MatchControllerBehaviour.RejectedPhase: return "match over: reset first";
-            case MatchControllerBehaviour.RejectedRoster: return "roster not ready";
-            case MatchControllerBehaviour.RejectedNoBatter: return "no batter: register players in the Roster";
-            case MatchControllerBehaviour.RejectedLockTimeout: return "roster lock timed out: press PLAY again";
-            case MatchControllerBehaviour.RejectedBatterChanged: return "the batter up changed: set the batter (order number)";
+            case MatchControllerBehaviour.RejectedNotReady: return texts[TextNotAnswered];
+            case MatchControllerBehaviour.RejectedDenied: return texts[TextUmpireOnly];
+            case MatchControllerBehaviour.RejectedStale: return texts[TextStale];
+            case MatchControllerBehaviour.RejectedLive: return texts[TextOnlyInTime];
+            case MatchControllerBehaviour.RejectedGeneration: return texts[TextUmpireChangedDropped];
+            case MatchControllerBehaviour.RejectedNoPitcher: return texts[TextNoPitcher];
+            case MatchControllerBehaviour.RejectedNoBatterInRow: return texts[TextEmptyRow];
+            case MatchControllerBehaviour.RejectedBatterOnBase: return texts[TextBatterOnBase];
+            case MatchControllerBehaviour.RejectedNotInOrder: return texts[TextNotInOrder];
+            case MatchControllerBehaviour.RejectedAttention: return texts[TextNeedsUmpire];
+            case MatchControllerBehaviour.RejectedPhase: return texts[TextMatchOver];
+            case MatchControllerBehaviour.RejectedRoster: return texts[TextRosterNotReady];
+            case MatchControllerBehaviour.RejectedNoBatter: return texts[TextNoBatter];
+            case MatchControllerBehaviour.RejectedLockTimeout: return texts[TextLockTimeout];
+            case MatchControllerBehaviour.RejectedBatterChanged: return texts[TextBatterChanged];
         }
-        return "refused (" + result + ")";
+        return string.Format(texts[TextRefused], result);
     }
 
     // ---- Drawing ----
@@ -1067,10 +1047,20 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             _umpireShown = umpireOn;
             for (int i = 0; i < umpireButtons.Length; i++) SetInteractable(umpireButtons[i], umpire);
         }
-        SetInteractable(playTimeButton, umpire && _view[MatchRules.Phase] != MatchRules.PhaseEnded);
+        bool playable = umpire && _view[MatchRules.Phase] != MatchRules.PhaseEnded;
+        SetInteractable(playButton, playable && !live);
+        SetInteractable(timeButton, playable && live);
         SetInteractable(resetButton, umpire && dead);
-        SetText(resetLabel, _resetArmed ? "RESET?" : "RESET");
+        DrawAgain(resetImage, resetLabel, _resetArmed, texts[_resetArmed ? TextResetAgain : TextReset]);
         DrawStatus(ready, live);
+    }
+
+    // A button that waits for its second press is yellow.
+    private void DrawAgain(Image image, TextMeshProUGUI label, bool armed, string text)
+    {
+        SetText(label, text);
+        if (label != null) label.color = armed ? onArmedColor : textColor;
+        if (image != null) image.color = armed ? armedColor : plainColor;
     }
 
     public const int BaseColumns = 9;      // inning columns shown until an extra inning needs more
@@ -1199,15 +1189,17 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
                 }
             }
             int pitcher = roster != null ? roster.GetPlayerAtRole(team, RosterRules.RoleP) : 0;
-            if (team < pitcherTexts.Length) SetText(pitcherTexts[team], pitcher > 0 ? "P " + Name(pitcher) : "P -");
+            if (team < pitcherTexts.Length) SetText(pitcherTexts[team], string.Format(texts[TextPitcher], pitcher > 0 ? Name(pitcher) : "-"));
             if (team < pitchCountTexts.Length) SetText(pitchCountTexts[team], pitcher > 0 ? match.GetPitchCount(pitcher).ToString() : "-");
         }
     }
 
     private void DrawCentre(bool ready, bool live, bool umpire)
     {
-        SetText(playTimeText, PlayTimeLabel(live));
-        if (playTimeImage != null) playTimeImage.color = live ? timeColor : playColor;
+        SetText(stateText, texts[live ? TextLive : TextDead]);
+        Color state = live ? playColor : timeColor;
+        if (stateText != null) stateText.color = state;
+        if (stateLamp != null) stateLamp.color = state;
         for (int i = 0; i < Lamps && i < lampImages.Length; i++)
         {
             if (lampImages[i] == null) continue;
@@ -1219,31 +1211,33 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             lampImages[i].color = lit ? on : lampOffColor;
         }
         SetText(umpireNameText, UmpireText());
-        SetText(authorityText, ClaimLabel());
+        DrawAgain(authorityImage, authorityText, _claimArmed, ClaimLabel());
         SetInteractable(authorityButton, IsClaimable());
     }
 
+    // The half inning being played, then the one line that matters most.
     private void DrawStatus(bool ready, bool live)
     {
         if (statusText == null) return;
         if (!ready)
         {
-            SetText(statusText, match.IsRecovering() ? "Recovering the match…" : "Syncing the match…");
+            SetText(statusText, texts[TextSyncing]);
             return;
         }
-        string status = _practice ? "PRACTICE (umpire calls on, outs by hand)"
-            : (live ? "LIVE" : "TIME") + "  " + (_view[MatchRules.Half] == MatchRules.HalfTop ? "TOP " : "BOT ") + _view[MatchRules.Inning];
-        if (_view[MatchRules.Inning] > Innings) status += "  (inning " + _view[MatchRules.Inning] + ": the board shows 1-" + Innings + ")";
+        int inning = _view[MatchRules.Inning];
+        string status = _practice ? texts[TextPractice] : string.Format(texts[_view[MatchRules.Half] == MatchRules.HalfTop ? TextTop : TextBottom], inning);
         int attention = match.GetAttention();
-        if (attention != 0) status += "  CHECK (" + attention + "): PLAY confirms";
+        int refused = _lastRejection != 0 || live ? _lastRejection : match.GetLastStartRejection();
+        string note = "";
+        if (refused != 0) note = RejectionText(refused);
+        else if (attention != 0) note = string.Format(texts[TextAttention], attention);
+        else if (_wrongBatter.Length > 0) note = string.Format(texts[TextWrongBatter], _wrongBatter);
         // Live starts before the roster lock (rulings wait for it); the lock is asked for again
         // until it holds, the play is never stopped for it.
-        if (live && !_practice && roster != null && roster.GetLockPlayId() != match.GetPlayId()) status += "  ROSTER LOCK PENDING (rulings wait)";
-        if (_batterWarning.Length > 0) status += "  " + _batterWarning;
-        if (_outstanding != 0 || _qCount > 0) status += "  sending " + (_qCount + (_outstanding != 0 ? 1 : 0)) + "…";
-        if (_lastRejection != 0) status += "  " + RejectionText(_lastRejection);
-        if (!live && match.GetLastStartRejection() != 0) status += "  PLAY refused: " + RejectionText(match.GetLastStartRejection());
-        SetText(statusText, status);
+        else if (live && !_practice && roster != null && roster.GetLockPlayId() != match.GetPlayId()) note = texts[TextLockPending];
+        else if (_outstanding != 0 || _qCount > 0) note = string.Format(texts[TextSending], _qCount + (_outstanding != 0 ? 1 : 0));
+        else if (inning > Innings) note = string.Format(texts[TextPastBoard], inning);
+        SetText(statusText, note.Length == 0 ? status : status + "\n" + note);
     }
 
     private void RefreshNames()
@@ -1258,6 +1252,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
             input.interactable = UmpireReady();
             if (!input.isFocused && input.text != name) input.text = name;
         }
+        if (teamColors != null) teamColors.Draw(UmpireReady());
     }
 
     // The entries of the play shown (the live one, else the one committed last) of this match.
@@ -1379,7 +1374,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
                     FoldRowSince();
                     if (!_rowHasLast || _rowSince > 0.0) _rowLast = _rowTimes[_rowCount - 1];
                 }
-                AddRow(_rowLast, "END", timeColor, "", end);
+                AddRow(_rowLast, texts[TextLogEnd], timeColor, "", end);
                 _rowTimed[_rowCount - 1] = false;
             }
         }
@@ -1421,8 +1416,8 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
     private string TargetText(int kind, int target, int baseIndex)
     {
         if (kind == PlayEventLogSyncBehaviour.KindTag) return Name(target);
-        if (kind == PlayEventLogSyncBehaviour.KindCatch || kind == PlayEventLogSyncBehaviour.KindHomeRun) return "BALL";
-        if (kind == PlayEventLogSyncBehaviour.KindNotBatter) return "PITCH";
+        if (kind == PlayEventLogSyncBehaviour.KindCatch || kind == PlayEventLogSyncBehaviour.KindHomeRun) return texts[TextLogTheBall];
+        if (kind == PlayEventLogSyncBehaviour.KindNotBatter) return texts[TextLogPitch];
         return BaseLabel(baseIndex);
     }
 
@@ -1438,7 +1433,7 @@ public partial class UmpireConsoleBehaviour : TsukimiBehaviour
 
     private string Name(int playerId)
     {
-        if (playerId == MatchRules.VirtualRunner) return "(virtual)";
+        if (playerId == MatchRules.VirtualRunner) return texts[TextVirtualRunner];
         if (playerId <= 0) return "-";
         if (AiActorRules.IsAiActor(playerId)) return "AI " + RosterRules.RoleName(AiActorRules.SlotOf(playerId) % RosterRules.RoleCount);
         VRCPlayerApi player = VRCPlayerApi.GetPlayerById(playerId);

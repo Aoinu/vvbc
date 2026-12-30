@@ -4,26 +4,31 @@ using UnityEngine;
 public partial class PitchRepertoirePageBehaviour
 {
     [TsukimiTest]
-    public void SlotAndHeaderTexts()
+    public void TheStatusSaysWhyAPressDidNothing()
     {
-        Assert.AreEqual("4-Seam (fixed)", SlotText(0, PitchRepertoire.FourSeam, false));
-        Assert.AreEqual("Slider", SlotText(1, PitchRepertoire.Slider, false));
-        Assert.AreEqual("Slider", SlotText(4, PitchRepertoire.Slider, true), "a kept type in a locked slot");
-        Assert.AreEqual("Empty", SlotText(2, -1, false));
-        Assert.AreEqual("Locked", SlotText(5, -1, true));
-        Assert.AreEqual("Slots 2 / 4 (Pitch Repertoire: II)", HeaderText(2, 4, 0, "II"));
-        Assert.AreEqual("Slots 1 / 1 (+2 locked) (Pitch Repertoire: Debuff)", HeaderText(1, 1, 2, "Debuff"));
+        Assert.AreEqual("", StatusText(PerkRules.Ok, true));
+        Assert.AreEqual("", StatusText(PerkRules.PitchTypeFixed, true), "the 4-Seam's row says it is fixed");
+        Assert.AreEqual("Could not change it", StatusText(PerkRules.NotEditable, true));
+        Assert.AreEqual("Loading your saved data", StatusText(PerkRules.Ok, false));
     }
 
     [TsukimiTest]
-    public void StatusTextsComeFromTheRules()
+    public void ASlotIsChosenByItsNumber()
     {
-        Assert.AreEqual("Curve added.", StatusText(true, PerkRules.Ok, 6));
-        Assert.AreEqual("Curve removed.", StatusText(false, PerkRules.Ok, 6));
-        Assert.AreEqual("Pitch slots are full: remove a type first or raise Pitch Repertoire.", StatusText(true, PerkRules.PitchSlotsFull, 6));
-        Assert.AreEqual("The 4-Seam is always in the repertoire.", StatusText(false, PerkRules.PitchTypeFixed, 0));
-        Assert.AreEqual("Curve is already in the repertoire.", StatusText(true, PerkRules.PitchTypeDuplicate, 6));
-        Assert.AreEqual("Only the player who owns these perks can change them.", StatusText(true, PerkRules.NotEditable, 6));
+        Mimic.Join();
+        Assert.AreEqual(1, ChosenSlot(), "after the 4-Seam");
+        _Slot3();
+        Assert.AreEqual(2, ChosenSlot());
+        _Type6();
+        Assert.AreEqual(2, ChosenSlot(), "no perks yet: nothing changes");
+    }
+
+    [TsukimiTest]
+    public void ThePitchNamesFollowTheTypes()
+    {
+        Assert.AreEqual("4-seam FF", texts[TextPitch + PitchRepertoire.FourSeam]);
+        Assert.AreEqual("Slider SL", texts[TextPitch + PitchRepertoire.Slider]);
+        Assert.AreEqual("Knuckle KN", texts[TextPitch + PitchRepertoire.TypeCount - 1]);
     }
 
     [TsukimiTest]

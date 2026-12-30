@@ -6,7 +6,7 @@ using the glove locker. Source: `Packages/org.vvbc.core/Runtime/RosterGloveEquip
 `Ball/Fielding/GloveBehaviour.cs`. It sits on `MatchManager/GloveEquipment` (sync None; `match` set
 in the prefab, `roster` taken from the controller when empty).
 
-**VVBC Main Menu.** The Glove section of the [Main Menu](menu.md#unified-menu)'s Fielding page is the glove
+**VVBC Main Menu.** The glove switch in the [Main Menu](menu.md#unified-menu)'s header is the glove
 locker (`GloveLockerBehaviour`) with TextMeshPro outputs and button states; the automatic
 equipment and its limits are unchanged. A connected scene removes the world locker (the glove
 has one listener).
@@ -55,7 +55,7 @@ retries once a second (`gloveSearchRetries`, 30). Nothing runs per frame.
 
 While automatic control is active:
 
-- `SetEquipped` (the menu's Equip / Unequip) is refused; the Glove row shows
+- `SetEquipped` (the menu's glove switch) is refused; the header shows
   `Roster: Defense / Offense / DH / Not registered` and Equip / Unequip is not interactable.
 - Unequipping keeps the existing safety rules: it is not done while the ball is in the glove or
   calibration is open. It waits (`IsAutomaticPending`) and is applied by `_ReleaseBall` or the end of

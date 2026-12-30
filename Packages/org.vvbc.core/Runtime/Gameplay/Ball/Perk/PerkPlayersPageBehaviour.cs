@@ -5,11 +5,10 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// The Players tab of the VVBC Main Menu's Perks category (docs/development/perk-build.md 12;
+// The All perks page of the VVBC Main Menu's Match category (docs/development/perk-build.md 12;
 // docs/development/menu.md): every player's build in force, one card per player in PlayerID
-// order (the local player too): the name, the points (earned / spent), and one row of icons, paid
-// buffs, then grants, then debuffs (green buffs, red debuffs, the stage under each icon; one dashed frame for a
-// player without any). Abilities are not shown. Pressing a card does nothing.
+// order (the local player too): the name and one row of icons, paid buffs, then grants, then
+// debuffs, with the stage under each icon. Abilities are not shown. Pressing a card does nothing.
 //
 // Nothing new is synced: each player's PlayerPerkBehaviour already carries their selection and
 // the instance rules, so the effective selection is read from it. The page works only while it is
@@ -103,28 +102,24 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
     [Header("Cards (the builder makes them up front, CardIcons icons each)")]
     public GameObject[] cards = new GameObject[0];
     public TextMeshProUGUI[] cardNames = new TextMeshProUGUI[0];
-    public TextMeshProUGUI[] cardPoints = new TextMeshProUGUI[0];
+    [Tooltip("Under the name: the player's perks are not there yet, or their build is not in force.")]
+    public TextMeshProUGUI[] cardNotes = new TextMeshProUGUI[0];
     [Tooltip("Icons, card x CardIcons + index.")]
     public Image[] cardIcons = new Image[0];
     [Tooltip("The stage under each icon, card x CardIcons + index.")]
     public TextMeshProUGUI[] cardBadges = new TextMeshProUGUI[0];
     [Tooltip("The icon of each perk card (PerkCards.AllCards order).")]
     public Sprite[] cardSprites = new Sprite[0];
-    [Tooltip("The dashed empty frame.")]
-    public Sprite emptySprite;
 
     [Header("Page")]
-    public TextMeshProUGUI headerText;
     [Tooltip("The scroll list's content (top pivot): its height follows the cards in use.")]
     public RectTransform listContent;
     [Tooltip("Height of one card with its gap, in the content's units.")]
     public float cardPitch = 142f;
-    public string debuffMark = "DOWN";
 
     [Header("Look")]
-    public Color buffColor = new Color(0.45f, 0.88f, 0.52f, 1f);
-    public Color debuffColor = new Color(1f, 0.45f, 0.40f, 1f);
-    public Color emptyColor = new Color(1f, 1f, 1f, 0.35f);
+    public Color buffColor = new Color(0.93f, 0.95f, 0.96f, 1f);
+    public Color debuffColor = new Color(1f, 0.83f, 0.43f, 1f);
 
     public const int CardIcons = 20;
     public const int SearchLimit = 60;
@@ -165,6 +160,8 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
     {
         _shown = false;
     }
+
+    public void _OnTextsChanged() { Refresh(); }
 
     public bool IsShown() { return _shown; }
 
@@ -316,7 +313,6 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
             _shownCards = _count;
             _ShowCards();
         }
-        if (headerText != null) headerText.text = HeaderText(_count);
         for (int card = 0; card < _count; card++) DrawCard(card);
     }
 
@@ -337,22 +333,12 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
         int icons = 0;
         if (perks != null)
         {
-            if (card < cardPoints.Length && cardPoints[card] != null)
-            {
-                int used = perks.GetSpentPoints();
-                int available = perks.GetEarnedPoints();
-                cardPoints[card].text = PointsText(used, available, perks.IsBuildValid());
-                cardPoints[card].color = PerkCards.WithinBudget(used, available) ? buffColor : debuffColor;
-            }
             int count = perks.CopyEffective(_effective);
             int paid = perks.GetEffectivePaidCount();
             icons = OrderRow(_effective, count, paid, _row);
         }
-        else if (card < cardPoints.Length && cardPoints[card] != null)
-        {
-            cardPoints[card].text = "Loading";
-            cardPoints[card].color = emptyColor;
-        }
+        if (card < cardNotes.Length && cardNotes[card] != null)
+            cardNotes[card].text = perks == null ? texts[TextLoading] : perks.IsBuildValid() ? "" : texts[TextOff];
         int first = card * CardIcons;
         for (int i = 0; i < CardIcons; i++)
         {
@@ -365,20 +351,15 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
                 {
                     int series = PerkCatalog.Series(id);
                     int index = series >= 0 && series < _seriesCards.Length ? _seriesCards[series] : -1;
-                    image.sprite = index >= 0 && index < cardSprites.Length ? cardSprites[index] : emptySprite;
+                    image.sprite = index >= 0 && index < cardSprites.Length ? cardSprites[index] : null;
                     image.color = PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
                 }
-                else
-                {
-                    image.sprite = emptySprite;
-                    image.color = i == 0 && perks != null ? emptyColor : Color.clear;
-                }
+                else image.color = Color.clear;
             }
             if (slot < cardBadges.Length && cardBadges[slot] != null)
             {
-                // White, not the icon's green: the stage has to be read at a distance.
-                cardBadges[slot].text = StageText(id, debuffMark);
-                cardBadges[slot].color = PerkCatalog.IsDebuff(id) ? debuffColor : Color.white;
+                cardBadges[slot].text = StageText(id, texts[TextDown]);
+                cardBadges[slot].color = PerkCatalog.IsDebuff(id) ? debuffColor : buffColor;
             }
         }
     }
@@ -420,18 +401,5 @@ public partial class PerkPlayersPageBehaviour : TsukimiBehaviour
         if (id == 0) return "";
         string badge = PerkCards.BadgeText(id, debuffMark);
         return badge == "" ? "ON" : badge;
-    }
-
-    // "27 / 30 pt" (used / available, issue #51), with INVALID in red for a build not in force
-    // (its card shows the grants alone, issue #52).
-    public static string PointsText(int used, int available, bool valid)
-    {
-        string text = PerkCards.PointsText(used, available);
-        return valid ? text : text + "   " + PerkCards.InvalidColorTag + "INVALID</color>";
-    }
-
-    public static string HeaderText(int players)
-    {
-        return players == 1 ? "1 PLAYER" : players + " PLAYERS";
     }
 }

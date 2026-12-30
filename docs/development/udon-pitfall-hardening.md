@@ -19,6 +19,7 @@ approved, changed or dropped on its own.
 | B-G11 | `BallBehaviour.SnapshotSane` rejects received snapshots; one warning per ball | No test before publishing (a dropped local publish would leave the publisher showing a state nobody else has) |
 | B-G12 | Validity guard in `BallBehaviour.OnCollisionEnter` and `FeedbackImpactAudioBehaviour.OnCollisionEnter` | - |
 | B-G13 | `_PlateTimeout` and `_ResetDisarm` re-arm for the remainder | - |
+| B-G14 (2026-12-29) | The refusal below 5 ms is removed; catch-up runs with the client's own fixed step | No coarser simulation step (see the item) |
 | B-M2 | PracticeGameState retries a failed send (1 s, 5 s after three); PlayEventLogSync marks the log dirty again | A failure streak instead of send keys (the synced fields are state, so the current values are what a retry sends) |
 | B-M4 | `CommandAnswer`, `EditAnswered`, `RequestRejected` return unless the caller owns the object | - |
 | B-P1 | `toolchain.py check` compares the mode stored in package prefabs, sample scenes and the tracked `Assets/VirtualVenueBaseballComponents` scenes and prefabs with the declared one (a NoVariableSync source fails only when stored None, which drops its network events: FairFoulMarkers in Ballpark, fixed 2026-12-20); `Tools/VVBC/Udon/Apply Declared Sync Modes To Package Prefabs` writes it (16 UdonBehaviours in 8 prefabs) | The check is in the toolchain (reads the YAML), the command in the Editor; a mode that a scene or variant overrides on a nested prefab is not read |
@@ -293,8 +294,9 @@ fixed-step grid on every client" so that PhysX resolves each ground bounce from 
 and states that the grid "holds only while clients run the same fixed time step". When the bounce
 takes the other PhysX branch (solver friction versus frictionless CCD), grounders came to rest
 about 9 m apart. Editor and ClientSim always run at 0.02 s, so no test has mixed steps.
-In the air the step size only shifts a pitch by 1 to 1.5 cm at the plate (semi-implicit Euler),
-which is accepted.
+In the air the step size shifted a pitch by 1 to 1.5 cm at the plate and a fly by up to 0.3 m at
+the fence (semi-implicit Euler); since issue #125 every step flies the same course, and the first
+contact of a batted ball follows its batter ([batted ball agreement](batted-ball-agreement.md)).
 
 ### Step 0 (no design change): measure
 
@@ -630,11 +632,20 @@ reset must not outlive its window). The other early-return timers are stale filt
 
 ### B-G14. Catch-up refused at small fixed steps
 
-`CatchUpSeconds` returns -1 when `Time.fixedDeltaTime < 0.005`, so on such a client every received
-flight is staged and machine pitches do not launch. Design: remove the refusal and simulate with
-`simStep = step × Ceil(minimumCatchupStep / step)`, which stays on the step grid and keeps the
-iteration bound. Step 0: log the real fixed step on a 240 Hz desktop; if VRChat never goes below
-5 ms this stays latent.
+`CatchUpSeconds` and `CanCatchUp` refused a `Time.fixedDeltaTime` below 0.005, so on such a client
+every received hit and throw was staged (stopped and hidden) and machine pitches and knocks did not
+launch. It happened on a device on 2026-12-29: a spectator on a 200 Hz display launched none of the
+hits and throws it received (468 refusals in two hours, ages 0.03 to 0.45 s), and the broadcast's automatic
+camera never followed a batted ball there. Hand pitches, whose catch-up has no such test, were fine.
+
+Done: the refusal and `minimumCatchupStep` are removed; catch-up runs with the client's own step.
+The earlier design (`simStep = step × Ceil(minimumCatchupStep / step)`) was dropped: a step just
+below 5 ms would be simulated at 10 ms, and the catch-up would stop up to two physics steps before
+the ground, where the bounce expected within 2.5 steps could be applied early. The iterations stay
+bounded by the window: 600 at 200 Hz for a snapshot 3 s old, about 60 for one 0.3 s old.
+
+Open: other predictions are bounded by a number of steps, so they reach less far on a fast display
+(200 Hz: throw elevation 512 steps = 2.56 s, landing indicator 1000 steps = 5 s).
 
 ## B. Package and scenes
 

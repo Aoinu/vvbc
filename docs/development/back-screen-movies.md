@@ -3,8 +3,8 @@
 Status: **approved 2026-12-25 (sample videos), implemented 2026-12-25** (runtime, shaders, builder
 `VVBC/Match/Build Back Screen Movies (Prefab And Open Scene)`). Device check pending.
 
-Short movies on the two screens in centre field: solid colour surfaces and large letters, neutral
-colours, no team marks. They cover the boards behind them for a few seconds and leave them as they were.
+Short movies on the two screens in centre field: solid colour surfaces and large letters in the
+[teams' colours](team-colors.md), no team marks. They cover the boards behind them for a few seconds and leave them as they were.
 
 ## What is shown
 
@@ -47,11 +47,15 @@ colours, no team marks. They cover the boards behind them for a few seconds and 
 
 Nothing runs per frame in Udon. A movie is one flat mesh and its texts (TextMeshPro). When it starts, the
 Behaviour writes the texts, stores the start time in the global shader vector `_UdonBackScreenMovieStart`
-(x: lower screen, y: centre screen, in `Time.timeSinceLevelLoad` = `_Time.y`) and switches the movie's object
+(x: lower screen, y: centre screen, in `Time.timeSinceLevelLoad` = `_Time.y`; z, w: whose movie it is) and switches the movie's object
 on; one delayed event switches it off. The vertex shader looks up the element's row in the **motion table**
 (`BackScreenMovieMotion.asset`, 12 columns, one row per element or wipe): when it arrives and from where,
 moves, grows, is shown, and inside which wipes. The row of a flat shape is in `TEXCOORD0.x`; the row of a text is the
-alpha byte of its colour, so rows 1-255 are texts and shapes start at row 256.
+alpha byte of its colour, so rows 1-255 are texts and shapes start at row 256. Column 10, w gives an element a
+[team's colour](team-colors.md#what-changes-colour) in place of its own.
+
+The [LED bands](team-colors.md#led-bands) take their event from the movie that starts (`TakeBands`), in a second global
+vector.
 
 The only repeated events are the runs that count up at the end of a game: eight a second for one second.
 
@@ -63,7 +67,7 @@ The flat pass also writes depth, so the boards' own texts behind a movie are cov
 Edit the drawing in `BackScreenMovieBuilder` (coordinates of the sample videos: x right, y down from the upper left
 corner; lower screen 1724 x 430, centre screen 2262 x 473) and run the menu again. It writes over the same assets and
 connects the prefab in the open scene. `VVBC/Match/Render Back Screen Movie Stills` writes the moments of the sample
-videos to `Temp/BackScreenMovies`. The screens' places are `ScreenPlaces` and `ScreenScales` in the same file.
+videos to `Temp/BackScreenMovies`, one folder per pair of team colours. The screens' places are `ScreenPlaces` and `ScreenScales` in the same file.
 
 Fonts: Archivo SemiExpanded Black (OFL, capitals kerned; `Runtime/Fonts/Archivo`) for the large words and
 team names, Barlow Semi Condensed Bold for player names and numbers. Letters neither has (Japanese names) come from the

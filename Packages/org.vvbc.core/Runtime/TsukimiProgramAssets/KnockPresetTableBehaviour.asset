@@ -15,9 +15,7 @@ MonoBehaviour:
   serializedUdonProgramAsset: {fileID: 11400000, guid: 48e87c9d7e5d72e46b072075b397ebc8,
     type: 2}
   udonAssembly: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    PositionCount:
+    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    PositionCount:
     %SystemInt32, 9\n    TypeCount: %SystemInt32, 3\n    PresetCount: %SystemInt32,
     27\n    Pitcher: %SystemInt32, 0\n    Catcher: %SystemInt32, 1\n    First: %SystemInt32,
     2\n    Second: %SystemInt32, 3\n    Third: %SystemInt32, 4\n    Short: %SystemInt32,
@@ -257,7 +255,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 1ddc175d34050be41bdd633429fb4520, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 203d9bff4200541651ea087c946885a8a07ea091c7b7013308e90a76121430e0
+  sourceFingerprint: a5432338294084213030b6909de1935c57f861a8da225b30c4089b7a71582a53
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -370,9 +368,7 @@ MonoBehaviour:
   - 
   - 
   optBeforeUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    PositionCount:
+    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    PositionCount:
     %SystemInt32, 9\n    TypeCount: %SystemInt32, 3\n    PresetCount: %SystemInt32,
     27\n    Pitcher: %SystemInt32, 0\n    Catcher: %SystemInt32, 1\n    First: %SystemInt32,
     2\n    Second: %SystemInt32, 3\n    Third: %SystemInt32, 4\n    Short: %SystemInt32,
@@ -674,9 +670,7 @@ MonoBehaviour:
     __returnValue\n        COPY\n        JUMP_INDIRECT, __Read__SystemInt32_SystemSingleArray_retjump\n       
     JUMP_INDIRECT, __Read__SystemInt32_SystemSingleArray_retjump\n.code_end\n"
   optAfterUasm: ".data_start\n    __sf__X9zPitchType__Names: %SystemStringArray,
-    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    __sf__X9zPitchType__ParameterNames:
-    %SystemStringArray, null\n    __sf__X9zPitchType__LowLabels: %SystemStringArray,
-    null\n    __sf__X9zPitchType__HighLabels: %SystemStringArray, null\n    PositionCount:
+    null\n    __sf__X9zPitchType__ParameterCounts: %SystemInt32Array, null\n    PositionCount:
     %SystemInt32, 9\n    TypeCount: %SystemInt32, 3\n    PresetCount: %SystemInt32,
     27\n    Pitcher: %SystemInt32, 0\n    Catcher: %SystemInt32, 1\n    First: %SystemInt32,
     2\n    Second: %SystemInt32, 3\n    Third: %SystemInt32, 4\n    Short: %SystemInt32,
@@ -916,13 +910,6 @@ MonoBehaviour:
   optBeforeInject:
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
-  - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
-    Run\x01String:=\x01String:=\x01String:=Tempo\x01String:=Direction\x01String:=\x01String:=Flutter
-    Rate\x01String:=Direction\x01String:=Flutter Size"
-  - "=__sf__X9zPitchType__LowLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Small\x01String:=Run\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Slow\x01String:=Small\x01String:=Horizontal\x01String:=Sweep\x01String:=\x01String:=\x01String:=Drop\x01String:=Normal\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Firm\x01String:=Arm
-    Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
-  - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
-    Side\x01String:=Large"
   - "=speedMinKmh\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=67\x01Single:=87\x01Single:=64\x01Single:=78\x01Single:=44\x01Single:=20\x01Single:=83\x01Single:=118\x01Single:=74\x01Single:=100\x01Single:=133\x01Single:=85\x01Single:=80\x01Single:=115\x01Single:=72\x01Single:=100\x01Single:=133\x01Single:=85\x01Single:=125\x01Single:=183\x01Single:=128\x01Single:=128\x01Single:=187\x01Single:=130\x01Single:=125\x01Single:=183\x01Single:=128"
   - "=angleMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=68\x01Single:=6\x01Single:=-9\x01Single:=78\x01Single:=14\x01Single:=-10\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=27\x01Single:=7\x01Single:=-4\x01Single:=27\x01Single:=7\x01Single:=-4\x01Single:=27\x01Single:=7\x01Single:=-4"
   - "=directionMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=-5\x01Single:=-3\x01Single:=-4\x01Single:=153.6\x01Single:=-3\x01Single:=-0.9\x01Single:=34.9\x01Single:=35.9\x01Single:=34.9\x01Single:=11\x01Single:=12\x01Single:=11\x01Single:=-42.7\x01Single:=-41.7\x01Single:=-42.7\x01Single:=-19\x01Single:=-18\x01Single:=-19\x01Single:=-32.4\x01Single:=-32.4\x01Single:=-32.4\x01Single:=-3\x01Single:=-3\x01Single:=-3\x01Single:=26.4\x01Single:=26.4\x01Single:=26.4"
@@ -939,13 +926,6 @@ MonoBehaviour:
   optAfterInject:
   - "=__sf__X9zPitchType__Names\tArrayConst\t=SystemStringArray\t10\t\t\t\t\t=String:=4-Seam\x01String:=2-Seam\x01String:=Sinker\x01String:=Cutter\x01String:=Slider\x01String:=Sweeper\x01String:=Curve\x01String:=Split\x01String:=Change\x01String:=Knuckle"
   - "=__sf__X9zPitchType__ParameterCounts\tArrayConst\t=SystemInt32Array\t10\t\t\t\t\t=Int32:=0\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=3\x01Int32:=1\x01Int32:=2\x01Int32:=1\x01Int32:=2\x01Int32:=3"
-  - "=__sf__X9zPitchType__ParameterNames\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Run\x01String:=\x01String:=\x01String:=Break\x01String:=Direction\x01String:=\x01String:=Cut\x01String:=\x01String:=\x01String:=Velocity\x01String:=Break\x01String:=Shape\x01String:=Shape\x01String:=\x01String:=\x01String:=Axis\x01String:=Tempo\x01String:=\x01String:=Arm-Side
-    Run\x01String:=\x01String:=\x01String:=Tempo\x01String:=Direction\x01String:=\x01String:=Flutter
-    Rate\x01String:=Direction\x01String:=Flutter Size"
-  - "=__sf__X9zPitchType__LowLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Small\x01String:=Run\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Slow\x01String:=Small\x01String:=Horizontal\x01String:=Sweep\x01String:=\x01String:=\x01String:=Drop\x01String:=Normal\x01String:=\x01String:=Small\x01String:=\x01String:=\x01String:=Firm\x01String:=Arm
-    Side\x01String:=\x01String:=Slow\x01String:=Glove Side\x01String:=Small"
-  - "=__sf__X9zPitchType__HighLabels\tArrayConst\t=SystemStringArray\t30\t\t\t\t\t=String:=\x01String:=\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Large\x01String:=Sink\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Fast\x01String:=Large\x01String:=Vertical\x01String:=Lift\x01String:=\x01String:=\x01String:=Slurve\x01String:=Slow\x01String:=\x01String:=Large\x01String:=\x01String:=\x01String:=Slow\x01String:=Down\x01String:=\x01String:=Fast\x01String:=Arm
-    Side\x01String:=Large"
   - "=speedMinKmh\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=67\x01Single:=87\x01Single:=64\x01Single:=78\x01Single:=44\x01Single:=20\x01Single:=83\x01Single:=118\x01Single:=74\x01Single:=100\x01Single:=133\x01Single:=85\x01Single:=80\x01Single:=115\x01Single:=72\x01Single:=100\x01Single:=133\x01Single:=85\x01Single:=125\x01Single:=183\x01Single:=128\x01Single:=128\x01Single:=187\x01Single:=130\x01Single:=125\x01Single:=183\x01Single:=128"
   - "=angleMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=68\x01Single:=6\x01Single:=-9\x01Single:=78\x01Single:=14\x01Single:=-10\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=59\x01Single:=6\x01Single:=-6\x01Single:=27\x01Single:=7\x01Single:=-4\x01Single:=27\x01Single:=7\x01Single:=-4\x01Single:=27\x01Single:=7\x01Single:=-4"
   - "=directionMin\tArrayConst\t=SystemSingleArray\t27\t\t\t\t\t=Single:=-5\x01Single:=-3\x01Single:=-4\x01Single:=153.6\x01Single:=-3\x01Single:=-0.9\x01Single:=34.9\x01Single:=35.9\x01Single:=34.9\x01Single:=11\x01Single:=12\x01Single:=11\x01Single:=-42.7\x01Single:=-41.7\x01Single:=-42.7\x01Single:=-19\x01Single:=-18\x01Single:=-19\x01Single:=-32.4\x01Single:=-32.4\x01Single:=-32.4\x01Single:=-3\x01Single:=-3\x01Single:=-3\x01Single:=26.4\x01Single:=26.4\x01Single:=26.4"

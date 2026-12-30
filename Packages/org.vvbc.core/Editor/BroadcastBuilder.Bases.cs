@@ -81,8 +81,41 @@ namespace VVBC.Editor
                 else if (shot.name == "C3Plate") SetZoom(shot, PlateMinFov, PlateMaxFov);
                 else if (shot.name == "C3Home") SetZoom(shot, HomeMinFov, PlateMaxFov);
             }
+            var shotRoot = rig.Find("Shots");
+            HoldFollowShots(rig.Find("Targets"), shotRoot.Find("C2Follow").GetComponent<CinemachineVirtualCamera>(),
+                shotRoot.Find("C5Follow").GetComponent<CinemachineVirtualCamera>(), director);
             SetDugouts(director);
             EnsureZoneFrame(logic, director);
+        }
+
+        // C2Follow and C5Follow frame two points the director sets, so that their width holds still
+        // (BroadcastDirectorBehaviour.Width.cs); the composer eases to a new width over about a second.
+        private static void HoldFollowShots(Transform targets, CinemachineVirtualCamera c2, CinemachineVirtualCamera c5, UdonBehaviour director)
+        {
+            var found = targets.Find("FrameGroup");
+            if (found == null)
+            {
+                var top = Child(targets, "FrameTop");
+                top.position = Vector3.up * 2f;
+                var bottom = Child(targets, "FrameBottom");
+                bottom.position = Vector3.zero;
+                found = TargetGroup(targets, "FrameGroup", (top, 1f, 0f), (bottom, 1f, 0f)).transform;
+            }
+            var frame = found.GetComponent<CinemachineTargetGroup>();
+            foreach (var (shot, maxFov) in new[] { (c2, BroadcastDirectorBehaviour.C2FollowMaxFov), (c5, BroadcastDirectorBehaviour.C5FollowMaxFov) })
+            {
+                if (shot.GetCinemachineComponent<CinemachineGroupComposer>() == null) Framed(shot, frame, 0.5f, 1f, 2f, false);
+                var composer = shot.GetCinemachineComponent<CinemachineGroupComposer>();
+                shot.LookAt = found;
+                composer.m_GroupFramingSize = BroadcastDirectorBehaviour.FrameShare;
+                composer.m_FrameDamping = 2.5f;
+                composer.m_MinimumFOV = BroadcastDirectorBehaviour.FollowMinFov;
+                composer.m_MaximumFOV = maxFov;
+                EditorUtility.SetDirty(shot);
+                EditorUtility.SetDirty(composer);
+            }
+            Set(director, "frameTop", targets.Find("FrameTop"));
+            Set(director, "frameBottom", targets.Find("FrameBottom"));
         }
 
         private static void SetZoom(CinemachineVirtualCamera shot, float min, float max)

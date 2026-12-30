@@ -21,8 +21,6 @@ namespace VVBC.Editor
 
         private static readonly Color OnTeam = new Color32(0xEC, 0xF0, 0xF4, 0xFF);
         private static readonly Color GoldPlain = new Color32(0xE9, 0xB2, 0x3C, 0xFF);
-        private static readonly Color AwayBright = new Color32(0xC2, 0x3F, 0x2E, 0xFF);
-        private static readonly Color HomeBright = new Color32(0x2B, 0x65, 0xCB, 0xFF);
 
         // The labels of both line scores (BroadcastBoardsBehaviour.lineNames and the others).
         private sealed class LineScoreParts
@@ -42,6 +40,7 @@ namespace VVBC.Editor
             Set(boards, "plainSprite", Sprite("White"));
             Set(boards, "chipSprites", Sprites("V_away_dk", "V_home_dk"));
             Set(boards, "titleSprites", Sprites("H_away_title", "H_home_title"));
+            Set(boards, "titleEndSprites", Sprites("SlantDark_away", "SlantDark_home"));
 
             var all = new GameObject[BroadcastBoardsBehaviour.Count];
             var motions = new Animator[all.Length];
@@ -283,7 +282,7 @@ namespace VVBC.Editor
             var rect = typeof(RectTransform);
             var window = Window(board, "Title", BoardX, y, headWidth, head);
             Set(boards, "dueTitlePlate", Plate(window, "Plate", 0f, 0f, headWidth - head, head, "H_away_title").GetComponent<Image>());
-            Set(boards, "dueTitleEnd", Plate(window, "End", headWidth - head, 0f, head, head, "Slant").GetComponent<Image>());
+            Set(boards, "dueTitleEnd", Plate(window, "End", headWidth - head, 0f, head, head, "SlantDark_away").GetComponent<Image>());
             Label(window, "Text", 24f, 0f, 200f, head, 50f, Text, Left, "DUE UP");
             Set(boards, "dueSubtitle", TeamName(window, 230f, 0f, 540f, head, 28f, Left));
             var channels = new List<Channel> { new Channel("Title", rect, "m_SizeDelta.x", t => headWidth * Out(Part(t, 0f, 0.35f))) };
@@ -456,20 +455,20 @@ namespace VVBC.Editor
             const float skew = 260f, away = 2650f, near = 150f;
             var wipe = Box(canvas, "Wipe", 0f, 0f, Wide, BroadcastBuilder.GraphicsH);
             var bands = Box(wipe, "Bands", 0f, 0f, Wide, BroadcastBuilder.GraphicsH);
-            Action<string, float, float, string, Color, Color> band = (name, x, w, sprite, first, last) =>
+            Action<string, float, float, string, string, Color, Color> band = (name, x, w, sprite, slant, first, last) =>
             {
                 var box = Box(bands, name, x, -WipeOver, w, WipeHeight);
                 // One pixel over each other: no joint shows.
-                SlantEnd(box, "First", skew / 2f, -1f, 1f, first);
-                SlantEnd(box, "Last", w - skew / 2f, 1f, -1f, last);
+                SlantEnd(box, "First", skew / 2f, -1f, 1f, slant, first);
+                SlantEnd(box, "Last", w - skew / 2f, 1f, -1f, slant, last);
                 Plate(box, "Plate", skew - 1f, 0f, w - skew * 2f + 2f, WipeHeight, sprite).GetComponent<Image>().color = sprite == "White" ? first : Color.white;
             };
             var inkFirst = (Color)new Color32(0x12, 0x21, 0x2D, 0xFF);
-            band("Away", -420f, 700f, "White", AwayBright, AwayBright);
-            band("Home", 1620f, 720f, "White", HomeBright, HomeBright);
+            band("Away", -420f, 700f, "Solid_away", "Slant_away", Color.white, Color.white);
+            band("Home", 1620f, 720f, "Solid_home", "Slant_home", Color.white, Color.white);
             // The gold stands out 40 pixels on both sides of the ink.
-            band("Gold", 20f, 1880f, "White", GoldPlain, GoldPlain);
-            band("Ink", 60f, 1800f, "H_ink2", inkFirst, Ink);
+            band("Gold", 20f, 1880f, "White", "Slant", GoldPlain, GoldPlain);
+            band("Ink", 60f, 1800f, "H_ink2", "Slant", inkFirst, Ink);
             Label(bands, "Stadium", 420f, 400f, 1080f, 110f, 104f, Text, Centre, "INTERNATIONAL");
             Label(bands, "Dome", 420f, 520f, 1080f, 180f, 200f, Gold, Centre, "DOME");
             const float covered = BroadcastDirectorBehaviour.WipeCoverSeconds - 0.03f, open = covered + 0.21f, length = BroadcastBoardsBehaviour.WipeSeconds;
@@ -484,10 +483,10 @@ namespace VVBC.Editor
         }
 
         // Half of a slanted end: the triangle stands on the band's side, turned over by the scales.
-        private static void SlantEnd(RectTransform band, string name, float x, float scaleX, float scaleY, Color color)
+        private static void SlantEnd(RectTransform band, string name, float x, float scaleX, float scaleY, string sprite, Color color)
         {
-            var end = Coloured(band, name, x, WipeHeight / 2f, 260f, WipeHeight, color);
-            end.GetComponent<Image>().sprite = Sprite("Slant");
+            var end = Plate(band, name, x, WipeHeight / 2f, 260f, WipeHeight, sprite);
+            end.GetComponent<Image>().color = color;
             end.pivot = new Vector2(0.5f, 0.5f);
             end.localScale = new Vector3(scaleX, scaleY, 1f);
         }

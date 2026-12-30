@@ -173,7 +173,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Settings: applied from the next pitch preparation. Speed and spin are the 4-Seam's; every
     // pitch type derives its own from them (PitchPropertiesCalculator).
     [UdonSynced] public float speedKmh = 120f;
-    [UdonSynced] public float spinRpm = 2500f;
+    [UdonSynced] public float spinRpm = 2000f;
     [UdonSynced] public float resetSeconds = 3f;
     public int courseColumn = 1;
     public int courseRow = 1;
@@ -708,19 +708,19 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _timerSnapshot = PitchPlaylist.Has(_playlistState, PitchPlaylist.TimerFlag);
         int index = ChooseNextIndex();
         int item = index < 0 ? FallbackItem : _playlist[index];
-        PitchProperties properties = PreparedProperties(item, index < 0 ? PitchPlaylist.DefaultBuild : _playlistBuilds[index]);
+        PitchProperties properties = PreparedProperties(index < 0 ? PitchPlaylist.DefaultBuild : _playlistBuilds[index]);
         _preparedItemId = PitchPlaylist.Id(item);
         int mask = PitchPlaylist.Mask(item);
         selectedItemId = _preparedItemId;
         int count = PitchPlaylist.CountCourses(mask);
         selectedCourse = PitchPlaylist.SelectCourse(mask, count == 0 ? 0 : Random.Range(0, count));
-        courseColumn = selectedCourse % 3;
-        courseRow = selectedCourse / 3;
+        courseColumn = selectedCourse % PitchPlaylist.CourseSide - 1;
+        courseRow = selectedCourse / PitchPlaylist.CourseSide - 1;
         Vector3 target = strikeZone.AimPoint(courseColumn, courseRow);
         ball.QueueState(1, _stagePosition, Vector3.zero, Vector3.zero, ServerNow());
         solver.BeginSolveRelativeSpin(_stagePosition, target, -StrikeZoneGeometry.Forward(strikeZone.PlateTransform().forward), _speedSnapshot,
             PitchPropertiesCalculator.LocalSpin(properties), _wakeSnapshot.mode, _wakeSnapshot.coefficient, _wakeSnapshot.direction,
-            _wakeSnapshot.coneAngle, _wakeSnapshot.initialPhase, Physics.gravity, ball.dragCoefficient, ball.magnusCoefficient, Time.fixedDeltaTime);
+            _wakeSnapshot.coneAngle, _wakeSnapshot.initialPhase, Physics.gravity, ball.dragCoefficient, ball.magnusCoefficient, BallFlightModel.ReferenceStep);
         _solving = true;
         NotifyListeners();
     }
@@ -728,10 +728,10 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // The item's properties from the current base speed and spin, captured into the snapshot.
     // A Rotating wake gets its initial phase here, drawn once per pitch by the preparing Owner
     // from its own phase seed; receivers take it from the schedule and never draw one.
-    private PitchProperties PreparedProperties(int item, int build)
+    private PitchProperties PreparedProperties(int build)
     {
-        selectedPitchType = PitchType.Safe(PitchPlaylist.Type(item));
-        PitchProperties properties = PitchPropertiesCalculator.Calculate(PitchPlaylist.Build(item, build),
+        selectedPitchType = PitchType.Safe(PitchPlaylist.Type(build));
+        PitchProperties properties = PitchPropertiesCalculator.Calculate(PitchPlaylist.Build(build),
             speedKmh / 3.6f, spinRpm);
         if (properties.wakeLocal.mode == BallAerodynamics.WakeRotating)
             properties.wakeLocal.initialPhase = PitchPropertiesCalculator.PhaseFromSeed(NextPhaseSeed());
@@ -740,8 +740,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         return properties;
     }
 
-    // An empty list pitches this 4-Seam to Zone 5 with the default build; it is not a list item.
-    private const int FallbackItem = PitchType.FourSeam << PitchPlaylist.TypeShift | PitchPlaylist.CenterMask;
+    // An empty list pitches a 4-Seam down the middle (PitchPlaylist.DefaultBuild); it is not a list item.
+    private const int FallbackItem = PitchPlaylist.CenterMask;
 
     // Index of the next playlist item, or -1 for an empty list (the fallback). A completed lap
     // restarts first (Random reshuffles). Nothing is marked pitched here.

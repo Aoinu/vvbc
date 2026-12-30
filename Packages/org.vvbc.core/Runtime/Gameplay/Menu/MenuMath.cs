@@ -3,26 +3,13 @@ using UnityEngine;
 namespace VVBC.Menu
 {
     // Pure rules of the VVBC Main Menu (docs/development/menu.md): the summon pose in front of
-    // the view, the throw decision and the page a summon opens. No state, no Unity objects.
+    // the view and the throw decision. No state, no Unity objects.
     public static class MenuMath
     {
-        // Route kinds: what a summon opens. The location route (Ball folder) answers None,
-        // Pitcher or Batter; the mode route (Match folder) answers Practice, Umpire or Roster.
+        // Route kinds the mode route (FieldModeMenuBehaviour, Match folder) answers a summon with.
         public const int RouteNone = 0;
-        public const int RoutePitcher = 1;
-        public const int RouteBatter = 2;
-        public const int RoutePractice = 3;
-        public const int RouteUmpire = 4;
-        public const int RouteRoster = 5;
-
-        // The route a summon follows: where the player stands first (pitching on a mound, then a
-        // batter box), else the field mode (an unknown mode counts as practice).
-        public static int SummonRoute(int locationRoute, int modeRoute)
-        {
-            if (locationRoute == RoutePitcher || locationRoute == RouteBatter) return locationRoute;
-            if (modeRoute == RouteUmpire || modeRoute == RouteRoster) return modeRoute;
-            return RoutePractice;
-        }
+        public const int RoutePractice = 1;
+        public const int RouteUmpire = 2;
 
         // The forward direction of a rotation on the horizontal plane (unit length). Looking
         // straight up or down falls back to the rotation's up, so the result is never zero.

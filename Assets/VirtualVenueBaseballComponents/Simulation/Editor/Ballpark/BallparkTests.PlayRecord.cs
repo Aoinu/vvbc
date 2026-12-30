@@ -15,9 +15,9 @@ namespace VVBC.Simulation
     // editor's log are what Tools/VVBC.Toolchain/Diagnostics/play_record.py reads.
     public partial class BallparkTests
     {
-        const string RecordPage = MenuScreen + "/ContentHost/PageHost/RecordPage/Content";
-        const string DebugCategory = MenuScreen + "/CategoryNavigation/CategoryDebug";
-        const string RecordTab = MenuScreen + "/ContentHost/TabNavigation/DebugTabs/TabRecord";
+        const string MatchSettingsPage = MenuScreen + "/ContentHost/PageHost/MatchSettingsPage/Content";
+        const string UmpireCategory = MenuScreen + "/CategoryNavigation/CategoryUmpire";
+        const string MatchSettingsTab = MenuScreen + "/ContentHost/TabNavigation/UmpireTabs/TabMatchSettings";
         const int RecordDone = 2, RecordHeader = 6, RecordSwing = 1;
 
         [Category("PlayRecord"), ScenarioSeconds(300)] public IEnumerator F10_S1_PlayRecord_ByHand() => PlayRecordByHand(Net.Agreement);
@@ -45,16 +45,16 @@ namespace VVBC.Simulation
                 otherId = ownerId = LocalId;
                 MovePlayer(LocalId, FielderBench, home);
                 yield return EnterBox(batterId);
-                yield return OpenBattingPitcherPage(ownerId);
-                yield return SetToggle(PitcherDisplay, true, ownerId);
-                yield return Agree("DISPLAY ON: machine shown", v => v.machineShown && !v.pitcherRunning, Settle(net));
+                yield return OpenBattingPage(ownerId);
+                yield return ShowMachine(true, ownerId);
+                yield return Agree("machine on: machine shown", v => v.machineShown && !v.pitcherRunning, Settle(net));
                 yield return MachinePitch(1);
                 yield return AwaitSeconds(4);
 
                 var record = PlayRecord(LocalId);
-                yield return Select(DebugCategory, LocalId);
-                yield return Select(RecordTab, LocalId);
-                yield return Click(RecordPage + "/Collect", LocalId);
+                yield return Select(UmpireCategory, LocalId);
+                yield return Select(MatchSettingsTab, LocalId);
+                yield return Click(MatchSettingsPage + "/Record/Collect", LocalId);
                 yield return Collected("by hand", record, new[] { LocalId, RemoteId });
                 CheckSwing(RemoteId);
             }

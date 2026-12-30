@@ -5,7 +5,7 @@ Flight; it does not synchronize events, change a contact result, or control ball
 physics. The existing strike-zone Ball Phantom remains a separate component.
 
 **VVBC Main Menu.** With `infoPage` set, every new or updated result is also handed to the
-Batting page of the [Main Menu](menu.md#unified-menu) (`BattingInfoPageBehaviour.ShowResult`,
+Batting result page of the [Main Menu](menu.md#unified-menu) (`BattingInfoPageBehaviour.ShowResult`,
 one value per slot; values a result does not have stay empty and show `—`). Measuring does not
 depend on the menu. The world `Metrics Display` and its `metrics` text were deleted; the page is
 the only display of the values.
@@ -16,6 +16,8 @@ new pitch. On an adjudicated pitch the reporter calls `BeginSwingPitch` at relea
 `ConfirmSwingMiss` only for a recognized miss of the same pitch. The closest measured geometry
 survives a catch. Without that measurement the panel still shows MISS and leaves timing blank.
 Independent lanes keep `FinalizeMiss` and their existing speed threshold.
+[Local practice lanes](local-practice-lane.md#batting-feedback) are such lanes: their feedback is part of
+the parts each client creates, and a hard check swing can show as a miss there.
 
 ## Development setup
 

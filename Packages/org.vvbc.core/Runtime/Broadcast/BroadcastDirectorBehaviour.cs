@@ -275,7 +275,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
     [Header("Shots")]
     [Tooltip("In the order of the Shot constants.")]
     public CinemachineVirtualCamera[] shots = new CinemachineVirtualCamera[0];
-    [Tooltip("Members of the follow group: the fielder nearest to the ball, the one before him fading out, the ball's lead.")]
+    [Tooltip("Members of the group C1W frames: the fielder nearest to the ball, the one before him fading out, the ball's lead.")]
     public Transform focus;
     public Transform focusOut;
     public Transform ballLead;
@@ -658,6 +658,11 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (ball == null) return;
         Vector3 camera = onAir < shots.Length && shots[onAir] != null ? shots[onAir].transform.position : Vector3.zero;
         FrameStep(camera, ball.position, Time.deltaTime);
+        if (onAir == ShotC2Follow || onAir == ShotC5Follow)
+        {
+            FrameWidth(camera, ball.position, true, Time.deltaTime);
+            return;
+        }
         if (focus != null) focus.position = _focusPoint;
         if (focusOut != null) focusOut.position = _focusOutPoint;
         if (ballLead != null) ballLead.position = _leadPoint;
@@ -1239,6 +1244,7 @@ public partial class BroadcastDirectorBehaviour : TsukimiBehaviour
         if (shot != onAir)
         {
             if (onAir >= 0 && onAir < shots.Length && shots[onAir] != null) shots[onAir].Priority = 0;
+            if (shot == ShotC2Follow || shot == ShotC5Follow) StartWidth(shot);
             if (shot >= 0 && shot < shots.Length && shots[shot] != null)
             {
                 // Enabled again it starts on its target (Cinemachine drops the previous state): without

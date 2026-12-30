@@ -1,13 +1,13 @@
 # Ball visibility
 
-Source: `Runtime/Gameplay/Ball/BallVisibilitySettingsBehaviour.cs` (settings, Config page),
+Source: `Runtime/Gameplay/Ball/BallVisibilitySettingsBehaviour.cs` (settings, Settings page),
 `Runtime/Gameplay/Ball/BallBehaviour.Visual.cs` (what a ball draws), `Runtime/Shaders/VVBCBallMarker.shader`
 with `Runtime/Materials/MT_BallMarker.mat`,
 `Runtime/Shaders/VVBCBallOutline.shader` with `Runtime/Materials/MT_BallOutline.mat`, and
 `Runtime/Shaders/VVBCBallUnlit.shader` with `Runtime/Materials/MT_BallUnlit.mat`.
 
 Against some ballpark roofs and skies a fly ball is hard to follow. Local visual aids make the ball
-easier to see, and each player switches them for themselves on the unified menu's **Config**
+easier to see, and each player switches them for themselves on the unified menu's **Settings**
 category:
 
 | Setting | What it shows | Default | Distance (slider) |
@@ -57,7 +57,7 @@ landing indicator, Pitch Fade and the pitching machine's and pitchers' model bal
 
 `BallVisibilitySettingsBehaviour` (`Runtime/Gameplay/Ball/`, Sync None) on `VVBCMainMenu/Menu/Logic/VVBCBallVisibility`
 (`Logic` is always active; the object name is `BallBehaviour.VisibilitySettingsName`). It is both the store of the
-local settings and the view of the Config page (the menu's views live on `Logic`, see
+local settings and the view of the Settings / Ball page (the menu's views live on `Logic`, see
 [menu](menu.md#navigation)).
 
 - Edit API used by the page: `SetPath`, `SetEnlarge`, `SetMarker`, `SetOutline`, `SetUnlit` (bool)
@@ -210,10 +210,10 @@ shadow caster keeps the shadow. `MT_BallUnlit` uses the ball's albedo (`TX_Ball_
 `ApplyUnlit` replaces `ballRenderer.sharedMaterial` with it and puts the model's own material back
 when off (read the first time it is replaced). `MT_Ball` (`org.vvbc.assets`) is not changed.
 
-## Menu: Config category
+## Menu: Settings category
 
-The Config category's **Ball** page (`PageBallVisibility`, built by `UnifiedMenuBuilder`) has one
-row per setting: name, a one-line description and an ON / OFF switch (vrcui SlideSwitch). The
+The Settings category's **Ball** page (`PageBall`, built by `UnifiedMenuBuilder`) has one
+row per setting: its name and an ON / OFF switch. The
 enlargement, marker and outline rows also have a DISTANCE slider (vrcui WideSlider, whole metres)
 with the value in metres, and the outline row a WIDTH slider (0.01-0.20°, step 0.005, shown as `0.050 deg`). The view is `BallVisibilitySettingsBehaviour`; it draws on `_OnPageShown`
 and on every change. **Connect Unified Menu In Open Scene** reverts the store's variables to the
@@ -245,7 +245,7 @@ settings do not change this client's view.
 
 ## Decisions
 
-1. Config: the reserved System category (id 3) is used as Config.
+1. The settings have a page of their own, not one per feature.
 2. The switch covers the flight path only; the speed trail stays.
 3. Defaults: flight path off, enlargement on, marker on, outline on, unlit off.
 4. Settings are saved in PlayerData.

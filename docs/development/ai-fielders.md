@@ -758,7 +758,7 @@ The older paragraphs describe the intent; this table is what the code does.
 | Base contact | A circle of `baseTouchRadius` 0.3 m around the bag point instead of the base box. The director keeps contact intervals (64 entries) from the plans each client applied; the adapter hands the arrays to the engine once (`aiContact*`). The engine reads no contact that begins after its own time, and the host tells it (`_OnContactsChanged`) when a carried ball's contact began. A client that joined mid-play knows only the contacts of the plans it saw. |
 | Body | Its own object stays active and its children are switched (an UdonBehaviour that was never active takes no call). |
 | Ability values | Serialized fields of the director (defaults from the fielding balance report). The VVBC config `AiFielding` section is not built yet. |
-| Settings UI | The 2 × 8 table is on the Main Menu's Practice > Settings page (where the umpire is claimed and the field mode is switched), each cell a console button (`UmpireConsoleBehaviour.ActAiField`) that steps IF EMPTY → ALWAYS → OFF. |
+| Settings UI | The 2 × 8 table is on the Main Menu's Match settings page (where the umpire is claimed and the field mode is switched), each cell a console button (`UmpireConsoleBehaviour.ActAiField`) that steps AUTO (`IfEmpty`) → always → off. |
 | Console names | An AI actor is shown as `AI <role>` in the umpire console's log. |
 
 ### Implementation stages
@@ -927,11 +927,10 @@ left to players as before.
 
 ### Where the fielder waits
 
-- **The prediction allows for the ball's own steps.** `BallPathPrediction.Fill` computes in steps
-  of 0.025 s, the ball flies in steps of `Time.fixedDeltaTime` (about 0.011 s at 90 Hz). Both move
-  with the velocity at the end of a step, so the longer steps put a high fly 0.4 to 0.6 m too low
-  where it comes down. `Fill` takes that difference out again at every sample, in the position and
-  in the velocity (the air's force lags in the same way); about 5 mm is left after a flight of 6 s.
+- **The prediction flies the ball's own course.** `BallPathPrediction.Fill` computes in steps of
+  half a sample; `BallFlightModel.Step` gives the Ball's course with them too
+  ([batted ball agreement](batted-ball-agreement.md#part-1-one-course-for-every-fixed-step)). Before,
+  the longer steps put a high fly 0.4 to 0.6 m too low where it comes down (#113).
 - **It waits where the ball has come down to `catchShoulder` (1.5 m)**, not where it first comes
   within the catch range (2.5 m). Whether a fielder can meet the ball is still decided at 2.5 m, so
   no ball is given up. One that cannot reach the lower point in time goes as far on as it can.

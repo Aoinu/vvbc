@@ -15,7 +15,7 @@ namespace VVBC.Editor
 {
     // Builds the automatic knock prefab (docs/development/automatic-knock.md): AutomaticKnock.prefab
     // (the set: knock, display ball, preset table; no Ball of its own and no panel: the main menu's
-    // Knock tab is its UI) and places it in the open scene at its HomePlateSet, knocking that
+    // Fielding page is its UI) and places it in the open scene at its HomePlateSet, knocking that
     // lane's Ball.
     internal static class KnockBuilder
     {

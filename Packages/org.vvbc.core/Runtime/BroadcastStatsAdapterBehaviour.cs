@@ -186,7 +186,7 @@ public partial class BroadcastStatsAdapterBehaviour : BroadcastStatsSourceBehavi
         if (source == null || !source.matchReady) return;
         _batted = true;
         Rigidbody body = ball.body;
-        if (body != null) StartFlight(ball.transform.position, body.velocity, body.angularVelocity);
+        if (body != null) StartFlight(ball.transform.position, ball.ReferenceVelocity(), body.angularVelocity);
     }
 
     // Everything the last plate appearance brought is in: the pitch is the next one's.

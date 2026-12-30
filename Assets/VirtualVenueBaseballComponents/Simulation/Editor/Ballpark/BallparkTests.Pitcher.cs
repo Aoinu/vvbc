@@ -6,7 +6,7 @@ using UnityEditor;
 
 namespace VVBC.Simulation
 {
-    // F1: practice batting with the main field's machine pitcher, operated from the Main Menu's BP tab
+    // F1: practice batting with the main field's machine pitcher, operated from the Main Menu's Batting page
     // (menu.md#practice, home-plate-set.md#main-field, batting-pitcher.md). These checks are part of
     // the umpire cases (F1_S*_PlateAppearance_*), which cover both operators under S1 and S2.
     public partial class BallparkTests
@@ -21,17 +21,20 @@ namespace VVBC.Simulation
         {
             double settle = Settle(condition);
             Record("operator", "machine Owner", "player " + op);
-            yield return Click(PitcherStartStop, op);
+            yield return Click(BattingMainField, op);
+            yield return Click(BattingStartHere, op);
             yield return Agree("START: running", v => v.pitcherRunning, settle);
             yield return SamePitches(PitchesToWatch, settle + 30);
 
-            yield return Click(PitcherStartStop, op);
-            yield return Agree("STOP: stopped", v => !v.pitcherRunning, settle);
+            yield return Click(BattingStop, op);
+            yield return Agree("STOP: stopped and put away", v => !v.pitcherRunning && !v.machineShown, settle);
             // Stop cancels only a preparation that has not been sent; a sent schedule still plays.
             yield return AwaitSeconds(3);
             int stoppedAt = View(LocalId).pitchId;
             yield return AwaitSeconds(StoppedWatchSeconds);
             yield return Agree("no pitch after STOP", v => !v.pitcherRunning && v.pitchId == stoppedAt, settle);
+            yield return ShowMachine(true, op);
+            yield return Agree("machine on again", v => v.machineShown && !v.pitcherRunning, settle);
         }
 
         // Every client releases the same pitches: each committed schedule's start time is released

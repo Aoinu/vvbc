@@ -1,10 +1,10 @@
-# FPS page (Debug / FPS)
+# FPS page (Settings / FPS)
 
 **Status: agreed 2026-12-24. Built into the menu and Ballpark and checked in ClientSim;
 the check with real clients is still to do.** It replaces the FpsViewer2 tablet, which is removed from
 Ballpark.
 
-The Debug category of the [VVBC Main Menu](menu.md) has one page, FPS (page 12, category 6), open to
+The Settings category of the [VVBC Main Menu](menu.md) has the FPS page, open to
 every player: the local client's frame rate as a graph, and a list of every player with platform,
 average and lowest frame rate. It is a display; nothing else reads these values.
 

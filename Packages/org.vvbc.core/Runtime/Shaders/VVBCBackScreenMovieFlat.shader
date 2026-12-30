@@ -49,7 +49,7 @@ Shader "VVBC/Back Screen Movie Flat"
             if (v.element.z > 0.5) shown = MovieFall(row, v.piece, v.shape, p, o.movie);
             else shown = MovieMove(row, v.vertex.xy, v.element.y, 0.0, p, o.movie);
             o.pos = shown ? UnityObjectToClipPos(float4(p, 0.0, 1.0)) : MOVIE_NOWHERE;
-            o.color = MovieColor(v.color.rgb);
+            o.color = MovieColor(MovieTeamColor(row, v.color.rgb));
             return o;
         }
         ENDCG

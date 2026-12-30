@@ -58,7 +58,7 @@ namespace VVBC.Editor
         private const float C1Fov = 2.4f;
         private static readonly Vector3 C2Position = new Vector3(-45f, 17.5f, 24f);
         private static readonly Vector3 C2Aim = new Vector3(-6f, 0f, -16f);
-        private const float C2Fov = 26f, C2WideFov = 35f, C2FollowMinFov = 8f, C2FollowMaxFov = 35f;
+        private const float C2Fov = 26f, C2WideFov = 35f;
         // The low cameras stand on the field, 3 m in front of the wall line of the camera wells and the
         // dugouts, so that no wall hides a player along it (2026-12-27, #106; docs/development/broadcast-camera.md,
         // Low cameras). They are on the line from home plate to the old place (±16.15, 1.6, 8.95), 14 % nearer:
@@ -197,7 +197,7 @@ namespace VVBC.Editor
             shots[0] = Vcam(shotRoot, "C1", C1Position, C1Aim, C1Fov);
             shots[1] = Vcam(shotRoot, "C2", C2Position, C2Aim, C2Fov);
             shots[2] = Aimed(Vcam(shotRoot, "C2Wide", C2Position, C2Aim, C2WideFov), ball.transform, false);
-            shots[3] = Framed(Vcam(shotRoot, "C2Follow", C2Position, C2Aim, C2FollowMaxFov), follow, 0.45f, C2FollowMinFov, C2FollowMaxFov, false);
+            shots[3] = Vcam(shotRoot, "C2Follow", C2Position, C2Aim, BroadcastDirectorBehaviour.C2FollowMaxFov);
             shots[4] = CloseUpOf(Vcam(shotRoot, "C1Tight", C1Position, BatterAimRight, 0.9f), batterGroup);
             shots[5] = Framed(Vcam(shotRoot, "C1W", C1Position, new Vector3(0f, 0.5f, -20f), 10f), follow, 0.6f, 6f, 14f, false);
             shots[6] = CloseUpOf(Vcam(shotRoot, "C3Batter", C3Position, BatterAimRight, 6f), batterGroup);
@@ -211,7 +211,7 @@ namespace VVBC.Editor
                 shots[batterShot].GetCinemachineComponent<CinemachineGroupComposer>().m_SoftZoneWidth = 0.4f;
             shots[12] = Vcam(shotRoot, "C5", C5Position, C5Aim, 28f);
             shots[13] = Aimed(Vcam(shotRoot, "C5Wide", C5Position, C5Aim, 40f), ball.transform, false);
-            shots[14] = Framed(Vcam(shotRoot, "C5Follow", C5Position, C5Aim, 40f), follow, 0.45f, 10f, 40f, false);
+            shots[14] = Vcam(shotRoot, "C5Follow", C5Position, C5Aim, BroadcastDirectorBehaviour.C5FollowMaxFov);
             shots[15] = Framed(Vcam(shotRoot, "C6", C6Position, new Vector3(-6f, 1f, -24f), 6f), fielderGroup, 0.6f, 3f, 12f, true);
             shots[16] = Framed(Vcam(shotRoot, "C7", C7Position, new Vector3(-30f, 1f, -90f), 7f), fielderGroup, 0.6f, 3f, 12f, true);
             shots[17] = Framed(Vcam(shotRoot, "C8", C8Position, new Vector3(30f, 1f, -90f), 7f), fielderGroup, 0.6f, 3f, 12f, true);
@@ -222,6 +222,7 @@ namespace VVBC.Editor
             var skyCart = SkyCam(shotRoot, skyAim, out shots[22]);
             shots[23] = InfieldDolly(shotRoot, runnerTarget, runnerGroup);
             shots[24] = Framed(Vcam(shotRoot, "C1Runner", C1Position, new Vector3(0f, 1.3f, 0f), 2f), runnerGroup, 0.65f, 1f, 6f, false);
+            HoldFollowShots(targets, shots[3], shots[14], director);
             AddBaseShots(targets, shotRoot, shots, director);
             foreach (var shot in shots) shot.m_StandbyUpdate = CinemachineVirtualCameraBase.StandbyUpdateMode.Never;
 

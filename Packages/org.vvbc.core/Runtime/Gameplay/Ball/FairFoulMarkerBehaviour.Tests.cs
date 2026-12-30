@@ -359,4 +359,13 @@ public partial class FairFoulMarkerBehaviour
         Assert.IsFalse(landingKnown, "cleared");
         Assert.AreEqual(4, lineageNumber, "the new pitch");
     }
+
+    [TsukimiTest]
+    public void TheLoggedStepTellsFastDisplaysApart()
+    {
+        Assert.AreEqual("0.020000", FixedStep(0.02f));
+        Assert.AreEqual("0.005000", FixedStep(1f / 200f));
+        Assert.AreEqual("0.004998", FixedStep(1f / 200.1f));
+        Assert.AreEqual("0.004167", FixedStep(1f / 240f));
+    }
 }

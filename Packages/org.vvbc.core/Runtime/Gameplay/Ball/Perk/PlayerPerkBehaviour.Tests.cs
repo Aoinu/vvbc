@@ -945,7 +945,9 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(PitchRepertoire.FourSeam, GetRepertoireType(0));
         Assert.AreEqual(PitchRepertoire.Slider, GetRepertoireType(1));
         Assert.AreEqual(-1, GetRepertoireType(2), "an empty slot");
-        Assert.AreEqual(PerkRules.PitchSlotsFull, TryAddPitchType(6), "the standard's 2 slots are full");
+        Assert.AreEqual(PerkRules.Ok, TryAddPitchType(6), "a third type is kept, locked");
+        Assert.AreEqual(3, GetRepertoireCount());
+        Assert.AreEqual(2, GetUsableRepertoireCount());
     }
 
     [TsukimiTest]
@@ -959,7 +961,6 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(PerkRules.Ok, TryAddPitchType(6));
         Assert.AreEqual(PerkRules.Ok, TryAddPitchType(8));
         Assert.AreEqual(revision + 2, GetRevision(), "one commit per edit");
-        Assert.AreEqual(PerkRules.PitchSlotsFull, TryAddPitchType(7), "4 slots");
         Assert.AreEqual(PerkRules.PitchTypeDuplicate, TryAddPitchType(6));
         Assert.AreEqual(PerkRules.UnknownPitchType, TryAddPitchType(10));
         Assert.AreEqual(PerkRules.UnknownPitchType, TryAddPitchType(-1));
@@ -978,6 +979,30 @@ public partial class PlayerPerkBehaviour
         int[] copy = new int[PitchRepertoire.MaxSlots];
         Assert.AreEqual(4, CopyRepertoire(copy));
         Assert.AreEqual(8, copy[2]);
+    }
+
+    [TsukimiTest]
+    public void ASlotTakesATypeOrChangesPlaces()
+    {
+        Mimic.Join();
+        ResetForTest();
+        int revision = GetRevision();
+        Assert.AreEqual(PerkRules.Ok, TrySetPitchSlot(1, 6), "in place of the Slider");
+        Assert.AreEqual(6, GetRepertoireType(1));
+        Assert.IsFalse(HasPitchType(PitchRepertoire.Slider));
+        Assert.AreEqual(PerkRules.Ok, TrySetPitchSlot(4, 8), "an empty slot: the first empty one");
+        Assert.AreEqual(8, GetRepertoireType(2));
+        Assert.AreEqual(3, GetRepertoireCount());
+        Assert.AreEqual(PerkRules.Ok, TrySetPitchSlot(1, 8));
+        Assert.AreEqual(8, GetRepertoireType(1), "the two change places");
+        Assert.AreEqual(6, GetRepertoireType(2));
+        Assert.AreEqual(revision + 3, GetRevision(), "one commit per edit");
+        Assert.AreEqual(PerkRules.NothingChanged, TrySetPitchSlot(1, 8));
+        Assert.AreEqual(PerkRules.PitchTypeFixed, TrySetPitchSlot(0, 7), "slot 1 is the 4-Seam's");
+        Assert.AreEqual(PerkRules.PitchTypeFixed, TrySetPitchSlot(1, PitchRepertoire.FourSeam));
+        Assert.AreEqual(PerkRules.PitchTypeDuplicate, TrySetPitchSlot(5, 6));
+        Assert.AreEqual(PerkRules.UnknownPitchType, TrySetPitchSlot(1, 10));
+        Assert.AreEqual(revision + 3, GetRevision());
     }
 
     [TsukimiTest]
@@ -1005,7 +1030,10 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(5, _syncedRepertoire.Length, "the locked types are synced too");
         Assert.AreEqual(PerkRules.Ok, TryAddPerk(PerkCatalog.PitchRepertoireDebuff));
         Assert.AreEqual(1, GetUsableRepertoireCount(), "the Debuff: the 4-Seam alone is usable");
-        Assert.AreEqual(PerkRules.PitchSlotsFull, TryAddPitchType(3), "no usable empty slot");
+        Assert.AreEqual(PerkRules.Ok, TryAddPitchType(3), "into the last locked slot");
+        Assert.AreEqual(1, GetUsableRepertoireCount());
+        Assert.AreEqual(PerkRules.PitchSlotsFull, TryAddPitchType(1), "six types are the most");
+        Assert.AreEqual(PerkRules.Ok, TryRemovePitchType(3));
         TryReplacePerk(PerkCatalog.PitchRepertoireDebuff, PerkCatalog.PitchRepertoireII);
         Assert.AreEqual(4, GetUsableRepertoireCount(), "a slot count back: the kept types are usable again");
         Assert.AreEqual(7, GetRepertoireType(3));

@@ -28,7 +28,7 @@ AutomaticKnock            AutomaticKnockSetBehaviour (no sync: the knocker's pre
 └── PresetTable           KnockPresetTableBehaviour (27 presets of this field)
 ```
 
-The knock's controls are the main menu's Practice / Knock tab ([menu](menu.md#pages)); the prefab
+The knock's controls are the main menu's Practice / Fielding page ([menu](menu.md#pages)); the prefab
 has no world panel.
 
 Place the root like a HomePlateSet: at the rear tip of home plate, +Z toward the mound, scale 1 and
@@ -310,7 +310,7 @@ main `HomePlateSetBehaviour`, `fieldMode` = the field-mode source) and applies t
 presentation on this client.
 
 **Display.** The knock has a synced display switch (`_shown`, `OpShown`, default OFF), set from the
-menu's Practice / Knock tab. OFF hides the batter model and the display ball on every client and
+menu's Practice / Fielding page. OFF hides the batter model and the display ball on every client and
 stops the knock (the usual STOP); START is refused while it is OFF. Settings stay editable while it
 is OFF and apply from the next shot.
 
@@ -320,7 +320,7 @@ without a MatchManager). When the field enters match mode, the knock's Owner tur
 (which stops it) itself: on the field-mode notification, and again whenever it receives the knock's
 state or becomes Owner while the field is in match mode, so a lost notification or a late join
 cannot leave it shown. Stopping is the usual STOP (an unlaunched shot is cancelled; a flight under
-way ends where it ends). The menu then covers the Knock tab with its match-mode overlay.
+way ends where it ends). The menu then covers the Fielding page with its match-mode overlay.
 
 **One of the two.** The knock and the main field's batting pitcher are never shown together. The
 batting pitcher counts as shown while its lane state is not Hidden (`HomePlateSetBehaviour.IsMachineShown`);
@@ -336,7 +336,7 @@ when its `shownSince` is the later one (the knock on a tie). Both start OFF.
 | the batting pitcher | the machine; no knocker |
 
 The main field's batting pitcher has no world SHOW / HIDE switch and no world settings panel: both
-are in the menu's Practice / BP tab. Bullpen lanes keep theirs.
+are in the menu's Practice / Batting page. Bullpen lanes keep theirs.
 
 ## Verification status
 

@@ -105,18 +105,6 @@ public static class PerkCards
         }
     }
 
-    // A stage toggle's label: the stage and what it costs or earns ("II\n-14", "DEBUFF\n+4"),
-    // BAN for a banned stage and FREE for the instance's grant (perk-build.md 6.1).
-    public static string StageText(int slot, int id, bool banned, bool granted)
-    {
-        string label = StageLabel(slot);
-        if (id == 0) return label;
-        if (banned) return label + "\nBAN";
-        if (granted) return label + "\nFREE";
-        int points = PerkCatalog.Points(id);
-        return label + "\n" + (points > 0 ? "+" : "") + points;
-    }
-
     // The stage badge on an icon: I / II / III, the debuff mark, nothing for an on/off perk.
     public static string BadgeText(int id, string debuffMark)
     {
@@ -125,22 +113,6 @@ public static class PerkCards
         int tier = PerkCatalog.Tier(id);
         return tier == 0 ? "" : PerkCatalog.StageText(id);
     }
-
-    // Points as "used / available pt" (issue #51): used = what the buffs spend, available = what
-    // the debuffs earn.
-    public static string PointsText(int used, int available)
-    {
-        return used + " / " + available + " pt";
-    }
-
-    // Within the budget (shown green), else over it (red).
-    public static bool WithinBudget(int used, int available)
-    {
-        return used <= available;
-    }
-
-    // Rich-text colour of a BUILD INVALID note, the debuff red of the pages.
-    public const string InvalidColorTag = "<color=#FF7366>";
 
     // The instance's grant of a series in the lists as read (granted first match, never banned).
     public static int GrantIn(int[] grants, int[] bans, int series)

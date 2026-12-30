@@ -123,6 +123,8 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     public string homeTeamName = "HOME";
     [Tooltip("Synced team names (MatchTeamMetadataBehaviour on the MatchManager). Unset = the two names above.")]
     public MatchTeamMetadataBehaviour teamNames;
+    [Tooltip("The team colours: runs, the team at bat and the current inning. Unset = the colours below.")]
+    public StadiumColorsBehaviour colors;
 
     [Header("Layout (design units, top-left origin)")]
     [Tooltip("Size of the whole board.")]
@@ -267,6 +269,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
+        if (colors != null) colors.AddChangeListener((UdonBehaviour)(Component)this);
         ApplyLayout();
         ApplyNames();
         if (match != null && !_listening)
@@ -299,6 +302,27 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         awayTeamName = away;
         homeTeamName = home;
         ApplyNames();
+    }
+
+    // The team colours changed (StadiumColorsBehaviour).
+#if VVBC_PROFILING
+    public void _OnTeamColorsChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnTeamColorsChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnTeamColorsChanged()
+#else
+    public void _OnTeamColorsChanged()
+#endif
+    {
+        int inning = _currentColumn;
+        int offense = _offense;
+        ApplyTeamColors();
+        if (inning >= 0 && inning < inningHeaders.Length && inningHeaders[inning] != null) inningHeaders[inning].color = CurrentInningText();
+        _offense = Unset;
+        ShowOffense(offense);
     }
 
     // Initial draw, every commit, live ruling, correction, recovery and received state.
@@ -491,7 +515,7 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
             if (_currentColumn >= 0 && _currentColumn < inningHeaders.Length && inningHeaders[_currentColumn] != null)
                 inningHeaders[_currentColumn].color = headerTextColor;
             if (column >= 0 && column < inningHeaders.Length && inningHeaders[column] != null)
-                inningHeaders[column].color = currentInningTextColor;
+                inningHeaders[column].color = CurrentInningText();
             _currentColumn = column;
         }
         int placed = column < 0 ? -1 : column + columns * MaxColumns;
@@ -516,13 +540,35 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         r.sizeDelta = new Vector2(InningColumnWidth(inningAreaWidth, columns), height);
     }
 
+    private Color CurrentInningText()
+    {
+        return colors != null ? colors.shown[TeamColorRules.RoleCount + TeamColorRules.RoleOnSide] : currentInningTextColor;
+    }
+
+    private Color Accent(int team, Color own)
+    {
+        return colors != null ? colors.shown[team * TeamColorRules.RoleCount + TeamColorRules.RoleAccent] : own;
+    }
+
+    // What wears a team's colour whatever the match does: the runs and the bars of the team at bat, and the
+    // current inning in the home team's.
+    private void ApplyTeamColors()
+    {
+        if (awayTotals.Length > 0 && awayTotals[0] != null) awayTotals[0].color = Accent(RosterRules.TeamAway, runsColor);
+        if (homeTotals.Length > 0 && homeTotals[0] != null) homeTotals[0].color = Accent(RosterRules.TeamHome, runsColor);
+        if (awayOffenseBar != null) awayOffenseBar.color = Accent(RosterRules.TeamAway, offenseBarColor);
+        if (homeOffenseBar != null) homeOffenseBar.color = Accent(RosterRules.TeamHome, offenseBarColor);
+        if (currentInningBackground != null)
+            currentInningBackground.color = colors != null ? colors.shown[TeamColorRules.RoleCount + TeamColorRules.RoleSide] : currentInningBackgroundColor;
+    }
+
     // The team at bat: its name in the offense colour and its bar (the row background never changes).
     private void ShowOffense(int team)
     {
         if (team == _offense) return;
         _offense = team;
-        if (awayName != null) awayName.color = team == RosterRules.TeamAway ? offenseNameColor : textColor;
-        if (homeName != null) homeName.color = team == RosterRules.TeamHome ? offenseNameColor : textColor;
+        if (awayName != null) awayName.color = team == RosterRules.TeamAway ? Accent(RosterRules.TeamAway, offenseNameColor) : textColor;
+        if (homeName != null) homeName.color = team == RosterRules.TeamHome ? Accent(RosterRules.TeamHome, offenseNameColor) : textColor;
         if (awayOffenseBar != null) awayOffenseBar.gameObject.SetActive(team == RosterRules.TeamAway);
         if (homeOffenseBar != null) homeOffenseBar.gameObject.SetActive(team == RosterRules.TeamHome);
     }
@@ -606,6 +652,8 @@ public partial class InningScoreboardBehaviour : TsukimiBehaviour
         }
         for (int i = 0; i < totalsLines.Length; i++)
             PlaceImage(totalsLines[i], totalsLeft + totalsCellWidth * (i + 1) - inningLineWidth * 0.5f, marginY, inningLineWidth, bodyHeight, lineColor);
+
+        ApplyTeamColors();
 
         // Major lines.
         float contentWidth = TotalsRight() - marginX;

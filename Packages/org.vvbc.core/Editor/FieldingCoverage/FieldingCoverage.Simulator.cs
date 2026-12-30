@@ -228,7 +228,7 @@ namespace VVBC.Editor
                 _body.position = start;
                 _body.rotation = Quaternion.identity;
                 _body.transform.SetPositionAndRotation(start, Quaternion.identity);
-                _body.velocity = velocity;
+                _body.velocity = BallFlightModel.BodyVelocity(velocity, spin, Physics.gravity, _s.drag, _s.magnus, _step);
                 _body.angularVelocity = spin;
                 _body.angularDrag = BallFlightModel.AngularDragForHalfLife(_s.battedSpinHalfLife);
                 _body.WakeUp();
@@ -239,7 +239,8 @@ namespace VVBC.Editor
                 for (int i = 0; i < steps; i++)
                 {
                     Vector3 v = _body.velocity;
-                    _body.AddForce(BallFlightModel.AerodynamicAcceleration(v, _body.angularVelocity, _s.drag, _s.magnus), ForceMode.Acceleration);
+                    _body.AddForce(BallFlightModel.AerodynamicAcceleration(
+                        BallFlightModel.ReferenceVelocity(v, _body.angularVelocity, Physics.gravity, _s.drag, _s.magnus, _step), _body.angularVelocity, _s.drag, _s.magnus), ForceMode.Acceleration);
                     _physics.Simulate(_step);
                     Vector3 p = _body.position;
                     Vector3 nv = _body.velocity;

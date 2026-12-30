@@ -113,8 +113,8 @@ TextureImporter:
       name: Core_top
       rect:
         serializedVersion: 2
-        x: 256
-        y: 1248
+        x: 744
+        y: 1832
         width: 920
         height: 208
       alignment: 0
@@ -131,32 +131,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Strips_top
-      rect:
-        serializedVersion: 2
-        x: 312
-        y: 340
-        width: 920
-        height: 136
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 27ab29cd19dba0cd0800000000000000
-      internalID: -2591050201429788046
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: Core_bot
       rect:
         serializedVersion: 2
         x: 8
-        y: 1000
+        y: 1248
         width: 920
         height: 208
       alignment: 0
@@ -173,11 +152,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Strips_bot
+      name: Strips
       rect:
         serializedVersion: 2
-        x: 8
-        y: 188
+        x: 312
+        y: 588
         width: 920
         height: 136
       alignment: 0
@@ -187,8 +166,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: faff0f2909c5e1b10800000000000000
-      internalID: 1954101064335687599
+      spriteID: 93bc8586c3ca0ac20800000000000000
+      internalID: 3215759509391199033
       vertices: []
       indices: 
       edges: []
@@ -197,8 +176,8 @@ TextureImporter:
       name: GoldLine
       rect:
         serializedVersion: 2
-        x: 48
-        y: 34
+        x: 690
+        y: 426
         width: 920
         height: 6
       alignment: 0
@@ -218,8 +197,8 @@ TextureImporter:
       name: Base
       rect:
         serializedVersion: 2
-        x: 1816
-        y: 112
+        x: 424
+        y: 364
         width: 68
         height: 68
       alignment: 0
@@ -239,8 +218,8 @@ TextureImporter:
       name: Lamp_Ball
       rect:
         serializedVersion: 2
-        x: 1892
-        y: 138
+        x: 500
+        y: 390
         width: 42
         height: 42
       alignment: 0
@@ -260,8 +239,8 @@ TextureImporter:
       name: Lamp_Strike
       rect:
         serializedVersion: 2
-        x: 1942
-        y: 138
+        x: 550
+        y: 390
         width: 42
         height: 42
       alignment: 0
@@ -281,8 +260,8 @@ TextureImporter:
       name: Lamp_Out
       rect:
         serializedVersion: 2
-        x: 1992
-        y: 138
+        x: 600
+        y: 390
         width: 42
         height: 42
       alignment: 0
@@ -302,8 +281,8 @@ TextureImporter:
       name: Shadow
       rect:
         serializedVersion: 2
-        x: 8
-        y: 1216
+        x: 496
+        y: 1800
         width: 240
         height: 240
       alignment: 0
@@ -320,7 +299,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Zone_L_away
+      name: Zone
       rect:
         serializedVersion: 2
         x: 8
@@ -334,71 +313,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a8b86714ebc74d940800000000000000
-      internalID: 5320014216415316874
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Zone_L_home
-      rect:
-        serializedVersion: 2
-        x: 496
-        y: 1464
-        width: 480
-        height: 576
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 898468f7413defa30800000000000000
-      internalID: 4251067183276640408
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Zone_R_away
-      rect:
-        serializedVersion: 2
-        x: 984
-        y: 1464
-        width: 480
-        height: 576
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 53d0330abbfac9320800000000000000
-      internalID: 2566119108075785525
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Zone_R_home
-      rect:
-        serializedVersion: 2
-        x: 1472
-        y: 1464
-        width: 480
-        height: 576
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b8e6587390b147350800000000000000
-      internalID: 6013461128846601867
+      spriteID: 5c7b2fa8528643330800000000000000
+      internalID: 3689688505177520069
       vertices: []
       indices: 
       edges: []
@@ -407,8 +323,8 @@ TextureImporter:
       name: Row_first
       rect:
         serializedVersion: 2
-        x: 568
-        y: 112
+        x: 848
+        y: 504
         width: 408
         height: 68
       alignment: 0
@@ -428,8 +344,8 @@ TextureImporter:
       name: Row_even
       rect:
         serializedVersion: 2
-        x: 984
-        y: 112
+        x: 1264
+        y: 504
         width: 408
         height: 68
       alignment: 0
@@ -449,8 +365,8 @@ TextureImporter:
       name: Row_odd
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 112
+        x: 8
+        y: 364
         width: 408
         height: 68
       alignment: 0
@@ -471,7 +387,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 936
-        y: 1032
+        y: 1280
         width: 408
         height: 176
       alignment: 0
@@ -492,7 +408,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1352
-        y: 1032
+        y: 1280
         width: 408
         height: 176
       alignment: 0
@@ -513,7 +429,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 8
-        y: 816
+        y: 1064
         width: 408
         height: 176
       alignment: 0
@@ -534,7 +450,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 424
-        y: 816
+        y: 1064
         width: 408
         height: 176
       alignment: 0
@@ -554,8 +470,8 @@ TextureImporter:
       name: Dot
       rect:
         serializedVersion: 2
-        x: 8
-        y: 8
+        x: 650
+        y: 400
         width: 32
         height: 32
       alignment: 0
@@ -575,8 +491,8 @@ TextureImporter:
       name: MarkZone_0
       rect:
         serializedVersion: 2
-        x: 936
-        y: 192
+        x: 1240
+        y: 592
         width: 132
         height: 132
       alignment: 0
@@ -596,8 +512,8 @@ TextureImporter:
       name: MarkZone_1
       rect:
         serializedVersion: 2
-        x: 1076
-        y: 192
+        x: 1380
+        y: 592
         width: 132
         height: 132
       alignment: 0
@@ -617,8 +533,8 @@ TextureImporter:
       name: MarkZone_2
       rect:
         serializedVersion: 2
-        x: 1216
-        y: 192
+        x: 1520
+        y: 592
         width: 132
         height: 132
       alignment: 0
@@ -638,8 +554,8 @@ TextureImporter:
       name: MarkZone_3
       rect:
         serializedVersion: 2
-        x: 1356
-        y: 192
+        x: 1660
+        y: 592
         width: 132
         height: 132
       alignment: 0
@@ -659,8 +575,8 @@ TextureImporter:
       name: MarkZone_4
       rect:
         serializedVersion: 2
-        x: 1496
-        y: 192
+        x: 1800
+        y: 592
         width: 132
         height: 132
       alignment: 0
@@ -680,8 +596,8 @@ TextureImporter:
       name: MarkZone_5
       rect:
         serializedVersion: 2
-        x: 1636
-        y: 192
+        x: 8
+        y: 440
         width: 132
         height: 132
       alignment: 0
@@ -701,8 +617,8 @@ TextureImporter:
       name: MarkZone_6
       rect:
         serializedVersion: 2
-        x: 1776
-        y: 192
+        x: 148
+        y: 440
         width: 132
         height: 132
       alignment: 0
@@ -722,8 +638,8 @@ TextureImporter:
       name: MarkZone_7
       rect:
         serializedVersion: 2
-        x: 8
-        y: 48
+        x: 288
+        y: 440
         width: 132
         height: 132
       alignment: 0
@@ -743,8 +659,8 @@ TextureImporter:
       name: MarkZone_8
       rect:
         serializedVersion: 2
-        x: 148
-        y: 48
+        x: 428
+        y: 440
         width: 132
         height: 132
       alignment: 0
@@ -764,8 +680,8 @@ TextureImporter:
       name: MarkZone_9
       rect:
         serializedVersion: 2
-        x: 288
-        y: 48
+        x: 568
+        y: 440
         width: 132
         height: 132
       alignment: 0
@@ -785,8 +701,8 @@ TextureImporter:
       name: MarkZone_10
       rect:
         serializedVersion: 2
-        x: 428
-        y: 48
+        x: 708
+        y: 440
         width: 132
         height: 132
       alignment: 0
@@ -807,7 +723,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 840
-        y: 820
+        y: 1068
         width: 172
         height: 172
       alignment: 0
@@ -828,7 +744,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1020
-        y: 820
+        y: 1068
         width: 172
         height: 172
       alignment: 0
@@ -849,7 +765,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1200
-        y: 820
+        y: 1068
         width: 172
         height: 172
       alignment: 0
@@ -870,7 +786,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1380
-        y: 820
+        y: 1068
         width: 172
         height: 172
       alignment: 0
@@ -891,7 +807,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1560
-        y: 820
+        y: 1068
         width: 172
         height: 172
       alignment: 0
@@ -912,7 +828,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1740
-        y: 820
+        y: 1068
         width: 172
         height: 172
       alignment: 0
@@ -933,7 +849,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 8
-        y: 636
+        y: 884
         width: 172
         height: 172
       alignment: 0
@@ -954,7 +870,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 188
-        y: 636
+        y: 884
         width: 172
         height: 172
       alignment: 0
@@ -975,7 +891,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 368
-        y: 636
+        y: 884
         width: 172
         height: 172
       alignment: 0
@@ -996,7 +912,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 548
-        y: 636
+        y: 884
         width: 172
         height: 172
       alignment: 0
@@ -1017,7 +933,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 728
-        y: 636
+        y: 884
         width: 172
         height: 172
       alignment: 0
@@ -1038,7 +954,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 908
-        y: 664
+        y: 912
         width: 144
         height: 144
       alignment: 0
@@ -1059,7 +975,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1060
-        y: 664
+        y: 912
         width: 144
         height: 144
       alignment: 0
@@ -1080,7 +996,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1212
-        y: 664
+        y: 912
         width: 144
         height: 144
       alignment: 0
@@ -1101,7 +1017,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1364
-        y: 664
+        y: 912
         width: 144
         height: 144
       alignment: 0
@@ -1122,7 +1038,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1516
-        y: 664
+        y: 912
         width: 144
         height: 144
       alignment: 0
@@ -1143,7 +1059,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1668
-        y: 664
+        y: 912
         width: 144
         height: 144
       alignment: 0
@@ -1164,7 +1080,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1820
-        y: 664
+        y: 912
         width: 144
         height: 144
       alignment: 0
@@ -1185,7 +1101,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 8
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1206,7 +1122,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 160
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1227,7 +1143,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 312
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1248,7 +1164,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 464
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1269,7 +1185,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 616
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1290,7 +1206,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 768
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1311,7 +1227,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 920
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1332,7 +1248,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1072
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1353,7 +1269,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1224
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1374,7 +1290,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1376
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1395,7 +1311,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1528
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1416,7 +1332,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1680
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1437,7 +1353,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1832
-        y: 484
+        y: 732
         width: 144
         height: 144
       alignment: 0
@@ -1458,7 +1374,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 8
-        y: 332
+        y: 580
         width: 144
         height: 144
       alignment: 0
@@ -1479,7 +1395,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 160
-        y: 332
+        y: 580
         width: 144
         height: 144
       alignment: 0
@@ -1562,12 +1478,14 @@ TextureImporter:
       Row_first: 6295272527080903596
       Row_odd: 6082084832578792942
       Shadow: 3897621596536548394
+      Strips: 3215759509391199033
       Strips_bot: 1954101064335687599
       Strips_top: -2591050201429788046
       Tile_dark: 8285364542608827746
       Tile_dark_cut: -7661608264004781476
       Tile_gold: 4686885941908988200
       Tile_gold_cut: 4097200275678948232
+      Zone: 3689688505177520069
       Zone_L_away: 5320014216415316874
       Zone_L_home: 4251067183276640408
       Zone_R_away: 2566119108075785525

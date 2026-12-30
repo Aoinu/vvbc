@@ -52,13 +52,13 @@ The game field's HomePlateSet (Shared only) also has:
   (lane state On) and showing the machine are refused unless `IsPracticeMode()`. When the field is
   in match mode the lane's Owner sets the lane state to Hidden itself (the pitcher Stopped): on the
   field-mode notification, and again whenever it receives the lane state or becomes Owner, so a lost
-  notification or a late join cannot leave it shown. The menu covers its BP tab in match mode.
+  notification or a late join cannot leave it shown. In match mode the menu refuses to start it.
 - `knock` (`AutomaticKnockSetBehaviour`): the machine and the [automatic knock](automatic-knock.md#main-field-knock-and-batting-pitcher)
   are never shown together. The machine counts as shown while the lane state is not Hidden; the
   lane syncs `_shownSince` (server time of the change out of Hidden) with the lane state. Showing
   one side from the menu hides the other; when the lane's Owner sees the knock shown too and its
   own `_shownSince` is later, it sets Hidden (the knock yields on a tie).
-- `settingsPage`: the menu's Practice / BP tab (`PitchSettingsPage` nested in the menu), which
+- `settingsPage`: the menu's Practice / Batting page (`Logic/PitchSettings`), which
   replaces the lane's world settings canvas and SHOW / HIDE switch. Connect clears the lane's
   `settingsCanvas`, collider and `visibilitySwitch` and deactivates the old canvas and switch. The
   machine starts Hidden (display OFF).

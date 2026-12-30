@@ -127,7 +127,7 @@ namespace VVBC.Editor
                 body.collisionDetectionMode = CollisionDetectionMode.Continuous;
                 body.maxAngularVelocity = Mathf.Max(400f, spin.magnitude + 1f);
                 body.angularDrag = BallFlightModel.AngularDragForHalfLife(c.spinHalfLife);
-                body.velocity = velocity;
+                body.velocity = BallFlightModel.BodyVelocity(velocity, spin, Physics.gravity, c.drag, c.magnus, c.step);
                 body.angularVelocity = spin;
                 float previousVy = velocity.y;
                 bool grounded = false;
@@ -137,7 +137,8 @@ namespace VVBC.Editor
                 for (int i = 0; i < steps; i++)
                 {
                     Vector3 v = body.velocity;
-                    body.AddForce(BallFlightModel.AerodynamicAcceleration(v, body.angularVelocity, c.drag, c.magnus), ForceMode.Acceleration);
+                    body.AddForce(BallFlightModel.AerodynamicAcceleration(
+                        BallFlightModel.ReferenceVelocity(v, body.angularVelocity, Physics.gravity, c.drag, c.magnus, c.step), body.angularVelocity, c.drag, c.magnus), ForceMode.Acceleration);
                     physics.Simulate(c.step);
                     float t = (i + 1) * c.step;
                     Vector3 p = body.position;

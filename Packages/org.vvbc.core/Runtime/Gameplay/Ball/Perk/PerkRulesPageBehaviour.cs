@@ -5,18 +5,17 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// The Perk Rules page of the VVBC Main Menu's Match category (docs/development/perk-build.md 6.2;
-// docs/development/menu.md): the instance's BAN and grant rules on the same cards as the Perks tab
-// (every series, DEBUFF / STD / I / II / III). BAN mode turns a ban on or off per stage; GRANT mode
-// picks the one free stage of a series (STD: none; debuffs and banned stages cannot be granted).
-// RESET TO DEFAULTS (with a confirmation) goes back to the Inspector defaults.
+// The Perk rules page of the VVBC Main Menu's Umpire category (docs/development/perk-build.md 6.2;
+// docs/development/menu.md): what the instance bans and gives away, on the same rows as the Perks
+// page. Ban turns a ban on or off per stage; Make free picks the one free stage of a series (pressed
+// again: none; weaker and banned stages cannot be free). Back to defaults, pressed twice, takes
+// the Inspector defaults.
 //
 // Everyone can look; only the umpire edits. The rules Behaviour sits on the umpire authority's
 // GameObject, so its owner is the umpire (the same answer as MatchOperatorAuthority.IsMatchOperator,
-// which this module cannot see); the page shows the umpire's name to everyone else. It only shows
-// and requests: PerkInstanceRulesBehaviour checks and sends. Nothing is synced here, and the page
-// draws only while it is shown (on _OnPageShown, a press and _OnPerkRulesChanged, which also comes
-// when the umpire changes).
+// which this module cannot see). It only shows and requests: PerkInstanceRulesBehaviour checks and
+// sends. Nothing is synced here, and the page draws only while it is shown (on _OnPageShown, a press
+// and _OnPerkRulesChanged, which also comes when the umpire changes).
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class PerkRulesPageBehaviour : TsukimiBehaviour
 {
@@ -103,31 +102,49 @@ public partial class PerkRulesPageBehaviour : TsukimiBehaviour
     public const int ModeBan = 0;
     public const int ModeGrant = 1;
     public const int SlotCount = PerkCards.SlotCount;
+    // The name after the five stages (TextStage + SlotCount): an on/off perk's.
+    private const int StageOn = PerkCards.SlotCount;
+    // Seconds in which the second press of Back to defaults counts.
+    private const float ResetSeconds = 4f;
 
-    [Header("Cards (by card, every category in order: PerkCards.AllCards)")]
-    [Tooltip("Stage toggles, card x SlotCount + slot (Debuff, Std, I, II, III); empty where the series has no such stage. No ToggleGroup: the page keeps them exclusive.")]
+    [Header("Rows (by card, every category in order: PerkCards.AllCards)")]
+    [Tooltip("Stage toggles, card x SlotCount + slot (weaker, none, I, II, III); empty where the series has no such stage. No ToggleGroup: the page keeps them exclusive.")]
     public Toggle[] stageToggles = new Toggle[0];
-    [Tooltip("The label of each stage toggle (same index).")]
+    [Tooltip("The label and the fill of each stage toggle (same index).")]
     public TextMeshProUGUI[] stageLabels = new TextMeshProUGUI[0];
-    [Tooltip("One line per card: what is banned and granted of the series.")]
-    public TextMeshProUGUI[] cardSummaries = new TextMeshProUGUI[0];
+    public Image[] stageFills = new Image[0];
+
+    [Header("Categories (Batting .. Visual Aids)")]
+    public Toggle[] sectionToggles = new Toggle[0];
+    public GameObject[] sections = new GameObject[0];
 
     [Header("Page")]
-    public Toggle banModeToggle;
-    public Toggle grantModeToggle;
-    public TextMeshProUGUI umpireText;
+    [Tooltip("Ban, Make free (one ToggleGroup; both send _OnModeToggle).")]
+    public Toggle[] modeToggles = new Toggle[0];
+    [Tooltip("Why nothing can be pressed, or that the last press did nothing.")]
     public TextMeshProUGUI statusText;
     public Button resetButton;
-    [Tooltip("The Reset To Defaults confirmation (vrcui ConfirmModal).")]
-    public GameObject confirmModal;
+    public Image resetFill;
+    public TextMeshProUGUI resetText;
+
+    [Header("Look")]
+    public Color plainColor = new Color(0.16f, 0.25f, 0.27f, 1f);
+    public Color bannedColor = new Color(0.46f, 0.20f, 0.22f, 1f);
+    public Color freeColor = new Color(0.13f, 0.38f, 0.29f, 1f);
+    public Color againColor = new Color(1f, 0.83f, 0.43f, 1f);
+    public Color textColor = new Color(0.93f, 0.95f, 0.96f, 1f);
+    public Color againTextColor = new Color(0.13f, 0.10f, 0.02f, 1f);
 
     private PerkInstanceRulesBehaviour _rules;
     private int[] _table;
     private int _cards;
     private int _mode;
+    private int _section;
     private bool _shown;
     private bool _applying;
-    private string _status = "";
+    private bool _refused;
+    private bool _resetAsked;
+    private int _resetAsks;
     private int _searches;
 
 #if VVBC_PROFILING
@@ -142,7 +159,6 @@ public partial class PerkRulesPageBehaviour : TsukimiBehaviour
     void Start()
 #endif
     {
-        if (confirmModal != null) confirmModal.SetActive(false);
         FindRules();
     }
 
@@ -177,14 +193,17 @@ public partial class PerkRulesPageBehaviour : TsukimiBehaviour
     public void _OnPageShown()
     {
         _shown = true;
+        _refused = false;
         Refresh();
     }
 
     public void _OnPageHidden()
     {
         _shown = false;
-        if (confirmModal != null && confirmModal.activeSelf) confirmModal.SetActive(false);
+        _resetAsked = false;
     }
+
+    public void _OnTextsChanged() { Refresh(); }
 
     public bool IsShown() { return _shown; }
 
@@ -204,17 +223,29 @@ public partial class PerkRulesPageBehaviour : TsukimiBehaviour
         Refresh();
     }
 
+    // ---- Categories ----
+
+    public void _OnSectionToggle()
+    {
+        for (int i = 0; i < sectionToggles.Length; i++)
+            if (sectionToggles[i] != null && sectionToggles[i].isOn) _section = i;
+        ApplySections();
+    }
+
+    // Shows the chosen category's rows (a public event: only the loop counter is live around SetActive).
+    public void ApplySections()
+    {
+        for (int i = 0; i < sections.Length; i++)
+            if (sections[i] != null && sections[i].activeSelf != (i == _section)) sections[i].SetActive(i == _section);
+    }
+
     // ---- Presses ----
 
     public void _OnModeToggle()
     {
         if (_applying) return;
-        int mode = grantModeToggle != null && grantModeToggle.isOn ? ModeGrant : ModeBan;
-        if (mode != _mode)
-        {
-            _mode = mode;
-            _status = "";
-        }
+        _mode = modeToggles.Length > ModeGrant && modeToggles[ModeGrant].isOn ? ModeGrant : ModeBan;
+        _refused = false;
         Refresh();
     }
 
@@ -232,6 +263,7 @@ public partial class PerkRulesPageBehaviour : TsukimiBehaviour
 #endif
     {
         if (_applying) return;
+        _resetAsked = false;
         if (_rules == null) { Refresh(); return; }
         bool defaults = _rules.revision == 0;
         int[] bans = defaults ? _rules.defaultBannedPerks : _rules.banned;
@@ -240,44 +272,26 @@ public partial class PerkRulesPageBehaviour : TsukimiBehaviour
         for (int card = 0; card < cards; card++)
         {
             int series = CardSeries(card);
-            int grantSlot = SlotOfGrant(PerkCards.GrantIn(grants, bans, series));
+            int grant = PerkCards.GrantIn(grants, bans, series);
             for (int slot = 0; slot < SlotCount; slot++)
             {
                 int index = card * SlotCount + slot;
                 if (index >= stageToggles.Length) break;
                 Toggle toggle = stageToggles[index];
-                if (toggle == null) continue;
                 int id = _table[index];
-                bool expected = _mode == ModeBan ? id != 0 && PerkRules.Contains(bans, id) : slot == grantSlot;
-                if (toggle.isOn == expected) continue;
-                Press(series, slot, id, toggle.isOn);
+                if (toggle == null || id == 0) continue;
+                if (toggle.isOn == (_mode == ModeBan ? PerkRules.Contains(bans, id) : id == grant)) continue;
+                // A press on the free stage takes it back (nothing free).
+                int result = _mode == ModeBan ? _rules.TrySetBanned(id, toggle.isOn) : _rules.TrySetGrant(series, toggle.isOn ? id : 0);
+                _refused = result != PerkRules.Ok && result != PerkRules.NothingChanged;
+                Refresh();
                 return;
             }
         }
         Refresh();
     }
 
-    private void Press(int series, int slot, int id, bool on)
-    {
-        int result;
-        int shown = id;
-        if (_mode == ModeBan)
-        {
-            if (id == 0) { Refresh(); return; }
-            result = _rules.TrySetBanned(id, on);
-        }
-        else
-        {
-            // A press on the granted stage takes it back to STD (nothing granted).
-            int target = on && slot != PerkCards.SlotStandard ? id : 0;
-            if (!on && slot == PerkCards.SlotStandard) { Refresh(); return; }
-            result = _rules.TrySetGrant(series, target);
-            shown = target;
-        }
-        _status = PressText(_mode, result, shown, series, on);
-        Refresh();
-    }
-
+    // Back to defaults: the first press asks for a second one.
 #if VVBC_PROFILING
     public void _Reset()
     {
@@ -291,36 +305,22 @@ public partial class PerkRulesPageBehaviour : TsukimiBehaviour
 #endif
     {
         if (_rules == null || !Networking.IsOwner(_rules.gameObject)) return;
-        if (confirmModal != null) confirmModal.SetActive(true);
-        else ResetRules();
+        _refused = false;
+        if (_resetAsked) _refused = _rules._ResetToDefaults() != PerkRules.Ok;
+        else
+        {
+            _resetAsks++;
+            SendCustomEventDelayedSeconds(nameof(_ResetForgotten), ResetSeconds);
+        }
+        _resetAsked = !_resetAsked;
+        Refresh();
     }
 
-#if VVBC_PROFILING
-    public void _ResetConfirmed()
+    public void _ResetForgotten()
     {
-        double vvbcStart = VvbcBegin(false);
-        VvbcBodyU_ResetConfirmed();
-        VvbcEnd(vvbcStart);
-    }
-    private void VvbcBodyU_ResetConfirmed()
-#else
-    public void _ResetConfirmed()
-#endif
-    {
-        if (confirmModal != null) confirmModal.SetActive(false);
-        ResetRules();
-    }
-
-    public void _ResetCancelled()
-    {
-        if (confirmModal != null) confirmModal.SetActive(false);
-    }
-
-    private void ResetRules()
-    {
-        if (_rules == null) return;
-        int result = _rules._ResetToDefaults();
-        _status = result == PerkRules.Ok ? "Perk rules reset to the defaults." : PerkRules.ResultText(result, 0, 0);
+        _resetAsks--;
+        if (_resetAsks > 0 || !_resetAsked) return;
+        _resetAsked = false;
         Refresh();
     }
 
@@ -353,110 +353,51 @@ public partial class PerkRulesPageBehaviour : TsukimiBehaviour
         int[] bans = null;
         int[] grants = null;
         bool editable = false;
-        string umpire = "";
         if (found)
         {
             bool defaults = _rules.revision == 0;
             bans = defaults ? _rules.defaultBannedPerks : _rules.banned;
             grants = defaults ? _rules.defaultGrantedPerks : _rules.granted;
             editable = Networking.IsOwner(_rules.gameObject);
-            VRCPlayerApi owner = Networking.GetOwner(_rules.gameObject);
-            if (Utilities.IsValid(owner)) umpire = owner.displayName;
         }
         int cards = Cards();
         _applying = true;
         for (int card = 0; card < cards; card++) ShowCard(card, bans, grants, editable);
-        if (banModeToggle != null && banModeToggle.isOn != (_mode == ModeBan)) banModeToggle.isOn = _mode == ModeBan;
-        if (grantModeToggle != null && grantModeToggle.isOn != (_mode == ModeGrant)) grantModeToggle.isOn = _mode == ModeGrant;
         _applying = false;
-        if (umpireText != null) umpireText.text = UmpireText(found, editable, umpire);
-        if (statusText != null) statusText.text = _status;
+        if (!editable) _resetAsked = false;
+        if (statusText != null) statusText.text = !found ? texts[TextNotReady] : !editable ? texts[TextUmpireOnly] : _refused ? texts[TextRefused] : "";
         if (resetButton != null) resetButton.interactable = editable;
+        if (resetFill != null) resetFill.color = _resetAsked ? againColor : plainColor;
+        if (resetText != null)
+        {
+            resetText.text = texts[_resetAsked ? TextResetAgain : TextReset];
+            resetText.color = _resetAsked ? againTextColor : textColor;
+        }
     }
 
     private void ShowCard(int card, int[] bans, int[] grants, bool editable)
     {
-        int series = CardSeries(card);
-        int grant = PerkCards.GrantIn(grants, bans, series);
-        int grantSlot = SlotOfGrant(grant);
-        string banned = "";
+        int grant = PerkCards.GrantIn(grants, bans, CardSeries(card));
         for (int slot = 0; slot < SlotCount; slot++)
         {
             int index = card * SlotCount + slot;
-            int id = _table[index];
-            bool isBanned = id != 0 && PerkRules.Contains(bans, id);
-            if (isBanned) banned += (banned == "" ? "" : ", ") + PerkCards.StageLabel(slot);
-            if (index >= stageToggles.Length) continue;
+            if (index >= stageToggles.Length) return;
             Toggle toggle = stageToggles[index];
-            if (toggle == null) continue;
-            bool on;
-            bool pressable;
-            if (_mode == ModeBan)
-            {
-                on = isBanned;
-                pressable = id != 0;
-            }
-            else
-            {
-                on = slot == grantSlot;
-                pressable = slot == PerkCards.SlotStandard || (id != 0 && !PerkCatalog.IsDebuff(id) && !isBanned);
-            }
+            int id = _table[index];
+            if (toggle == null || id == 0) continue;
+            bool banned = PerkRules.Contains(bans, id);
+            bool on = _mode == ModeBan ? banned : id == grant;
             if (toggle.isOn != on) toggle.isOn = on;
-            toggle.interactable = editable && pressable;
-            if (index < stageLabels.Length && stageLabels[index] != null)
-                stageLabels[index].text = RuleStageText(slot, id, isBanned, id != 0 && id == grant);
+            toggle.interactable = editable && (_mode == ModeBan || (!PerkCatalog.IsDebuff(id) && !banned));
+            if (index < stageLabels.Length && stageLabels[index] != null) stageLabels[index].text = StageLabel(slot, id, banned, id == grant);
+            if (index < stageFills.Length && stageFills[index] != null) stageFills[index].color = banned ? bannedColor : id == grant ? freeColor : plainColor;
         }
-        if (card < cardSummaries.Length && cardSummaries[card] != null) cardSummaries[card].text = SummaryText(banned, grant);
     }
 
-    // ---- Pure helpers (tested) ----
-
-    public static int SlotOfGrant(int grant)
+    // The stage, over "banned" or "free" where the rules say so.
+    public string StageLabel(int slot, int id, bool banned, bool granted)
     {
-        return grant == 0 ? PerkCards.SlotStandard : PerkCards.SlotOf(grant);
-    }
-
-    // A stage on this page: the stage, and BAN or FREE where the rules say so (no points).
-    public static string RuleStageText(int slot, int id, bool banned, bool granted)
-    {
-        string label = PerkCards.StageLabel(slot);
-        if (banned) return label + "\nBAN";
-        if (granted) return label + "\nFREE";
-        return label;
-    }
-
-    // "Banned: II, III   Free: Homing I", or "No rules" for a series the rules leave alone.
-    public static string SummaryText(string banned, int grant)
-    {
-        string text = banned == "" ? "" : "Banned: " + banned;
-        if (grant != 0) text += (text == "" ? "" : "   ") + "Free: " + PerkCatalog.Name(grant);
-        return text == "" ? "No rules" : text;
-    }
-
-    public static string UmpireText(bool found, bool editable, string umpire)
-    {
-        if (!found) return "Perk rules are not set up in this world.";
-        if (editable) return "You are the umpire: changes apply to everyone in the instance.";
-        return "Umpire only. Umpire: " + (umpire == "" ? "none" : umpire);
-    }
-
-    public static string PressText(int mode, int result, int id, int series, bool on)
-    {
-        if (result == PerkRules.NothingChanged) return "";
-        if (result != PerkRules.Ok) return PerkRules.ResultText(result, id, 0);
-        if (mode == ModeBan) return PerkCatalog.Name(id) + (on ? " banned." : " allowed again.");
-        if (id == 0) return "No free perk for " + SeriesTitle(series) + ".";
-        return PerkCatalog.Name(id) + " is free for everyone.";
-    }
-
-    // The name of a series from its id (the first perk of the catalog in it).
-    public static string SeriesTitle(int series)
-    {
-        for (int i = 0; i < PerkCatalog.PerkCount; i++)
-        {
-            int id = PerkCatalog.IdAt(i);
-            if (PerkCatalog.Series(id) == series) return PerkCatalog.SeriesName(id);
-        }
-        return "";
+        string label = texts[TextStage + (PerkCatalog.Tier(id) == 0 && !PerkCatalog.IsDebuff(id) ? StageOn : slot)];
+        return banned ? label + "\n<size=86%>" + texts[TextBanned] : granted ? label + "\n<size=86%>" + texts[TextFree] : label;
     }
 }

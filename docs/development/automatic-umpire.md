@@ -436,6 +436,13 @@ passed since, so a fielder's touch or catch that arrives meanwhile decides inste
 copy runs behind the Owner's: a grounder fielded before the bases there can have passed them here,
 and a fly caught there can land here first (the Ballpark match simulation, #8).
 
+### The batter's contact and exit
+
+Issue #125. What the Owner's copy of a batted ball first touched, and whether it left the field, is
+replaced by what the batter's client saw as soon as that arrives (`_OnBallBattedFact`,
+`TakeBattedFact`), before the ruling is made. The batter's engine samples its own ball for the exit and
+rules nothing. See [batted ball agreement](batted-ball-agreement.md#the-umpire).
+
 ### Fence contact and early foul
 
 Issue #41 (agreed 2026-12-12).

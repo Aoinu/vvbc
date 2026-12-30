@@ -90,8 +90,8 @@ public partial class LocalLaneSwitchBehaviour : TsukimiBehaviour
     public LocalLaneBehaviour lane;
     [Tooltip("The lane state this switch turns on and off: 1 Batting, 2 Pitching (LocalLaneBehaviour.State*).")]
     public int state = LocalLaneBehaviour.StateBatting;
-    [Tooltip("Names the practice in the interaction text, e.g. \"Batting Practice\".")]
-    public string practiceName = "Batting Practice";
+    [Tooltip("The practice's name on the switch.")]
+    public TextMeshPro nameText;
     [Tooltip("Shows whether this practice is on: ON or OFF.")]
     public TextMeshPro stateText;
     [Tooltip("Shows what pressing does: START or END.")]
@@ -133,13 +133,17 @@ public partial class LocalLaneSwitchBehaviour : TsukimiBehaviour
         if (lane != null) lane.RequestState(state);
     }
 
+    public void _OnTextsChanged() { _OnLaneStateChanged(); }
+
     // Called by the lane after it applied a state change on this client.
     public void _OnLaneStateChanged()
     {
         bool on = lane != null && lane.State() == state;
         if (stateText != null) stateText.text = on ? "ON" : "OFF";
-        if (actionText != null) actionText.text = on ? "END" : "START";
-        InteractionText = (on ? "End " : "Start ") + practiceName;
+        if (actionText != null) actionText.text = texts[on ? TextStop : TextStart];
+        bool batting = state == LocalLaneBehaviour.StateBatting;
+        if (nameText != null) nameText.text = texts[batting ? TextBatting : TextPitching];
+        InteractionText = texts[batting ? (on ? TextStopBatting : TextStartBatting) : on ? TextStopPitching : TextStartPitching];
         if (lamp != null)
         {
             if (_block == null) _block = new MaterialPropertyBlock();

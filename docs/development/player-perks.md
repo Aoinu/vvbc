@@ -523,63 +523,46 @@ mound or plate, and nothing of another player's pitching is changed.
 
 ## Menu pages
 
-The perks are chosen in the VVBC Main Menu's **Perks** category ([menu](menu.md#perks)): three tabs,
-**Build** (first), **Perks** and **Players** ([perk build](perk-build.md#6-メニュー)); the instance
-rules are on Match / **Perk Rules**. Every page Behaviour sits on the menu's always-active Logic
+The perks are chosen on the VVBC Main Menu's Prepare / **Perks** page ([menu](menu.md#prepare)); every
+player's perks in force are on Match / **All perks**, the instance rules on Umpire / **Perk rules**
+([perk build](perk-build.md#6-メニュー)). Every page Behaviour sits on the menu's always-active Logic
 object (Sync None), finds what it shows by itself (the local `Perks`, retrying once a second for
-60 s) and registers for `_OnPerksChanged` (Perk Rules for `_OnPerkRulesChanged`). The cards are laid
-out the same way on every page (`PerkCards.AllCards`: categories in order, a series' stages
+60 s) and registers for `_OnPerksChanged` (Perk rules for `_OnPerkRulesChanged`). The series stand in
+the same order on every page (`PerkCards.AllCards`: categories in order, a series' stages
 together; Batting 6, Pitching 4, Running 3, Fielding 2, Visual Aids 2).
 
-- **Perks tab** (`PerkPageBehaviour`, `Logic/Perks`): one scrolling page with a section per
-  category and jump buttons; above it the build in edit (`EDITING BUILD 2   SLOTS 3 / 4   3 PT
-  LEFT`) and the last result. A card shows the ability's icon, its name, the selected stage's
-  effect (`Homing II: 60%`, else `Standard (no perk)` or `Off`) and the description.
-  - **Stage selector.** A vrcui SelectButton per stage the series has, in fixed columns DEBUFF /
-    STD / I / II / III, one ToggleGroup per card, each labelled with its points (`II -14`,
-    `DEBUFF +4`), `BAN` (not pressable) or `FREE` (the instance's grant). An on/off perk (Bunt,
-    Pitch Fade, Landing Indicator) has a SlideSwitch; its effect line shows the cost or `(banned)`.
-    Pressing a stage asks `PlayerPerkBehaviour` for exactly one change (add, remove or
-    `TryReplacePerk`, one commit and one sync); a granted card's STD opts out of the grant and the
-    granted stage opts back in. A rejection leaves the selection as it was and says why. Only the
-    owner can press, and only after the saved builds are restored ("Loading saved builds...").
-  - **Icon colours.** White with no perk of the series, green for a buff stage (paid or free), red
-    for the debuff; a badge names the stage (I / II / III, the down mark for a debuff).
-  - **Right side.** Every category's abilities as they are used (base -> final, with units).
-- **Build tab** (`PerkBuildPageBehaviour`, `Logic/PerkBuild`): the build toggles, CLEAR, the build
-  as icons and the changed abilities ([perk build](perk-build.md#115-build-タブ)).
-- **Players tab** (`PerkPlayersPageBehaviour`, `Logic/PerkPlayers`): every player's perks in force
-  ([perk build](perk-build.md#122-players-タブ)).
-- **Perk Rules** (`PerkRulesPageBehaviour`, `Logic/PerkRules`, Match): BAN / GRANT editing by the
-  umpire ([perk build](perk-build.md#62-match--perk-rules-ページ新規)).
+- **Perks** (`PerkPageBehaviour`, `Logic/Perks`): the three builds, the points and slots, and one scrolling
+  list with a section per category and jump buttons. A series is a row with its stages (▼, I, II, III), each
+  with its points, `BAN` (not pressable) or `FREE` (the instance's grant).
+  Pressing a stage asks `PlayerPerkBehaviour` for exactly one change (add, remove or
+  `TryReplacePerk`, one commit and one sync); a granted series' standard opts out of the grant and the
+  granted stage opts back in. A rejection leaves the selection as it was and says why. Only the
+  owner can press, and only after the saved builds are restored.
+- **All perks** (`PerkPlayersPageBehaviour`, `Logic/PerkPlayers`): every player's perks in force
+  ([perk build](perk-build.md#122-全員の-perk-ページ)).
+- **Perk rules** (`PerkRulesPageBehaviour`, `Logic/PerkRules`): BAN and FREE, edited by the
+  umpire ([perk build](perk-build.md#62-perk-規則ページ)).
 - A page draws only while it is shown: on `_OnPageShown`, a press and its change events. Nothing
   runs per frame. All rules stay in `PlayerPerkBehaviour` and `PerkInstanceRulesBehaviour`.
 
-The Pitch Repertoire perk has its card in the Pitching section like any series; the abilities add
-`Pitch slots 2 -> 4`. The types themselves are chosen on the menu's **Pitch** category
-([Pitch page](#pitch-page)).
+The Pitch repertoire perk is a series like any other; the types themselves are chosen on Prepare /
+**Pitch types** ([Pitch page](#pitch-page)).
 
 ### Pitch page
 
-The VVBC Main Menu gets a new category **Pitch** (category id 5, shown after Perks: Match,
-Practice, Player, Perks, Pitch, Config) with one tab, **Repertoire** (page id 13), drawn by
-`PitchRepertoirePageBehaviour` (`Runtime/Gameplay/Ball/Perk/`, on `Logic/PitchRepertoire`, Sync
-None). Like the Perks pages it finds the local player's `Perks` by itself, registers for
-`_OnPerksChanged` and draws only while shown; all rules stay in `PlayerPerkBehaviour`.
+Prepare / **Pitch types** is drawn by `PitchRepertoirePageBehaviour` (`Runtime/Gameplay/Ball/Perk/`, on
+`Logic/PitchRepertoire`, Sync None). Like the Perks page it finds the local player's `Perks` by itself,
+registers for `_OnPerksChanged` and draws only while shown; all rules stay in `PlayerPerkBehaviour`.
 
-- **Slots** (left): always six rows: the slot number and the type name, `4-Seam (fixed)` in slot 1,
-  `Empty` for an empty usable slot. Rows past the stage's slot count are locked: grey text, a lock
-  icon (`Lock.svg` of `black.kit.launchpadicons`) and `Locked` when empty. A filled row other than
-  slot 1 has a REMOVE button (locked rows too). Above the rows:
-  `Slots 2 / 2 (+1 locked) (Pitch Repertoire: Standard)` (the `(+n locked)` part only with locked types).
-- **Types** (right): the ten types as vrcui toggle buttons in `PitchType` order. A selected type is
-  on (amber), pressing an unselected one adds it to the first empty slot, pressing a selected one
-  removes it; the 4-Seam is on and not interactable; with every usable slot filled the unselected
-  types are not interactable. A locked type is on with a lock mark.
-- **Status line**: the last result or rejection (`Pitch slots are full: remove a type first or
-  raise Pitch Repertoire.`), or `Loading saved data...` until the saved repertoire is restored.
-- Only the owner can press (every button is not interactable elsewhere). The summon routes never
-  open this page.
+- **Slots** (left): always six rows, the 4-Seam fixed in slot 1. Pressing a slot chooses it; a filled slot
+  other than slot 1 has a remove button. Slots past the stage's count carry a lock (`Lock.svg` of
+  `black.kit.launchpadicons`): they can be filled and removed like the others, and their types are not used
+  until the perk covers them.
+- **Types** (right): the ten types in `PitchType` order. Pressing one puts it into the chosen slot
+  (`PlayerPerkBehaviour.TryPlacePitch`); a type in use carries its slot's number, in an empty ring when the slot is
+  locked.
+- **Status line**: the last result or rejection, or that the saved repertoire is being restored.
+- Only the owner can press.
 
 ## Scene setup
 
@@ -592,7 +575,7 @@ None). Like the Perks pages it finds the local player's `Perks` by itself, regis
    the scene's `MatchManager/UmpireAuthority` (in `MatchManager.prefab`, Manual sync, next to the
    umpire authority token); without it nothing is banned or granted.
 3. Place the VVBC Main Menu (**VVBC > Menu > Place Menus In Open Scene**, then **Connect Unified
-   Menu In Open Scene**): its Perks category is the selection UI.
+   Menu In Open Scene**): its Prepare / Perks page is the selection UI.
 4. Optional: place `FenceJumpZone.prefab` instances along fences, size their BoxCollider and set
    their `Locomotion`.
 
@@ -619,8 +602,7 @@ The design is [Perk build](perk-build.md); this section lists where it lives in 
 - **Builds**: three builds in PlayerData (`vvbc.perks.active`, `vvbc.perks.build0-2`, string
   `1|ids|optouts`); edits save the active build after `OnPlayerRestored`; loading drops banned or
   unaffordable perks without rewriting the saved build and reports them in the status line.
-- Menu: Build / Perks / Players tabs and the Match Perk Rules page (2026-12-14, device check
-  pending). Menu connected in Ballpark, PracticeSpace and TestStadium; `instanceRules` wired in
+- Menu: the Perks, All perks and Perk rules pages (device check pending). Menu connected in Ballpark, PracticeSpace and TestStadium; `instanceRules` wired in
   Ballpark and TestStadium (PracticeSpace has no MatchManager: no bans or grants there).
 
 ## Validation

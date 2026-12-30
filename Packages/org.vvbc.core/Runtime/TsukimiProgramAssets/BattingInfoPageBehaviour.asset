@@ -26,33 +26,32 @@ MonoBehaviour:
     SlotExitSpeed: %SystemInt32, 15\n    SlotLaunchAngle: %SystemInt32, 16\n    SlotSprayAngle:
     %SystemInt32, 17\n    SlotSpin: %SystemInt32, 18\n    SlotCount: %SystemInt32,
     19\n    valueTexts: %TMProTextMeshProUGUIArray, null\n    .export valueTexts\n   
-    statusText: %TMProTextMeshProUGUI, null\n    .export statusText\n    noResultText:
-    %SystemString, \"No swing measured yet. Results appear here after each pitch.\"\n   
-    .export noResultText\n    resultText: %SystemString, \"Latest result\"\n    .export
-    resultText\n    _values: %SystemStringArray, null\n    _hasResult: %SystemBoolean,
-    null\n    _resultCount: %SystemInt32, 0\n    _visible: %SystemBoolean, null\n   
-    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBC.Menu.BattingInfoPageBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n   
-    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n   
-    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32,
-    0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray,
-    null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
-    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
-    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl2__start:
+    _values: %SystemStringArray, null\n    _hasResult: %SystemBoolean, null\n   
+    _resultCount: %SystemInt32, 0\n    _visible: %SystemBoolean, null\n    TextEarly:
+    %SystemInt32, 0\n    TextLate: %SystemInt32, 1\n    TextLeft: %SystemInt32, 2\n   
+    TextRight: %SystemInt32, 3\n    texts: %SystemStringArray, null\n    .export
+    texts\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"VVBC.Menu.BattingInfoPageBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
+    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
+    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
+    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
+    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
+    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
+    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl2__start:
     %SystemDouble, 0\n    __Start___inl2____t0: %SystemInt32, 0\n    __Start___inl2__now:
     %SystemDouble, 0\n    __Start___inl2__elapsed: %SystemDouble, 0\n    __Start___inl2____t1:
     %SystemDoubleArray, null\n    __Start___inl2____t2: %SystemDouble, 0\n    __Start___inl2____t3:
@@ -76,18 +75,25 @@ MonoBehaviour:
     0\n    __ShowResult__SystemStringArray___t2: %SystemString, null\n    __ShowResult__SystemStringArray___t3:
     %SystemInt32, 0\n    __ShowResult__SystemStringArray___licm_0: %SystemInt32,
     0\n    __ShowResult__SystemStringArray_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ___OnPageShown_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnPageHidden_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Draw___t0: %SystemString, null\n    __Draw___t1:
-    %TMProTextMeshProUGUI, null\n    __Draw_i: %SystemInt32, 0\n    __Draw___t2:
-    %SystemBoolean, null\n    __Draw___t3: %SystemBoolean, null\n    __Draw___t4:
-    %SystemBoolean, null\n    __Draw___inl3__text: %TMProTextMeshProUGUI, null\n   
-    __Draw___inl3__value: %SystemString, null\n    __Draw___inl4__text: %TMProTextMeshProUGUI,
-    null\n    __Draw___inl4__value: %SystemString, null\n    __Draw_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    ___OnPageShown_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnTextsChanged_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnPageHidden_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __Draw_i: %SystemInt32, 0\n    __Draw___t0: %SystemBoolean, null\n    __Draw___t1:
+    %SystemBoolean, null\n    __Draw___t2: %SystemBoolean, null\n    __Draw___inl3__text:
+    %TMProTextMeshProUGUI, null\n    __Draw___inl3__value: %SystemString, null\n   
+    __Draw___inl5__slot: %SystemInt32, 0\n    __Draw___inl5__value: %SystemString,
+    null\n    __Draw___inl5____t0: %SystemBoolean, null\n    __Draw___inl5____t1:
+    %SystemBoolean, null\n    __Draw___inl5__negative: %SystemBoolean, null\n   
+    __Draw___inl5__size: %SystemString, null\n    __Draw___inl5____t2: %SystemString,
+    null\n    __Draw___inl5____t3: %SystemInt32, 0\n    __Draw___inl5____t4: %SystemString,
+    null\n    __Draw___inl5____t5: %SystemString, null\n    __Draw___inl5____t6:
+    %SystemString, null\n    __Draw___inl5____t7: %SystemInt32, 0\n    __Draw___inl5____t8:
+    %SystemStringArray, null\n    __Draw___inl5____t9: %SystemInt32, 0\n    __Draw___inl5____t10:
+    %SystemStringArray, null\n    __Draw_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n   
+    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean,
+    null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
+    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
+    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -165,16 +171,20 @@ MonoBehaviour:
     null\n    __ShowResult__SystemStringArray_intnl_1: %SystemBoolean, null\n   
     __ShowResult__SystemStringArray_intnl_3: %SystemBoolean, null\n    __ShowResult__SystemStringArray_intnl_6:
     %SystemBoolean, null\n    __const_50: %SystemBoolean, null\n    __retaddr_7:
-    %SystemUInt32, 0x00001624\n    __retaddr_8: %SystemUInt32, 0x0000165C\n    __const_51:
-    %UnityEngineObject, null\n    __Draw_intnl_0: %SystemBoolean, null\n    __Draw_intnl_1:
-    %SystemString, null\n    __Draw_intnl_2: %SystemBoolean, null\n    __Draw_intnl_3:
-    %SystemInt32, 0\n    __Draw_intnl_5: %TMProTextMeshProUGUI, null\n    __Draw_intnl_6:
-    %SystemBoolean, null\n    __retaddr_9: %SystemUInt32, 0x000018C0\n    __Draw_intnl_8:
-    %SystemString, null\n    __Draw_intnl_9: %SystemString, null\n    __Draw_intnl_10:
-    %SystemBoolean, null\n    __Draw_intnl_12: %SystemInt32, 0\n    __fold_SystemBoolean_true:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemUInt32, 0x00001624\n    __retaddr_8: %SystemUInt32, 0x0000165C\n    __retaddr_9:
+    %SystemUInt32, 0x00001680\n    __Draw_intnl_0: %SystemInt32, 0\n    __Draw_intnl_2:
+    %TMProTextMeshProUGUI, null\n    __const_51: %UnityEngineObject, null\n    __Draw_intnl_3:
+    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x000017EC\n    __Draw_intnl_5:
+    %SystemString, null\n    __const_52: %SystemInt32, 17\n    __Draw_intnl_9: %SystemCharArray,
+    null\n    __Draw_intnl_10: %SystemChar, null\n    __Draw_intnl_11: %SystemInt32,
+    0\n    __const_53: %SystemInt32, 45\n    __Draw_intnl_14: %SystemBoolean, null\n   
+    __Draw_intnl_16: %SystemBoolean, null\n    __const_54: %SystemString, \" ms\"\n   
+    __const_55: %SystemString, \"\xB0\"\n    __Draw_intnl_18: %SystemBoolean, null\n   
+    __Draw_intnl_19: %SystemString, null\n    __Draw_intnl_21: %SystemString, null\n   
+    __Draw_intnl_23: %SystemString, null\n    __Draw_intnl_24: %SystemBoolean, null\n   
+    __Draw_intnl_26: %SystemInt32, 0\n    __fold_SystemBoolean_true: %SystemBoolean,
+    null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
+    PUSH, __const_0\n        PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -535,56 +545,101 @@ MonoBehaviour:
     .export _OnPageShown\n    _OnPageShown:\n        PUSH, __const_50\n        PUSH,
     _visible\n        COPY\n        PUSH, __retaddr_8\n        PUSH, __Draw_retjump\n       
     COPY\n        JUMP, Draw\n        JUMP_INDIRECT, ___OnPageShown_retjump\n   
-    .export _OnPageHidden\n    _OnPageHidden:\n        PUSH, __const_40\n       
-    PUSH, _visible\n        COPY\n        JUMP_INDIRECT, ___OnPageHidden_retjump\n   
-    Draw:\n        PUSH, statusText\n        PUSH, __const_51\n        PUSH, __Draw_intnl_0\n       
+    .export _OnTextsChanged\n    _OnTextsChanged:\n        PUSH, __retaddr_9\n       
+    PUSH, __Draw_retjump\n        COPY\n        JUMP, Draw\n        JUMP_INDIRECT,
+    ___OnTextsChanged_retjump\n    .export _OnPageHidden\n    _OnPageHidden:\n       
+    PUSH, __const_40\n        PUSH, _visible\n        COPY\n        JUMP_INDIRECT,
+    ___OnPageHidden_retjump\n    Draw:\n        PUSH, __const_8\n        PUSH, __Draw_i\n       
+    COPY\n        PUSH, valueTexts\n        PUSH, __Draw_intnl_0\n        EXTERN,
+    \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __const_8\n        PUSH,
+    __Draw_intnl_0\n        PUSH, __Draw___t0\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw___t0\n        JUMP_IF_FALSE, __Draw_L1\n        PUSH, __const_50\n       
+    PUSH, __Draw___t0\n        COPY\n    __Draw_L1:\n        PUSH, __Draw___t0\n       
+    PUSH, __Draw___t1\n        COPY\n    __Draw_L2:\n        PUSH, __Draw___t1\n       
+    JUMP_IF_FALSE, __Draw_L3\n        PUSH, valueTexts\n        PUSH, __Draw_i\n       
+    PUSH, __Draw_intnl_2\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __Draw_intnl_2\n        PUSH, __const_51\n        PUSH, __Draw_intnl_3\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_0\n        JUMP_IF_FALSE, __Draw_L5\n        PUSH, statusText\n       
-    PUSH, __Draw___t1\n        COPY\n        PUSH, _hasResult\n        JUMP_IF_FALSE,
-    __Draw_L2\n        PUSH, resultText\n        PUSH, __Draw___t0\n        COPY\n       
-    JUMP, __Draw_L3\n    __Draw_L2:\n        PUSH, noResultText\n        PUSH, __Draw___t0\n       
-    COPY\n    __Draw_L3:\n        PUSH, __Draw___t1\n        PUSH, __Draw___inl3__text\n       
-    COPY\n        PUSH, __Draw___t0\n        PUSH, __Draw___inl3__value\n       
-    COPY\n        PUSH, __Draw___t1\n        PUSH, __Draw_intnl_1\n        EXTERN,
-    \"TMProTextMeshProUGUI.__get_text__SystemString\"\n        PUSH, __Draw_intnl_1\n       
-    PUSH, __Draw___t0\n        PUSH, __Draw_intnl_2\n        EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_2\n        JUMP_IF_FALSE, __Draw_L5\n        PUSH, __Draw___inl3__text\n       
-    PUSH, __Draw___inl3__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
-    __Draw_L5:\n        PUSH, __const_8\n        PUSH, __Draw_i\n        COPY\n       
-    PUSH, valueTexts\n        PUSH, __Draw_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, __const_8\n        PUSH, __Draw_intnl_3\n        PUSH, __Draw___t2\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Draw___t2\n        JUMP_IF_FALSE, __Draw_L7\n        PUSH, __const_50\n       
-    PUSH, __Draw___t2\n        COPY\n    __Draw_L7:\n        PUSH, __Draw___t2\n       
-    PUSH, __Draw___t3\n        COPY\n    __Draw_L8:\n        PUSH, __Draw___t3\n       
-    JUMP_IF_FALSE, __Draw_L9\n        PUSH, valueTexts\n        PUSH, __Draw_i\n       
-    PUSH, __Draw_intnl_5\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Draw_intnl_5\n        PUSH, __const_51\n        PUSH, __Draw_intnl_6\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_6\n        JUMP_IF_FALSE, __Draw_L13\n        PUSH, valueTexts\n       
-    PUSH, __Draw_i\n        PUSH, __Draw___inl4__text\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Draw_i\n        PUSH, __Value__SystemInt32_p_0\n        COPY\n       
-    PUSH, __retaddr_9\n        PUSH, __Value__SystemInt32_retjump\n        COPY\n       
+    PUSH, __Draw_intnl_3\n        JUMP_IF_FALSE, __Draw_L27\n        PUSH, valueTexts\n       
+    PUSH, __Draw_i\n        PUSH, __Draw___inl3__text\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __Draw_i\n        PUSH, __Draw___inl5__slot\n        COPY\n        PUSH,
+    __Draw_i\n        PUSH, __Value__SystemInt32_p_0\n        COPY\n        PUSH,
+    __retaddr_10\n        PUSH, __Value__SystemInt32_retjump\n        COPY\n       
     JUMP, __Value__SystemInt32_body\n        PUSH, __Value__SystemInt32_ret\n       
-    PUSH, __Draw___inl4__value\n        COPY\n        PUSH, __Draw___inl4__text\n       
-    PUSH, __Draw_intnl_9\n        EXTERN, \"TMProTextMeshProUGUI.__get_text__SystemString\"\n       
-    PUSH, __Draw_intnl_9\n        PUSH, __Value__SystemInt32_ret\n        PUSH, __Draw_intnl_10\n       
-    EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_10\n        JUMP_IF_FALSE, __Draw_L13\n        PUSH, __Draw___inl4__text\n       
-    PUSH, __Draw___inl4__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
-    __Draw_L13:\n        PUSH, __Draw_i\n        PUSH, __const_0\n        PUSH, __Draw_i\n       
+    PUSH, __Draw___inl5__value\n        COPY\n        PUSH, __Value__SystemInt32_ret\n       
+    PUSH, __const_47\n        PUSH, __Draw___inl5____t0\n        EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw___inl5____t0\n        JUMP_IF_FALSE, __Draw_L6\n        JUMP, __Draw_L7\n   
+    __Draw_L6:\n        PUSH, __Draw___inl5__slot\n        PUSH, __const_21\n       
+    PUSH, __Draw___inl5____t1\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw___inl5____t1\n        JUMP_IF_FALSE, __Draw_L9\n        PUSH, __Draw___inl5__slot\n       
+    PUSH, __const_52\n        PUSH, __Draw___inl5____t1\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n   
+    __Draw_L9:\n        PUSH, __Draw___inl5____t1\n        PUSH, __Draw___inl5____t0\n       
+    COPY\n    __Draw_L7:\n        PUSH, __Draw___inl5____t0\n        JUMP_IF_FALSE,
+    __Draw_L10\n        PUSH, __Draw___inl5__value\n        PUSH, __Draw___inl3__value\n       
+    COPY\n        JUMP, __Draw_L21\n    __Draw_L10:\n        PUSH, __Draw___inl5__value\n       
+    PUSH, __const_8\n        PUSH, __const_0\n        PUSH, __Draw_intnl_9\n       
+    EXTERN, \"SystemString.__ToCharArray__SystemInt32_SystemInt32__SystemCharArray\"\n       
+    PUSH, __Draw_intnl_9\n        PUSH, __const_8\n        PUSH, __Draw_intnl_10\n       
+    EXTERN, \"SystemCharArray.__Get__SystemInt32__SystemChar\"\n        PUSH, __Draw_intnl_10\n       
+    PUSH, __Draw_intnl_11\n        EXTERN, \"SystemConvert.__ToInt32__SystemChar__SystemInt32\"\n       
+    PUSH, __Draw_intnl_11\n        PUSH, __const_53\n        PUSH, __Draw___inl5__negative\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw___inl5__negative\n        JUMP_IF_FALSE, __Draw_L12\n        PUSH,
+    __Draw___inl5__value\n        PUSH, __const_0\n        PUSH, __Draw___inl5____t2\n       
+    EXTERN, \"SystemString.__Substring__SystemInt32__SystemString\"\n        JUMP,
+    __Draw_L13\n    __Draw_L12:\n        PUSH, __Draw___inl5__value\n        PUSH,
+    __Draw___inl5____t2\n        COPY\n    __Draw_L13:\n        PUSH, __Draw___inl5____t2\n       
+    PUSH, __Draw___inl5__size\n        COPY\n        PUSH, __Draw___inl5____t2\n       
+    PUSH, __const_36\n        PUSH, __Draw_intnl_14\n        EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_14\n        JUMP_IF_FALSE, __Draw_L14\n        PUSH, __Draw___inl5__value\n       
+    PUSH, __Draw___inl5____t4\n        COPY\n        PUSH, __Draw___inl5__negative\n       
+    JUMP_IF_FALSE, __Draw_L16\n        PUSH, __const_0\n        PUSH, __Draw___inl5____t3\n       
+    COPY\n        JUMP, __Draw_L17\n    __Draw_L16:\n        PUSH, __const_8\n       
+    PUSH, __Draw___inl5____t3\n        COPY\n    __Draw_L17:\n        PUSH, __Draw___inl5____t4\n       
+    PUSH, __Draw___inl5____t3\n        PUSH, __Draw___inl5____t6\n        EXTERN,
+    \"SystemString.__Substring__SystemInt32__SystemString\"\n        PUSH, __Draw___inl5__slot\n       
+    PUSH, __const_21\n        PUSH, __Draw_intnl_16\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_16\n        JUMP_IF_FALSE, __Draw_L18\n        PUSH, __const_54\n       
+    PUSH, __Draw___inl5____t5\n        COPY\n        JUMP, __Draw_L19\n    __Draw_L18:\n       
+    PUSH, __const_55\n        PUSH, __Draw___inl5____t5\n        COPY\n    __Draw_L19:\n       
+    PUSH, __Draw___inl5____t6\n        PUSH, __Draw___inl5____t5\n        PUSH, __Draw___inl3__value\n       
+    EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    JUMP, __Draw_L21\n    __Draw_L14:\n        PUSH, __Draw___inl5__slot\n       
+    PUSH, __const_21\n        PUSH, __Draw_intnl_18\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_18\n        JUMP_IF_FALSE, __Draw_L20\n        PUSH, texts\n       
+    PUSH, __Draw___inl5____t8\n        COPY\n        PUSH, __Draw___inl5__negative\n       
+    JUMP_IF_FALSE, __Draw_L22\n        PUSH, __const_0\n        PUSH, __Draw___inl5____t7\n       
+    COPY\n        JUMP, __Draw_L23\n    __Draw_L22:\n        PUSH, __const_8\n       
+    PUSH, __Draw___inl5____t7\n        COPY\n    __Draw_L23:\n        PUSH, __Draw___inl5____t8\n       
+    PUSH, __Draw___inl5____t7\n        PUSH, __Draw_intnl_19\n        EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n       
+    PUSH, __Draw_intnl_19\n        PUSH, __Draw___inl5__size\n        PUSH, __Draw___inl3__value\n       
+    EXTERN, \"SystemString.__Format__SystemString_SystemObject__SystemString\"\n       
+    JUMP, __Draw_L21\n    __Draw_L20:\n        PUSH, texts\n        PUSH, __Draw___inl5____t10\n       
+    COPY\n        PUSH, __Draw___inl5__negative\n        JUMP_IF_FALSE, __Draw_L24\n       
+    PUSH, __const_31\n        PUSH, __Draw___inl5____t9\n        COPY\n        JUMP,
+    __Draw_L25\n    __Draw_L24:\n        PUSH, __const_9\n        PUSH, __Draw___inl5____t9\n       
+    COPY\n    __Draw_L25:\n        PUSH, __Draw___inl5____t10\n        PUSH, __Draw___inl5____t9\n       
+    PUSH, __Draw_intnl_21\n        EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n       
+    PUSH, __Draw_intnl_21\n        PUSH, __Draw___inl5__size\n        PUSH, __Draw___inl3__value\n       
+    EXTERN, \"SystemString.__Format__SystemString_SystemObject__SystemString\"\n   
+    __Draw_L21:\n        PUSH, __Draw___inl3__text\n        PUSH, __Draw_intnl_23\n       
+    EXTERN, \"TMProTextMeshProUGUI.__get_text__SystemString\"\n        PUSH, __Draw_intnl_23\n       
+    PUSH, __Draw___inl3__value\n        PUSH, __Draw_intnl_24\n        EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_24\n        JUMP_IF_FALSE, __Draw_L27\n        PUSH, __Draw___inl3__text\n       
+    PUSH, __Draw___inl3__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
+    __Draw_L27:\n        PUSH, __Draw_i\n        PUSH, __const_0\n        PUSH, __Draw_i\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, valueTexts\n        PUSH, __Draw_intnl_12\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, __Draw_i\n        PUSH, __Draw_intnl_12\n        PUSH, __Draw___t4\n       
+    PUSH, valueTexts\n        PUSH, __Draw_intnl_26\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __Draw_i\n        PUSH, __Draw_intnl_26\n        PUSH, __Draw___t2\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Draw___t4\n        JUMP_IF_FALSE, __Draw_L15\n        PUSH, __Draw_i\n       
-    PUSH, __const_46\n        PUSH, __Draw___t4\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __Draw_L15:\n        PUSH, __Draw___t4\n        PUSH, __Draw___t3\n        COPY\n       
-    JUMP, __Draw_L8\n    __Draw_L9:\n        JUMP_INDIRECT, __Draw_retjump\n.code_end\n"
+    PUSH, __Draw___t2\n        JUMP_IF_FALSE, __Draw_L29\n        PUSH, __Draw_i\n       
+    PUSH, __const_46\n        PUSH, __Draw___t2\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n   
+    __Draw_L29:\n        PUSH, __Draw___t2\n        PUSH, __Draw___t1\n        COPY\n       
+    JUMP, __Draw_L2\n    __Draw_L3:\n        JUMP_INDIRECT, __Draw_retjump\n.code_end\n"
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: 390c62bfab370f644a155c4b52d209a5, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: e8d0af9f5632790cbf303c4707bad10c9fbe106d3b11254ccb5d5662af5c6f7c
+  sourceFingerprint: f7e42b2be311b31cc68739050fc9627a8bf55877eb409704aeccd2875ba08c9e
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -599,22 +654,18 @@ MonoBehaviour:
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
-  - symbol: statusText
+  - symbol: texts
     header: 
-    tooltip: 'Line above the values: no result yet, or the latest result''s kind.'
-    hidden: 0
+    tooltip: 
+    hidden: 1
     space: 0
     hasRange: 0
     rangeMin: 0
     rangeMax: 0
   inspectorFields:
   - valueTexts
-  - statusText
-  - noResultText
-  - resultText
+  - texts
   inspectorPaths:
-  - 
-  - 
   - 
   - 
   optBeforeUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
@@ -629,33 +680,32 @@ MonoBehaviour:
     SlotExitSpeed: %SystemInt32, 15\n    SlotLaunchAngle: %SystemInt32, 16\n    SlotSprayAngle:
     %SystemInt32, 17\n    SlotSpin: %SystemInt32, 18\n    SlotCount: %SystemInt32,
     19\n    valueTexts: %TMProTextMeshProUGUIArray, null\n    .export valueTexts\n   
-    statusText: %TMProTextMeshProUGUI, null\n    .export statusText\n    noResultText:
-    %SystemString, \"No swing measured yet. Results appear here after each pitch.\"\n   
-    .export noResultText\n    resultText: %SystemString, \"Latest result\"\n    .export
-    resultText\n    _values: %SystemStringArray, null\n    _hasResult: %SystemBoolean,
-    null\n    _resultCount: %SystemInt32, 0\n    _visible: %SystemBoolean, null\n   
-    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBC.Menu.BattingInfoPageBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n   
-    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n   
-    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32,
-    0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray,
-    null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
-    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
-    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl2__start:
+    _values: %SystemStringArray, null\n    _hasResult: %SystemBoolean, null\n   
+    _resultCount: %SystemInt32, 0\n    _visible: %SystemBoolean, null\n    TextEarly:
+    %SystemInt32, 0\n    TextLate: %SystemInt32, 1\n    TextLeft: %SystemInt32, 2\n   
+    TextRight: %SystemInt32, 3\n    texts: %SystemStringArray, null\n    .export
+    texts\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"VVBC.Menu.BattingInfoPageBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
+    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
+    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
+    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
+    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
+    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
+    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl2__start:
     %SystemDouble, 0\n    __Start___inl2____t0: %SystemInt32, 0\n    __Start___inl2__now:
     %SystemDouble, 0\n    __Start___inl2__elapsed: %SystemDouble, 0\n    __Start___inl2____t1:
     %SystemDoubleArray, null\n    __Start___inl2____t2: %SystemDouble, 0\n    __Start___inl2____t3:
@@ -679,17 +729,24 @@ MonoBehaviour:
     0\n    __ShowResult__SystemStringArray___t2: %SystemString, null\n    __ShowResult__SystemStringArray___t3:
     %SystemInt32, 0\n    __ShowResult__SystemStringArray___licm_0: %SystemInt32,
     0\n    __ShowResult__SystemStringArray_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ___OnPageShown_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnPageHidden_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Draw___t0: %SystemString, null\n    __Draw___t1:
-    %TMProTextMeshProUGUI, null\n    __Draw_i: %SystemInt32, 0\n    __Draw___t2:
-    %SystemBoolean, null\n    __Draw___t3: %SystemBoolean, null\n    __Draw___t4:
-    %SystemBoolean, null\n    __Draw___inl3__text: %TMProTextMeshProUGUI, null\n   
-    __Draw___inl3__value: %SystemString, null\n    __Draw___inl4__text: %TMProTextMeshProUGUI,
-    null\n    __Draw___inl4__value: %SystemString, null\n    __Draw_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0:
-    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n   
-    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
+    ___OnPageShown_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnTextsChanged_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnPageHidden_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __Draw_i: %SystemInt32, 0\n    __Draw___t0: %SystemBoolean, null\n    __Draw___t1:
+    %SystemBoolean, null\n    __Draw___t2: %SystemBoolean, null\n    __Draw___inl3__text:
+    %TMProTextMeshProUGUI, null\n    __Draw___inl3__value: %SystemString, null\n   
+    __Draw___inl5__slot: %SystemInt32, 0\n    __Draw___inl5__value: %SystemString,
+    null\n    __Draw___inl5____t0: %SystemBoolean, null\n    __Draw___inl5____t1:
+    %SystemBoolean, null\n    __Draw___inl5__negative: %SystemBoolean, null\n   
+    __Draw___inl5__size: %SystemString, null\n    __Draw___inl5____t2: %SystemString,
+    null\n    __Draw___inl5____t3: %SystemInt32, 0\n    __Draw___inl5____t4: %SystemString,
+    null\n    __Draw___inl5____t5: %SystemString, null\n    __Draw___inl5____t6:
+    %SystemString, null\n    __Draw___inl5____t7: %SystemInt32, 0\n    __Draw___inl5____t8:
+    %SystemStringArray, null\n    __Draw___inl5____t9: %SystemInt32, 0\n    __Draw___inl5____t10:
+    %SystemStringArray, null\n    __Draw_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n   
+    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_0: %SystemInt32,
+    0\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean, null\n    __const_1:
+    %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __VvbcBegin__SystemBoolean_intnl_2:
     %SystemDouble, 0\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3:
     %SystemDouble, 0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4:
     %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_5: %SystemDouble, 0\n   
@@ -790,18 +847,28 @@ MonoBehaviour:
     %SystemInt32, 0\n    __ShowResult__SystemStringArray_intnl_6: %SystemBoolean,
     null\n    __const_50: %SystemBoolean, null\n    __ShowResult__SystemStringArray_intnl_7:
     %SystemInt32, 0\n    __retaddr_7: %SystemUInt32, 0x00001AD8\n    __retaddr_8:
-    %SystemUInt32, 0x00001B10\n    __const_51: %UnityEngineObject, null\n    __Draw_intnl_0:
-    %SystemBoolean, null\n    __Draw_intnl_1: %SystemString, null\n    __Draw_intnl_2:
-    %SystemBoolean, null\n    __Draw_intnl_3: %SystemInt32, 0\n    __Draw_intnl_4:
-    %SystemBoolean, null\n    __Draw_intnl_5: %TMProTextMeshProUGUI, null\n    __Draw_intnl_6:
-    %SystemBoolean, null\n    __Draw_intnl_7: %TMProTextMeshProUGUI, null\n    __retaddr_9:
-    %SystemUInt32, 0x00001DA4\n    __Draw_intnl_8: %SystemString, null\n    __Draw_intnl_9:
-    %SystemString, null\n    __Draw_intnl_10: %SystemBoolean, null\n    __Draw_intnl_11:
-    %SystemInt32, 0\n    __Draw_intnl_12: %SystemInt32, 0\n    __Draw_intnl_13: %SystemBoolean,
-    null\n    __Draw_intnl_14: %SystemBoolean, null\n.data_end\n.code_start\n   
-    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
-    COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n        PUSH, __const_0\n       
-    PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemUInt32, 0x00001B10\n    __retaddr_9: %SystemUInt32, 0x00001B34\n    __Draw_intnl_0:
+    %SystemInt32, 0\n    __Draw_intnl_1: %SystemBoolean, null\n    __Draw_intnl_2:
+    %TMProTextMeshProUGUI, null\n    __const_51: %UnityEngineObject, null\n    __Draw_intnl_3:
+    %SystemBoolean, null\n    __Draw_intnl_4: %TMProTextMeshProUGUI, null\n    __retaddr_10:
+    %SystemUInt32, 0x00001CD0\n    __Draw_intnl_5: %SystemString, null\n    __Draw_intnl_6:
+    %SystemBoolean, null\n    __Draw_intnl_7: %SystemBoolean, null\n    __const_52:
+    %SystemInt32, 17\n    __Draw_intnl_8: %SystemBoolean, null\n    __Draw_intnl_9:
+    %SystemCharArray, null\n    __Draw_intnl_10: %SystemChar, null\n    __Draw_intnl_11:
+    %SystemInt32, 0\n    __const_53: %SystemInt32, 45\n    __Draw_intnl_12: %SystemBoolean,
+    null\n    __Draw_intnl_13: %SystemString, null\n    __Draw_intnl_14: %SystemBoolean,
+    null\n    __Draw_intnl_15: %SystemString, null\n    __Draw_intnl_16: %SystemBoolean,
+    null\n    __const_54: %SystemString, \" ms\"\n    __const_55: %SystemString,
+    \"\xB0\"\n    __Draw_intnl_17: %SystemString, null\n    __Draw_intnl_18: %SystemBoolean,
+    null\n    __Draw_intnl_19: %SystemString, null\n    __Draw_intnl_20: %SystemString,
+    null\n    __Draw_intnl_21: %SystemString, null\n    __Draw_intnl_22: %SystemString,
+    null\n    __Draw_intnl_23: %SystemString, null\n    __Draw_intnl_24: %SystemBoolean,
+    null\n    __Draw_intnl_25: %SystemInt32, 0\n    __Draw_intnl_26: %SystemInt32,
+    0\n    __Draw_intnl_27: %SystemBoolean, null\n    __Draw_intnl_28: %SystemBoolean,
+    null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
+    PUSH, __VvbcBegin__SystemBoolean___t0\n        COPY\n        PUSH, __VvbcBegin__SystemBoolean___t0\n       
+    PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        EXTERN,
+    \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_0\n        PUSH, _vvbcDepth\n        COPY\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
@@ -1228,59 +1295,113 @@ MonoBehaviour:
     .export _OnPageShown\n    _OnPageShown:\n        PUSH, __const_50\n        PUSH,
     _visible\n        COPY\n        PUSH, __retaddr_8\n        PUSH, __Draw_retjump\n       
     COPY\n        JUMP, Draw\n        JUMP_INDIRECT, ___OnPageShown_retjump\n   
-    .export _OnPageHidden\n    _OnPageHidden:\n        PUSH, __const_40\n       
-    PUSH, _visible\n        COPY\n        JUMP_INDIRECT, ___OnPageHidden_retjump\n   
-    Draw:\n        PUSH, statusText\n        PUSH, __const_51\n        PUSH, __Draw_intnl_0\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_0\n        JUMP_IF_FALSE, __Draw_L5\n        PUSH, statusText\n       
-    PUSH, __Draw___t1\n        COPY\n        PUSH, _hasResult\n        JUMP_IF_FALSE,
-    __Draw_L2\n        PUSH, resultText\n        PUSH, __Draw___t0\n        COPY\n       
-    JUMP, __Draw_L3\n    __Draw_L2:\n        PUSH, noResultText\n        PUSH, __Draw___t0\n       
-    COPY\n    __Draw_L3:\n        PUSH, __Draw___t1\n        PUSH, __Draw___inl3__text\n       
-    COPY\n        PUSH, __Draw___t0\n        PUSH, __Draw___inl3__value\n       
-    COPY\n        PUSH, __Draw___inl3__text\n        PUSH, __Draw_intnl_1\n       
-    EXTERN, \"TMProTextMeshProUGUI.__get_text__SystemString\"\n        PUSH, __Draw_intnl_1\n       
-    PUSH, __Draw___inl3__value\n        PUSH, __Draw_intnl_2\n        EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_2\n        JUMP_IF_FALSE, __Draw_L5\n        PUSH, __Draw___inl3__text\n       
-    PUSH, __Draw___inl3__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
-    __Draw_L5:\n        PUSH, __const_8\n        PUSH, __Draw_i\n        COPY\n       
-    PUSH, valueTexts\n        PUSH, __Draw_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, __const_8\n        PUSH, __Draw_intnl_3\n        PUSH, __Draw_intnl_4\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_4\n        PUSH, __Draw___t2\n        COPY\n        PUSH,
-    __Draw___t2\n        JUMP_IF_FALSE, __Draw_L7\n        PUSH, __const_50\n       
-    PUSH, __Draw___t2\n        COPY\n    __Draw_L7:\n        PUSH, __Draw___t2\n       
-    PUSH, __Draw___t3\n        COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown
-    no-computed-jump\"\n    __Draw_L8:\n        PUSH, __Draw___t3\n        JUMP_IF_FALSE,
-    __Draw_L9\n        PUSH, valueTexts\n        PUSH, __Draw_i\n        PUSH, __Draw_intnl_5\n       
+    .export _OnTextsChanged\n    _OnTextsChanged:\n        PUSH, __retaddr_9\n       
+    PUSH, __Draw_retjump\n        COPY\n        JUMP, Draw\n        JUMP_INDIRECT,
+    ___OnTextsChanged_retjump\n    .export _OnPageHidden\n    _OnPageHidden:\n       
+    PUSH, __const_40\n        PUSH, _visible\n        COPY\n        JUMP_INDIRECT,
+    ___OnPageHidden_retjump\n    Draw:\n        PUSH, __const_8\n        PUSH, __Draw_i\n       
+    COPY\n        PUSH, valueTexts\n        PUSH, __Draw_intnl_0\n        EXTERN,
+    \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __const_8\n        PUSH,
+    __Draw_intnl_0\n        PUSH, __Draw_intnl_1\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_1\n        PUSH, __Draw___t0\n        COPY\n        PUSH,
+    __Draw___t0\n        JUMP_IF_FALSE, __Draw_L1\n        PUSH, __const_50\n       
+    PUSH, __Draw___t0\n        COPY\n    __Draw_L1:\n        PUSH, __Draw___t0\n       
+    PUSH, __Draw___t1\n        COPY\n        ANNOTATION, \"@tsukimi loop trip=unknown
+    no-computed-jump\"\n    __Draw_L2:\n        PUSH, __Draw___t1\n        JUMP_IF_FALSE,
+    __Draw_L3\n        PUSH, valueTexts\n        PUSH, __Draw_i\n        PUSH, __Draw_intnl_2\n       
     EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Draw_intnl_5\n        PUSH, __const_51\n        PUSH, __Draw_intnl_6\n       
+    PUSH, __Draw_intnl_2\n        PUSH, __const_51\n        PUSH, __Draw_intnl_3\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_6\n        JUMP_IF_FALSE, __Draw_L13\n        PUSH, valueTexts\n       
-    PUSH, __Draw_i\n        PUSH, __Draw_intnl_7\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Draw_intnl_7\n        PUSH, __Draw___inl4__text\n        COPY\n       
-    PUSH, __Draw_i\n        PUSH, __Value__SystemInt32_p_0\n        COPY\n       
-    PUSH, __retaddr_9\n        PUSH, __Value__SystemInt32_retjump\n        COPY\n       
+    PUSH, __Draw_intnl_3\n        JUMP_IF_FALSE, __Draw_L27\n        PUSH, valueTexts\n       
+    PUSH, __Draw_i\n        PUSH, __Draw_intnl_4\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __Draw_intnl_4\n        PUSH, __Draw___inl3__text\n        COPY\n       
+    PUSH, __Draw_i\n        PUSH, __Draw___inl5__slot\n        COPY\n        PUSH,
+    __Draw___inl5__slot\n        PUSH, __Value__SystemInt32_p_0\n        COPY\n       
+    PUSH, __retaddr_10\n        PUSH, __Value__SystemInt32_retjump\n        COPY\n       
     JUMP, __Value__SystemInt32_body\n        PUSH, __Value__SystemInt32_ret\n       
-    PUSH, __Draw_intnl_8\n        COPY\n        PUSH, __Draw_intnl_8\n        PUSH,
-    __Draw___inl4__value\n        COPY\n        PUSH, __Draw___inl4__text\n       
-    PUSH, __Draw_intnl_9\n        EXTERN, \"TMProTextMeshProUGUI.__get_text__SystemString\"\n       
-    PUSH, __Draw_intnl_9\n        PUSH, __Draw___inl4__value\n        PUSH, __Draw_intnl_10\n       
-    EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_10\n        JUMP_IF_FALSE, __Draw_L13\n        PUSH, __Draw___inl4__text\n       
-    PUSH, __Draw___inl4__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
-    __Draw_L13:\n        PUSH, __Draw_i\n        PUSH, __const_0\n        PUSH, __Draw_intnl_11\n       
+    PUSH, __Draw_intnl_5\n        COPY\n        PUSH, __Draw_intnl_5\n        PUSH,
+    __Draw___inl5__value\n        COPY\n        PUSH, __Draw___inl5__value\n       
+    PUSH, __const_47\n        PUSH, __Draw_intnl_6\n        EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_6\n        PUSH, __Draw___inl5____t0\n        COPY\n       
+    PUSH, __Draw___inl5____t0\n        JUMP_IF_FALSE, __Draw_L6\n        JUMP, __Draw_L7\n   
+    __Draw_L6:\n        PUSH, __Draw___inl5__slot\n        PUSH, __const_21\n       
+    PUSH, __Draw_intnl_7\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_7\n        PUSH, __Draw___inl5____t1\n        COPY\n       
+    PUSH, __Draw___inl5____t1\n        JUMP_IF_FALSE, __Draw_L9\n        PUSH, __Draw___inl5__slot\n       
+    PUSH, __const_52\n        PUSH, __Draw_intnl_8\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_8\n        PUSH, __Draw___inl5____t1\n        COPY\n    __Draw_L9:\n       
+    PUSH, __Draw___inl5____t1\n        PUSH, __Draw___inl5____t0\n        COPY\n   
+    __Draw_L7:\n        PUSH, __Draw___inl5____t0\n        JUMP_IF_FALSE, __Draw_L10\n       
+    PUSH, __Draw___inl5__value\n        PUSH, __Draw___inl3__value\n        COPY\n       
+    JUMP, __Draw_L21\n    __Draw_L10:\n        PUSH, __Draw___inl5__value\n       
+    PUSH, __const_8\n        PUSH, __const_0\n        PUSH, __Draw_intnl_9\n       
+    EXTERN, \"SystemString.__ToCharArray__SystemInt32_SystemInt32__SystemCharArray\"\n       
+    PUSH, __Draw_intnl_9\n        PUSH, __const_8\n        PUSH, __Draw_intnl_10\n       
+    EXTERN, \"SystemCharArray.__Get__SystemInt32__SystemChar\"\n        PUSH, __Draw_intnl_10\n       
+    PUSH, __Draw_intnl_11\n        EXTERN, \"SystemConvert.__ToInt32__SystemChar__SystemInt32\"\n       
+    PUSH, __Draw_intnl_11\n        PUSH, __const_53\n        PUSH, __Draw_intnl_12\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_12\n        PUSH, __Draw___inl5__negative\n        COPY\n       
+    PUSH, __Draw___inl5__negative\n        JUMP_IF_FALSE, __Draw_L12\n        PUSH,
+    __Draw___inl5__value\n        PUSH, __const_0\n        PUSH, __Draw_intnl_13\n       
+    EXTERN, \"SystemString.__Substring__SystemInt32__SystemString\"\n        PUSH,
+    __Draw_intnl_13\n        PUSH, __Draw___inl5____t2\n        COPY\n        JUMP,
+    __Draw_L13\n    __Draw_L12:\n        PUSH, __Draw___inl5__value\n        PUSH,
+    __Draw___inl5____t2\n        COPY\n    __Draw_L13:\n        PUSH, __Draw___inl5____t2\n       
+    PUSH, __Draw___inl5__size\n        COPY\n        PUSH, __Draw___inl5__size\n       
+    PUSH, __const_36\n        PUSH, __Draw_intnl_14\n        EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_14\n        JUMP_IF_FALSE, __Draw_L14\n        PUSH, __Draw___inl5__value\n       
+    PUSH, __Draw___inl5____t4\n        COPY\n        PUSH, __Draw___inl5__negative\n       
+    JUMP_IF_FALSE, __Draw_L16\n        PUSH, __const_0\n        PUSH, __Draw___inl5____t3\n       
+    COPY\n        JUMP, __Draw_L17\n    __Draw_L16:\n        PUSH, __const_8\n       
+    PUSH, __Draw___inl5____t3\n        COPY\n    __Draw_L17:\n        PUSH, __Draw___inl5____t4\n       
+    PUSH, __Draw___inl5____t3\n        PUSH, __Draw_intnl_15\n        EXTERN, \"SystemString.__Substring__SystemInt32__SystemString\"\n       
+    PUSH, __Draw_intnl_15\n        PUSH, __Draw___inl5____t6\n        COPY\n       
+    PUSH, __Draw___inl5__slot\n        PUSH, __const_21\n        PUSH, __Draw_intnl_16\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_16\n        JUMP_IF_FALSE, __Draw_L18\n        PUSH, __const_54\n       
+    PUSH, __Draw___inl5____t5\n        COPY\n        JUMP, __Draw_L19\n    __Draw_L18:\n       
+    PUSH, __const_55\n        PUSH, __Draw___inl5____t5\n        COPY\n    __Draw_L19:\n       
+    PUSH, __Draw___inl5____t6\n        PUSH, __Draw___inl5____t5\n        PUSH, __Draw_intnl_17\n       
+    EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    PUSH, __Draw_intnl_17\n        PUSH, __Draw___inl3__value\n        COPY\n       
+    JUMP, __Draw_L21\n    __Draw_L14:\n        PUSH, __Draw___inl5__slot\n       
+    PUSH, __const_21\n        PUSH, __Draw_intnl_18\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_18\n        JUMP_IF_FALSE, __Draw_L20\n        PUSH, texts\n       
+    PUSH, __Draw___inl5____t8\n        COPY\n        PUSH, __Draw___inl5__negative\n       
+    JUMP_IF_FALSE, __Draw_L22\n        PUSH, __const_0\n        PUSH, __Draw___inl5____t7\n       
+    COPY\n        JUMP, __Draw_L23\n    __Draw_L22:\n        PUSH, __const_8\n       
+    PUSH, __Draw___inl5____t7\n        COPY\n    __Draw_L23:\n        PUSH, __Draw___inl5____t8\n       
+    PUSH, __Draw___inl5____t7\n        PUSH, __Draw_intnl_19\n        EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n       
+    PUSH, __Draw_intnl_19\n        PUSH, __Draw___inl5__size\n        PUSH, __Draw_intnl_20\n       
+    EXTERN, \"SystemString.__Format__SystemString_SystemObject__SystemString\"\n       
+    PUSH, __Draw_intnl_20\n        PUSH, __Draw___inl3__value\n        COPY\n       
+    JUMP, __Draw_L21\n    __Draw_L20:\n        PUSH, texts\n        PUSH, __Draw___inl5____t10\n       
+    COPY\n        PUSH, __Draw___inl5__negative\n        JUMP_IF_FALSE, __Draw_L24\n       
+    PUSH, __const_31\n        PUSH, __Draw___inl5____t9\n        COPY\n        JUMP,
+    __Draw_L25\n    __Draw_L24:\n        PUSH, __const_9\n        PUSH, __Draw___inl5____t9\n       
+    COPY\n    __Draw_L25:\n        PUSH, __Draw___inl5____t10\n        PUSH, __Draw___inl5____t9\n       
+    PUSH, __Draw_intnl_21\n        EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n       
+    PUSH, __Draw_intnl_21\n        PUSH, __Draw___inl5__size\n        PUSH, __Draw_intnl_22\n       
+    EXTERN, \"SystemString.__Format__SystemString_SystemObject__SystemString\"\n       
+    PUSH, __Draw_intnl_22\n        PUSH, __Draw___inl3__value\n        COPY\n   
+    __Draw_L21:\n        PUSH, __Draw___inl3__text\n        PUSH, __Draw_intnl_23\n       
+    EXTERN, \"TMProTextMeshProUGUI.__get_text__SystemString\"\n        PUSH, __Draw_intnl_23\n       
+    PUSH, __Draw___inl3__value\n        PUSH, __Draw_intnl_24\n        EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_24\n        JUMP_IF_FALSE, __Draw_L27\n        PUSH, __Draw___inl3__text\n       
+    PUSH, __Draw___inl3__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
+    __Draw_L27:\n        PUSH, __Draw_i\n        PUSH, __const_0\n        PUSH, __Draw_intnl_25\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, __Draw_intnl_11\n        PUSH, __Draw_i\n        COPY\n        PUSH, valueTexts\n       
-    PUSH, __Draw_intnl_12\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, __Draw_i\n        PUSH, __Draw_intnl_12\n        PUSH, __Draw_intnl_13\n       
+    PUSH, __Draw_intnl_25\n        PUSH, __Draw_i\n        COPY\n        PUSH, valueTexts\n       
+    PUSH, __Draw_intnl_26\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __Draw_i\n        PUSH, __Draw_intnl_26\n        PUSH, __Draw_intnl_27\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_13\n        PUSH, __Draw___t4\n        COPY\n        PUSH,
-    __Draw___t4\n        JUMP_IF_FALSE, __Draw_L15\n        PUSH, __Draw_i\n       
-    PUSH, __const_46\n        PUSH, __Draw_intnl_14\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_14\n        PUSH, __Draw___t4\n        COPY\n    __Draw_L15:\n       
-    PUSH, __Draw___t4\n        PUSH, __Draw___t3\n        COPY\n        JUMP, __Draw_L8\n   
-    __Draw_L9:\n        JUMP_INDIRECT, __Draw_retjump\n.code_end\n"
+    PUSH, __Draw_intnl_27\n        PUSH, __Draw___t2\n        COPY\n        PUSH,
+    __Draw___t2\n        JUMP_IF_FALSE, __Draw_L29\n        PUSH, __Draw_i\n       
+    PUSH, __const_46\n        PUSH, __Draw_intnl_28\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_28\n        PUSH, __Draw___t2\n        COPY\n    __Draw_L29:\n       
+    PUSH, __Draw___t2\n        PUSH, __Draw___t1\n        COPY\n        JUMP, __Draw_L2\n   
+    __Draw_L3:\n        JUMP_INDIRECT, __Draw_retjump\n.code_end\n"
   optAfterUasm: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,
     0\n    Unmeasured: %SystemString, \"\u2014\"\n    SlotResult: %SystemInt32, 0\n   
@@ -1293,33 +1414,32 @@ MonoBehaviour:
     SlotExitSpeed: %SystemInt32, 15\n    SlotLaunchAngle: %SystemInt32, 16\n    SlotSprayAngle:
     %SystemInt32, 17\n    SlotSpin: %SystemInt32, 18\n    SlotCount: %SystemInt32,
     19\n    valueTexts: %TMProTextMeshProUGUIArray, null\n    .export valueTexts\n   
-    statusText: %TMProTextMeshProUGUI, null\n    .export statusText\n    noResultText:
-    %SystemString, \"No swing measured yet. Results appear here after each pitch.\"\n   
-    .export noResultText\n    resultText: %SystemString, \"Latest result\"\n    .export
-    resultText\n    _values: %SystemStringArray, null\n    _hasResult: %SystemBoolean,
-    null\n    _resultCount: %SystemInt32, 0\n    _visible: %SystemBoolean, null\n   
-    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString, \"VVBC.Menu.BattingInfoPageBehaviour\"\n   
-    __refl_typeids: %SystemInt64Array, null\n    __VvbcBegin__SystemBoolean_p_0:
-    %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0: %SystemInt32, 0\n   
-    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean___t2:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count: %SystemDouble, 0\n   
-    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n    __VvbcBegin__SystemBoolean_ret:
-    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head: %SystemString, null\n   
-    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k: %SystemInt32, 0\n   
-    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1: %SystemInt32,
-    0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3: %SystemDoubleArray,
-    null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n    __VvbcFixed__SystemDouble_SystemInt32_p_0:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1: %SystemInt32,
-    0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t0:
-    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_negative: %SystemBoolean, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32___t2:
-    %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole: %SystemInt64,
-    null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString, null\n   
-    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_ret:
-    %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl2__start:
+    _values: %SystemStringArray, null\n    _hasResult: %SystemBoolean, null\n   
+    _resultCount: %SystemInt32, 0\n    _visible: %SystemBoolean, null\n    TextEarly:
+    %SystemInt32, 0\n    TextLate: %SystemInt32, 1\n    TextLeft: %SystemInt32, 2\n   
+    TextRight: %SystemInt32, 3\n    texts: %SystemStringArray, null\n    .export
+    texts\n    __refl_typeid: %SystemInt64, null\n    __refl_typename: %SystemString,
+    \"VVBC.Menu.BattingInfoPageBehaviour\"\n    __refl_typeids: %SystemInt64Array,
+    null\n    __VvbcBegin__SystemBoolean_p_0: %SystemBoolean, null\n    __VvbcBegin__SystemBoolean___t0:
+    %SystemInt32, 0\n    __VvbcBegin__SystemBoolean___t1: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean___t2: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_count:
+    %SystemDouble, 0\n    __VvbcBegin__SystemBoolean___t3: %SystemDoubleArray, null\n   
+    __VvbcBegin__SystemBoolean_ret: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___VvbcFlush_now: %SystemDouble, 0\n    ___VvbcFlush_head:
+    %SystemString, null\n    ___VvbcFlush_calls: %SystemDouble, 0\n    ___VvbcFlush_k:
+    %SystemInt32, 0\n    ___VvbcFlush___t0: %SystemDoubleArray, null\n    ___VvbcFlush___t1:
+    %SystemInt32, 0\n    ___VvbcFlush___t2: %SystemDoubleArray, null\n    ___VvbcFlush___t3:
+    %SystemDoubleArray, null\n    ___VvbcFlush_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __VvbcFixed__SystemDouble_SystemInt32_p_0: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_p_1:
+    %SystemInt32, 0\n    __VvbcFixed__SystemDouble_SystemInt32_scale: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t0: %SystemInt64, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32___t1: %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_negative:
+    %SystemBoolean, null\n    __VvbcFixed__SystemDouble_SystemInt32_scaled: %SystemInt64,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t2: %SystemDouble, 0\n    __VvbcFixed__SystemDouble_SystemInt32_whole:
+    %SystemInt64, null\n    __VvbcFixed__SystemDouble_SystemInt32_fraction: %SystemString,
+    null\n    __VvbcFixed__SystemDouble_SystemInt32___t3: %SystemString, null\n   
+    __VvbcFixed__SystemDouble_SystemInt32_ret: %SystemString, null\n    __VvbcFixed__SystemDouble_SystemInt32_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    __Start_vvbcStart: %SystemDouble, 0\n    __Start___inl2__start:
     %SystemDouble, 0\n    __Start___inl2____t0: %SystemInt32, 0\n    __Start___inl2__now:
     %SystemDouble, 0\n    __Start___inl2__elapsed: %SystemDouble, 0\n    __Start___inl2____t1:
     %SystemDoubleArray, null\n    __Start___inl2____t2: %SystemDouble, 0\n    __Start___inl2____t3:
@@ -1343,18 +1463,25 @@ MonoBehaviour:
     0\n    __ShowResult__SystemStringArray___t2: %SystemString, null\n    __ShowResult__SystemStringArray___t3:
     %SystemInt32, 0\n    __ShowResult__SystemStringArray___licm_0: %SystemInt32,
     0\n    __ShowResult__SystemStringArray_retjump: %SystemUInt32, 0xFFFFFFFC\n   
-    ___OnPageShown_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnPageHidden_retjump:
-    %SystemUInt32, 0xFFFFFFFC\n    __Draw___t0: %SystemString, null\n    __Draw___t1:
-    %TMProTextMeshProUGUI, null\n    __Draw_i: %SystemInt32, 0\n    __Draw___t2:
-    %SystemBoolean, null\n    __Draw___t3: %SystemBoolean, null\n    __Draw___t4:
-    %SystemBoolean, null\n    __Draw___inl3__text: %TMProTextMeshProUGUI, null\n   
-    __Draw___inl3__value: %SystemString, null\n    __Draw___inl4__text: %TMProTextMeshProUGUI,
-    null\n    __Draw___inl4__value: %SystemString, null\n    __Draw_retjump: %SystemUInt32,
-    0xFFFFFFFC\n    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32,
-    0xFFFFFFFC\n    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1:
-    %SystemBoolean, null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32,
-    8\n    __const_3: %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble,
-    0\n    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
+    ___OnPageShown_retjump: %SystemUInt32, 0xFFFFFFFC\n    ___OnTextsChanged_retjump:
+    %SystemUInt32, 0xFFFFFFFC\n    ___OnPageHidden_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __Draw_i: %SystemInt32, 0\n    __Draw___t0: %SystemBoolean, null\n    __Draw___t1:
+    %SystemBoolean, null\n    __Draw___t2: %SystemBoolean, null\n    __Draw___inl3__text:
+    %TMProTextMeshProUGUI, null\n    __Draw___inl3__value: %SystemString, null\n   
+    __Draw___inl5__slot: %SystemInt32, 0\n    __Draw___inl5__value: %SystemString,
+    null\n    __Draw___inl5____t0: %SystemBoolean, null\n    __Draw___inl5____t1:
+    %SystemBoolean, null\n    __Draw___inl5__negative: %SystemBoolean, null\n   
+    __Draw___inl5__size: %SystemString, null\n    __Draw___inl5____t2: %SystemString,
+    null\n    __Draw___inl5____t3: %SystemInt32, 0\n    __Draw___inl5____t4: %SystemString,
+    null\n    __Draw___inl5____t5: %SystemString, null\n    __Draw___inl5____t6:
+    %SystemString, null\n    __Draw___inl5____t7: %SystemInt32, 0\n    __Draw___inl5____t8:
+    %SystemStringArray, null\n    __Draw___inl5____t9: %SystemInt32, 0\n    __Draw___inl5____t10:
+    %SystemStringArray, null\n    __Draw_retjump: %SystemUInt32, 0xFFFFFFFC\n   
+    __returnValue: %SystemObject, null\n    __retaddr_end: %SystemUInt32, 0xFFFFFFFC\n   
+    __const_0: %SystemInt32, 1\n    __VvbcBegin__SystemBoolean_intnl_1: %SystemBoolean,
+    null\n    __const_1: %SystemDouble, -1\n    __const_2: %SystemInt32, 8\n    __const_3:
+    %SystemDouble, 1\n    __VvbcBegin__SystemBoolean_intnl_3: %SystemDouble, 0\n   
+    __const_4: %SystemInt32, 13\n    __VvbcBegin__SystemBoolean_intnl_4: %SystemDouble,
     0\n    __VvbcBegin__SystemBoolean_intnl_6: %SystemDouble, 0\n    __VvbcBegin__SystemBoolean_intnl_7:
     %SystemInt32, 0\n    __const_5: %SystemInt32, 15\n    __VvbcBegin__SystemBoolean_intnl_8:
     %SystemInt32, 0\n    __VvbcBegin__SystemBoolean_intnl_9: %SystemBoolean, null\n   
@@ -1432,16 +1559,20 @@ MonoBehaviour:
     null\n    __ShowResult__SystemStringArray_intnl_1: %SystemBoolean, null\n   
     __ShowResult__SystemStringArray_intnl_3: %SystemBoolean, null\n    __ShowResult__SystemStringArray_intnl_6:
     %SystemBoolean, null\n    __const_50: %SystemBoolean, null\n    __retaddr_7:
-    %SystemUInt32, 0x00001624\n    __retaddr_8: %SystemUInt32, 0x0000165C\n    __const_51:
-    %UnityEngineObject, null\n    __Draw_intnl_0: %SystemBoolean, null\n    __Draw_intnl_1:
-    %SystemString, null\n    __Draw_intnl_2: %SystemBoolean, null\n    __Draw_intnl_3:
-    %SystemInt32, 0\n    __Draw_intnl_5: %TMProTextMeshProUGUI, null\n    __Draw_intnl_6:
-    %SystemBoolean, null\n    __retaddr_9: %SystemUInt32, 0x000018C0\n    __Draw_intnl_8:
-    %SystemString, null\n    __Draw_intnl_9: %SystemString, null\n    __Draw_intnl_10:
-    %SystemBoolean, null\n    __Draw_intnl_12: %SystemInt32, 0\n    __fold_SystemBoolean_true:
-    %SystemBoolean, null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n       
-    PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, _vvbcDepth\n       
-    EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
+    %SystemUInt32, 0x00001624\n    __retaddr_8: %SystemUInt32, 0x0000165C\n    __retaddr_9:
+    %SystemUInt32, 0x00001680\n    __Draw_intnl_0: %SystemInt32, 0\n    __Draw_intnl_2:
+    %TMProTextMeshProUGUI, null\n    __const_51: %UnityEngineObject, null\n    __Draw_intnl_3:
+    %SystemBoolean, null\n    __retaddr_10: %SystemUInt32, 0x000017EC\n    __Draw_intnl_5:
+    %SystemString, null\n    __const_52: %SystemInt32, 17\n    __Draw_intnl_9: %SystemCharArray,
+    null\n    __Draw_intnl_10: %SystemChar, null\n    __Draw_intnl_11: %SystemInt32,
+    0\n    __const_53: %SystemInt32, 45\n    __Draw_intnl_14: %SystemBoolean, null\n   
+    __Draw_intnl_16: %SystemBoolean, null\n    __const_54: %SystemString, \" ms\"\n   
+    __const_55: %SystemString, \"\xB0\"\n    __Draw_intnl_18: %SystemBoolean, null\n   
+    __Draw_intnl_19: %SystemString, null\n    __Draw_intnl_21: %SystemString, null\n   
+    __Draw_intnl_23: %SystemString, null\n    __Draw_intnl_24: %SystemBoolean, null\n   
+    __Draw_intnl_26: %SystemInt32, 0\n    __fold_SystemBoolean_true: %SystemBoolean,
+    null\n.data_end\n.code_start\n    VvbcBegin__SystemBoolean:\n        PUSH, _vvbcDepth\n       
+    PUSH, __const_0\n        PUSH, _vvbcDepth\n        EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
     PUSH, _vvbcDepth\n        PUSH, __const_0\n        PUSH, __VvbcBegin__SystemBoolean_intnl_1\n       
     EXTERN, \"SystemInt32.__op_GreaterThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
     PUSH, __VvbcBegin__SystemBoolean_intnl_1\n        JUMP_IF_FALSE, __VvbcBegin__SystemBoolean_L1\n       
@@ -1802,58 +1933,105 @@ MonoBehaviour:
     .export _OnPageShown\n    _OnPageShown:\n        PUSH, __const_50\n        PUSH,
     _visible\n        COPY\n        PUSH, __retaddr_8\n        PUSH, __Draw_retjump\n       
     COPY\n        JUMP, Draw\n        JUMP_INDIRECT, ___OnPageShown_retjump\n   
-    .export _OnPageHidden\n    _OnPageHidden:\n        PUSH, __const_40\n       
-    PUSH, _visible\n        COPY\n        JUMP_INDIRECT, ___OnPageHidden_retjump\n   
-    Draw:\n        PUSH, statusText\n        PUSH, __const_51\n        PUSH, __Draw_intnl_0\n       
+    .export _OnTextsChanged\n    _OnTextsChanged:\n        PUSH, __retaddr_9\n       
+    PUSH, __Draw_retjump\n        COPY\n        JUMP, Draw\n        JUMP_INDIRECT,
+    ___OnTextsChanged_retjump\n    .export _OnPageHidden\n    _OnPageHidden:\n       
+    PUSH, __const_40\n        PUSH, _visible\n        COPY\n        JUMP_INDIRECT,
+    ___OnPageHidden_retjump\n    Draw:\n        PUSH, __const_8\n        PUSH, __Draw_i\n       
+    COPY\n        PUSH, valueTexts\n        PUSH, __Draw_intnl_0\n        EXTERN,
+    \"SystemArray.__get_Length__SystemInt32\"\n        PUSH, __const_8\n        PUSH,
+    __Draw_intnl_0\n        PUSH, __Draw___t0\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw___t0\n        JUMP_IF_FALSE, __Draw_L1\n        PUSH, __const_50\n       
+    PUSH, __Draw___t0\n        COPY\n    __Draw_L1:\n        PUSH, __Draw___t0\n       
+    PUSH, __Draw___t1\n        COPY\n    __Draw_L2:\n        PUSH, __Draw___t1\n       
+    JUMP_IF_FALSE, __Draw_L3\n        PUSH, valueTexts\n        PUSH, __Draw_i\n       
+    PUSH, __Draw_intnl_2\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __Draw_intnl_2\n        PUSH, __const_51\n        PUSH, __Draw_intnl_3\n       
     EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_0\n        JUMP_IF_FALSE, __Draw_L5\n        PUSH, statusText\n       
-    PUSH, __Draw___t1\n        COPY\n        PUSH, _hasResult\n        JUMP_IF_FALSE,
-    __Draw_L2\n        PUSH, resultText\n        PUSH, __Draw___t0\n        COPY\n       
-    JUMP, __Draw_L3\n    __Draw_L2:\n        PUSH, noResultText\n        PUSH, __Draw___t0\n       
-    COPY\n    __Draw_L3:\n        PUSH, __Draw___t1\n        PUSH, __Draw___inl3__text\n       
-    COPY\n        PUSH, __Draw___t0\n        PUSH, __Draw___inl3__value\n       
-    COPY\n        PUSH, __Draw___t1\n        PUSH, __Draw_intnl_1\n        EXTERN,
-    \"TMProTextMeshProUGUI.__get_text__SystemString\"\n        PUSH, __Draw_intnl_1\n       
-    PUSH, __Draw___t0\n        PUSH, __Draw_intnl_2\n        EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_2\n        JUMP_IF_FALSE, __Draw_L5\n        PUSH, __Draw___inl3__text\n       
-    PUSH, __Draw___inl3__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
-    __Draw_L5:\n        PUSH, __const_8\n        PUSH, __Draw_i\n        COPY\n       
-    PUSH, valueTexts\n        PUSH, __Draw_intnl_3\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, __const_8\n        PUSH, __Draw_intnl_3\n        PUSH, __Draw___t2\n       
-    EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Draw___t2\n        JUMP_IF_FALSE, __Draw_L7\n        PUSH, __const_50\n       
-    PUSH, __Draw___t2\n        COPY\n    __Draw_L7:\n        PUSH, __Draw___t2\n       
-    PUSH, __Draw___t3\n        COPY\n    __Draw_L8:\n        PUSH, __Draw___t3\n       
-    JUMP_IF_FALSE, __Draw_L9\n        PUSH, valueTexts\n        PUSH, __Draw_i\n       
-    PUSH, __Draw_intnl_5\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Draw_intnl_5\n        PUSH, __const_51\n        PUSH, __Draw_intnl_6\n       
-    EXTERN, \"UnityEngineObject.__op_Inequality__UnityEngineObject_UnityEngineObject__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_6\n        JUMP_IF_FALSE, __Draw_L13\n        PUSH, valueTexts\n       
-    PUSH, __Draw_i\n        PUSH, __Draw___inl4__text\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
-    PUSH, __Draw_i\n        PUSH, __Value__SystemInt32_p_0\n        COPY\n       
-    PUSH, __retaddr_9\n        PUSH, __Value__SystemInt32_retjump\n        COPY\n       
+    PUSH, __Draw_intnl_3\n        JUMP_IF_FALSE, __Draw_L27\n        PUSH, valueTexts\n       
+    PUSH, __Draw_i\n        PUSH, __Draw___inl3__text\n        EXTERN, \"TMProTextMeshProUGUIArray.__GetValue__SystemInt32__SystemObject\"\n       
+    PUSH, __Draw_i\n        PUSH, __Draw___inl5__slot\n        COPY\n        PUSH,
+    __Draw_i\n        PUSH, __Value__SystemInt32_p_0\n        COPY\n        PUSH,
+    __retaddr_10\n        PUSH, __Value__SystemInt32_retjump\n        COPY\n       
     JUMP, __Value__SystemInt32_body\n        PUSH, __Value__SystemInt32_ret\n       
-    PUSH, __Draw___inl4__value\n        COPY\n        PUSH, __Draw___inl4__text\n       
-    PUSH, __Draw_intnl_9\n        EXTERN, \"TMProTextMeshProUGUI.__get_text__SystemString\"\n       
-    PUSH, __Draw_intnl_9\n        PUSH, __Value__SystemInt32_ret\n        PUSH, __Draw_intnl_10\n       
-    EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
-    PUSH, __Draw_intnl_10\n        JUMP_IF_FALSE, __Draw_L13\n        PUSH, __Draw___inl4__text\n       
-    PUSH, __Draw___inl4__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
-    __Draw_L13:\n        PUSH, __Draw_i\n        PUSH, __const_0\n        PUSH, __Draw_i\n       
+    PUSH, __Draw___inl5__value\n        COPY\n        PUSH, __Value__SystemInt32_ret\n       
+    PUSH, __const_47\n        PUSH, __Draw___inl5____t0\n        EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw___inl5____t0\n        JUMP_IF_FALSE, __Draw_L6\n        JUMP, __Draw_L7\n   
+    __Draw_L6:\n        PUSH, __Draw___inl5__slot\n        PUSH, __const_21\n       
+    PUSH, __Draw___inl5____t1\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw___inl5____t1\n        JUMP_IF_FALSE, __Draw_L9\n        PUSH, __Draw___inl5__slot\n       
+    PUSH, __const_52\n        PUSH, __Draw___inl5____t1\n        EXTERN, \"SystemInt32.__op_Inequality__SystemInt32_SystemInt32__SystemBoolean\"\n   
+    __Draw_L9:\n        PUSH, __Draw___inl5____t1\n        PUSH, __Draw___inl5____t0\n       
+    COPY\n    __Draw_L7:\n        PUSH, __Draw___inl5____t0\n        JUMP_IF_FALSE,
+    __Draw_L10\n        PUSH, __Draw___inl5__value\n        PUSH, __Draw___inl3__value\n       
+    COPY\n        JUMP, __Draw_L21\n    __Draw_L10:\n        PUSH, __Draw___inl5__value\n       
+    PUSH, __const_8\n        PUSH, __const_0\n        PUSH, __Draw_intnl_9\n       
+    EXTERN, \"SystemString.__ToCharArray__SystemInt32_SystemInt32__SystemCharArray\"\n       
+    PUSH, __Draw_intnl_9\n        PUSH, __const_8\n        PUSH, __Draw_intnl_10\n       
+    EXTERN, \"SystemCharArray.__Get__SystemInt32__SystemChar\"\n        PUSH, __Draw_intnl_10\n       
+    PUSH, __Draw_intnl_11\n        EXTERN, \"SystemConvert.__ToInt32__SystemChar__SystemInt32\"\n       
+    PUSH, __Draw_intnl_11\n        PUSH, __const_53\n        PUSH, __Draw___inl5__negative\n       
+    EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw___inl5__negative\n        JUMP_IF_FALSE, __Draw_L12\n        PUSH,
+    __Draw___inl5__value\n        PUSH, __const_0\n        PUSH, __Draw___inl5____t2\n       
+    EXTERN, \"SystemString.__Substring__SystemInt32__SystemString\"\n        JUMP,
+    __Draw_L13\n    __Draw_L12:\n        PUSH, __Draw___inl5__value\n        PUSH,
+    __Draw___inl5____t2\n        COPY\n    __Draw_L13:\n        PUSH, __Draw___inl5____t2\n       
+    PUSH, __Draw___inl5__size\n        COPY\n        PUSH, __Draw___inl5____t2\n       
+    PUSH, __const_36\n        PUSH, __Draw_intnl_14\n        EXTERN, \"SystemString.__op_Equality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_14\n        JUMP_IF_FALSE, __Draw_L14\n        PUSH, __Draw___inl5__value\n       
+    PUSH, __Draw___inl5____t4\n        COPY\n        PUSH, __Draw___inl5__negative\n       
+    JUMP_IF_FALSE, __Draw_L16\n        PUSH, __const_0\n        PUSH, __Draw___inl5____t3\n       
+    COPY\n        JUMP, __Draw_L17\n    __Draw_L16:\n        PUSH, __const_8\n       
+    PUSH, __Draw___inl5____t3\n        COPY\n    __Draw_L17:\n        PUSH, __Draw___inl5____t4\n       
+    PUSH, __Draw___inl5____t3\n        PUSH, __Draw___inl5____t6\n        EXTERN,
+    \"SystemString.__Substring__SystemInt32__SystemString\"\n        PUSH, __Draw___inl5__slot\n       
+    PUSH, __const_21\n        PUSH, __Draw_intnl_16\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_16\n        JUMP_IF_FALSE, __Draw_L18\n        PUSH, __const_54\n       
+    PUSH, __Draw___inl5____t5\n        COPY\n        JUMP, __Draw_L19\n    __Draw_L18:\n       
+    PUSH, __const_55\n        PUSH, __Draw___inl5____t5\n        COPY\n    __Draw_L19:\n       
+    PUSH, __Draw___inl5____t6\n        PUSH, __Draw___inl5____t5\n        PUSH, __Draw___inl3__value\n       
+    EXTERN, \"SystemString.__op_Addition__SystemString_SystemString__SystemString\"\n       
+    JUMP, __Draw_L21\n    __Draw_L14:\n        PUSH, __Draw___inl5__slot\n       
+    PUSH, __const_21\n        PUSH, __Draw_intnl_18\n        EXTERN, \"SystemInt32.__op_Equality__SystemInt32_SystemInt32__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_18\n        JUMP_IF_FALSE, __Draw_L20\n        PUSH, texts\n       
+    PUSH, __Draw___inl5____t8\n        COPY\n        PUSH, __Draw___inl5__negative\n       
+    JUMP_IF_FALSE, __Draw_L22\n        PUSH, __const_0\n        PUSH, __Draw___inl5____t7\n       
+    COPY\n        JUMP, __Draw_L23\n    __Draw_L22:\n        PUSH, __const_8\n       
+    PUSH, __Draw___inl5____t7\n        COPY\n    __Draw_L23:\n        PUSH, __Draw___inl5____t8\n       
+    PUSH, __Draw___inl5____t7\n        PUSH, __Draw_intnl_19\n        EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n       
+    PUSH, __Draw_intnl_19\n        PUSH, __Draw___inl5__size\n        PUSH, __Draw___inl3__value\n       
+    EXTERN, \"SystemString.__Format__SystemString_SystemObject__SystemString\"\n       
+    JUMP, __Draw_L21\n    __Draw_L20:\n        PUSH, texts\n        PUSH, __Draw___inl5____t10\n       
+    COPY\n        PUSH, __Draw___inl5__negative\n        JUMP_IF_FALSE, __Draw_L24\n       
+    PUSH, __const_31\n        PUSH, __Draw___inl5____t9\n        COPY\n        JUMP,
+    __Draw_L25\n    __Draw_L24:\n        PUSH, __const_9\n        PUSH, __Draw___inl5____t9\n       
+    COPY\n    __Draw_L25:\n        PUSH, __Draw___inl5____t10\n        PUSH, __Draw___inl5____t9\n       
+    PUSH, __Draw_intnl_21\n        EXTERN, \"SystemStringArray.__Get__SystemInt32__SystemString\"\n       
+    PUSH, __Draw_intnl_21\n        PUSH, __Draw___inl5__size\n        PUSH, __Draw___inl3__value\n       
+    EXTERN, \"SystemString.__Format__SystemString_SystemObject__SystemString\"\n   
+    __Draw_L21:\n        PUSH, __Draw___inl3__text\n        PUSH, __Draw_intnl_23\n       
+    EXTERN, \"TMProTextMeshProUGUI.__get_text__SystemString\"\n        PUSH, __Draw_intnl_23\n       
+    PUSH, __Draw___inl3__value\n        PUSH, __Draw_intnl_24\n        EXTERN, \"SystemString.__op_Inequality__SystemString_SystemString__SystemBoolean\"\n       
+    PUSH, __Draw_intnl_24\n        JUMP_IF_FALSE, __Draw_L27\n        PUSH, __Draw___inl3__text\n       
+    PUSH, __Draw___inl3__value\n        EXTERN, \"TMProTextMeshProUGUI.__set_text__SystemString__SystemVoid\"\n   
+    __Draw_L27:\n        PUSH, __Draw_i\n        PUSH, __const_0\n        PUSH, __Draw_i\n       
     EXTERN, \"SystemInt32.__op_Addition__SystemInt32_SystemInt32__SystemInt32\"\n       
-    PUSH, valueTexts\n        PUSH, __Draw_intnl_12\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
-    PUSH, __Draw_i\n        PUSH, __Draw_intnl_12\n        PUSH, __Draw___t4\n       
+    PUSH, valueTexts\n        PUSH, __Draw_intnl_26\n        EXTERN, \"SystemArray.__get_Length__SystemInt32\"\n       
+    PUSH, __Draw_i\n        PUSH, __Draw_intnl_26\n        PUSH, __Draw___t2\n       
     EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n       
-    PUSH, __Draw___t4\n        JUMP_IF_FALSE, __Draw_L15\n        PUSH, __Draw_i\n       
-    PUSH, __const_46\n        PUSH, __Draw___t4\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n   
-    __Draw_L15:\n        PUSH, __Draw___t4\n        PUSH, __Draw___t3\n        COPY\n       
-    JUMP, __Draw_L8\n    __Draw_L9:\n        JUMP_INDIRECT, __Draw_retjump\n.code_end\n"
+    PUSH, __Draw___t2\n        JUMP_IF_FALSE, __Draw_L29\n        PUSH, __Draw_i\n       
+    PUSH, __const_46\n        PUSH, __Draw___t2\n        EXTERN, \"SystemInt32.__op_LessThan__SystemInt32_SystemInt32__SystemBoolean\"\n   
+    __Draw_L29:\n        PUSH, __Draw___t2\n        PUSH, __Draw___t1\n        COPY\n       
+    JUMP, __Draw_L2\n    __Draw_L3:\n        JUMP_INDIRECT, __Draw_retjump\n.code_end\n"
   optBeforeInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BattingInfoPageBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=valueTexts\tArrayAlloc\t=TMProTextMeshProUGUIArray\t19\t\t\t\t\t"
   - "=_values\tArrayAlloc\t=SystemStringArray\t19\t\t\t\t\t"
   - "=_visible\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=texts\tArrayConst\t=SystemStringArray\t4\t\t\t\t\t=String:={0} ms early\x01String:={0}
+    ms late\x01String:={0}\xB0 left\x01String:={0}\xB0 right"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-3295301091203170143\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-3295301091203170143"
   - "=__VvbcFixed__SystemDouble_SystemInt32_scale\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
@@ -1876,12 +2054,15 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__const_45\tEnumConst\t=VRCUdonCommonEnumsEventTiming\t0\t\tInt32:=0\t\t\t"
   - "=__const_50\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=__Draw_intnl_10\tPrimConst\t=SystemChar\t0\tChar:="
   optAfterInject:
   - "=_vvbcNames\tArrayConst\t=SystemStringArray\t2\t\t\t\t\t=String:=BattingInfoPageBehaviour\x01String:=none"
   - "=_vvbcStats\tArrayAlloc\t=SystemDoubleArray\t14\t\t\t\t\t"
   - "=valueTexts\tArrayAlloc\t=TMProTextMeshProUGUIArray\t19\t\t\t\t\t"
   - "=_values\tArrayAlloc\t=SystemStringArray\t19\t\t\t\t\t"
   - "=_visible\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=texts\tArrayConst\t=SystemStringArray\t4\t\t\t\t\t=String:={0} ms early\x01String:={0}
+    ms late\x01String:={0}\xB0 left\x01String:={0}\xB0 right"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-3295301091203170143\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-3295301091203170143"
   - "=__VvbcFixed__SystemDouble_SystemInt32_scale\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
@@ -1902,12 +2083,13 @@ MonoBehaviour:
   - "=__VvbcFixed__SystemDouble_SystemInt32_intnl_20\tPrimConst\t=SystemInt64\t0\tInt64:=0\t\t\t\t"
   - "=__const_45\tEnumConst\t=VRCUdonCommonEnumsEventTiming\t0\t\tInt32:=0\t\t\t"
   - "=__const_50\tBoolTrue\t\t0\t\t\t\t\t"
+  - "=__Draw_intnl_10\tPrimConst\t=SystemChar\t0\tChar:="
   - "=__fold_SystemBoolean_true\tBoolTrue\t\t0\t\t\t\t\t"
   networkCallableSlots: []
-  optExternBefore: 148
-  optExternAfter: 147
-  optInsnBefore: 1058
-  optInsnAfter: 860
-  optBytesBefore: 7956
-  optBytesAfter: 6624
+  optExternBefore: 161
+  optExternAfter: 160
+  optInsnBefore: 1199
+  optInsnAfter: 974
+  optBytesBefore: 9000
+  optBytesAfter: 7488
   optStage: ran

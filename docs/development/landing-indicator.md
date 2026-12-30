@@ -39,7 +39,7 @@ so the circle may differ slightly between clients.
 At the start of a batted flight and then every `predictionInterval` (0.2 s) while it flies, the
 indicator reads the Ball's current Rigidbody position, velocity and angular velocity (the
 displayed, possibly caught-up state, not the formal hit snapshot), its collider radius, drag and
-Magnus coefficients, `battedSpinHalfLife`, `Physics.gravity` and `Time.fixedDeltaTime`, and steps
+Magnus coefficients, `battedSpinHalfLife`, `Physics.gravity` and `BallFlightModel.ReferenceStep`, and steps
 `BallFlightModel.Step` (no wake) with `BallFlightModel.DecaySpin` after each step, exactly as
 `AdvanceDecayingSpin` does for a batted ball.
 
