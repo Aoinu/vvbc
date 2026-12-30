@@ -24,6 +24,22 @@ approved, changed or dropped on its own.
 | B-M4 | `CommandAnswer`, `EditAnswered`, `RequestRejected` return unless the caller owns the object | - |
 | B-P1 | `toolchain.py check` compares the mode stored in package prefabs, sample scenes and the tracked `Assets/VirtualVenueBaseballComponents` scenes and prefabs with the declared one (a NoVariableSync source fails only when stored None, which drops its network events: FairFoulMarkers in Ballpark, fixed 2026-12-20); `Tools/VVBC/Udon/Apply Declared Sync Modes To Package Prefabs` writes it (16 UdonBehaviours in 8 prefabs) | The check is in the toolchain (reads the YAML), the command in the Editor; a mode that a scene or variant overrides on a nested prefab is not read |
 
+## Synced fields that never arrive (2026-12-30)
+
+A Behaviour that syncs only fixed-size fields can go over a limit that VRChat does not report:
+`OnPostSerialization` says `success`, `OnDeserialization` runs on the other clients, and every synced
+field there keeps its initial value. Measured by others on SDK 3.10.7 (vrc-udon agent skill 4.4.1): 26
+`float` arrive and 27 do not; 15 `double` arrive, 16 or 14 plus one `int` do not; 64 `bool` arrive and
+65 do not. One synced array or string on the Behaviour avoids it, even an empty one. The exact
+condition is unknown, and ClientSim does not reproduce it.
+
+- `AutomaticKnockBehaviour` had 36 such fields and no array or string. In the device logs of
+  2026-12-20 the Owner sent a shown knock (shot 43) with success, and six late joiners received a hidden
+  one with shot 0 (#100). `_syncCarrier` was added; the device check is pending.
+- `toolchain.py check` fails on a Behaviour with more than 26 units of fixed-size synced fields (4 bytes
+  each: `double` 2, `Vector3` 3, `Quaternion` 4) and no synced array or string. The next largest without
+  one is `BallBehaviour`, which arrives on devices.
+
 ## Why
 
 The negative server time bug ([server-time.md](server-time.md)) came from a documented VRChat

@@ -182,6 +182,25 @@ class DirectPackageTests(unittest.TestCase):
             self.write(scene, block + stored + '\n')
             self.assertFalse([m for m in self.tool.sync_mode_mismatches() if m[1] == 'EventProbeBehaviour'])
 
+    def test_many_fixed_size_synced_fields_need_a_synced_array(self):
+        path = self.root / MODULE.RUNTIME / 'DeliveryProbeBehaviour.cs'
+        part = self.root / MODULE.RUNTIME / 'DeliveryProbeBehaviour.Part.cs'
+        head = 'public partial class DeliveryProbeBehaviour : Base\n{\n'
+        floats = '    [UdonSynced] private float ' + ', '.join(f'_f{i} = 1f' for i in range(26)) + ';\n'
+        self.write(path, head + floats + '}\n')
+        self.tool.check_sync_delivery()
+        # Fields of every part of the class count, and so do those of its base class.
+        self.write(part, head + '    // [UdonSynced] private string _old;\n    [UdonSynced, HideInInspector] public int extra;\n}\n')
+        with self.assertRaisesRegex(ValueError, r'DeliveryProbeBehaviour \(27 units\)'):
+            self.tool.check()
+        for carrier in ('private bool[] _carrier = new bool[0];', 'private string _carrier = "";'):
+            self.write(part, head + '    [UdonSynced] public int extra;\n    [UdonSynced] ' + carrier + '\n}\n')
+            self.tool.check_sync_delivery()
+        self.write(part, 'public partial class DerivedProbeBehaviour : DeliveryProbeBehaviour\n{\n'
+                         '    [UdonSynced] private Vector3 _v = new Vector3(0f, 1f, 2f);\n}\n')
+        with self.assertRaisesRegex(ValueError, r'DerivedProbeBehaviour \(29 units\)'):
+            self.tool.check_sync_delivery()
+
     def test_duplicate_development_source(self):
         self.write(self.root / 'Assets/VirtualVenueBaseballComponents/Scripts/Example.cs', 'class Example {}')
         with self.assertRaises(ValueError): self.tool.check()
