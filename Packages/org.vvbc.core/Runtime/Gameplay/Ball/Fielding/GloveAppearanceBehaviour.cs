@@ -2,6 +2,7 @@ using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
 using VRC.SDK3.Image;
+using VRC.Udon;
 using VRC.Udon.Common.Interfaces;
 
 // A player's glove skins (docs/development/glove-variants.md): per glove type, a preset texture or
@@ -212,6 +213,9 @@ public partial class GloveAppearanceBehaviour : TsukimiBehaviour
     private Texture2D _customTexture;
     private string _loadedUrl = "";
     private string _loadingUrl = "";
+    private int _loadingType;
+    // The scene's one place where images wait for their turn (ImageQueueBehaviour, not visible from here). Null = none.
+    private UdonBehaviour _imageQueue;
     private string _failedUrl = "";
     // Dropped by the budget: not loaded again until the glove is shown again.
     private bool _dropped;
@@ -249,6 +253,8 @@ public partial class GloveAppearanceBehaviour : TsukimiBehaviour
             GameObject found = GameObject.Find(GloveDisplaySettingsBehaviour.SettingsName);
             if (found != null) display = found.GetComponent<GloveDisplaySettingsBehaviour>();
         }
+        GameObject queue = GameObject.Find("VVBCImageQueue");
+        if (queue != null) _imageQueue = (UdonBehaviour)queue.GetComponent(typeof(UdonBehaviour));
         BindGlove();
     }
 
@@ -541,20 +547,48 @@ public partial class GloveAppearanceBehaviour : TsukimiBehaviour
 
     // ---- Downloads ----
 
-    // One image at a time per glove; a new download drops the previous image (Dispose frees it).
+    // One image at a time per glove; a new download drops the previous image (Dispose frees it). It starts when
+    // the image queue says so, after the pictures of the players (docs/development/player-profile.md#loading).
     private void StartDownload(int type, string url)
     {
         ReleaseDownload();
         _loadingUrl = url;
+        _loadingType = type;
+        if (_imageQueue != null) AskQueue("_Ask");
+        else Download();
+        SetStatus(StatusLoading, "");
+    }
+
+    // Kept small: the queue runs on the spot. 4 = ImageQueueBehaviour.RankGlove.
+    public void AskQueue(string what)
+    {
+        _imageQueue.SetProgramVariable("askBy", (UdonBehaviour)(Component)this);
+        _imageQueue.SetProgramVariable("askRank", 4);
+        _imageQueue.SendCustomEvent(what);
+    }
+
+#if VVBC_PROFILING
+    public void _OnImageTurn() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnImageTurn(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_OnImageTurn()
+#else
+    public void _OnImageTurn()
+#endif
+    {
+        if (_loadingUrl.Length > 0) Download();
+        else AskQueue("_Leave");
+    }
+
+    private void Download()
+    {
         _downloader = new VRCImageDownloader();
         TextureInfo info = new TextureInfo();
         info.GenerateMipMaps = true;
-        _downloader.DownloadImage(customSkinUrls[type], null, (IUdonEventReceiver)this, info);
-        SetStatus(StatusLoading, "");
+        _downloader.DownloadImage(customSkinUrls[_loadingType], null, (IUdonEventReceiver)this, info);
     }
 
     private void ReleaseDownload()
     {
+        if (_loadingUrl.Length > 0 && _imageQueue != null) AskQueue("_Leave");
         if (_downloader != null) _downloader.Dispose();
         _downloader = null;
         _customTexture = null;
@@ -580,6 +614,7 @@ public partial class GloveAppearanceBehaviour : TsukimiBehaviour
         _customTexture = result.Result;
         _loadedUrl = url;
         _loadingUrl = "";
+        if (_imageQueue != null) AskQueue("_Leave");
         customLoaded = _customTexture != null;
         SetStatus(customLoaded ? StatusLoaded : StatusFailed, "");
         if (customLoaded && display != null) display.NoteCustomSkinLoaded(this);
