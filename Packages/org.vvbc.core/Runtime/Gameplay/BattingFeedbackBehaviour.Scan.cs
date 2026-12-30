@@ -432,8 +432,8 @@ public partial class BattingFeedbackBehaviour
 
     private void FinalizeMiss(double now)
     {
-        if (_adjudicated || _hasResult || !_hasClosest || _speed < missSwingSpeed) return;
-        resultIsContact = false; _hasResult = true; _shown = false;
+        if (_adjudicated || hasResult || !_hasClosest || _speed < missSwingSpeed) return;
+        resultIsContact = false; hasResult = true; _shown = false;
         _metricsDirty = true;
         _showAt = now + Mathf.Max(0f, displayDelay);
         _panelNotice = PanelNoticeMiss;

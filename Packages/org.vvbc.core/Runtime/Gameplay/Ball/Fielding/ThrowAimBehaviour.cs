@@ -113,6 +113,8 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     public Transform receiverMarkerTemplate;
     [Tooltip("Reticle colour of the player targets.")]
     public Color receiverMarkerColor = new Color(0.2f, 0.85f, 1f, 0.95f);
+    [Tooltip("Set only for the tutorial's own ThrowAim (docs/development/tutorial.md): the feet of the partner, who is then the one player target instead of the players in the world.")]
+    public Transform partner;
     // Names the defense's catcher, who is not offered in pitcher mode. Set by CatcherAdapterBehaviour
     // at its Start; unset: nobody is left out.
     [HideInInspector] public CatcherSourceBehaviour catcherSource;
@@ -603,6 +605,18 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
     private void CollectReceivers()
     {
         _receiversStale = false;
+        if (partner != null)
+        {
+            _catcherId = 0;
+            EnsureReceiverCapacity(1);
+            _receiverIds[0] = 0;
+            _receiverNames[0] = "";
+            _receiverPresent[0] = false;
+            _receiverCount = 1;
+            EnsureReceiverMarkers(1);
+            if (_receiverMarkerCount > 0 && _receiverLabels[0] != null) _receiverLabels[0].text = "";
+            return;
+        }
         _catcherId = catcherSource != null ? catcherSource.CatcherPlayerId() : 0;
         int total = VRCPlayerApi.GetPlayerCount();
         VRCPlayerApi[] players = VRCPlayerApi.GetPlayers(new VRCPlayerApi[total > 0 ? total : 1]);
@@ -650,10 +664,10 @@ public partial class ThrowAimBehaviour : TsukimiBehaviour
         {
             VRCPlayerApi player = _receiverPlayers[j];
             GloveBehaviour glove = _receiverGloves[j];
-            bool present = Utilities.IsValid(player) && glove != null && glove.equipped;
+            bool present = partner != null || Utilities.IsValid(player) && glove != null && glove.equipped;
             if (present)
             {
-                Vector3 position = player.GetPosition() + Vector3.up * receiverHeight;
+                Vector3 position = (partner != null ? partner.position : player.GetPosition()) + Vector3.up * receiverHeight;
                 _receiverPositions[j] = position;
                 if ((position - _receiverPlacedPositions[j]).sqrMagnitude > ReceiverMoveSquared) changed = true;
             }

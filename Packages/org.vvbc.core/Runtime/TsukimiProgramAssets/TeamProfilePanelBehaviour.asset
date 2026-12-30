@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7afd11a42d14b72b998b0778cf2c3e6, type: 3}
   m_Name: TeamProfilePanelBehaviour
   m_EditorClassIdentifier: 
-  serializedUdonProgramAsset: {fileID: 11400000, guid: 3c5776a6227281f44b46dd58bf19ac1a,
+  serializedUdonProgramAsset: {fileID: 11400000, guid: 9f70082f3165fd640a18e99baebc5210,
     type: 2}
   udonAssembly: ".data_start\n    _vvbcNames: %SystemStringArray, null\n    _vvbcStats:
     %SystemDoubleArray, null\n    _vvbcDepth: %SystemInt32, 0\n    _vvbcWeight: %SystemDouble,

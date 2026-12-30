@@ -1363,4 +1363,83 @@ public partial class PlayerPerkBehaviour
         Assert.AreEqual(0f, GetHomingRate(), "every client computes the same effective selection");
         Assert.IsTrue(IsGranted(PerkCatalog.CatchRadiusI));
     }
+
+    // ---- Training assist (the tutorial) ----
+
+    private static bool IsAssisted(int ability)
+    {
+        return ability == PerkCatalog.AbilityCatchRadius || ability == PerkCatalog.AbilityHoming || ability == PerkCatalog.AbilityContactRange ||
+            ability == PerkCatalog.AbilityTimingEarly || ability == PerkCatalog.AbilityTimingLate || ability == PerkCatalog.AbilityTimingWindow ||
+            ability == PerkCatalog.AbilityControl;
+    }
+
+    // Asserts stand only in the tests: these say what is wrong, or nothing.
+    private string AssistFault()
+    {
+        if (!Near(27f / 18f, GetFactor(PerkCatalog.AbilityCatchRadius), 0.0001f)) return "catch radius";
+        if (!Near(0.75f, GetHomingRate(), 0.0001f)) return "contact assist";
+        if (!Near(2.5f, GetValueOrStandard(PerkCatalog.AbilityContactRange), 0.0001f)) return "contact range";
+        if (!Near(60f, GetValueOrStandard(PerkCatalog.AbilityTimingEarly), 0.0001f)) return "early";
+        if (!Near(45f, GetValueOrStandard(PerkCatalog.AbilityTimingLate), 0.0001f)) return "late";
+        if (!Near(30f, GetValueOrStandard(PerkCatalog.AbilityTimingWindow), 0.0001f)) return "window";
+        if (GetStage(PerkCatalog.AbilityControl) != 3) return "control";
+        return "";
+    }
+
+    // On and off around one selection: only the assisted abilities move, and all come back.
+    private string FaultAroundAssist()
+    {
+        int abilities = PerkCatalog.AbilityCount + 1;
+        float[] factors = new float[abilities];
+        float[] values = new float[abilities];
+        bool[] has = new bool[abilities];
+        for (int i = 0; i < abilities; i++) { factors[i] = GetFactor(i); values[i] = GetEffectValue(i); has[i] = HasEffect(i); }
+        int validity = _validity, effective = _effectiveCount, count = _count, revision = _revision;
+        SetTrainingAssist(true);
+        string fault = AssistFault();
+        if (fault != "") return "not assisted: " + fault;
+        for (int i = 0; i < abilities; i++)
+            if (!IsAssisted(i) && !(factors[i] == GetFactor(i) && values[i] == GetEffectValue(i) && has[i] == HasEffect(i))) return "another ability moved: " + i;
+        if (validity != _validity || effective != _effectiveCount || count != _count) return "the selection moved";
+        if (revision != _revision) return "something to send";
+        SetTrainingAssist(false);
+        for (int i = 0; i < abilities; i++)
+            if (!(factors[i] == GetFactor(i) && values[i] == GetEffectValue(i) && has[i] == HasEffect(i))) return "not back after the assist: " + i;
+        return "";
+    }
+
+    [TsukimiTest]
+    public void TheTrainingAssistMovesOnlyItsAbilitiesAndGivesThemBack()
+    {
+        Mimic.Join();
+        ResetForTest();
+        Assert.AreEqual("", FaultAroundAssist(), "no perks");
+        SeedPitchingDebuffs();
+        Assert.AreEqual("", FaultAroundAssist(), "control weakened");
+        Seed(new int[] { PerkCatalog.HomingII });
+        Assert.AreEqual("", FaultAroundAssist(), "contact assist II");
+        ResetForTest();
+        SeedFieldDebuffs();
+        Assert.AreEqual("", FaultAroundAssist(), "catch radius and contact range weakened");
+        ResetForTest();
+        Seed(new int[] { PerkCatalog.HomingIII });
+        Assert.IsFalse(IsEffective(PerkCatalog.HomingIII), "14 points short");
+        Assert.AreEqual("", FaultAroundAssist(), "a build that is not in force");
+        SetTrainingAssist(true);
+        Assert.IsFalse(IsEffective(PerkCatalog.HomingIII), "the assist puts no perk in force");
+        SetTrainingAssist(false);
+    }
+
+    [TsukimiTest]
+    public void AnEditUnderTheTrainingAssistCountsOnceItEnds()
+    {
+        Mimic.Join();
+        ResetForTest();
+        SetTrainingAssist(true);
+        SeedPitchingDebuffs();
+        Assert.AreEqual("", AssistFault(), "after an edit");
+        SetTrainingAssist(false);
+        Assert.AreEqual(-1, GetStage(PerkCatalog.AbilityControl), "the new selection's own");
+        Assert.IsTrue(Near(0f, GetHomingRate(), 0.0001f));
+    }
 }

@@ -1,0 +1,231 @@
+using VRC.SDK3.ClientSim;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using ClientSimNet;
+using NUnit.Framework;
+using UnityEngine;
+using VRC.SDKBase;
+using VRC.Udon;
+
+namespace VVBC.Simulation
+{
+    // The tutorial (tutorial.md) must not reach the field: its training assist is gone from a player
+    // in the match, whatever way they came, judged by the values in force and never by the flag;
+    // and nothing of a player's tutorial shows in another's match.
+    public partial class BallparkTests
+    {
+        const string TutorialPath = TutorialRoot + "/Tutorial";
+        static readonly Vector3 FieldingSpot = new Vector3(-6.95f, 0f, 6.5f), BattingSpot = new Vector3(-3.3f, 0f, 7.1f), PitchingSpot = new Vector3(2.05f, 0.3f, 7.7f), PerkSpot = new Vector3(6.75f, 0f, 6f);
+
+        [Category("Tutorial"), ScenarioSeconds(300)] public IEnumerator F6_S1_Tutorial_AssistNeverReachesAMatch() => AssistNeverReachesAMatch(Net.Agreement);
+        [Category("Tutorial"), ScenarioSeconds(420)] public IEnumerator F6_S2_Tutorial_AssistNeverReachesAMatch() => AssistNeverReachesAMatch(Net.Latency);
+        [Category("Tutorial"), ScenarioSeconds(300)] public IEnumerator F6_S1_Tutorial_PartsAreEachPlayersOwn() => PartsAreEachPlayersOwn();
+
+        UdonBehaviour TutorialOf(int id) => At(TutorialPath + "/Room", "TutorialBehaviour", id);
+        UdonBehaviour PerksOf(int id) => In(PlayerProgram(Player(id), "PlayerPerkBehaviour"), id);
+
+        // Every ability as it is in force, with what the bat, the glove, the ball and the mound reported.
+        string PerkValues(int id)
+        {
+            var perks = PerksOf(id);
+            int abilities = ((float[])perks.GetProgramVariable("_statFinal")).Length;
+            return string.Join(";", Enumerable.Range(0, abilities).Select(a => $"{a}:{Call(perks, "GetFactor", a):0.####}/{Call(perks, "GetEffectValue", a):0.####}/{Call(perks, "HasEffect", a)}/{Call(perks, "GetStage", a)}")) +
+                $" homing {Call(perks, "GetHomingRate"):0.####}";
+        }
+
+        string Selection(int id) => string.Join(",", (int[])Call(PerksOf(id), "GetSelectedPerks")) + " rev " + Call(PerksOf(id), "GetRevision");
+
+        void EnterTutorial(int id, Vector3 spot)
+        {
+            var room = TutorialOf(id);
+            MovePlayer(id, room.transform.TransformPoint(spot), room.transform.TransformPoint(spot + Vector3.forward));
+        }
+
+        // A puppet has no collider, so its room is woken as the trigger wakes the master's (which is never
+        // woken here). GetPosition follows a puppet's teleport only once its pose has arrived.
+        IEnumerator InTheRoom(string label, int id)
+        {
+            var room = TutorialOf(id);
+            if (id != LocalId)
+            {
+                yield return Await(label + ": in the room on their own client",
+                    () => (bool)Call(room, "InRoom", room.transform.InverseTransformPoint(Player(id).GetPosition())), () => Player(id).GetPosition().ToString(), 5);
+                RunAs(id, room, () => Call(room, "Wake"));
+            }
+            yield return Await(label + ": the room runs", () => (bool)Call(room, "IsRunning") && (int)Call(room, "Place") >= 0,
+                () => $"running {Call(room, "IsRunning")}, place {Call(room, "Place")}, at {PositionOf(id)}", 5);
+        }
+
+        IEnumerator Assisted(string label, int id, string own)
+        {
+            yield return InTheRoom(label, id);
+            yield return Await(label + ": assisted",
+                () => PerkValues(id) != own && Mathf.Abs((float)Call(PerksOf(id), "GetHomingRate") - 0.75f) < 0.001f, () => PerkValues(id), Settle(condition));
+        }
+
+        IEnumerator Unassisted(string label, int id, string own, double within) => Await(label + ": the player's own values",
+            () => PerkValues(id) == own, () => PerkValues(id) + " instead of " + own, within);
+
+        // For some time, not only once.
+        IEnumerator StaysUnassisted(string label, Dictionary<int, string> own, double seconds)
+        {
+            double until = Time.realtimeSinceStartupAsDouble + seconds;
+            while (Time.realtimeSinceStartupAsDouble < until)
+            {
+                NobodyInTheMatchIsAssisted(label, own);
+                yield return null;
+            }
+            Record(label, "own values", "own values for " + seconds + " s");
+        }
+
+        void NobodyInTheMatchIsAssisted(string label, Dictionary<int, string> own)
+        {
+            foreach (var p in own) Assert.AreEqual(p.Value, PerkValues(p.Key), label + ": player " + p.Key);
+        }
+
+        IEnumerator AssistNeverReachesAMatch(Net net)
+        {
+            condition = net;
+            using (pose = new ScenarioPose())
+            {
+                yield return Connect(net);
+                foreach (var name in new[] { "VVBC Home P", "VVBC Learner" }) yield return AddPuppet(name);
+                int umpire = LocalId, batterId = RemoteId, pitcherId = extraPuppets[0].Player.playerId, learner = extraPuppets[1].Player.playerId;
+                yield return Await("every client has its perks", () => Clients.All(id => PlayerProgram(Player(id), "PlayerPerkBehaviour") && Equals(Call(PerksOf(id), "AreBuildsRestored"), true) && (bool)Call(Roster(id), "IsRosterReady")), null, Settle(net));
+                ReadField();
+                var own = Clients.ToDictionary(id => id, PerkValues);
+                var chosen = Clients.ToDictionary(id => id, Selection);
+
+                // 1. Out by the door and by a respawn, from each of the three places; the perk place has none.
+                foreach (var spot in new[] { FieldingSpot, BattingSpot, PitchingSpot })
+                {
+                    EnterTutorial(umpire, spot);
+                    yield return Assisted("the master at " + spot, umpire, own[umpire]);
+                    if (spot == FieldingSpot) Networking.LocalPlayer.Respawn();
+                    else RunAs(umpire, At(LockerRoomGate, "TeleportGateBehaviour"), () => At(LockerRoomGate, "TeleportGateBehaviour").RunEvent("_interact"));
+                    yield return Unassisted("1: out of the room", umpire, own[umpire], 1);
+                }
+                EnterTutorial(umpire, PerkSpot);
+                yield return InTheRoom("the place of the perks", umpire);
+                yield return StaysUnassisted("the place of the perks", new Dictionary<int, string> { [umpire] = own[umpire] }, 1);
+                Networking.LocalPlayer.Respawn();
+
+                // 2. Registered by another client while in the room (the roster's owner writes it).
+                EnterTutorial(batterId, BattingSpot);
+                yield return Assisted("2: the batter", batterId, own[batterId]);
+                yield return Register(batterId, TeamAway, RoleP);
+                yield return Unassisted("2: registered, still in the room", batterId, own[batterId], 1);
+                yield return StaysUnassisted("2: still in the room", new Dictionary<int, string> { [batterId] = own[batterId] }, 1);
+
+                // 4. In a team already: never on.
+                MovePlayer(batterId, home + Vector3.right * 3f, home);
+                yield return null;
+                EnterTutorial(batterId, FieldingSpot);
+                yield return InTheRoom("4: a registered player", batterId);
+                yield return StaysUnassisted("4: a registered player comes in", new Dictionary<int, string> { [batterId] = own[batterId] }, 2);
+
+                // 3 and 5. One registers in the room and the match starts, while another goes on learning.
+                EnterTutorial(pitcherId, PitchingSpot);
+                yield return Assisted("3: the pitcher", pitcherId, own[pitcherId]);
+                yield return Register(pitcherId, TeamHome, RoleP);
+                MovePlayer(batterId, home + Vector3.right * 1.5f, home);
+                MovePlayer(pitcherId, Ground(Object("ManualPitchMound/MoundCenter").transform.position), home);
+                EnterTutorial(learner, FieldingSpot);
+                yield return Assisted("5: the learner", learner, own[learner]);
+                Call(UmpireConsole(umpire), "_OnPageShown");
+                yield return Await("the master is the umpire", () => (bool)Call(Match(umpire), "IsLocalUmpire"), null, Settle(net));
+                Call(At("VVBCMainMenu/Menu/Logic/FieldModeMenu", "FieldModeMenuBehaviour"), "_SetMatch");
+                yield return Await("MATCH on every client", () => Clients.All(id => (bool)Call(Match(id), "IsMatchMode")), null, Settle(net));
+                Call(UmpireConsole(umpire), "Press", ActPlay, 0);
+                yield return Await("the match starts", () => Clients.All(id => Live(id)), () => $"rejection {Call(UmpireConsole(umpire), "GetLastRejection")}, start rejection {Call(Match(umpire), "GetLastStartRejection")}", Settle(net));
+                var playing = new Dictionary<int, string> { [umpire] = own[umpire], [batterId] = own[batterId], [pitcherId] = own[pitcherId] };
+                yield return StaysUnassisted("3, 5: the match", playing, 5);
+                Assert.AreNotEqual(own[learner], PerkValues(learner), "5: the learner is still assisted during the match");
+
+                // The learner's aim is their partner's alone; the field keeps its own, at its own bases and players.
+                UdonBehaviour PartnerOf(int id) => At(TutorialPath + "/Fielding", "TutorialFieldingBehaviour", id).GetProgramVariable("partner") as UdonBehaviour;
+                yield return Await("the learner has a partner", () => PartnerOf(learner), null, 5);
+                var lessonAim = PartnerOf(learner).GetProgramVariable("aim") as UdonBehaviour;
+                Assert.That(lessonAim && lessonAim.GetProgramVariable("partner") as Transform, "the lesson's aim has the partner");
+                foreach (var id in Clients)
+                {
+                    var aim = MainBall(id).GetProgramVariable("throwAim") as UdonBehaviour;
+                    Assert.That(aim && aim != lessonAim, $"player {id}'s Ball has the field's ThrowAim");
+                    Assert.IsFalse(aim.GetProgramVariable("partner") as Transform, "no partner on the field");
+                }
+
+                // 6. Out in the middle of a lesson, back into the match.
+                extraPuppets.RemoveAll(p => p.Player.playerId == learner);
+                RemoveEmptyHelpers();
+                // A real client ends with its whole world. Here the objects change their owner one by one, and the
+                // world runs its scheduled events once more after its player's objects are gone.
+                LogsAllowedNow = new[] { "^BatBehaviour: Bat and Body owners differ", @"__IsOwner__UnityEngineGameObject__SystemBoolean(?s:.*)has been destroyed" };
+                NetSimApi.Leave("VVBC Learner");
+                yield return StaysUnassisted("6: after the leave", playing, 0.5);
+                LogsAllowedNow = new string[0];
+                yield return AddPuppet("VVBC Learner");
+                learner = extraPuppets.Last().Player.playerId;
+                yield return Await("6: back, with perks", () => PlayerProgram(Player(learner), "PlayerPerkBehaviour") && Equals(Call(PerksOf(learner), "AreBuildsRestored"), true), null, Settle(net));
+                // The roster is locked during PLAY (match-state.md): a player comes in at TIME.
+                yield return Press("6: TIME", ActTime, 0, () => Clients.All(id => !Live(id)));
+                yield return Register(learner, TeamHome, RoleC);
+                yield return Press("6: PLAY again", ActPlay, 0, () => Clients.All(id => Live(id)));
+                var back = new Dictionary<int, string>(playing) { [learner] = own[umpire] };
+                yield return StaysUnassisted("6: back in the match", back, 2);
+                foreach (var id in playing.Keys) Assert.AreEqual(chosen[id], Selection(id), "the chosen perks of player " + id);
+            }
+            Pass();
+        }
+
+        // ClientSim destroys a copied helper without a behaviour in its Start, which an inactive object never
+        // runs; a leaving player's objects change their owner through these helpers and would throw there.
+        void RemoveEmptyHelpers()
+        {
+            var behaviour = typeof(ClientSimUdonHelper).GetField("_udonBehaviour", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var empty = Resources.FindObjectsOfTypeAll<ClientSimUdonHelper>().Where(h => h.gameObject.scene.IsValid() && !(behaviour.GetValue(h) as UdonBehaviour)).ToArray();
+            Record("empty ClientSim helpers removed", "-", empty.Length + ": " + string.Join(", ", empty.Select(h => h.name).Distinct().Take(12)));
+            foreach (var h in empty) UnityEngine.Object.DestroyImmediate(h);
+        }
+
+        // The official match (BallparkTests.Match.cs): one player from each place of the tutorial, the starting pitchers among
+        // them, and everyone is checked at every pitch. Not everyone: this one Editor would hold eight sets of its parts.
+        Dictionary<int, string> matchPerks;
+
+        IEnumerator SomeComeFromTheTutorial()
+        {
+            yield return Await("every client has its perks", () => Clients.All(id => PlayerProgram(Player(id), "PlayerPerkBehaviour") && Equals(Call(PerksOf(id), "AreBuildsRestored"), true) && (bool)Call(Roster(id), "IsRosterReady")), null, Settle(condition));
+            matchPerks = Clients.ToDictionary(id => id, PerkValues);
+            var learners = new[] { (a1, BattingSpot), (a2, PitchingSpot), (h1, FieldingSpot) };
+            foreach (var (id, spot) in learners) EnterTutorial(id, spot);
+            foreach (var (id, spot) in learners) yield return Assisted("before the match, player " + id, id, matchPerks[id]);
+        }
+
+        // Nothing is made for a player who does not come in; two in the same place do not see each other's.
+        IEnumerator PartsAreEachPlayersOwn()
+        {
+            condition = Net.Agreement;
+            yield return Connect(condition);
+            yield return Await("the roster is ready", () => Clients.All(id => (bool)Call(Roster(id), "IsRosterReady")), null, Settle(condition));
+            foreach (var id in Clients) Assert.IsFalse((bool)Call(TutorialOf(id), "PartsMade"), "nothing is made at the start");
+            EnterTutorial(LocalId, FieldingSpot);
+            yield return Await("the master's parts", () => (bool)Call(TutorialOf(LocalId), "PartsMade"), null, 5);
+            Assert.IsFalse((bool)Call(TutorialOf(RemoteId), "PartsMade"), "the other player's room is empty");
+            EnterTutorial(RemoteId, FieldingSpot);
+            yield return InTheRoom("the other player", RemoteId);
+            yield return Await("the other player's parts", () => (bool)Call(TutorialOf(RemoteId), "PartsMade"), null, 5);
+            var partners = new[] { LocalId, RemoteId }.Select(id => At(TutorialPath + "/Fielding", "TutorialFieldingBehaviour", id).GetProgramVariable("partner") as UdonBehaviour).ToArray();
+            Assert.That(partners[0] && partners[1] && partners[0] != partners[1], "a partner each");
+
+            // Progress is each player's own.
+            var panels = new[] { LocalId, RemoteId }.Select(id => At(TutorialPath + "/Fielding/Panel", "TutorialPanelBehaviour", id)).ToArray();
+            yield return Await("the panels are read", () => panels.All(p => Equals(p.GetProgramVariable("restored"), true)), null, 5);
+            RunAs(LocalId, panels[0], () => panels[0].SendCustomEvent("_Skip"));
+            yield return null;
+            Assert.AreEqual(1, panels[0].GetProgramVariable("step"));
+            Assert.AreEqual(0, panels[1].GetProgramVariable("step"));
+            Pass();
+        }
+    }
+}

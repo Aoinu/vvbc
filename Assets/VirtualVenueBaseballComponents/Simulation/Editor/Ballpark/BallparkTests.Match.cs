@@ -1076,6 +1076,7 @@ namespace VVBC.Simulation
         // Then the batter hits it, or C catches it, or nobody.
         IEnumerator Deliver(string name, bool strike, bool catches, Vector3? batted, Action<double> caught)
         {
+            if (matchPerks != null) NobodyInTheMatchIsAssisted(name, matchPerks);
             int p = pitcher;
             var mound = MoundOf(p);
             yield return Await($"{name}: P holds the ball on every client", () => Clients.All(c => Holder(c) == p), Holders, Settle(condition));
@@ -1590,6 +1591,8 @@ namespace VVBC.Simulation
             Assert.AreEqual(2, runnerDisplays.Length, "the screens' BaseRunnerDisplays");
             Assert.AreEqual(2, boards.Length, "the InningScoreboards");
             Record("scoreboards", "back screen, backstop", string.Join(", ", boards.Select(b => b.transform.parent.name + "/" + b.name)));
+
+            yield return SomeComeFromTheTutorial();
 
             // The roster, each on its own client's panel; the batting order is the registration order.
             var lineup = new[]
