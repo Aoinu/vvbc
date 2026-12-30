@@ -91,6 +91,7 @@ namespace VVBC.Editor
             var list = ColorList(page, 0f, OrdersY, BoardW, 6, 170f);
             ColorPages.Add((orders.gameObject, list.gameObject));
             BuildLog(page);
+            BuildMatchAsk(page);
             Set(_console, "deadButtons", DeadButtons.ToArray());
             Set(_console, "orderMoveButtons", OrderMoveButtons.ToArray());
             Set(_console, "umpireButtons", UmpireButtons.ToArray());
@@ -203,12 +204,12 @@ namespace VVBC.Editor
                     Small(area, "StatMinus" + at, bx, y + rowH / 2f + 1f, statButtonW, "−", UmpireConsoleBehaviour.ActStatMinus, at);
                 }
             }
-            // The bases (diamond: 2B top, 3B left, 1B right), the status line, the team colours and the reset.
+            // The bases (diamond: 2B top, 3B left, 1B right), the status line, the team colours and the end of the match.
             const float by = pad + headerH + 2f * rowH + 6f, lowH = BoardH - by - pad;
             var bases = new Image[3];
             Vector2[] at3 = { new Vector2(72f, 30f), new Vector2(42f, 2f), new Vector2(12f, 30f) };
             for (int b = 0; b < 3; b++) bases[b] = Diamond(area, "Base" + (b + 1), at3[b].x, by + at3[b].y, 30f, UmpireConsoleBehaviour.ActBaseIcon, b + 1);
-            const float colorW = 92f, colorGap = 4f, resetW = 140f, colorsX = BoardW - resetW - 2f * pad - 3f * colorW - 2f * colorGap;
+            const float colorW = 92f, colorGap = 4f, matchW = 140f, colorsX = BoardW - matchW - 2f * pad - 3f * colorW - 2f * colorGap;
             string[] teams = { "Away", "Home" };
             for (int team = 0; team < 2; team++)
             {
@@ -224,8 +225,8 @@ namespace VVBC.Editor
             swapText.enableWordWrapping = true;
             var status = Text(area, "Status", 130f, by, colorsX - 130f - pad, lowH, "", TextSub, TextColor);
             status.enableWordWrapping = true;
-            var reset = ConsoleButton(area, "Reset", BoardW - resetW - pad, by + 6f, resetW, 60f, "", UmpireConsoleBehaviour.ActResetMatch, 0, null, out var resetLabel, TextMin);
-            resetLabel.enableWordWrapping = true;
+            var matchButton = ConsoleButton(area, "Match", BoardW - matchW - pad, by + 6f, matchW, 60f, "", UmpireConsoleBehaviour.ActAskMatch, 0, null, out var matchLabel, TextMin);
+            matchLabel.fontSizeMin = 20f;
             Set(_console, "inningHeaders", headers);
             Set(_console, "cellTexts", cellTexts);
             Set(_console, "cellImages", cellImages);
@@ -241,9 +242,27 @@ namespace VVBC.Editor
             Set(_console, "teamNameInputs", inputs);
             Set(_console, "baseIcons", bases);
             Set(_console, "statusText", status);
-            Set(_console, "resetButton", reset);
-            Set(_console, "resetImage", reset.GetComponent<Image>());
-            Set(_console, "resetLabel", resetLabel);
+            Set(_console, "matchButton", matchButton);
+            Set(_console, "matchButtonLabel", matchLabel);
+        }
+
+        // The question before the match ends or a new one begins, over the whole page: the shade takes
+        // the presses meant for what is under it.
+        private static void BuildMatchAsk(RectTransform page)
+        {
+            const float w = 900f, h = 420f, pad = 40f, gap = 20f, buttonW = (w - 2f * pad - gap) / 2f;
+            var shade = Box(page, "MatchAsk", -PadX, -PadY, ContentW, PageH, new Color(0.04f, 0.05f, 0.07f, 0.86f), 1f, true);
+            var window = Panel(shade.transform, "Window", (ContentW - w) / 2f, (PageH - h) / 2f, w, h);
+            Set(_console, "askWindow", shade.gameObject);
+            Set(_console, "askTitle", Text(window, "Title", pad, 28f, w - 2f * pad, 60f, "", TextMain, TextColor, TextAlignmentOptions.Center));
+            Set(_console, "askScore", Text(window, "Score", pad, 100f, w - 2f * pad, 56f, "", 36f, AccentText, TextAlignmentOptions.Center));
+            var note = Paragraph(window, "Note", pad, 172f, w - 2f * pad, 100f, "", TextButton, SubText);
+            note.alignment = TextAlignmentOptions.Top;
+            Set(_console, "askNote", note);
+            ConsoleButton(window, "Cancel", pad, h - pad - 88f, buttonW, 88f, "@umpire.cancel", UmpireConsoleBehaviour.ActCancelMatch, 0, null, out _, TextRow);
+            ConsoleButton(window, "Confirm", pad + buttonW + gap, h - pad - 88f, buttonW, 88f, "", UmpireConsoleBehaviour.ActConfirmMatch, 0, null, out var confirm, TextRow, look: Look.Danger);
+            Set(_console, "askConfirmLabel", confirm);
+            shade.gameObject.SetActive(false);
         }
 
         private static readonly TextMeshProUGUI[] OrderNumbers = new TextMeshProUGUI[18];
@@ -338,7 +357,8 @@ namespace VVBC.Editor
             for (int k = 0; k < heads.Length; k++)
             {
                 float w = inner * widths[k];
-                Text(area, "Head" + k, x, pad, w - 8f, headH - 2f, heads[k], TextMin, SubText);
+                // A Japanese line is 1.45 times its size high.
+                Text(area, "Head" + k, x, pad, w - 8f, headH - 2f, heads[k], TextMin, SubText).fontSizeMin = 20f;
                 var cells = new TextMeshProUGUI[rows];
                 for (int r = 0; r < rows; r++)
                 {

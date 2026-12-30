@@ -5,9 +5,9 @@ using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// Where a practice is held, and the start, stop and move buttons of the menu's three practice pages
-// (docs/development/menu.md#practice). One press shows the equipment, starts it, puts the glove on
-// where it is needed, takes the player there and closes the menu.
+// Where a practice is held, and the start and stop buttons of the menu's three practice pages
+// (docs/development/menu.md#practice). One press shows the equipment, starts it and puts the glove on
+// where it is needed; the player stays where they are.
 //
 // The place is the bullpen the player stands in or the main field, else the nearest bullpen; a
 // place chosen by hand stays until the player walks to another one. A bullpen is the player's own
@@ -111,15 +111,9 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
     public ManualPitchBehaviour mound;
     [Tooltip("The menu's Batting page: shows the machine of the chosen place.")]
     public PitchSettingsBehaviour pitchSettings;
-    [Tooltip("The menu's Fielding page: its position is where the fielder goes.")]
+    [Tooltip("The menu's Fielding page.")]
     public AutomaticKnockPanelBehaviour knockPanel;
-    [Tooltip("The positions of the field: P, C, 1B, 2B, 3B, SS, LF, CF, RF.")]
-    public Transform[] fieldPoints = new Transform[0];
     public GloveLockerBehaviour gloveLocker;
-    [Tooltip("Sent _Close after a move (the VVBC Main Menu).")]
-    public UdonBehaviour mainMenu;
-    [Tooltip("Sent _LocalTeleported after a move (the scene's Dugout Voice). Optional.")]
-    public UdonBehaviour teleportListener;
 
     [Header("Place (bullpen, main field; batting page first, then pitching)")]
     public Button[] placeButtons = new Button[0];
@@ -139,9 +133,6 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
     public Button[] mainButtons = new Button[0];
     public Image[] mainImages = new Image[0];
     public TextMeshProUGUI[] mainTexts = new TextMeshProUGUI[0];
-    [Tooltip("Start without moving, or move there while it runs.")]
-    public Button[] sideButtons = new Button[0];
-    public TextMeshProUGUI[] sideTexts = new TextMeshProUGUI[0];
     [Tooltip("Calls the mound's Ball back.")]
     public Button callButton;
     [Tooltip("Shown on a desktop, which cannot pitch.")]
@@ -385,44 +376,28 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
     // ---- Buttons ----
 
 #if VVBC_PROFILING
-    public void _MainBatting() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainBatting(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainBatting() { Press(Batting, true); }
+    public void _MainBatting() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainBatting(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainBatting() { Press(Batting); }
 #else
-    public void _MainBatting() { Press(Batting, true); }
+    public void _MainBatting() { Press(Batting); }
 #endif
 #if VVBC_PROFILING
-    public void _MainPitching() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainPitching(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainPitching() { Press(Pitching, true); }
+    public void _MainPitching() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainPitching(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainPitching() { Press(Pitching); }
 #else
-    public void _MainPitching() { Press(Pitching, true); }
+    public void _MainPitching() { Press(Pitching); }
 #endif
 #if VVBC_PROFILING
-    public void _MainFielding() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainFielding(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainFielding() { Press(Fielding, true); }
+    public void _MainFielding() { double vvbcStart = VvbcBegin(false); VvbcBodyU_MainFielding(); VvbcEnd(vvbcStart); } private void VvbcBodyU_MainFielding() { Press(Fielding); }
 #else
-    public void _MainFielding() { Press(Fielding, true); }
-#endif
-#if VVBC_PROFILING
-    public void _SideBatting() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SideBatting(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SideBatting() { Press(Batting, false); }
-#else
-    public void _SideBatting() { Press(Batting, false); }
-#endif
-#if VVBC_PROFILING
-    public void _SidePitching() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SidePitching(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SidePitching() { Press(Pitching, false); }
-#else
-    public void _SidePitching() { Press(Pitching, false); }
-#endif
-#if VVBC_PROFILING
-    public void _SideFielding() { double vvbcStart = VvbcBegin(false); VvbcBodyU_SideFielding(); VvbcEnd(vvbcStart); } private void VvbcBodyU_SideFielding() { Press(Fielding, false); }
-#else
-    public void _SideFielding() { Press(Fielding, false); }
+    public void _MainFielding() { Press(Fielding); }
 #endif
 
-    // The main button starts and moves, or stops; the side button starts without moving, or moves.
-    private void Press(int kind, bool main)
+    // Starts the practice, or stops the one that runs.
+    private void Press(int kind)
     {
         if (Running(kind))
         {
             _confirmKind = -1;
-            if (main) StopPractice(kind);
-            else Move(kind);
+            StopPractice(kind);
             Refresh();
             return;
         }
@@ -439,7 +414,6 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
         }
         _confirmKind = -1;
         StartPractice(kind);
-        if (main) Move(kind);
         Refresh();
     }
 
@@ -528,54 +502,6 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
         if (target != null) target.RecallBall();
     }
 
-    // ---- Moving ----
-
-    // To the right-handed box, the mound or the chosen position, looking at the play. A batter who
-    // is in a box already stays there.
-    private void Move(int kind)
-    {
-        LocalLaneBehaviour lane = ChosenLane();
-        StrikeZoneBehaviour plate = lane != null && kind != Fielding ? lane.homePlate : FieldPlate();
-        if (kind == Fielding)
-        {
-            Transform point = knockPanel != null && knockPanel.position >= 0 && knockPanel.position < fieldPoints.Length ? fieldPoints[knockPanel.position] : null;
-            if (point != null) Teleport(point.position, point.rotation);
-            return;
-        }
-        if (plate == null) return;
-        Transform home = plate.transform;
-        if (kind == Batting)
-        {
-            if (!plate.IsLocalOccupant()) Teleport(home.TransformPoint(new Vector3(-0.95f, 0f, 0.22f)), Flat(home.forward));
-            else CloseMenu();
-            return;
-        }
-        ManualPitchBehaviour target = lane != null ? lane.mound : mound;
-        if (target == null) return;
-        Vector3 centre = (target.moundCenter != null ? target.moundCenter : target.transform).position;
-        Teleport(centre, Flat(home.position - centre));
-    }
-
-    private static Quaternion Flat(Vector3 direction)
-    {
-        direction.y = 0f;
-        return direction.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(direction) : Quaternion.identity;
-    }
-
-    public void Teleport(Vector3 position, Quaternion rotation)
-    {
-        VRCPlayerApi local = Networking.LocalPlayer;
-        if (!Utilities.IsValid(local)) return;
-        local.TeleportTo(position, rotation);
-        if (teleportListener != null) teleportListener.SendCustomEvent("_LocalTeleported");
-        CloseMenu();
-    }
-
-    public void CloseMenu()
-    {
-        if (mainMenu != null) mainMenu.SendCustomEvent("_Close");
-    }
-
     private static bool LocalInVr()
     {
         VRCPlayerApi local = Networking.LocalPlayer;
@@ -611,7 +537,7 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
             bool running = Running(kind);
             ShowNote(kind, running, onField, otherName);
             bool allowed = running || ((!onField || !match) && (kind != Pitching || vr));
-            ShowButtons(kind, running, allowed, onField, _confirmKind == kind ? otherName : "");
+            ShowButtons(kind, running, allowed, _confirmKind == kind ? otherName : "");
         }
         ShowHere();
         if (vrOnly != null) vrOnly.SetActive(!vr);
@@ -644,7 +570,7 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
             kind != Fielding && IsMatch() ? texts[TextInMatch] : "";
     }
 
-    private void ShowButtons(int kind, bool running, bool allowed, bool onField, string stopsName)
+    private void ShowButtons(int kind, bool running, bool allowed, string stopsName)
     {
         if (kind < mainTexts.Length && mainTexts[kind] != null)
         {
@@ -653,11 +579,5 @@ public partial class PracticeStartBehaviour : TsukimiBehaviour
         }
         if (kind < mainImages.Length && mainImages[kind] != null) mainImages[kind].color = stopsName != "" ? warnColor : running ? stopColor : startColor;
         if (kind < mainButtons.Length && mainButtons[kind] != null) mainButtons[kind].interactable = allowed;
-        if (kind < sideTexts.Length && sideTexts[kind] != null)
-            sideTexts[kind].text = !running ? texts[TextStartHere] : kind == Batting ? texts[TextToBox] : kind == Pitching ? texts[TextToMound] :
-                string.Format(texts[TextToSpot], knockPanel != null && knockPanel.position >= 0 ? KnockMath.PositionName(knockPanel.position) : "");
-        // Nothing starts by itself on the main field's mound: its Ball is called back instead.
-        bool side = allowed && !(kind == Pitching && onField);
-        if (kind < sideButtons.Length && sideButtons[kind] != null) sideButtons[kind].gameObject.SetActive(side);
     }
 }

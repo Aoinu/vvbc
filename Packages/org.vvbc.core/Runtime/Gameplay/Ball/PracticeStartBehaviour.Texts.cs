@@ -10,10 +10,6 @@ public partial class PracticeStartBehaviour
     public const int TextTakeOver = 5;
     public const int TextStart = 6;
     public const int TextStop = 7;
-    public const int TextStartHere = 8;
-    public const int TextToBox = 9;
-    public const int TextToMound = 10;
-    public const int TextToSpot = 11;
 
     [UnityEngine.HideInInspector]
     public string[] texts =
@@ -26,9 +22,5 @@ public partial class PracticeStartBehaviour
         "Press again to stop {0}'s practice",
         "Start",
         "Stop",
-        "Start without moving",
-        "Go to the box",
-        "Go to the mound",
-        "Go to {0}",
     };
 }

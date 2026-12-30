@@ -155,8 +155,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     [Header("The chosen pitch")]
     [Tooltip("One per course (PitchPlaylist: rows high to low, columns batter-left to batter-right).")]
     public Image[] courseImages = new Image[0];
-    [Tooltip("A mark on each chosen course.")]
-    public Image[] courseMarks = new Image[0];
     [Tooltip("One per pitch type (PitchType id order).")]
     public Image[] typeImages = new Image[0];
     [Tooltip("Names the pitch the movement sliders belong to.")]
@@ -889,8 +887,6 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (!pageShown) return;
         for (int i = 0; i < courseImages.Length && i < PitchPlaylist.CourseCount; i++)
             if (courseImages[i] != null) courseImages[i].color = CourseColor(draftMask, i);
-        for (int i = 0; i < courseMarks.Length && i < PitchPlaylist.CourseCount; i++)
-            if (courseMarks[i] != null) courseMarks[i].color = (draftMask & (1 << i)) != 0 ? Color.white : Color.clear;
         for (int i = 0; i < typeImages.Length; i++)
             if (typeImages[i] != null) typeImages[i].color = i == draftType ? chosenColor : idleColor;
         if (pitchTitleText != null)

@@ -107,6 +107,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run Team Color Tests")] static void TeamColors() => Begin("Ballpark", "TeamColors");
         [MenuItem("VVBC/Simulation/Run Dugout Voice Tests")] static void DugoutVoice() => Begin("Ballpark", "DugoutVoice");
         [MenuItem("VVBC/Simulation/Run Stadium Tests")] static void Stadium() => Begin("Ballpark", "Stadium");
+        [MenuItem("VVBC/Simulation/Run Match End Tests")] static void MatchEnd() => Begin("Ballpark", "MatchEnd");
         [MenuItem("VVBC/Simulation/Run Play Record Tests")] static void PlayRecord() => Begin("Ballpark", "PlayRecord");
         [MenuItem("VVBC/Simulation/Run Diagnostics")] static void Diagnostics() => Begin("Ballpark", "Diagnostics");
         [MenuItem("VVBC/Simulation/Grounder Sync/Run N0 and L300")] static void GrounderSyncFirst() => Begin("Ballpark", "Case:D1_GrounderSync_N0,D1_GrounderSync_L300");

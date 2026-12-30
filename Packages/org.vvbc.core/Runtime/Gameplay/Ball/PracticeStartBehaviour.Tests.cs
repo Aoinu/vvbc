@@ -1,7 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 
-// The place rules of the practice pages (starting and moving are checked in ClientSim).
+// The place rules of the practice pages (starting is checked in ClientSim).
 public partial class PracticeStartBehaviour
 {
     [TsukimiTest]

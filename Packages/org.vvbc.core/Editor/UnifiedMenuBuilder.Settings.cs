@@ -36,7 +36,9 @@ namespace VVBC.Editor
         {
             var page = Page(host, "BallVisibilityPage");
             const float switchH = 84f, sliderH = 72f, indent = 40f, labelW = 400f;
-            var card = Card.At(page, "Ball", 0f, 0f, InnerW);
+            const float aboutH = 44f;
+            Text(page, "About", RowPad, 0f, InnerW - 2f * RowPad, aboutH, "@ball.about", TextSub, SubText);
+            var card = Card.At(page, "Ball", 0f, aboutH + 12f, InnerW);
             void Switch(string name, string symbol, string eventName) =>
                 Set(visibility, symbol, SwitchRow(card, name, "@ball." + name.Substring(0, 1).ToLowerInvariant() + name.Substring(1), visibility, eventName, switchH));
             void Distance(string name, string text, float low, float high, bool whole, string symbol, string eventName)
