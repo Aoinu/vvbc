@@ -133,8 +133,12 @@ namespace VVBC.Simulation
                 MovePlayer(pitcherId, Ground(Object("ManualPitchMound/MoundCenter").transform.position), home);
                 EnterTutorial(learner, FieldingSpot);
                 yield return Assisted("5: the learner", learner, own[learner]);
+                Call(UmpireConsole(umpire), "_OnPageShown");
+                yield return Await("the master is the umpire", () => (bool)Call(Match(umpire), "IsLocalUmpire"), null, Settle(net));
+                Call(At("VVBCMainMenu/Menu/Logic/FieldModeMenu", "FieldModeMenuBehaviour"), "_SetMatch");
+                yield return Await("MATCH on every client", () => Clients.All(id => (bool)Call(Match(id), "IsMatchMode")), null, Settle(net));
                 Call(UmpireConsole(umpire), "Press", ActPlay, 0);
-                yield return Await("the match starts", () => Clients.All(id => Live(id)), () => $"start rejection {Call(Match(umpire), "GetLastStartRejection")}", Settle(net));
+                yield return Await("the match starts", () => Clients.All(id => Live(id)), () => $"rejection {Call(UmpireConsole(umpire), "GetLastRejection")}, start rejection {Call(Match(umpire), "GetLastStartRejection")}", Settle(net));
                 var playing = new Dictionary<int, string> { [umpire] = own[umpire], [batterId] = own[batterId], [pitcherId] = own[pitcherId] };
                 yield return StaysUnassisted("3, 5: the match", playing, 5);
                 Assert.AreNotEqual(own[learner], PerkValues(learner), "5: the learner is still assisted during the match");
