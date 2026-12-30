@@ -1208,8 +1208,9 @@ public partial class ThrowAimBehaviour
     [TsukimiTest]
     public void ThePartnerIsTheOnePlayerTarget()
     {
+        Mimic.Join();
         CollectReceivers();
-        Assert.AreEqual(0, ReceiverCount(), "without a partner the players in the world, here none");
+        Assert.AreEqual(0, ReceiverCount(), "without a partner the other players, here none");
         partner = transform;
         transform.position = new Vector3(3f, 0f, 12f);
         CollectReceivers();

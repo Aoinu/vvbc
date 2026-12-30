@@ -11,6 +11,7 @@ public partial class LocalLaneBehaviour
         // No parts: the machine reads the server time; its own tests cover Suspend and Resume.
         partsPrefab = null;
         pitcher = null;
+        settingsPage = null;
         Start();
         Assert.AreEqual(StateOff, State());
         Assert.IsFalse(_machineActive, "the machine starts put away");
@@ -26,6 +27,7 @@ public partial class LocalLaneBehaviour
         // No parts: the machine reads the server time; its own tests cover Suspend and Resume.
         partsPrefab = null;
         pitcher = null;
+        settingsPage = null;
         Start();
         RequestState(StateBatting);
         Assert.AreEqual(StateBatting, State());
@@ -47,6 +49,7 @@ public partial class LocalLaneBehaviour
         // No parts: the machine reads the server time; its own tests cover Suspend and Resume.
         partsPrefab = null;
         pitcher = null;
+        settingsPage = null;
         Start();
         RequestState(StateBatting);
         RequestState(StateOff);
@@ -63,6 +66,7 @@ public partial class LocalLaneBehaviour
         // No parts: the machine reads the server time; its own tests cover Suspend and Resume.
         partsPrefab = null;
         pitcher = null;
+        settingsPage = null;
         Start();
         RequestState(StatePitching);
         Assert.IsFalse(_machineActive);
@@ -115,6 +119,7 @@ public partial class LocalLaneBehaviour
         Mimic.Join();
         partsPrefab = null;
         pitcher = null;
+        settingsPage = null;
         createOnRequest = true;
         Start();
         Assert.IsFalse(_started, "nothing is made at Start");

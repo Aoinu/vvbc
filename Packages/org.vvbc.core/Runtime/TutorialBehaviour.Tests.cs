@@ -49,6 +49,10 @@ public partial class TutorialBehaviour
     [TsukimiTest]
     public void ThePartsAreMadeOneKindATime()
     {
+        // Counted here; what each kind makes is its own Behaviour's test.
+        battingLane = null;
+        pitchingLane = null;
+        fielding = null;
         Assert.IsFalse(PartsMade());
         MakeNext();
         MakeNext();
