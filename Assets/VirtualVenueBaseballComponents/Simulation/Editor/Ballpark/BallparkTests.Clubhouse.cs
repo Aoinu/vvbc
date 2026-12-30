@@ -10,6 +10,7 @@ namespace VVBC.Simulation
     // respawn without a team comes back to it.
     public partial class BallparkTests
     {
+        const string TutorialRoot = "TutorialSpace", TutorialGate = "Clubhouse/TutorialGate", TutorialReturn = "Clubhouse/TutorialReturn", TutorialArrival = TutorialRoot + "/Arrival", LockerRoomGate = TutorialRoot + "/LockerRoomGate";
         const string ClubhouseSpawn = "Clubhouse/SpawnPoint", ClubhouseFieldGate = "Clubhouse/FieldGate", ClubhouseArrival = "Clubhouse/FieldArrival";
 
         [Category("Startup")] public IEnumerator F0_S1_Clubhouse_StartAndDoorToTheField()
@@ -20,19 +21,9 @@ namespace VVBC.Simulation
             var local = Networking.LocalPlayer;
             yield return StandsAt("the master starts in the clubhouse", local, spawn);
 
-            // The room has no light probes of its own. The ballpark's light the avatars in it, and only from this place:
-            // after a new bake or a move of the room they can be black.
-            LightProbes.GetInterpolatedProbe(spawn.position + Vector3.up, null, out var probe);
-            var light = new Color[2];
-            probe.Evaluate(new[] { Vector3.up, Vector3.down }, light);
-            Assert.That(light[0].grayscale + light[1].grayscale, Is.GreaterThan(0.3f), "avatars in the clubhouse are lit: " + light[0] + " " + light[1]);
-
-            // In front of the door the gate, not the door behind it, is what a player points at.
+            AvatarsAreLit("the clubhouse", spawn.position);
             var gate = At(ClubhouseFieldGate, "TeleportGateBehaviour");
-            var box = gate.GetComponent<BoxCollider>();
-            var eyes = gate.transform.position + gate.transform.forward * 1.5f + Vector3.up * 0.4f;
-            Assert.That(Physics.Raycast(eyes, -gate.transform.forward, out var hit, 2f, ~0, QueryTriggerInteraction.Collide) && hit.collider == box,
-                "the field gate is in reach: " + (hit.collider ? hit.collider.name : "nothing"));
+            GateInReach(gate);
 
             // The remote player's own interaction moves only that player.
             var remoteGate = At(ClubhouseFieldGate, "TeleportGateBehaviour", RemoteId);
@@ -47,6 +38,69 @@ namespace VVBC.Simulation
             local.Respawn();
             yield return StandsAt("a respawn without a team", local, spawn);
             Pass();
+        }
+
+        // The tutorial space (tutorial.md): the clubhouse's single door leads to it and its door leads back.
+        [Category("Startup")] public IEnumerator F0_S1_Tutorial_DoorThereAndBack()
+        {
+            yield return Connect(Net.Agreement);
+            var spawn = Object(ClubhouseSpawn).transform;
+            var arrival = Object(TutorialArrival).transform;
+            var back = Object(TutorialReturn).transform;
+            var root = Object(TutorialRoot).transform;
+            var local = Networking.LocalPlayer;
+            yield return StandsAt("the master starts in the clubhouse", local, spawn);
+
+            // Neither other place may be drawn from the room (cameras draw 1000 m) nor heard in it.
+            Assert.That(Vector3.Distance(root.position, spawn.position), Is.GreaterThan(1100f), "far from the clubhouse");
+            Assert.That(Vector3.Distance(root.position, Object(ClubhouseArrival).transform.position), Is.GreaterThan(1300f), "far from the field");
+            foreach (var spot in new[] { arrival.localPosition, new Vector3(-6.95f, 0f, 6.5f), new Vector3(-3.4f, 0f, 7.2f), new Vector3(2.05f, 0.3f, 7.8f), new Vector3(6.75f, 0f, 6f), new Vector3(-6.95f, 0f, 27f) })
+            {
+                var at = root.TransformPoint(spot);
+                AvatarsAreLit("the tutorial space at " + spot, at);
+                Assert.That(Physics.Raycast(at + Vector3.up, Vector3.down, out var floor, 1.5f, ~0, QueryTriggerInteraction.Ignore) && Mathf.Abs(floor.point.y - at.y) < 0.06f,
+                    "ground at " + spot + ": " + (floor.collider ? floor.collider.name + " " + floor.point : "nothing"));
+            }
+
+            var gate = At(TutorialGate, "TeleportGateBehaviour");
+            var returnGate = At(LockerRoomGate, "TeleportGateBehaviour");
+            GateInReach(gate);
+            GateInReach(returnGate);
+
+            var remoteGate = At(TutorialGate, "TeleportGateBehaviour", RemoteId);
+            RunAs(RemoteId, remoteGate, () => remoteGate.RunEvent("_interact"));
+            yield return Await("the remote player is in the tutorial space", () => Near(PuppetOf(RemoteId).SimPosition, arrival.position),
+                () => PuppetOf(RemoteId).SimPosition.ToString(), Settle(Net.Agreement));
+            yield return StandsAt("the master is still in the clubhouse", local, spawn);
+
+            RunAs(LocalId, gate, () => gate.RunEvent("_interact"));
+            yield return StandsAt("the master is in the tutorial space", local, arrival);
+            RunAs(LocalId, returnGate, () => returnGate.RunEvent("_interact"));
+            yield return StandsAt("the master is back in front of the tutorial door", local, back);
+
+            RunAs(LocalId, gate, () => gate.RunEvent("_interact"));
+            yield return StandsAt("the master is in the tutorial space again", local, arrival);
+            local.Respawn();
+            yield return StandsAt("a respawn from the tutorial space", local, spawn);
+            Pass();
+        }
+
+        // The rooms have no light probes of their own. The ballpark's light the avatars in them, and only from these places:
+        // after a new bake or a move of a room they can be black.
+        static void AvatarsAreLit(string place, Vector3 feet)
+        {
+            LightProbes.GetInterpolatedProbe(feet + Vector3.up, null, out var probe);
+            var light = new Color[2];
+            probe.Evaluate(new[] { Vector3.up, Vector3.down }, light);
+            Assert.That(light[0].grayscale + light[1].grayscale, Is.GreaterThan(0.3f), "avatars are lit in " + place + ": " + light[0] + " " + light[1]);
+        }
+
+        // In front of the door the gate, not the door behind it, is what a player points at.
+        static void GateInReach(Component gate)
+        {
+            var eyes = gate.transform.position + gate.transform.forward * 1.5f + Vector3.up * 0.4f;
+            Assert.That(Physics.Raycast(eyes, -gate.transform.forward, out var hit, 2f, ~0, QueryTriggerInteraction.Collide) && hit.collider == gate.GetComponent<BoxCollider>(),
+                gate.name + " is in reach: " + (hit.collider ? hit.collider.name : "nothing"));
         }
 
         static bool Near(Vector3 position, Vector3 target) => Vector3.Distance(position, target) < 0.3f;

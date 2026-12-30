@@ -12,7 +12,8 @@ its double door.
 - A respawn goes to the clubhouse, except for a player registered in a team: `RosterPanelBehaviour` moves
   them on to their team's dugout ([locomotion](locomotion.md), [dugout voice](dugout-voice.md)).
 - There is no door back from the field. Respawn is the way.
-- The door under the TUTORIAL sign does nothing yet. The tutorial space is a separate task.
+- The door under the TUTORIAL sign (interact text `To Tutorial`) leads to the [tutorial space](#tutorial-space), whose
+  door (`To Locker Room`) leads back to it.
 
 ## Ballpark
 
@@ -23,6 +24,8 @@ its double door.
 | `Clubhouse/SpawnPoint` | the only entry of `VRCWorld`'s `spawns` |
 | `Clubhouse/FieldGate` | `TeleportGateBehaviour` (interact) on a trigger box in front of the double door |
 | `Clubhouse/FieldArrival` | the gate's destination, on the field |
+| `Clubhouse/TutorialGate` | `TeleportGateBehaviour` (interact) in front of the single door |
+| `Clubhouse/TutorialReturn` | where the tutorial space's door leads: in front of the same door, facing the room |
 
 The assets package holds no VRChat components, so the spawn point and the gate are scene objects beside
 the prefab, not inside it.
@@ -41,7 +44,22 @@ after a new light bake of Ballpark** (the simulation case below does) and move t
 
 The room must stay above the respawn height (−100 m) and more than 1000 m from the stadium's outer wall.
 
-**Dugout voice.** The gate has the scene's `DugoutVoice` as `teleportListener`, like every other gate.
+**Dugout voice.** Every gate has the scene's `DugoutVoice` as `teleportListener`.
+
+## Tutorial space
+
+The room for the [tutorial](tutorial.md). The room and its two doors are in place; what happens in it is still a design.
+
+| Object | What it is |
+|---|---|
+| `TutorialSpace` | root at (1500, 50, −95), no rotation |
+| `TutorialSpace/Room` | the prefab `org.vvbc.assets/Runtime/TutorialRoom/Prefabs/TutorialRoom.prefab` |
+| `TutorialSpace/Arrival` | the destination of `Clubhouse/TutorialGate` |
+| `TutorialSpace/LockerRoomGate` | `TeleportGateBehaviour` (interact) in front of the room's door |
+
+It is on the other side of the ballpark, 1500 m from it and 3000 m from the clubhouse, for the same reasons: neither is
+drawn or heard from here, and the ballpark's light probes give an even light (0.28 to 0.30 in the whole room). The
+colliders' physics materials are overrides on the scene's `Room`, because the assets package does not know the core's.
 
 ## Known limits
 
@@ -56,5 +74,8 @@ The room must stay above the respawn height (−100 m) and more than 1000 m from
 - ClientSim, `F0_S1_Clubhouse_StartAndDoorToTheField` (category `Startup`): a player starts at `SpawnPoint`
   and is lit there; the gate, not the door behind it, is what they point at; it moves only the player who used it;
   a respawn without a team comes back.
-- Real clients: the interaction with the door, the view of avatars in the room, comfort after the teleport,
+- ClientSim, `F0_S1_Tutorial_DoorThereAndBack` (category `Startup`): the tutorial space is far enough from both other
+  places, lit and walkable at all four stations; the gates there and back move only the player who used them; a respawn
+  goes to the clubhouse.
+- Real clients: the interaction with the doors, the view of avatars in the rooms, comfort after the teleport,
   and avatars' clothes on Quest.
