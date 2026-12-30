@@ -1,6 +1,7 @@
 {
   "name": "VVBC.Simulation.Tests",
   "references": [
+    "Unity.TextMeshPro",
     "ClientSimNet.Runtime",
     "VRC.Udon",
     "VRC.SDKBase",
