@@ -130,6 +130,8 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
     public Image headerBackground;
     public Image headerLine;
     public TextMeshProUGUI teamLabel;
+    [Tooltip("Optional: a mark in the team's colour.")]
+    public Image teamMark;
     public Image[] rowBackgrounds = new Image[RosterRules.OrderCount];
     public Image[] indicators = new Image[RosterRules.OrderCount];
     public TextMeshProUGUI[] orderNumbers = new TextMeshProUGUI[RosterRules.OrderCount];
@@ -338,6 +340,7 @@ public partial class BattingOrderBehaviour : TsukimiBehaviour
         int at = (int)team * TeamColorRules.RoleCount;
         Color batter = colors != null ? colors.shown[at + TeamColorRules.RoleAccent] : batterColor;
         for (int row = 0; row < indicators.Length; row++) if (indicators[row] != null) indicators[row].color = batter;
+        if (teamMark != null && colors != null) teamMark.color = colors.shown[at + TeamColorRules.RoleRow];
         if (pitcherBackground != null) pitcherBackground.color = colors != null ? colors.shown[at + TeamColorRules.RoleRowQuiet] : alternateRowColor;
         if (pitcherIndicator != null) pitcherIndicator.color = colors != null ? colors.shown[at + TeamColorRules.RoleRow] : pitcherColor;
     }

@@ -49,7 +49,7 @@ namespace VVBC.Editor
         internal const float PartScale = 2.5f;
 
         internal const float FontSmall = 18f, FontLarge = 32f;
-        private static readonly Color TextColor = new Color(0.93f, 0.95f, 0.96f, 1f);
+        internal static readonly Color TextColor = new Color(0.93f, 0.95f, 0.96f, 1f);
         internal static readonly Color AccentText = new Color(1f, 0.83f, 0.43f, 1f);
 
         private static TMP_FontAsset _font;
@@ -447,7 +447,7 @@ namespace VVBC.Editor
         }
 
         // The field picture, drawn for this layout: made again when it is missing or the space changed size.
-        private static Sprite RosterField()
+        internal static Sprite RosterField()
         {
             var field = AssetDatabase.LoadAssetAtPath<Sprite>(RosterFieldImage.AssetPath);
             if (field != null && Mathf.RoundToInt(field.rect.width) == Mathf.RoundToInt(RosterImageW * 2f) &&
@@ -984,7 +984,7 @@ namespace VVBC.Editor
             return tmp;
         }
 
-        private static void AutoSize(TextMeshProUGUI text)
+        internal static void AutoSize(TextMeshProUGUI text)
         {
             text.enableAutoSizing = true;
             text.fontSizeMax = text.fontSize;
