@@ -93,6 +93,10 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 表示されること（裏通路、壁の TP、配信室の出入りを含む）、壁とメニューの登録がどちらの表示にも出ること、審判だけが
 他人のボタンを押せることを確認する。
 
+`F6_S5_DugoutDoors_LeadOutAndBack`：裏通路の両端の[扉](locomotion.md#teleport-gates-and-climbable-fences)が、一塁側・三塁側とも、
+インタラクトした本人を同じ扉の反対側へ移すこと、入っただけでは動かさないこと、移った後の居場所の記録（裏通路は範囲の中、
+ブルペンとカメラマン席は外）が全クライアントで一致することを確認する。
+
 #### チームの色（TeamColors）
 
 `F9_S1/S2_TeamColors_SameOnEveryScreen`（カテゴリ `TeamColors`）：審判が選んだ [2 チームの色](team-colors.md)と入れ替えが、
