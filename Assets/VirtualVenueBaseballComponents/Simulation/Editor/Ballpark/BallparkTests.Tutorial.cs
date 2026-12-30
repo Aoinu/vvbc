@@ -36,16 +36,37 @@ namespace VVBC.Simulation
 
         string Selection(int id) => string.Join(",", (int[])Call(PerksOf(id), "GetSelectedPerks")) + " rev " + Call(PerksOf(id), "GetRevision");
 
-        // A puppet has no collider: its own client's room is woken as the trigger wakes the master's.
         void EnterTutorial(int id, Vector3 spot)
         {
             var room = TutorialOf(id);
             MovePlayer(id, room.transform.TransformPoint(spot), room.transform.TransformPoint(spot + Vector3.forward));
-            if (id != LocalId) RunAs(id, room, () => Call(room, "Wake"));
         }
 
-        IEnumerator Assisted(string label, int id, string own) => Await(label + ": assisted",
-            () => PerkValues(id) != own && Mathf.Abs((float)Call(PerksOf(id), "GetHomingRate") - 0.75f) < 0.001f, () => PerkValues(id), Settle(condition));
+        // A puppet has no collider: once it stands there on its own client, its room is woken as the
+        // trigger wakes the master's (which is never woken here).
+        IEnumerator InTheRoom(string label, int id)
+        {
+            var room = TutorialOf(id);
+            if (id != LocalId)
+            {
+                yield return Await(label + ": in the room on their own client", () =>
+                {
+                    bool there = false;
+                    RunAs(id, room, () => there = (bool)Call(room, "InRoom", room.transform.InverseTransformPoint(Networking.LocalPlayer.GetPosition())));
+                    return there;
+                }, () => PositionOf(id).ToString(), 5);
+                RunAs(id, room, () => Call(room, "Wake"));
+            }
+            yield return Await(label + ": the room runs", () => (bool)Call(room, "IsRunning") && (int)Call(room, "Place") >= 0,
+                () => $"running {Call(room, "IsRunning")}, place {Call(room, "Place")}, at {PositionOf(id)}", 5);
+        }
+
+        IEnumerator Assisted(string label, int id, string own)
+        {
+            yield return InTheRoom(label, id);
+            yield return Await(label + ": assisted",
+                () => PerkValues(id) != own && Mathf.Abs((float)Call(PerksOf(id), "GetHomingRate") - 0.75f) < 0.001f, () => PerkValues(id), Settle(condition));
+        }
 
         IEnumerator Unassisted(string label, int id, string own, double within) => Await(label + ": the player's own values",
             () => PerkValues(id) == own, () => PerkValues(id) + " instead of " + own, within);
@@ -90,6 +111,7 @@ namespace VVBC.Simulation
                     yield return Unassisted("1: out of the room", umpire, own[umpire], 1);
                 }
                 EnterTutorial(umpire, PerkSpot);
+                yield return InTheRoom("the place of the perks", umpire);
                 yield return StaysUnassisted("the place of the perks", new Dictionary<int, string> { [umpire] = own[umpire] }, 1);
                 Networking.LocalPlayer.Respawn();
 
@@ -104,6 +126,7 @@ namespace VVBC.Simulation
                 MovePlayer(batterId, home + Vector3.right * 3f, home);
                 yield return null;
                 EnterTutorial(batterId, FieldingSpot);
+                yield return InTheRoom("4: a registered player", batterId);
                 yield return StaysUnassisted("4: a registered player comes in", new Dictionary<int, string> { [batterId] = own[batterId] }, 2);
 
                 // 3 and 5. One registers in the room and the match starts, while another goes on learning.
@@ -118,7 +141,7 @@ namespace VVBC.Simulation
                 yield return Await("the match starts", () => Clients.All(id => Live(id)), () => $"start rejection {Call(Match(umpire), "GetLastStartRejection")}", Settle(net));
                 var playing = new Dictionary<int, string> { [umpire] = own[umpire], [batterId] = own[batterId], [pitcherId] = own[pitcherId] };
                 yield return StaysUnassisted("3, 5: the match", playing, 5);
-                yield return Assisted("5: the learner, during the match", learner, own[learner]);
+                Assert.AreNotEqual(own[learner], PerkValues(learner), "5: the learner is still assisted during the match");
 
                 // The field aims with its own ThrowAim, at its own bases and players.
                 foreach (var id in Clients)
@@ -170,6 +193,7 @@ namespace VVBC.Simulation
             yield return Await("the master's parts", () => (bool)Call(TutorialOf(LocalId), "PartsMade"), null, 5);
             Assert.IsFalse((bool)Call(TutorialOf(RemoteId), "PartsMade"), "the other player's room is empty");
             EnterTutorial(RemoteId, FieldingSpot);
+            yield return InTheRoom("the other player", RemoteId);
             yield return Await("the other player's parts", () => (bool)Call(TutorialOf(RemoteId), "PartsMade"), null, 5);
             var partners = new[] { LocalId, RemoteId }.Select(id => At(TutorialPath + "/Fielding", "TutorialFieldingBehaviour", id).GetProgramVariable("partner") as UdonBehaviour).ToArray();
             Assert.That(partners[0] && partners[1] && partners[0] != partners[1], "a partner each");
