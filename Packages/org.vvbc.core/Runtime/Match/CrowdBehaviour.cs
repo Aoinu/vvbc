@@ -8,7 +8,7 @@ using VRC.Udon;
 // effects and short organ interludes at breaks. One neutral crowd: a reaction is the same whoever
 // benefits. Local only: every client derives everything from the synced match state, the rulings
 // UmpireCallBehaviour forwards (OnRuling, OnTime), the ball events CrowdBallAdapterBehaviour
-// forwards (OnBattedFlight, OnBallThrow) and the umpire's effects MatchPresentationBehaviour
+// forwards (OnPitchReleased, OnBattedFlight, OnBallThrow) and the umpire's effects MatchPresentationBehaviour
 // forwards (PlayReaction). Nothing is synced; a late joiner hears the ambient level of the current
 // state and nothing of the past.
 //
@@ -121,7 +121,8 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     public const int MomentGameEnd = 4;
     public const int MomentStrikeout = 5;
     public const int MomentHomeRun = 6;
-    public const int MomentCount = 7;
+    public const int MomentWalk = 7;
+    public const int MomentCount = 8;
 
     // The menu's sound settings (CrowdSoundSettingsBehaviour), found by name at Start.
     public const string SettingsName = "VVBCSoundSettings";
@@ -211,7 +212,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     private AudioClip[] _organTimeClips = new AudioClip[0];
     private AudioClip[] _organGameStartClips = new AudioClip[0];
     private AudioClip[] _organGameEndClips = new AudioClip[0];
-    private readonly float[] _organVolume = { 0f, 1f, 1f, 1f, 1f, 1f, 1f };
+    private readonly float[] _organVolume = { 0f, 1f, 1f, 1f, 1f, 1f, 1f, 1f };
     private AudioClip[] _organStrikeoutClips = new AudioClip[0];
     private AudioClip[] _organHomeRunClips = new AudioClip[0];
     // A break interlude asked for while a strikeout / home-run sting plays starts when it ends.
@@ -219,6 +220,8 @@ public partial class CrowdBehaviour : TsukimiBehaviour
     private int _deferredSeed;
     // Set by ReactionForRuling for a strikeout (batter out); the play that had its sting.
     private bool _strikeoutCue;
+    // Set by ReactionForRuling for a walk (an intentional one too, no hit by pitch).
+    private bool _walkCue;
     private int _strikeoutPlay;
     // The strikeout waiting for its reaction (StrikeoutDelaySeconds): when it plays, the highest
     // reaction held for it, whether its sting plays too.
@@ -904,9 +907,11 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         if (_followScheduled) _FollowMatch();
         if (!matchPlaying) return;
         _strikeoutCue = false;
+        _walkCue = false;
         int reaction = ReactionForRuling(playId, code, result, outcome, arg, player);
         if (_strikeoutCue) HoldStrikeout(reaction, playId, Time.timeAsDouble);
         else if (reaction != ReactionNone) Queue(reaction);
+        if (_walkCue) StartWalkOrgan(playId, player);
         if (playExcited && RulingEndsPlay(code, result)) EndPlay(code == PlayRules.JudgeFoul);
     }
 
@@ -1017,8 +1022,10 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         {
             case PlayRules.JudgeBall:
             case PlayRules.JudgeWalk:
+                if (paResult != PlayRules.PaWalk) return ReactionNone;
+                _walkCue = true;
                 // A walk with the bases loaded forces a run in (no JudgeRunScored is logged for it).
-                return paResult == PlayRules.PaWalk && runCame ? ReactionCheerLarge : ReactionNone;
+                return runCame ? ReactionCheerLarge : ReactionCheerSmall;
             case PlayRules.JudgeCalledStrike:
             case PlayRules.JudgeSwingingStrike:
             case PlayRules.JudgeFoulTip:
@@ -1101,13 +1108,35 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         return ReactionNone;
     }
 
-    // A play committed by Time (UmpireCallBehaviour, with the TIME call).
+    // A walk's organ, with its cheer. The seed is the ruling's own (its play and its batter), the
+    // same on every client: a live play can hold several walks.
+    public void StartWalkOrgan(int playId, int batter)
+    {
+        if (match != null && WalkOrganPlays(match.regulationInnings)) StartInterlude(MomentWalk, playId + batter % 1000);
+    }
+
+    // Not when the walk forced in the winning run: the game's end has its own cheer and organ.
+    public bool WalkOrganPlays(int regulation)
+    {
+        return _state != null && _phase != MatchRules.PhaseEnded && !GameFlowRules.WalkOff(_state, regulation);
+    }
+
+    // A play committed by Time (UmpireCallBehaviour, with the TIME call). A walk's piece goes on.
     public void OnTime(int playId)
     {
+        if (interludeActive && _organMoment == MomentWalk) return;
         StartInterlude(MomentTime, playId);
     }
 
     // ---- Ball events (forwarded by CrowdBallAdapterBehaviour) ----
+
+    // A pitch was released: a walk's organ ends (the play stays live after a walk, so its next live
+    // play is no end), also one still waiting for a sting.
+    public void OnPitchReleased()
+    {
+        if (_deferredMoment == MomentWalk) _deferredMoment = MomentNone;
+        if (interludeActive && _organMoment == MomentWalk) EndInterludeEarly();
+    }
 
     // A batted flight started: exit speed (km/h), launch angle (degrees above the horizon) and
     // whether it heads into fair territory. A fair one is cheered at once, a strong hit large and
@@ -1357,7 +1386,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         switch (moment)
         {
             case MomentHalfInning: return _organHalfInningClips;
-            case MomentTime: return _organTimeClips;
+            case MomentTime: case MomentWalk: return _organTimeClips;
             case MomentGameStart: return _organGameStartClips;
             case MomentGameEnd: return _organGameEndClips;
             case MomentStrikeout: return _organStrikeoutClips;
@@ -1504,6 +1533,7 @@ public partial class CrowdBehaviour : TsukimiBehaviour
         _organHomeRunClips = ConfigClips(config, "crowdOrganHomeRunClips");
         _organVolume[MomentHalfInning] = ConfigFloat(config, "crowdOrganHalfInningVolume", 1f);
         _organVolume[MomentTime] = ConfigFloat(config, "crowdOrganTimeVolume", 1f);
+        _organVolume[MomentWalk] = _organVolume[MomentTime];
         _organVolume[MomentGameStart] = ConfigFloat(config, "crowdOrganGameStartVolume", 1f);
         _organVolume[MomentGameEnd] = ConfigFloat(config, "crowdOrganGameEndVolume", 1f);
         _organVolume[MomentStrikeout] = ConfigFloat(config, "crowdOrganStrikeoutVolume", 1f);
