@@ -1,8 +1,11 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
 using VRC.SDKBase;
+using VRC.Udon;
 
 namespace VVBC.Simulation
 {
@@ -11,7 +14,7 @@ namespace VVBC.Simulation
     public partial class BallparkTests
     {
         const string TutorialRoot = "TutorialSpace", TutorialGate = "Clubhouse/TutorialGate", TutorialReturn = "Clubhouse/TutorialReturn", TutorialArrival = TutorialRoot + "/Arrival", LockerRoomGate = TutorialRoot + "/LockerRoomGate";
-        const string ClubhouseSpawn = "Clubhouse/SpawnPoint", ClubhouseFieldGate = "Clubhouse/FieldGate", ClubhouseArrival = "Clubhouse/FieldArrival";
+        const string ClubhouseSpawn = "Clubhouse/SpawnPoint", ClubhouseFieldGate = "Clubhouse/FieldGate", ClubhouseArrival = "Clubhouse/FieldArrival", LineupBoards = "Clubhouse/ClubhouseLineupBoards/";
 
         [Category("Startup")] public IEnumerator F0_S1_Clubhouse_StartAndDoorToTheField()
         {
@@ -38,6 +41,57 @@ namespace VVBC.Simulation
             local.Respawn();
             yield return StandsAt("a respawn without a team", local, spawn);
             Pass();
+        }
+
+        // The screens on the column show the roster as it is, on every client; the menu and the pens stand in the room.
+        [Category("Startup")] public IEnumerator F0_S1_Clubhouse_ScreensMenuAndPens()
+        {
+            yield return Connect(Net.Agreement);
+            var room = Object("Clubhouse").transform;
+            foreach (var path in new[] { "VVBCMainMenu", "QvPen" })
+            {
+                var at = room.InverseTransformPoint(Object(path).transform.position);
+                Assert.That(Mathf.Abs(at.x) < 1.4f && at.y > 0.5f && at.y < 2f && at.z < -5.2f && at.z > -8.2f, path + " stands by the way to the field: " + at);
+            }
+            var pens = Object("QvPen").GetComponentsInChildren<UdonBehaviour>(true).Where(u => u.programSource).Select(u => u.programSource.name).ToArray();
+            Assert.That(pens.Count(p => p == "QvPen_PenManager"), Is.EqualTo(5), "pens");
+            Assert.That(pens.Count(p => p == "QvPen_EraserManager"), Is.EqualTo(1), "erasers");
+
+            yield return LineupScreens("at the start");
+            yield return Register(LocalId, TeamHome, RoleP);
+            yield return Register(RemoteId, TeamAway, Role1B);
+            yield return LineupScreens("with a player in each team");
+            Assert.That(LineupScreen(LocalId, "Home Positions", "FieldingBoardBehaviour")[RoleP], Is.EqualTo(Player(LocalId).displayName), "the pitcher's name");
+            Assert.That(LineupScreen(LocalId, "Away Positions", "FieldingBoardBehaviour")[Role1B], Is.EqualTo(Player(RemoteId).displayName), "the first baseman's name");
+            // The own position's button again: out of the roster.
+            RosterPanel(LocalId).SendCustomEvent("_Role" + (TeamHome * 10 + RoleP));
+            yield return Await("the pitcher left", () => Clients.All(c => !Equals(Call(Roster(c), "GetPlayerAtRole", TeamHome, RoleP), LocalId)), null, Settle(Net.Agreement));
+            yield return LineupScreens("after the pitcher left");
+            Pass();
+        }
+
+        string[] LineupScreen(int client, string board, string program) =>
+            ((TextMeshProUGUI[])At(LineupBoards + board, program, client).GetProgramVariable("playerNames")).Select(t => t.text).ToArray();
+
+        IEnumerator LineupScreens(string when)
+        {
+            string Name(object id) => (int)id > 0 ? Player((int)id).displayName : "";
+            string Wrong()
+            {
+                foreach (var client in Clients)
+                    foreach (var team in new[] { TeamAway, TeamHome })
+                    {
+                        string side = team == TeamHome ? "Home" : "Away";
+                        var order = LineupScreen(client, side + " Order", "BattingOrderBehaviour");
+                        var positions = LineupScreen(client, side + " Positions", "FieldingBoardBehaviour");
+                        for (int row = 0; row < 9; row++)
+                            if (order[row] != Name(Call(Roster(client), "GetPlayerAtOrder", team, row + 1))) return $"client {client} {side} order {row + 1}: '{order[row]}'";
+                        for (int role = 0; role < 10; role++)
+                            if (positions[role] != Name(Call(Roster(client), "GetPlayerAtRole", team, role))) return $"client {client} {side} role {role}: '{positions[role]}'";
+                    }
+                return "";
+            }
+            yield return Await("the screens show the roster " + when, () => Wrong() == "", Wrong, Settle(Net.Agreement));
         }
 
         // The tutorial space (tutorial.md): the clubhouse's single door leads to it and its door leads back.
