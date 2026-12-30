@@ -21,6 +21,7 @@ namespace VVBC.Menu
             Assert.AreEqual(CategoryPrepare, CategoryOfPage(PageGlove));
             Assert.AreEqual(CategoryPrepare, CategoryOfPage(PageBat));
             Assert.AreEqual(CategoryPrepare, CategoryOfPage(PageThrowing));
+            Assert.AreEqual(CategoryPrepare, CategoryOfPage(PageProfile));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageBatting));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageBattingInfo));
             Assert.AreEqual(CategoryPractice, CategoryOfPage(PageKnockDetails));

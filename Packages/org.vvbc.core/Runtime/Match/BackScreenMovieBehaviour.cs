@@ -6,7 +6,7 @@ using VRC.SDKBase;
 using VRC.Udon;
 
 // The movies on the screens in centre field (docs/development/back-screen-movies.md): a hit, a strikeout, a
-// run and a walk on the lower screen; play ball, the change of sides, a home run and the end of the game on
+// run and a walk on the lower screen, and who is up or pitches; play ball, the change of sides, a home run and the end of the game on
 // the centre screen, over the boards. Local on every client: it follows the applied rulings
 // (UmpireCallBehaviour), the match state and the ball, and sends nothing. A client that joins later shows
 // nothing of the past.
@@ -109,7 +109,10 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
     public const int MovieHomeRun = 6;
     public const int MovieFinal = 7;
     public const int MovieDraw = 8;
-    public const int MovieCount = 9;
+    // The lower screen as well: who is up, who pitches.
+    public const int MovieBatter = 9;
+    public const int MoviePitcher = 10;
+    public const int MovieCount = 11;
 
     public const int ScreenLower = 0;
     public const int ScreenCentre = 1;
@@ -175,6 +178,11 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
     // A quiet dot between two words (the font has none).
     private const string Dot = " <voffset=0.22em>.</voffset> ";
     private const int NextBatters = 3;
+    // An introduction waits this long: the call comes first, and the day's record of the play that just ended.
+    private const float IntroDelaySeconds = 1f;
+    // While the batted ball is loose nothing tells when it is picked up: looked at again this often.
+    private const float IntroRetrySeconds = 0.5f;
+    private const int Intros = (1 << MovieBatter) | (1 << MoviePitcher);
 
     [Header("References")]
     [Tooltip("The match: its state (runs, hits, half inning, end) and its change notifications.")]
@@ -185,6 +193,9 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
     public MatchTeamMetadataBehaviour teamNames;
     [Tooltip("The team colours (the shader reads them by itself; here for the scored runs). Unset = scoredColor.")]
     public StadiumColorsBehaviour colors;
+
+    [Tooltip("Who is up and who pitches: writes the texts and the picture of an introduction. Unset = none are shown.")]
+    public BackScreenIntroSourceBehaviour intros;
 
     [Header("Movies (VVBC > Match > Build Back Screen Movies)")]
     [Tooltip("One object per movie (Movie* constants), off while it does not play.")]
@@ -247,6 +258,9 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
     private int _pitcher;
     private int _pitchKmh;
     private float _strikeoutAt = -100f;
+    // The plate appearance, its batter and the pitcher of a half inning that were introduced (or passed over) last.
+    private int _introPa, _introBatter, _introHalf, _introPitcher;
+    private float _introAt;
     private int _countWinner;
     private int _countLoser;
 
@@ -275,6 +289,7 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         if (colors != null) colors.Prepare();
         if (match == null) return;
         match.AddDeferredChangeListener((UdonBehaviour)(Component)this, true);
+        if (roster != null && intros != null) roster.AddChangeListener((UdonBehaviour)(Component)this);
         _OnMatchChanged();
     }
 
@@ -295,6 +310,17 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         Look(Refresh(), Time.timeSinceLevelLoad);
     }
 
+    // Another pitcher changes the roster alone.
+#if VVBC_PROFILING
+    public void _OnRosterChanged() { double vvbcStart = VvbcBegin(false); VvbcBodyU_OnRosterChanged(); VvbcEnd(vvbcStart); }
+    private void VvbcBodyU_OnRosterChanged()
+#else
+    public void _OnRosterChanged()
+#endif
+    {
+        if (_known && Refresh()) LookForIntros(true, _halves, Time.timeSinceLevelLoad);
+    }
+
     // Reads the state; false without a match in play (practice, or nothing known yet).
     public bool Refresh()
     {
@@ -310,11 +336,13 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         if (!playing)
         {
             _known = false;
+            DropIntros();
             return;
         }
         int[] m = _state;
         int phase = m[MatchRules.Phase];
         int halves = m[MatchRules.Inning] * 2 + m[MatchRules.Half];
+        LookForIntros(_known && m[MatchRules.MatchSerial] == _serial, halves, now);
         bool follows = _known && m[MatchRules.MatchSerial] == _serial && m[MatchRules.CorrectionRevision] == _corrections;
         bool wasPlaying = _phase == MatchRules.PhaseInProgress;
         bool later = halves > _halves;
@@ -352,6 +380,56 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
             Due(MovieRun);
             return;
         }
+    }
+
+    // Who is to be introduced: a pitcher when a half inning begins or another one takes the mound, a batter once per
+    // plate appearance and again when the umpire puts another one there. The first look only remembers.
+    public void LookForIntros(bool follows, int halves, float now)
+    {
+        if (_state[MatchRules.Phase] != MatchRules.PhaseInProgress)
+        {
+            DropIntros();
+            return;
+        }
+        int pitcher = PitcherInRoster();
+        int batter = _state[MatchRules.PaBatter];
+        int pa = _state[MatchRules.PaId];
+        bool newPitcher = pitcher > 0 && (halves != _introHalf || pitcher != _introPitcher);
+        bool newBatter = batter > 0 && (pa != _introPa || batter != _introBatter);
+        if (pitcher > 0)
+        {
+            _introHalf = halves;
+            _introPitcher = pitcher;
+        }
+        if (batter > 0)
+        {
+            _introPa = pa;
+            _introBatter = batter;
+        }
+        if (!follows || intros == null || (!newPitcher && !newBatter)) return;
+        _introAt = now + IntroDelaySeconds;
+        if (newPitcher) Due(MoviePitcher);
+        if (newBatter) Due(MovieBatter);
+    }
+
+    // No match in play: nobody is introduced any more.
+    public void DropIntros()
+    {
+        _introPa = 0;
+        _introBatter = 0;
+        _introHalf = 0;
+        _introPitcher = 0;
+        _due &= ~Intros;
+        if (_lower == MovieBatter || _lower == MoviePitcher) Stop(ScreenLower);
+    }
+
+    // The next pitch can come: the batting order moves on while the batted ball is still in play.
+    public bool PlayIsOver()
+    {
+        if (match == null || !match.IsLive()) return true;
+        if (!match.IsAcceptingPitch()) return false;
+        MatchBallQueryBehaviour ball = match.ballQuery;
+        return ball == null || !ball.BallBattedFlight() || ball.HasConfirmedHold();
     }
 
     // Both teams' runs in the state read last.
@@ -470,7 +548,7 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
 
     // ---- What plays when ----
 
-    public static int ScreenOf(int movie) { return movie >= MoviePlayBall ? ScreenCentre : ScreenLower; }
+    public static int ScreenOf(int movie) { return movie >= MoviePlayBall && movie <= MovieDraw ? ScreenCentre : ScreenLower; }
 
     // Looked at in the next frame, when everything of this change has been read (_Advance).
     public void Due(int movie)
@@ -503,6 +581,11 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         float now = Time.timeSinceLevelLoad;
         Advance(now);
         float wait = WaitOf(_due, now);
+        if ((_due & Intros) != 0 && _lower == MovieNone && _centre == MovieNone)
+        {
+            float rest = Mathf.Max(_introAt - now, IntroRetrySeconds);
+            if (wait <= 0f || rest < wait) wait = rest;
+        }
         if (wait > 0f) SendCustomEventDelayedSeconds(nameof(_Advance), wait);
     }
 
@@ -516,6 +599,7 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         int movie = NextCentre(_due, _centre, now >= _breakAt - TimeSlack);
         if (movie != MovieNone) Play(movie, now);
         movie = NextLower(_due, _lower, now >= _runsAt - TimeSlack);
+        if (movie == MovieNone && (_due & Intros) != 0 && now >= _introAt - TimeSlack && PlayIsOver()) movie = NextIntro(_due, _lower, _centre);
         if (movie != MovieNone) Play(movie, now);
     }
 
@@ -538,6 +622,15 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         if (playing != MovieNone) return MovieNone;
         if ((due & (1 << MovieHit)) != 0) return MovieHit;
         if ((due & (1 << MovieRun)) != 0 && runsRested) return MovieRun;
+        return MovieNone;
+    }
+
+    // The introductions come after everything else, on both screens: the pitcher, then the batter.
+    public static int NextIntro(int due, int lower, int centre)
+    {
+        if (lower != MovieNone || centre != MovieNone || (due & ~Intros) != 0) return MovieNone;
+        if ((due & (1 << MoviePitcher)) != 0) return MoviePitcher;
+        if ((due & (1 << MovieBatter)) != 0) return MovieBatter;
         return MovieNone;
     }
 
@@ -664,6 +757,8 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
             case MovieWalk:
                 ShowWalk(NameOf(_walkBatter), InfoOf(_walkBatter));
                 return true;
+            case MovieBatter: return PrepareIntro(_introBatter, false);
+            case MoviePitcher: return PrepareIntro(_introPitcher, true);
             case MovieRun: return PrepareRun();
             case MoviePlayBall:
                 ShowPlayBall(TeamName(RosterRules.TeamAway), TeamName(RosterRules.TeamHome));
@@ -686,6 +781,14 @@ public partial class BackScreenMovieBehaviour : TsukimiBehaviour
         if (movie == MovieChange || movie == MovieHomeRun) return MatchRules.OffenseTeam(_state);
         if (movie == MovieFinal && _state[MatchRules.Result] != MatchRules.ResultHomeWin) return RosterRules.TeamAway;
         return RosterRules.TeamHome;
+    }
+
+    // The one who is there now, whoever it was when this fell due.
+    private bool PrepareIntro(int player, bool pitching)
+    {
+        if (player <= 0 || intros == null || !Refresh()) return false;
+        _team = pitching ? MatchRules.DefenseTeam(_state) : MatchRules.OffenseTeam(_state);
+        return intros.Show(player, pitching, _state[MatchRules.MatchSerial]);
     }
 
     private bool PrepareRun()

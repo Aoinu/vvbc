@@ -686,6 +686,10 @@ namespace VVBC.Simulation
             public (int call, double earliest, double deciding)[] calls = new (int, double, double)[0];
             public (int kind, int player)[] effects = new (int, int)[0];
             public double[] tags = new double[0];
+            // An AI tags in this step: one feedback for each tag the host counted by the step's end, not only the
+            // first. It goes on after the runner until the umpire's OUT, about half a second later, and tags one who
+            // got out of its reach in between once more (ai-fielders.md#tags).
+            public bool aiTags;
             public bool homeRun;
             public double homeRunTime;
             public int homeRunBatter;
@@ -750,6 +754,7 @@ namespace VVBC.Simulation
             var moviesExpected = ExpectMovies(w, o);
             if (moviesExpected.Count > 0) yield return SoftAwait(() => MoviesSeen(w, moviesExpected), MovieWaitSeconds);
             yield return AwaitSeconds(1.5);
+            if (o.aiTags) o.tags = aiTagTimes.Select(t => t - 0.3).ToArray();
 
             var verdicts = new List<string>();
             foreach (var id in Clients)

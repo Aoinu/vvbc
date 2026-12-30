@@ -723,13 +723,16 @@ the plate appearance stays until then or until the camera leaves.
 
 ### Today's results
 
-`BroadcastStatsAdapterBehaviour` keeps what each player did in this match, on the streamer's client only: nothing
-is synced, and it is known only when the broadcast was started before the match (`complete`). Otherwise the cards
-show name, order and position, and the break shows what the match state itself has.
+What each player did in this match comes from [today's record](player-profile.md#todays-record), which the stadium
+screen reads too (since 2026-12-30, #128; before, the broadcast kept its own, which was known only when it ran from the
+match's start). The broadcast's client records as well, so that a steal or a home run is told at once. When the match was
+not followed from its start (`complete`), the cards show name, order and position, and the break shows what the match
+state itself has. `BroadcastStatsAdapterBehaviour` puts the numbers into the cards' form, with the
+[pictures and career statistics](player-profile.md), and keeps the sums of a half inning.
 
 - **Plate appearances** come from `MatchControllerBehaviour.CopyLastPlay`, by the plate appearance's id, so an umpire's
-  correction replaces the result instead of adding one. Players are kept by display name: a rejoin goes on.
-- **Runs** belong to the pitcher on the mound when the runner's plate appearance began. **RBI** are the runs of the
+  correction replaces the result instead of adding one.
+- **Runs** belong to the pitcher who was in when the run came in. **RBI** are the runs of the
   batter's play; the match state does not know errors, so a run on an error counts as one.
 - **Steals**: a runner who is on the next base, or out, without a plate appearance's end between. An advance on a
   passed ball or a wild pitch counts as a steal.
@@ -747,6 +750,10 @@ show name, order and position, and the break shows what the match state itself h
 | Home run | `SOLO` … `GRAND SLAM` on gold, distance, exit speed, launch angle |
 | Pitcher | pitches, strikeouts, walks, hits, runs, top speed; 5 s on C1 at the start of a half inning and after a change |
 
+The batter's and the pitcher's card have the player's [picture](player-profile.md) at the left end, a square as high as
+the card (the card is that much wider), and below everything a line of career statistics when there are any. The out and
+the home run have neither. Without a picture the card is as before.
+
 The steal tag: `STOLEN BASE` on gold with his steals today, `CAUGHT STEALING` / `PICKED OFF` on red with the base. It hangs
 on the bug's two lines and moves with them when they fold.
 
@@ -761,6 +768,9 @@ on the bug's two lines and moves with them when they fold.
 | Break | page 1 (4 s): `MIDDLE OF` / `END OF`, runs, hits, left on base of the half inning, line score; page 2 (4 s): `DUE UP`, three batters with their day | half inning ends |
 | Line-ups | both teams' orders and pitchers | from the match's start until the first batter is in the box, 5 s at least |
 | Final | score, winner, line score | the match's end |
+
+Due up has the picture left of the order, line-ups between order and position (the team's colour when there is none).
+Career statistics stand at the right of `TODAY` and at the end of a line-up's row.
 
 The line score shows nine innings, in extra innings the last nine. `3 OUT` covers the lamps of the score bug until 2 s
 after the third out.
