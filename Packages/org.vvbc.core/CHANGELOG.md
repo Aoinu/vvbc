@@ -34,6 +34,8 @@
   the score, the break (line score, due up), the line-ups and the final score; steal tag and stadium wipe.
 - Play record: after an umpire's correction, or by hand on the Match settings page, the swing and play data of the
   last pitch is sent to the umpire's log (#101).
+- Crowd: a walk is cheered, with one of TIME's organ pieces until the next pitch; a walk that wins the game leaves the
+  organ to the game's end (#154).
 - Settings / Ball: ZONE FRAME BORDER, a black line around the strike zone frame for your own view; off by default (#109).
 - Broadcast: the pitching shot shows the strike zone frame (#109).
 
