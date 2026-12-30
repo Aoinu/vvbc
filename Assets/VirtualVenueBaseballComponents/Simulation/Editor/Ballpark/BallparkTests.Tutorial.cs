@@ -143,17 +143,17 @@ namespace VVBC.Simulation
                 yield return StaysUnassisted("3, 5: the match", playing, 5);
                 Assert.AreNotEqual(own[learner], PerkValues(learner), "5: the learner is still assisted during the match");
 
-                // The field aims with its own ThrowAim, at its own bases and players.
+                // The learner's aim is their partner's alone; the field keeps its own, at its own bases and players.
+                UdonBehaviour PartnerOf(int id) => At(TutorialPath + "/Fielding", "TutorialFieldingBehaviour", id).GetProgramVariable("partner") as UdonBehaviour;
+                yield return Await("the learner has a partner", () => PartnerOf(learner), null, 5);
+                var lessonAim = PartnerOf(learner).GetProgramVariable("aim") as UdonBehaviour;
+                Assert.That(lessonAim && lessonAim.GetProgramVariable("partner") as Transform, "the lesson's aim has the partner");
                 foreach (var id in Clients)
                 {
                     var aim = MainBall(id).GetProgramVariable("throwAim") as UdonBehaviour;
-                    Assert.That(aim, $"player {id}'s Ball has a ThrowAim");
-                    Assert.AreEqual("ThrowAim", aim.name);
-                    Assert.IsNull(aim.GetProgramVariable("partner") as Transform, "no partner on the field");
+                    Assert.That(aim && aim != lessonAim, $"player {id}'s Ball has the field's ThrowAim");
+                    Assert.IsFalse(aim.GetProgramVariable("partner") as Transform, "no partner on the field");
                 }
-                var partner = At(TutorialPath + "/Fielding", "TutorialFieldingBehaviour", learner).GetProgramVariable("partner") as UdonBehaviour;
-                Assert.That(partner, "the learner has a partner");
-                Assert.IsNull(At(TutorialPath + "/Fielding", "TutorialFieldingBehaviour", batterId == learner ? pitcherId : umpire).GetProgramVariable("partner") as UdonBehaviour == partner ? partner : null, "and it is the learner's alone");
 
                 // 6. Out in the middle of a lesson, back into the match.
                 extraPuppets.RemoveAll(p => p.Player.playerId == learner);
@@ -171,15 +171,17 @@ namespace VVBC.Simulation
             Pass();
         }
 
-        // The official match (BallparkTests.Match.cs): everyone comes from the tutorial, and is checked at every pitch.
+        // The official match (BallparkTests.Match.cs): one player from each place of the tutorial, the starting pitchers among
+        // them, and everyone is checked at every pitch. Not everyone: this one Editor would hold eight sets of its parts.
         Dictionary<int, string> matchPerks;
 
-        IEnumerator EveryoneComesFromTheTutorial()
+        IEnumerator SomeComeFromTheTutorial()
         {
             yield return Await("every client has its perks", () => Clients.All(id => PlayerProgram(Player(id), "PlayerPerkBehaviour") && Equals(Call(PerksOf(id), "AreBuildsRestored"), true) && (bool)Call(Roster(id), "IsRosterReady")), null, Settle(condition));
             matchPerks = Clients.ToDictionary(id => id, PerkValues);
-            foreach (var id in Clients) EnterTutorial(id, new[] { FieldingSpot, BattingSpot, PitchingSpot }[id % 3]);
-            foreach (var id in Clients) yield return Assisted("before the match, player " + id, id, matchPerks[id]);
+            var learners = new[] { (a1, BattingSpot), (a2, PitchingSpot), (h1, FieldingSpot) };
+            foreach (var (id, spot) in learners) EnterTutorial(id, spot);
+            foreach (var (id, spot) in learners) yield return Assisted("before the match, player " + id, id, matchPerks[id]);
         }
 
         // Nothing is made for a player who does not come in; two in the same place do not see each other's.
