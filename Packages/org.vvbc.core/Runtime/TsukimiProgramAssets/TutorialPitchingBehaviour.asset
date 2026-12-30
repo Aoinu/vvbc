@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7afd11a42d14b72b998b0778cf2c3e6, type: 3}
   m_Name: TutorialPitchingBehaviour
   m_EditorClassIdentifier: 
-  serializedUdonProgramAsset: {fileID: 11400000, guid: bc261b6fda4d6da99960451685799093,
+  serializedUdonProgramAsset: {fileID: 11400000, guid: 45cb0ba0e35cac643a1a0063c9fbd3b0,
     type: 2}
   udonAssembly: ".data_start\n    __sf__X14zBroadcastRules__ShotCameras: %SystemInt32Array,
     null\n    __sf__X14zBroadcastRules__ShotViews: %SystemInt32Array, null\n    __sf__X14zBroadcastRules__Advances:
@@ -30711,7 +30711,7 @@ MonoBehaviour:
   assemblyError: 
   sourceCsScript: {fileID: 11500000, guid: d464e0d07d179bef689d5e6964a23ce1, type: 3}
   unresolvedCompileErrors: []
-  sourceFingerprint: 60919f6433e4be61a48d79611fa98e6888a2b751cfe2e21f22ce37e73b4bfbc1
+  sourceFingerprint: fde962f2b5f9bc70369d69be5d445a98ca61376d81aec8c7229be024fd0a40ae
   compilerVersion: 0.11.0|1b3e5139aa3c455f9af11d8f17af4eb7+66cf3ff297b3441a9a80c3eedd415ee3.cf9e1b064c3648ec89a1c3b1b37a3b83.473e6be961d24cbf9200291c0711e09a.f23284ec77d849c0b53a524dde52afbc.fabb76b3765346439cd716f4c9eb5e88
   generatedGpuAssets: []
   gpuLoadSourceFields: []
@@ -92177,9 +92177,9 @@ MonoBehaviour:
   - "=texts\tArrayConst\t=SystemStringArray\t17\t\t\t\t\t=String:=Choose the {0},
     then a location\x01String:=Throw the {0}\x01String:=You threw 3 pitches: {0}\x01String:=On
     to the next place\x01String:=It missed the plate. Let go at the plate\x01String:=The
-    arm is slow. Swing a little faster\x01String:=Outside\x01String:=4-seam FF\x01String:=2-seam
-    FT\x01String:=Sinker SI\x01String:=Cutter FC\x01String:=Slider SL\x01String:=Sweeper
-    ST\x01String:=Curve CU\x01String:=Splitter FS\x01String:=Changeup CH\x01String:=Knuckle
+    arm is slow. Swing a little faster\x01String:=Outside\x01String:=4-Seam 4SFB\x01String:=2-Seam
+    2SFB\x01String:=Sinker SNK\x01String:=Cutter CUT\x01String:=Slider SL\x01String:=Sweeper
+    SWP\x01String:=Curve CB\x01String:=Splitter SPL\x01String:=Changeup CH\x01String:=Knuckle
     KN"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-8103349126065125851\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-8103349126065125851"
@@ -92233,9 +92233,9 @@ MonoBehaviour:
   - "=texts\tArrayConst\t=SystemStringArray\t17\t\t\t\t\t=String:=Choose the {0},
     then a location\x01String:=Throw the {0}\x01String:=You threw 3 pitches: {0}\x01String:=On
     to the next place\x01String:=It missed the plate. Let go at the plate\x01String:=The
-    arm is slow. Swing a little faster\x01String:=Outside\x01String:=4-seam FF\x01String:=2-seam
-    FT\x01String:=Sinker SI\x01String:=Cutter FC\x01String:=Slider SL\x01String:=Sweeper
-    ST\x01String:=Curve CU\x01String:=Splitter FS\x01String:=Changeup CH\x01String:=Knuckle
+    arm is slow. Swing a little faster\x01String:=Outside\x01String:=4-Seam 4SFB\x01String:=2-Seam
+    2SFB\x01String:=Sinker SNK\x01String:=Cutter CUT\x01String:=Slider SL\x01String:=Sweeper
+    SWP\x01String:=Curve CB\x01String:=Splitter SPL\x01String:=Changeup CH\x01String:=Knuckle
     KN"
   - "=__refl_typeid\tPrimConst\t=SystemInt64\t0\tInt64:=-8103349126065125851\t\t\t\t"
   - "=__refl_typeids\tArrayConst\t=SystemInt64Array\t1\t\t\t\t\t=Int64:=-8103349126065125851"

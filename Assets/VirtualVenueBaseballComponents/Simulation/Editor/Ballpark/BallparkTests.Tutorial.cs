@@ -168,7 +168,10 @@ namespace VVBC.Simulation
                 yield return AddPuppet("VVBC Learner");
                 learner = extraPuppets.Last().Player.playerId;
                 yield return Await("6: back, with perks", () => PlayerProgram(Player(learner), "PlayerPerkBehaviour") && Equals(Call(PerksOf(learner), "AreBuildsRestored"), true), null, Settle(net));
+                // The roster is locked during PLAY (match-state.md): a player comes in at TIME.
+                yield return Press("6: TIME", ActTime, 0, () => Clients.All(id => !Live(id)));
                 yield return Register(learner, TeamHome, RoleC);
+                yield return Press("6: PLAY again", ActPlay, 0, () => Clients.All(id => Live(id)));
                 var back = new Dictionary<int, string>(playing) { [learner] = own[umpire] };
                 yield return StaysUnassisted("6: back in the match", back, 2);
                 foreach (var id in playing.Keys) Assert.AreEqual(chosen[id], Selection(id), "the chosen perks of player " + id);

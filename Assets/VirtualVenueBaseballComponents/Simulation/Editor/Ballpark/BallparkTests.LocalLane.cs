@@ -48,6 +48,11 @@ namespace VVBC.Simulation
                 lane.gameObject.SetActive(false);
         }
 
+        // A practice lane of the field. The tutorial's two (tutorial.md) make their parts only when their
+        // player comes in, and are not on the menu's practice pages.
+        static bool IsFieldLane(UdonBehaviour u) => u.programSource && u.programSource.name == "LocalLaneBehaviour" &&
+            !(u.publicVariables.TryGetVariableValue("createOnRequest", out object onRequest) && Equals(onRequest, true));
+
         // The lane's parts are instantiated by each client's lane at Start (LocalLaneBehaviour
         // pitcher / homePlate / mound): every client's are its own objects, reached through its lane.
         UdonBehaviour LaneOf(int id) => At(Lane, "LocalLaneBehaviour", id);
@@ -606,7 +611,7 @@ namespace VVBC.Simulation
             yield return ExpectLaneStates("start: Off everywhere", new Dictionary<int, int>());
             // Every lane of every client: its feedback follows its own parts, the player's menu page and settings.
             var lanes = SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<UdonBehaviour>(true))
-                .Where(u => u.programSource && u.programSource.name == "LocalLaneBehaviour").ToArray();
+                .Where(IsFieldLane).ToArray();
             Record("lanes with a batting feedback", "4", lanes.Length.ToString());
             Assert.AreEqual(4, lanes.Length, "four lanes in Ballpark");
             foreach (var id in PlayerIds)
@@ -658,7 +663,7 @@ namespace VVBC.Simulation
 
             // The lanes that started with the world got the event themselves.
             foreach (var other in UnityEngine.Object.FindObjectsOfType<UdonBehaviour>(true)
-                         .Where(u => u.programSource && u.programSource.name == "LocalLaneBehaviour" && u != lane && u.gameObject.scene == lane.gameObject.scene))
+                         .Where(u => IsFieldLane(u) && u != lane && u.gameObject.scene == lane.gameObject.scene))
             {
                 var otherMound = other.GetProgramVariable("mound") as UdonBehaviour;
                 Assert.That(otherMound, $"{other.name} created its mound");

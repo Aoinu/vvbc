@@ -76,7 +76,7 @@ namespace VVBC.Editor
             internal int Index { get { return _pages.Count - 1; } }
 
             // A new page under the head, with its one sentence.
-            internal RectTransform Page(string name, string ask, out TextMeshProUGUI asked, float askY = 122f)
+            internal RectTransform Page(string name, string ask, out TextMeshProUGUI asked, float askY = AskY)
             {
                 var page = Area(Screen, name, 0f, 0f, TutorialW, TutorialH);
                 _pages.Add(page.gameObject);
@@ -87,7 +87,7 @@ namespace VVBC.Editor
                 return page;
             }
 
-            internal RectTransform Page(string name, string ask, float askY = 122f) { return Page(name, ask, out _, askY); }
+            internal RectTransform Page(string name, string ask, float askY = AskY) { return Page(name, ask, out _, askY); }
 
             // The only button of a step: go on without doing it.
             internal void Bar(RectTransform page, string text, string eventName)
@@ -216,7 +216,7 @@ namespace VVBC.Editor
 
         private static readonly string[] TutCategories = { "category.home", "category.match", "category.prepare", "category.practice", "category.umpire", "category.settings" };
         private static readonly string[] TutTabs = { "page.glove", "page.pitchTypes", "page.perks", "page.bat", "page.throwing" };
-        private static readonly float[] TutTabW = { 104f, 100f, 72f, 92f, 152f };
+        private static readonly float[] TutTabW = { 100f, 118f, 70f, 84f, 148f };
 
         // A part of the small menu; the one to press has a yellow frame.
         private static RectTransform Tiny(Transform parent, string name, float x, float y, float w, float h, string text, Color fill, bool press,
@@ -326,8 +326,8 @@ namespace VVBC.Editor
             Set(p.Station, "doneAsk", ask);
         }
 
-        // Between the sentence and the cards.
-        private const float HintY = 160f;
+        // The sentence under the head, and the hint between it and the cards.
+        private const float AskY = 98f, HintY = 154f;
 
         private static void FieldingMenu(TutorialPanel p, bool vr)
         {
@@ -613,9 +613,10 @@ namespace VVBC.Editor
             Heading(page, "SuggestedTitle", TutPad, y, bigW, "@tut.suggested");
             var big = Outline(page, "Suggested", TutPad, bodyY, bigW, h, CardRadius, CardColor);
             IconImage(big.transform, "Icon", (bigW - 88f) / 2f, 20f, 88f, MenuIconFolder + icon + ".svg").color = AccentColor;
-            var line = InLine(big.transform, "Name", 20f, 116f, bigW - 40f, 60f, 18f, TextAnchor.MiddleCenter);
-            Text(line, "Perk", 0f, 0f, 300f, 60f, name, 42f, TextColor).enableAutoSizing = false;
-            Text(line, "Stage", 0f, 0f, 60f, 60f, "@stage.three", 42f, AccentText).enableAutoSizing = false;
+            // Room for the taller lines of the fallback fonts: a label that is too low shows no name at all.
+            var line = InLine(big.transform, "Name", 20f, 110f, bigW - 40f, 72f, 18f, TextAnchor.MiddleCenter);
+            Text(line, "Perk", 0f, 0f, 300f, 72f, name, 42f, TextColor).enableAutoSizing = false;
+            Text(line, "Stage", 0f, 0f, 60f, 72f, "@stage.three", 42f, AccentText).enableAutoSizing = false;
             var says = Text(big.transform, "Text", 20f, 182f, bigW - 40f, 72f, text, TextButton, SubText, TextAlignmentOptions.Center);
             says.enableWordWrapping = true;
             Text(big.transform, "Points", 20f, 258f, bigW - 40f, 46f, "−14", 42f, TextColor, TextAlignmentOptions.Center);
