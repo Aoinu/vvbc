@@ -20,6 +20,7 @@
   line-ups, the LED bands, the spectators' clothes and the broadcast graphics follow (#119).
 - LED bands show play ball, runs, home runs, strikeouts, the change of sides and the end of the game together with the
   centre screen (#119).
+- Clubhouse: the four screens on the column show each team's batting order and positions as they are registered.
 - Dugout panels: the rear wall of each dugout shows its team's positions and batting order; a player in that dugout can
   register, change the order and move to a position without opening the menu.
 - Pitch & throw: where a pitch counts from. With the plate, for players with foot tracking, a release is a pitch only with the

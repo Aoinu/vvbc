@@ -494,9 +494,9 @@ no page shows them (see [automatic umpire](automatic-umpire.md#review-items-manu
 ## Scene
 
 TestStadium has `VVBCMainMenu` at (2.6, 1.45, 3.4) facing the spawn (the default of **Place Menus
-In Open Scene**); Ballpark has it beside the QvPen tray on the 3B camera-well wall at
-(14.67, 1.45, 10.71), yaw 45°, facing the field, with the FPS viewer between the two at
-(15.66, 1.22, 9.87) (moved 2026-12-17). Both are connected with **Connect Unified Menu In Open
+In Open Scene**); Ballpark has it in the [clubhouse](clubhouse.md), on the wall by the
+way to the field at (-1498.7, 51.45, -86.7), yaw 90° (moved 2026-12-30; before, on the 3B camera-well
+wall, where the FPS viewer still is at (15.66, 1.22, 9.87)). Both are connected with **Connect Unified Menu In Open
 Scene**. The start pose is wherever the menu stands in the scene. The package sample `PracticeSpace.unity` has one too,
 for its perks, and `Match.unity`, `Roster.unity` (0, 1.45, 1.0) and `Bullpen.unity` (-6.5, 1.45,
 -21.5) have one in front of their spawn. The Legacy simulation scene is generated from `Match.unity`
