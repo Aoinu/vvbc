@@ -162,7 +162,9 @@ namespace VVBC.Simulation
                 RemoveEmptyHelpers();
                 // A real client ends with its whole world. Here the objects change their owner one by one, and the
                 // world runs its scheduled events once more after its player's objects are gone.
-                LogsAllowedNow = new[] { "^BatBehaviour: Bat and Body owners differ", @"__IsOwner__UnityEngineGameObject__SystemBoolean(?s:.*)has been destroyed" };
+                // ClientSim's queue of saved PlayerObjects can still hold one of them, too (SendNetworkEvents).
+                LogsAllowedNow = new[] { "^BatBehaviour: Bat and Body owners differ", @"__IsOwner__UnityEngineGameObject__SystemBoolean(?s:.*)has been destroyed",
+                    "^MissingReferenceException: The object of type 'UdonBehaviour' has been destroyed" };
                 NetSimApi.Leave("VVBC Learner");
                 yield return StaysUnassisted("6: after the leave", playing, 0.5);
                 LogsAllowedNow = new string[0];
