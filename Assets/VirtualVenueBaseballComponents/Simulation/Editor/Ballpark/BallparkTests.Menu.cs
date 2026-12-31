@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using ClientSimNet;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
@@ -103,6 +104,82 @@ namespace VVBC.Simulation
             Call(KnockSet(playerId), "RequestKnockShown", on);
             Record("knock shown", on.ToString(), "player " + playerId);
             yield return null;
+        }
+
+        // The Perks page's upgrade slots (perk-build.md 6.1, issue #178): opened, stages pressed on and off, the
+        // rules changed and the build switched, the marks, the number and the list agree with the paid upgrades.
+        [Category("Displays")]
+        public IEnumerator F0_S1_Menu_PerkSlots()
+        {
+            // PerkCards.AllCards' card numbers and slots, PerkCatalog's ids.
+            const int power = 2, contactRange = 4, timing = 5, spin = 7, maxSpeed = 10, jump = 12, stages = 5, weaker = 0, normal = 1, one = 2;
+            const int jumpI = 3041, jumpSeries = 9, powerI = 1031;
+            yield return Connect(Net.Agreement);
+            var page = At("VVBCMainMenu/Menu/Logic/Perks", "PerkPageBehaviour");
+            var perks = PerksOf(LocalId);
+            var rules = (UdonBehaviour)perks.GetProgramVariable("instanceRules");
+            T Of<T>(string name) => (T)page.GetProgramVariable(name);
+            var sections = Of<Toggle[]>("sectionToggles");
+            IEnumerator Press(int section, int card, int slot)
+            {
+                sections[section].isOn = true;
+                yield return null;
+                var toggle = Of<Toggle[]>("stageToggles")[card * stages + slot];
+                Assert.That(toggle.IsInteractable() && toggle.gameObject.activeInHierarchy, "stage " + card + "/" + slot + " can be pressed");
+                toggle.isOn = true;
+                yield return null;
+            }
+            // `rows`: S a perk that uses a slot, - one that does not, in the list's order.
+            void Shows(string label, int used, string colour, string rows)
+            {
+                var text = Of<TextMeshProUGUI>("slotsText");
+                var marks = Of<Image[]>("slotMarks");
+                var rowMarks = Of<Image[]>("chosenSlotMarks");
+                string shown = string.Concat(Of<GameObject[]>("chosenRows").Select((row, i) => !row.activeSelf ? "" : rowMarks[i].color.a > 0f ? "S" : "-"));
+                Record(label, used + " / 4 " + rows, text.text + " " + shown);
+                Assert.That(text.gameObject.activeInHierarchy, label + ": in sight");
+                Assert.AreEqual(used + " / 4", text.text, label);
+                Assert.AreEqual(Of<Color>(colour), text.color, label + ": colour");
+                Assert.AreEqual(4, marks.Length, label);
+                for (int i = 0; i < marks.Length; i++)
+                    Assert.AreEqual(Of<Color>(i < used ? colour : "slotFreeColor"), marks[i].color, label + ": mark " + (i + 1));
+                Assert.AreEqual(rows, shown, label + ": the list");
+            }
+
+            yield return Await("the saved builds are read", () => Equals(Call(perks, "AreBuildsRestored"), true));
+            yield return SummonMenu(LocalId);
+            At("VVBCMainMenu/Menu/Logic/Navigation", "UnifiedMenuNavigationBehaviour").SendCustomEvent("_SelectPerks");
+            yield return null;
+            // The instance's two grants use no slot.
+            Shows("opened", 0, "buffColor", "--");
+            yield return Press(1, spin, weaker);
+            Shows("a weaker perk", 0, "buffColor", "---");
+            yield return Press(0, power, one);
+            yield return Press(0, contactRange, one);
+            Shows("two upgrades, listed before the weaker perk", 2, "buffColor", "SS---");
+            yield return Press(0, timing, one);
+            yield return Press(2, maxSpeed, one);
+            Shows("every slot used", 4, "slotsFullColor", "SSSS---");
+            yield return Press(2, jump, one);
+            Shows("a fifth is refused", 4, "slotsFullColor", "SSSS---");
+
+            Assert.AreEqual(0, Call(rules, "TrySetGrant", jumpSeries, jumpI), "FREE is set");
+            yield return null;
+            Shows("one more FREE perk", 4, "slotsFullColor", "SSSS----");
+            Assert.AreEqual(0, Call(rules, "TrySetBanned", powerI, true), "BAN is set");
+            yield return null;
+            Shows("a chosen perk is banned: it keeps its slot until it is taken off", 4, "slotsFullColor", "SSSS----");
+            yield return Press(0, power, normal);
+            Shows("taken off", 3, "buffColor", "SSS----");
+
+            var builds = Of<Toggle[]>("buildToggles");
+            builds[1].isOn = true;
+            yield return null;
+            Shows("the empty second build", 0, "buffColor", "---");
+            builds[0].isOn = true;
+            yield return null;
+            Shows("the first build again", 3, "buffColor", "SSS----");
+            Pass();
         }
     }
 }

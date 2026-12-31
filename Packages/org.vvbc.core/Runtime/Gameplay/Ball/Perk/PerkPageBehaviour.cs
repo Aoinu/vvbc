@@ -8,7 +8,8 @@ using VRC.Udon;
 // the build choices and the points above, the perks of one category as rows on the left (Batting ..
 // Visual Aids, one row per series with a button per stage: weaker, normal, I, II, III, only the
 // stages the series has, each with its points, "banned" or "free"; an on/off perk has normal and
-// ON), and every chosen perk with what it changes on the right, over the button that clears the build.
+// ON), and every chosen perk with what it changes on the right, under the upgrade slots used of the
+// limit and over the button that clears the build.
 //
 // It only shows and requests: every rule comes from the local player's PlayerPerkBehaviour. A stage
 // change is one TryReplacePerk (one commit, one sync). A row whose series is granted by the instance
@@ -141,8 +142,16 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     [Tooltip("The last refused press, else why the build is not in force.")]
     public TextMeshProUGUI statusText;
 
+    [Header("Upgrade slots (PerkRules.SlotLimit; not the pitch slots)")]
+    [Tooltip("One mark per slot, filled from the left.")]
+    public Image[] slotMarks = new Image[0];
+    [Tooltip("The slots used / the limit.")]
+    public TextMeshProUGUI slotsText;
+
     [Header("Chosen perks (a scroll list)")]
     public GameObject[] chosenRows = new GameObject[0];
+    [Tooltip("The mark of a perk that uses a slot, clear on the others.")]
+    public Image[] chosenSlotMarks = new Image[0];
     public Image[] chosenIcons = new Image[0];
     public TextMeshProUGUI[] chosenStages = new TextMeshProUGUI[0];
     public TextMeshProUGUI[] chosenNames = new TextMeshProUGUI[0];
@@ -157,6 +166,9 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     public Color buffColor = new Color(0.35f, 0.81f, 0.58f, 1f);
     public Color debuffColor = new Color(1f, 0.83f, 0.43f, 1f);
     public Color badColor = new Color(1f, 0.56f, 0.52f, 1f);
+    [Tooltip("The slot marks and their number while every slot is used.")]
+    public Color slotsFullColor = new Color(1f, 0.83f, 0.43f, 1f);
+    public Color slotFreeColor = new Color(0.30f, 0.35f, 0.38f, 1f);
     [Tooltip("A paid perk while the build is not in force.")]
     public Color offColor = new Color(0.50f, 0.55f, 0.58f, 1f);
     public Color clearColor = new Color(0.64f, 0.20f, 0.20f, 1f);
@@ -170,6 +182,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     private int[] _seriesCards;
     private int _cards;
     private int[] _chosen = new int[PerkRules.MaxSelected];
+    private int[] _ordered = new int[PerkRules.MaxSelected];
     private bool _shown;
     private bool _applying;
     // The last press's result (PerkRules), Ok when there is nothing to say.
@@ -484,6 +497,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
             pointsText.color = used > available ? badColor : buffColor;
         }
         if (shortText != null) shortText.text = used > available ? string.Format(texts[TextShort], used - available) : "";
+        ShowSlots(found ? _perks.GetBuffCount() : 0);
         if (statusText != null)
             statusText.text = StatusText(_result, restored, found ? _perks.GetValidity() : PerkRules.Ok, found ? _perks.GetInvalidPerk() : 0);
         bool some = editable && (_perks.GetSelectedCount() > 0 || _perks.GetOptOutCount() > 0);
@@ -520,7 +534,24 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         }
     }
 
-    // The paid perks in the order they were chosen, then the grants in force.
+    // The upgrade slots used (weaker and free perks use none), like the points above.
+    private void ShowSlots(int used)
+    {
+        Color color = SlotsColor(used);
+        for (int i = 0; i < slotMarks.Length; i++)
+            if (slotMarks[i] != null) slotMarks[i].color = i < used ? color : slotFreeColor;
+        if (slotsText == null) return;
+        slotsText.text = used + " / " + PerkRules.SlotLimit;
+        slotsText.color = color;
+    }
+
+    // A saved build can hold more than the limit (perk-build.md 11.3).
+    public Color SlotsColor(int used)
+    {
+        return used > PerkRules.SlotLimit ? badColor : used == PerkRules.SlotLimit ? slotsFullColor : buffColor;
+    }
+
+    // The paid upgrades (each uses a slot), the paid weaker perks, then the grants in force.
     private void ShowChosen()
     {
         int rows = 0;
@@ -528,7 +559,8 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         {
             bool valid = _perks.IsBuildValid();
             int paid = _perks.CopySelected(_chosen);
-            for (int i = 0; i < paid; i++) ShowChosenRow(rows++, _chosen[i], valid, false);
+            UpgradesFirst(_chosen, paid, _ordered);
+            for (int i = 0; i < paid; i++) ShowChosenRow(rows++, _ordered[i], valid, false);
             int count = _perks.CopyEffective(_chosen);
             for (int i = _perks.GetEffectivePaidCount(); i < count; i++) ShowChosenRow(rows++, _chosen[i], true, true);
         }
@@ -545,6 +577,7 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
         int card = CardOf(id);
         if (card >= 0 && card < cardSprites.Length) chosenIcons[row].sprite = cardSprites[card];
         chosenIcons[row].color = color;
+        if (row < chosenSlotMarks.Length) chosenSlotMarks[row].color = UsesSlot(id, free) ? color : Color.clear;
         chosenStages[row].text = StageName(id);
         chosenStages[row].color = color;
         chosenEffects[row].text = EffectText(id);
@@ -648,6 +681,18 @@ public partial class PerkPageBehaviour : TsukimiBehaviour
     public static string IconName(int id)
     {
         return PerkCatalog.SeriesName(id).Replace(" ", "");
+    }
+
+    public static bool UsesSlot(int id, bool free) { return !free && !PerkCatalog.IsDebuff(id); }
+
+    // The upgrades, then the weaker perks, each in the order they were chosen.
+    public static void UpgradesFirst(int[] ids, int count, int[] into)
+    {
+        int at = 0;
+        for (int i = 0; i < count; i++)
+            if (!PerkCatalog.IsDebuff(ids[i])) into[at++] = ids[i];
+        for (int i = 0; i < count; i++)
+            if (PerkCatalog.IsDebuff(ids[i])) into[at++] = ids[i];
     }
 
     public static int StageAction(int current, int target)

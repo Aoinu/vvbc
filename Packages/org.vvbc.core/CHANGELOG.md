@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- Main menu, Perks: how many of the four upgrade slots are used, and which of the chosen perks use one. The list shows the
+  paid upgrades first, then the weaker perks, then the free ones (#178).
+
+### Changed
+
+- Main menu and tutorial in Korean: perks are written "Perk" instead of "퍼크" (#178).
+
 ## [0.2.0]
 
 The clubhouse and the tutorial, a new main menu in three languages, team colours, player pictures and the batted ball
