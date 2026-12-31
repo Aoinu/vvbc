@@ -45,10 +45,12 @@ namespace VVBC.Editor
         private static readonly Vector3 Across = Vector3.forward;
         private const float DeskDistance = 2.2f;
         private static readonly Vector3 VolumeSize = new Vector3(1.4f, 1.6f, 1.4f);
-        // The entry: in the 1B dugout's back passage (floor y -0.45, running along (1, 0, 1)), on its
-        // north-west wall. The exit stands on the room's back wall.
-        private static readonly Vector3 EntryPoint = new Vector3(-29.7f, -0.45f, 2.85f);
+        // The entries: in both dugouts' back passages (floor y -0.45, 1.94 m wide), on the wall away from the
+        // field. This is the 1B one; the 3B one is its mirror image in x. The exit stands on the room's back
+        // wall. A player comes out in the middle of the passage, ArrivalDistance from the entry's wall.
+        private static readonly Vector3 EntryPoint = new Vector3(-30.461f, -0.45f, 3.611f);
         private static readonly Vector3 EntryWallNormal = new Vector3(1f, 0f, -1f).normalized;
+        private const float ArrivalDistance = 1.01f;
         private const string RoomMaterialPath = "Packages/org.vvbc.core/Runtime/Materials/MT_BroadcastRoom.mat";
         private const string LocomotionFolder = "Packages/org.vvbc.core/Runtime/Gameplay/Locomotion/";
 
@@ -812,22 +814,41 @@ namespace VVBC.Editor
             return material;
         }
 
-        // Teleport gates (TeleportGateBehaviour, interact): the entry in the 1B dugout passage to the
-        // room's centre facing the desk, the exit on the room's back wall back to the passage.
+        // Teleport gates (TeleportGateBehaviour, interact): an entry in each dugout's passage to the room's
+        // centre facing the desk, the exit on the room's back wall back to the passage the player came from
+        // (each entry sets the exit's destination; the 1B passage until one was used).
         private static void BuildGates(Transform root, Transform room)
         {
             var gates = Child(root, "Gates");
             var inRoom = Child(gates, "RoomArrival");
             inRoom.SetPositionAndRotation(RoomFloor + Across * 0.2f, Quaternion.LookRotation(Across));
-            var inPassage = Child(gates, "PassageArrival");
-            inPassage.SetPositionAndRotation(EntryPoint + EntryWallNormal * 0.9f, Quaternion.LookRotation(-EntryWallNormal));
-            Gate(gates, "Entry", EntryPoint + EntryWallNormal * 0.06f + Vector3.up * 1.3f, EntryWallNormal, "BROADCAST ROOM", "Broadcast room", inRoom);
-            Gate(room, "Exit", RoomFloor - Across * (RoomSize.z / 2f - 0.06f) + Vector3.up * 1.3f, Across, "EXIT", "Leave the broadcast room",
-                inPassage);
+            var inFirst = PassageArrival(gates, "PassageArrival", false);
+            var exit = Gate(room, "Exit", RoomFloor - Across * (RoomSize.z / 2f - 0.06f) + Vector3.up * 1.3f, Across, "EXIT", "Leave the broadcast room",
+                inFirst);
+            BuildEntry(gates, "Entry", false, inRoom, exit, inFirst);
+            BuildEntry(gates, "EntryThird", true, inRoom, exit, PassageArrival(gates, "PassageArrivalThird", true));
+        }
+
+        private static Vector3 OnSide(Vector3 firstBase, bool third) => third ? new Vector3(-firstBase.x, firstBase.y, firstBase.z) : firstBase;
+
+        private static Transform PassageArrival(Transform gates, string name, bool third)
+        {
+            var normal = OnSide(EntryWallNormal, third);
+            var arrival = Child(gates, name);
+            arrival.SetPositionAndRotation(OnSide(EntryPoint, third) + normal * ArrivalDistance, Quaternion.LookRotation(-normal));
+            return arrival;
+        }
+
+        private static void BuildEntry(Transform gates, string name, bool third, Transform inRoom, UdonBehaviour exit, Transform wayBack)
+        {
+            var normal = OnSide(EntryWallNormal, third);
+            var entry = Gate(gates, name, OnSide(EntryPoint, third) + normal * 0.06f + Vector3.up * 1.3f, normal, "BROADCAST ROOM", "Broadcast room", inRoom);
+            Set(entry, "returnGate", exit);
+            Set(entry, "returnDestination", wayBack);
         }
 
         // A wall plate facing `normal` with a label; interacting moves the local player to `destination`.
-        private static void Gate(Transform parent, string name, Vector3 position, Vector3 normal, string label, string interactText,
+        private static UdonBehaviour Gate(Transform parent, string name, Vector3 position, Vector3 normal, string label, string interactText,
             Transform destination)
         {
             var plate = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -844,7 +865,7 @@ namespace VVBC.Editor
             Set(gate, "destination", destination);
             Set(gate, "teleportOnInteract", true);
             Set(gate, "teleportOnEnter", false);
-            // The passage is in the 1B dugout's zone (docs/development/dugout-voice.md): both gates tell it.
+            // The passages are in the dugouts' zones (docs/development/dugout-voice.md): every gate tells it.
             var voice = FindProgram("DugoutVoiceBehaviour");
             if (voice != null) Set(gate, "teleportListener", voice);
 
@@ -872,6 +893,7 @@ namespace VVBC.Editor
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
             textRect.offsetMin = textRect.offsetMax = Vector2.zero;
+            return gate;
         }
 
         private static Material VolumeMaterialOpaque()

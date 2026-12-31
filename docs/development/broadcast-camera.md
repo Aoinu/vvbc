@@ -135,8 +135,8 @@ VVBCBroadcast (active)
 │   ├── FitVolume    fit quad (its transform is the volume) + translucent marker cube
 │   ├── DesktopFullScreen   full-screen quad, PlayerLocal layer
 │   ├── Desk         BroadcastDeskBehaviour on the vrcui canvas
-│   └── Exit         TeleportGateBehaviour (interact) back to the 1B dugout passage
-├── Gates            Entry (interact plate in the 1B dugout back passage) + arrival points
+│   └── Exit         TeleportGateBehaviour (interact) back to the passage the player came from
+├── Gates            Entry, EntryThird (interact plates in the dugouts' back passages) + arrival points
 └── Graphics         BroadcastGraphicsBehaviour: world-space 1920 × 1080 canvas at (0, −200, 0), UI layer
     ├── ScoreBug     bottom right (Animator: In, InFolded, Fold, Unfold)
     ├── PitchPanel   BroadcastPitchPanelBehaviour, bottom left (Animator: In, First, Pitch, Settle)
@@ -157,9 +157,13 @@ GRAPHICS (on by default, saved as `vvbc.broadcast.graphics`) and the desktop ful
 Graphics ([Graphics](#graphics)): shown in a match only; drawn on match changes, pitches and the
 director's calls, never per frame.
 
-Streaming room (R7, D4): reached only by the Entry plate in the 1B dugout's back passage (Exit in
-the room returns there). The passage is in the 1B dugout's [voice zone](dugout-voice.md) and the room is
-not, so both gates report their teleports to it (`teleportListener`). Its position is a builder constant (`EntryPoint`), so it can move.
+Streaming room (R7, D4): reached only by the entry plates in the dugouts' back passages, one on each side.
+The room has one Exit, which leads back to the side the player came in from: each entry sets the exit's
+destination on that client (`returnGate`, `returnDestination`; [locomotion](locomotion.md#teleport-gates-and-climbable-fences)).
+A player comes out in the middle of the passage (1.94 m wide), about 0.97 m from both walls. The passages
+are in the dugouts' [voice zones](dugout-voice.md) and the room is not, so every gate reports its teleports
+to it (`teleportListener`). The 1B entry's position is a builder constant (`EntryPoint`), and the 3B one is its
+mirror image.
 
 Aids (unit 6): **VVBC > Broadcast > Move Aids To UI Layer** (`Editor/BroadcastAidLayers.cs`) puts
 the aid renderers of HomePlate, Ball (outline, flight path, marker; the speed trail stays on Default

@@ -174,6 +174,40 @@ namespace VVBC.Simulation
             Pass();
         }
 
+        // The streaming room (broadcast-camera.md) has an entry behind each dugout and one exit, which leads back to
+        // the dugout the player came from, on each client by itself, to a place where a body does not touch a wall.
+        [Category("DugoutVoice")] public IEnumerator F6_S6_BroadcastRoom_LeadsBackToItsSide() => BroadcastRoomGates(Net.Agreement);
+
+        IEnumerator BroadcastRoomGates(Net net)
+        {
+            const string gates = "VVBCBroadcast/Gates/";
+            yield return Connect(net);
+            PuppetsKnowTheirOwnPosition();
+            yield return JoinLooksDone("start");
+            foreach (string arrival in new[] { "PassageArrival", "PassageArrivalThird" })
+            {
+                var feet = Object(gates + arrival).transform.position;
+                bool free = !Physics.CheckCapsule(feet + Vector3.up * .55f, feet + Vector3.up * 1.3f, .5f, ~0, QueryTriggerInteraction.Ignore);
+                Assert.IsTrue(free, $"{arrival}: half a metre free around the body");
+            }
+            var room = Object(gates + "RoomArrival").transform.position;
+            var exit = At("VVBCBroadcast/Room/Exit", "TeleportGateBehaviour", RemoteId);
+            // First, third and first again: the last entry decides, not the first one.
+            foreach (var (entry, arrival, zone) in new[] { ("Entry", "PassageArrival", 1), ("EntryThird", "PassageArrivalThird", 2), ("Entry", "PassageArrival", 1) })
+            {
+                var gate = At(gates + entry, "TeleportGateBehaviour", RemoteId);
+                RunAs(RemoteId, gate, () => gate.RunEvent("_interact"));
+                Assert.Less(Vector3.Distance(PuppetOf(RemoteId).SimPosition, room), .05f, $"{entry}: into the room");
+                yield return ExpectVoiceZones($"the remote player in the room through {entry}", net, new Dictionary<int, int>());
+                RunAs(RemoteId, exit, () => exit.RunEvent("_interact"));
+                float off = Vector3.Distance(PuppetOf(RemoteId).SimPosition, Object(gates + arrival).transform.position);
+                Record($"{entry}, then Exit: distance to {arrival}", "0", off.ToString("0.###"));
+                Assert.Less(off, .05f, $"{entry}, then Exit");
+                yield return ExpectVoiceZones($"the remote player back through {entry}'s side", net, new Dictionary<int, int> { { RemoteId, zone } });
+            }
+            Pass();
+        }
+
         // The dugouts' wall panels (dugout-roster-panel.md): each client sees the one of the dugout the
         // player is in, the passage behind it included, and it works as the menu page does.
         const string WallPanels = "DugoutRosterPanels";
