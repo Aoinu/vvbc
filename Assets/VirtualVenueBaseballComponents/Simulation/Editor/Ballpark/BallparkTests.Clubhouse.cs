@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -79,6 +81,29 @@ namespace VVBC.Simulation
             bool Closed(int id) => Physics.CapsuleCastAll(spawn.position + Vector3.up * 0.4f, spawn.position + Vector3.up * 1.4f, 0.2f, spawn.forward, 7f, ~0, QueryTriggerInteraction.Ignore)
                 .Any(h => h.collider.transform.IsChildOf(Guide(id).transform));
             Assert.That(Closed(LocalId), "the way is closed");
+
+            // The language: the menu's own setting, the same on the board and in the menu, for this player only.
+            UdonBehaviour Language(int id) => At("VVBCMainMenu/Menu/Logic/VVBCMenuLanguage", "MenuLanguageBehaviour", id);
+            int Marked(int id) => Array.FindIndex((GameObject[])Guide(id).GetProgramVariable("languageMarks"), m => m.activeSelf);
+            int Flagged(int id) => Array.FindIndex((UnityEngine.UI.Toggle[])Language(id).GetProgramVariable("choiceToggles"), t => t.isOn);
+            string Title(int id) => Shown(id).transform.Find("Screen/Title").GetComponent<TMPro.TextMeshProUGUI>().text;
+            int KeptLanguage(int id) => PlayerData.TryGetInt(Player(id), "vvbc.menu.language", out int value) ? value : 0;
+            int before = Marked(RemoteId);
+            string otherTitle = Title(RemoteId);
+            var titles = new HashSet<string>();
+            foreach (var (name, flag) in new[] { ("_Korean", 2), ("_Japanese", 0), ("_English", 1) })
+            {
+                RunAs(LocalId, Guide(LocalId), () => Guide(LocalId).SendCustomEvent(name));
+                yield return Await(name + " on the board and in the menu, and kept", () => Marked(LocalId) == flag && Flagged(LocalId) == flag && KeptLanguage(LocalId) == flag + 1,
+                    () => Marked(LocalId) + " " + Flagged(LocalId) + " " + KeptLanguage(LocalId), 5);
+                titles.Add(Title(LocalId));
+                Assert.That(Shown(LocalId).activeSelf, "a language does not close the board");
+            }
+            Assert.AreEqual(3, titles.Count, "the board's text changed with each");
+            // From the menu's side.
+            RunAs(LocalId, Language(LocalId), () => Call(Language(LocalId), "SetChoice", 1));
+            yield return Await("a change in the menu shows on the board", () => Marked(LocalId) == 0, () => Marked(LocalId).ToString(), 5);
+            Assert.That(Marked(RemoteId) == before && Title(RemoteId) == otherTitle && KeptLanguage(RemoteId) == 0, "the other player's language is their own");
 
             RunAs(LocalId, Guide(LocalId), () => Guide(LocalId).SendCustomEvent("_Skip"));
             yield return Await("SKIP takes the master's away and is kept", () => !Shown(LocalId).activeSelf && Kept(LocalId) == 1, () => Shown(LocalId).activeSelf + " " + Kept(LocalId), 5);

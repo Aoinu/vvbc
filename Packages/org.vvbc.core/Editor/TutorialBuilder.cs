@@ -26,7 +26,7 @@ namespace VVBC.Editor
         internal const string GuidePath = Prefabs + "TutorialGuide.prefab", ClubhouseName = "Clubhouse";
         private const string GuideMaterialPath = RuntimeFolder + "Materials/MT_TutorialGuide.mat";
         // The way to the field is 2.8 m wide and begins at z -5.2; the board stands just inside it.
-        private const float GuideZ = -5.32f, GuideHeight = 2.3f, GuideCentre = 1.42f, GuideScale = 0.002f;
+        private const float GuideZ = -5.32f, GuideHeight = 2.3f, GuideCentre = 1.32f, GuideScale = 0.002f;
         // From the board, past the furniture, to the tutorial's door.
         private static readonly Vector2[] Route = { new Vector2(-0.9f, -4.0f), new Vector2(-5.0f, -4.0f), new Vector2(-6.15f, -0.9f) };
         private const float RouteStep = 0.72f, RouteSide = 0.46f, RouteY = 0.012f;
@@ -206,6 +206,7 @@ namespace VVBC.Editor
                 UnifiedMenuBuilder.BuildTutorialPitching(Panel(pitching, "@tut.pitching", 5, 3, TutorialPitchingBehaviour.StepBreaking,
                     new Vector3(3.6f, 1.75f, 9.4f), new Vector3(2.05f, 1.9f, 7.7f), 1.4f, out done));
                 done();
+                UnifiedMenuBuilder.BuildPitchVerdict(pitching.transform, pitching);
                 UnifiedMenuBuilder.BuildTutorialPerks(Panel(perks, "@tut.perks", 3, 4, TutorialPerksBehaviour.StepHow,
                     new Vector3(6.75f, 1.79f, 8.92f), new Vector3(6.75f, 1.79f, 5f), 2.88f, out done));
                 done();
