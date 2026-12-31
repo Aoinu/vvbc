@@ -22,7 +22,9 @@
   line-ups, the LED bands, the spectators' clothes and the broadcast graphics follow (#119).
 - LED bands show play ball, runs, home runs, strikeouts, the change of sides and the end of the game together with the
   centre screen (#119).
-- Clubhouse: the four screens on the column show each team's batting order and positions as they are registered.
+- Clubhouse: until a player has been through the tutorial (or presses SKIP), a board at the way to the field and arrows on
+  the floor show them to it. The choice is kept for the next visits.
+- Tutorial: a door to the field beside the last lesson; the door to the locker room is in front of the first.
 - Player pictures: Prepare / Profile sets a picture by its address, tries it for yourself first, and keeps it for the next
   visit. The back screen introduces who is up and who pitches, and the broadcast cards, the due-up and the line-ups show
   the pictures; Settings / Display hides everyone's for your own view (#128, #114).
@@ -48,6 +50,11 @@
 
 ### Changed
 
+- Ballpark: the clubhouse and the tutorial are under the stadium instead of 1500 m away, so avatars and held things no longer
+  shake there; they and the field hear each other. Players start in the middle of the clubhouse, facing the door to
+  the field (#159).
+- Clubhouse: the column with the line-up screens is gone; a second set of sofas stands in its place. Sofas and tables
+  are walked through.
 - Main menu: ordered by purpose, Home / Match / Prepare / Practice / Umpire / Settings, with one look for every page. The
   header holds the glove, PLAY / TIME, the languages and Close on every page. Whether the match is in PLAY or TIME is
   shown apart from the umpire's two buttons (#114).
@@ -82,6 +89,9 @@
 
 ### Fixed
 
+- Tutorial: the partner goes on throwing after the first catch (#161).
+- Main menu: held far from the origin it no longer shakes (#159).
+- Tutorial: no catcher's box lines around the plates.
 - Ballpark: a ball that rolled to the wall in front of a camera well or dugout fell through a 17 cm gap in the ground's
   collider.
 - Ballpark: the name on the broadcast room's door ran over both edges of its plate.

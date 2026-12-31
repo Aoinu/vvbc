@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using ClientSimNet;
 using NUnit.Framework;
 using UnityEditor;
@@ -138,7 +139,18 @@ namespace VVBC.Simulation
         protected IEnumerator Join(string name)
         {
             remote = NetSimApi.AddPlayer(name);
-            yield return Await("remote world " + name, () => NetSim.Instance.WorldOfPlayer(remote.Player.playerId)?.Root != null);
+            yield return RemoteWorld(name, remote);
+        }
+
+        // The player's own client. ClientSim Net tells whose client a program runs on by its root object, and the Main Menu
+        // becomes a root of its own at Start (menu.md): its copy is told apart before that.
+        protected IEnumerator RemoteWorld(string name, NetSimPuppet puppet)
+        {
+            NetSimWorld World() => NetSim.Instance.WorldOfPlayer(puppet.Player.playerId);
+            yield return Await("remote world " + name, () => World()?.Root != null);
+            var byRoot = (Dictionary<GameObject, NetSimWorld>)typeof(NetSim).GetField("_worldByRoot", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(NetSim.Instance);
+            foreach (var menu in World().Root.GetComponentsInChildren<UdonBehaviour>(true).Where(u => u.programSource && u.programSource.name == "MainMenuBehaviour"))
+                byRoot[menu.gameObject] = World();
         }
 
         void InstallGravityAdapter()

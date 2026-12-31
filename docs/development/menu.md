@@ -59,7 +59,7 @@ open, and releases held inputs when one opens. Summoning works from every Main M
 ## VVBC Main Menu
 
 ```text
-VVBCMainMenu             container (the effect must not move with the menu)
+VVBCMainMenu             container (the effect must not move with the menu); Menu leaves it at Start
 ├── Menu                 layer Pickup: kinematic Rigidbody (interpolated), VRC Pickup (AutoHold No),
 │   │                    grab BoxCollider 1.75 m x 1.06 m x 0.05 m (10 cm rim around the panel),
 │   │                    3 cm behind the panel centre,
@@ -115,6 +115,10 @@ nothing is instantiated.
 | Flying | dynamic, gravity, flight collider | not pickupable | yes | one frame (the launch) |
 | Resetting | kinematic, at the start pose | not pickupable, grab collider off | no | none |
 | Closed | kinematic, where it was | not pickupable, grab collider off | no | none |
+
+At `Start` the menu becomes a root of its own (`Detach`, world pose kept; the effect stays under `VVBCMainMenu`): an
+interpolated Rigidbody under a parent far from the origin gets a rounded local pose every frame, and a held menu shook
+with it (issue #159). The interpolation stays on.
 
 The start pose is the menu's world pose at `Start`. **Summon** (the summon input)
 works from every state: it ends the hold (`Drop`, after the state is already
@@ -503,7 +507,7 @@ no page shows them (see [automatic umpire](automatic-umpire.md#review-items-manu
 
 TestStadium has `VVBCMainMenu` at (2.6, 1.45, 3.4) facing the spawn (the default of **Place Menus
 In Open Scene**); Ballpark has it in the [clubhouse](clubhouse.md), on the wall by the
-way to the field at (-1498.7, 51.45, -86.7), yaw 90° (moved 2026-12-30; before, on the 3B camera-well
+way to the field at (-68.7, -23.55, -6.7), yaw 90° (moved with the room 2026-12-31; until 2026-12-30 on the 3B camera-well
 wall, where the FPS viewer still is at (15.66, 1.22, 9.87)). Both are connected with **Connect Unified Menu In Open
 Scene**. The start pose is wherever the menu stands in the scene. The package sample `PracticeSpace.unity` has one too,
 for its perks, and `Match.unity`, `Roster.unity` (0, 1.45, 1.0) and `Bullpen.unity` (-6.5, 1.45,

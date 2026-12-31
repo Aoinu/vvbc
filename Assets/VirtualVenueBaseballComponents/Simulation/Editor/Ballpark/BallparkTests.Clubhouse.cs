@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
-using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using VRC.SDK3.Persistence;
 using VRC.SDKBase;
 using VRC.Udon;
 
@@ -13,8 +13,8 @@ namespace VVBC.Simulation
     // respawn without a team comes back to it.
     public partial class BallparkTests
     {
-        const string TutorialRoot = "TutorialSpace", TutorialGate = "Clubhouse/TutorialGate", TutorialReturn = "Clubhouse/TutorialReturn", TutorialArrival = TutorialRoot + "/Arrival", LockerRoomGate = TutorialRoot + "/LockerRoomGate";
-        const string ClubhouseSpawn = "Clubhouse/SpawnPoint", ClubhouseFieldGate = "Clubhouse/FieldGate", ClubhouseArrival = "Clubhouse/FieldArrival", LineupBoards = "Clubhouse/ClubhouseLineupBoards/";
+        const string TutorialRoot = "TutorialSpace", TutorialGate = "Clubhouse/TutorialGate", TutorialReturn = "Clubhouse/TutorialReturn", TutorialArrival = TutorialRoot + "/Arrival", LockerRoomGate = TutorialRoot + "/LockerRoomGate", TutorialFieldGate = TutorialRoot + "/FieldGate";
+        const string ClubhouseSpawn = "Clubhouse/SpawnPoint", ClubhouseFieldGate = "Clubhouse/FieldGate", ClubhouseArrival = "Clubhouse/FieldArrival", TutorialGuide = "Clubhouse/TutorialGuide";
 
         [Category("Startup")] public IEnumerator F0_S1_Clubhouse_StartAndDoorToTheField()
         {
@@ -43,8 +43,8 @@ namespace VVBC.Simulation
             Pass();
         }
 
-        // The screens on the column show the roster as it is, on every client; the menu and the pens stand in the room.
-        [Category("Startup")] public IEnumerator F0_S1_Clubhouse_ScreensMenuAndPens()
+        // The menu and the pens stand by the way to the field, beside the tutorial's guide.
+        [Category("Startup")] public IEnumerator F0_S1_Clubhouse_MenuAndPens()
         {
             yield return Connect(Net.Agreement);
             var room = Object("Clubhouse").transform;
@@ -53,45 +53,50 @@ namespace VVBC.Simulation
                 var at = room.InverseTransformPoint(Object(path).transform.position);
                 Assert.That(Mathf.Abs(at.x) < 1.4f && at.y > 0.5f && at.y < 2f && at.z < -5.2f && at.z > -8.2f, path + " stands by the way to the field: " + at);
             }
+            // The menu hangs on nothing: while it did, a player's avatar shook with it far from the origin (issue #159).
+            foreach (var id in Clients) Assert.IsNull(MenuOf(id).transform.parent, "player " + id + "'s menu left its root");
             var pens = Object("QvPen").GetComponentsInChildren<UdonBehaviour>(true).Where(u => u.programSource).Select(u => u.programSource.name).ToArray();
             Assert.That(pens.Count(p => p == "QvPen_PenManager"), Is.EqualTo(5), "pens");
             Assert.That(pens.Count(p => p == "QvPen_EraserManager"), Is.EqualTo(1), "erasers");
-
-            yield return LineupScreens("at the start");
-            yield return Register(LocalId, TeamHome, RoleP);
-            yield return Register(RemoteId, TeamAway, Role1B);
-            yield return LineupScreens("with a player in each team");
-            Assert.That(LineupScreen(LocalId, "Home Positions", "FieldingBoardBehaviour")[RoleP], Is.EqualTo(Player(LocalId).displayName), "the pitcher's name");
-            Assert.That(LineupScreen(LocalId, "Away Positions", "FieldingBoardBehaviour")[Role1B], Is.EqualTo(Player(RemoteId).displayName), "the first baseman's name");
-            // The own position's button again: out of the roster.
-            RosterPanel(LocalId).SendCustomEvent("_Role" + (TeamHome * 10 + RoleP));
-            yield return Await("the pitcher left", () => Clients.All(c => !Equals(Call(Roster(c), "GetPlayerAtRole", TeamHome, RoleP), LocalId)), null, Settle(Net.Agreement));
-            yield return LineupScreens("after the pitcher left");
             Pass();
         }
 
-        string[] LineupScreen(int client, string board, string program) =>
-            ((TextMeshProUGUI[])At(LineupBoards + board, program, client).GetProgramVariable("playerNames")).Select(t => t.text).ToArray();
+        static UdonBehaviour MenuOf(int id) => At("VVBCMainMenu/Menu", "MainMenuBehaviour", id);
 
-        IEnumerator LineupScreens(string when)
+        // The guide (clubhouse.md): closes the way to the field for each player until their own SKIP or the end of
+        // their own Perk lesson, and the choice is kept.
+        [Category("Startup")] public IEnumerator F0_S1_Tutorial_GuideBoard()
         {
-            string Name(object id) => (int)id > 0 ? Player((int)id).displayName : "";
-            string Wrong()
+            yield return Connect(Net.Agreement);
+            var spawn = Object(ClubhouseSpawn).transform;
+            UdonBehaviour Guide(int id) => At(TutorialGuide, "TutorialGuideBehaviour", id);
+            GameObject Shown(int id) => (GameObject)Guide(id).GetProgramVariable("guide");
+            int Kept(int id) => PlayerData.TryGetInt(Player(id), "vvbc.tutorial.guide", out int value) ? value : 0;
+            yield return Await("the guide is up for both players", () => Clients.All(id => Shown(id).activeInHierarchy), () => string.Join(" ", Clients.Select(id => Shown(id).activeSelf)), 10);
+            Assert.That(Clients.All(id => Kept(id) == 0), "nothing is kept yet");
+
+            // Nobody walks past it: a body as wide as a player from the middle of the room to the door.
+            bool Closed(int id) => Physics.CapsuleCastAll(spawn.position + Vector3.up * 0.4f, spawn.position + Vector3.up * 1.4f, 0.2f, spawn.forward, 7f, ~0, QueryTriggerInteraction.Ignore)
+                .Any(h => h.collider.transform.IsChildOf(Guide(id).transform));
+            Assert.That(Closed(LocalId), "the way is closed");
+
+            RunAs(LocalId, Guide(LocalId), () => Guide(LocalId).SendCustomEvent("_Skip"));
+            yield return Await("SKIP takes the master's away and is kept", () => !Shown(LocalId).activeSelf && Kept(LocalId) == 1, () => Shown(LocalId).activeSelf + " " + Kept(LocalId), 5);
+            Assert.That(!Closed(LocalId), "the way is open");
+            Assert.That(Shown(RemoteId).activeSelf, "the other player still has theirs");
+
+            // The other player goes through the Perk lesson, skipping its steps; the other lessons stay undone.
+            var perks = At(TutorialPath + "/Perks/Panel", "TutorialPanelBehaviour", RemoteId);
+            yield return Await("their saved steps are read", () => Equals(perks.GetProgramVariable("restored"), true), null, 5);
+            int steps = (int)perks.GetProgramVariable("stepCount");
+            for (int i = 0; i < steps; i++)
             {
-                foreach (var client in Clients)
-                    foreach (var team in new[] { TeamAway, TeamHome })
-                    {
-                        string side = team == TeamHome ? "Home" : "Away";
-                        var order = LineupScreen(client, side + " Order", "BattingOrderBehaviour");
-                        var positions = LineupScreen(client, side + " Positions", "FieldingBoardBehaviour");
-                        for (int row = 0; row < 9; row++)
-                            if (order[row] != Name(Call(Roster(client), "GetPlayerAtOrder", team, row + 1))) return $"client {client} {side} order {row + 1}: '{order[row]}'";
-                        for (int role = 0; role < 10; role++)
-                            if (positions[role] != Name(Call(Roster(client), "GetPlayerAtRole", team, role))) return $"client {client} {side} role {role}: '{positions[role]}'";
-                    }
-                return "";
+                Assert.That(Shown(RemoteId).activeSelf, "still up at step " + (i + 1));
+                RunAs(RemoteId, perks, () => perks.SendCustomEvent("_Skip"));
+                yield return null;
             }
-            yield return Await("the screens show the roster " + when, () => Wrong() == "", Wrong, Settle(Net.Agreement));
+            yield return Await("the end of the Perk lesson takes it away and is kept", () => !Shown(RemoteId).activeSelf && Kept(RemoteId) == 1, () => Shown(RemoteId).activeSelf + " " + Kept(RemoteId), 5);
+            Pass();
         }
 
         // The tutorial space (tutorial.md): the clubhouse's single door leads to it and its door leads back.
@@ -105,9 +110,9 @@ namespace VVBC.Simulation
             var local = Networking.LocalPlayer;
             yield return StandsAt("the master starts in the clubhouse", local, spawn);
 
-            // Neither other place may be drawn from the room (cameras draw 1000 m) nor heard in it.
-            Assert.That(Vector3.Distance(root.position, spawn.position), Is.GreaterThan(1100f), "far from the clubhouse");
-            Assert.That(Vector3.Distance(root.position, Object(ClubhouseArrival).transform.position), Is.GreaterThan(1300f), "far from the field");
+            // Both rooms are under the stadium, near the origin: far from it avatars and pickups shake (issue #159).
+            foreach (var place in new[] { root, spawn })
+                Assert.That(new Vector2(place.position.x, place.position.z).magnitude < 120f && place.position.y < -15f && place.position.y > -60f, "near the origin, below the field: " + place.position);
             foreach (var spot in new[] { arrival.localPosition, new Vector3(-6.95f, 0f, 6.5f), new Vector3(-3.4f, 0f, 7.2f), new Vector3(2.05f, 0.3f, 7.8f), new Vector3(6.75f, 0f, 6f), new Vector3(-6.95f, 0f, 27f) })
             {
                 var at = root.TransformPoint(spot);
@@ -134,6 +139,14 @@ namespace VVBC.Simulation
 
             RunAs(LocalId, gate, () => gate.RunEvent("_interact"));
             yield return StandsAt("the master is in the tutorial space again", local, arrival);
+
+            // The other door, after the last lesson, leads to the field.
+            var fieldGate = At(TutorialFieldGate, "TeleportGateBehaviour");
+            GateInReach(fieldGate);
+            RunAs(LocalId, fieldGate, () => fieldGate.RunEvent("_interact"));
+            yield return StandsAt("the master is on the field", local, Object(ClubhouseArrival).transform);
+            RunAs(LocalId, gate, () => gate.RunEvent("_interact"));
+            yield return StandsAt("the master is in the tutorial space once more", local, arrival);
             local.Respawn();
             yield return StandsAt("a respawn from the tutorial space", local, spawn);
             Pass();

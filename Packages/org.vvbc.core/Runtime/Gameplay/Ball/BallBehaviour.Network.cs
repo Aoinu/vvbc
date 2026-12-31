@@ -348,6 +348,16 @@ public partial class BallBehaviour
         return _hasLocalPitch && Networking.CalculateServerDeltaTime(stageTime, _localPitchTime) < 0.0;
     }
 
+    // A LocalRig ball only (localOnly): taken back to this place from wherever it is, also out of
+    // the player's glove or hand. Stage alone ends the hold that is shown and leaves the accepted
+    // possession, so IsHeld would stay true and LaunchKnockLocal would refuse the next throw
+    // (issue #161). The accepted state becomes this Stage, as for any published action.
+    public void TakeBackLocal(Vector3 position, double serverTime)
+    {
+        if (!localOnly) return;
+        QueueSnapshot(StageState, position, Vector3.zero, Vector3.zero, serverTime, -1, 0f, HoldFree, 0);
+    }
+
     public bool AwaitingStage()
     {
         return _pending && _pendingKind == StageState;
