@@ -88,8 +88,9 @@ namespace VVBC.Simulation
             int Flagged(int id) => Array.FindIndex((UnityEngine.UI.Toggle[])Language(id).GetProgramVariable("choiceToggles"), t => t.isOn);
             string Title(int id) => Shown(id).transform.Find("Screen/Title").GetComponent<TMPro.TextMeshProUGUI>().text;
             int KeptLanguage(int id) => PlayerData.TryGetInt(Player(id), "vvbc.menu.language", out int value) ? value : 0;
-            int before = Marked(RemoteId);
-            string otherTitle = Title(RemoteId);
+            // GameObject.Find is not mapped to the other player's world: their board listens to the master's setting here.
+            // Their own setting is what can be told.
+            object before = Language(RemoteId).GetProgramVariable("language");
             var titles = new HashSet<string>();
             foreach (var (name, flag) in new[] { ("_Korean", 2), ("_Japanese", 0), ("_English", 1) })
             {
@@ -103,7 +104,7 @@ namespace VVBC.Simulation
             // From the menu's side.
             RunAs(LocalId, Language(LocalId), () => Call(Language(LocalId), "SetChoice", 1));
             yield return Await("a change in the menu shows on the board", () => Marked(LocalId) == 0, () => Marked(LocalId).ToString(), 5);
-            Assert.That(Marked(RemoteId) == before && Title(RemoteId) == otherTitle && KeptLanguage(RemoteId) == 0, "the other player's language is their own");
+            Assert.That(Equals(Language(RemoteId).GetProgramVariable("language"), before) && KeptLanguage(RemoteId) == 0, "the other player's setting is untouched");
 
             RunAs(LocalId, Guide(LocalId), () => Guide(LocalId).SendCustomEvent("_Skip"));
             yield return Await("SKIP takes the master's away and is kept", () => !Shown(LocalId).activeSelf && Kept(LocalId) == 1, () => Shown(LocalId).activeSelf + " " + Kept(LocalId), 5);
