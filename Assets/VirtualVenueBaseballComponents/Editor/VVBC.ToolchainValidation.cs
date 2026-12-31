@@ -5,8 +5,14 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using Tsukimi;
+using TsukimiCode.Uasm;
 using TsukimiCode.UdonTools.Editor;
 using VRC.Udon;
+using VRC.Udon.Common;
+using VRC.Udon.Common.Interfaces;
+using VRC.Udon.Editor;
+using VRC.Udon.UAssembly.Assembler;
+using VRC.Udon.UAssembly.Interfaces;
 using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace VVBC.Toolchain
@@ -27,6 +33,9 @@ namespace VVBC.Toolchain
             // Of the udonPrograms: compiled by this validation, and found current and only verified.
             public int compiled;
             public int reused;
+            // Of the compiled: the asset was up to date, but the stored UdonProgram was not the one it
+            // describes (a leftover from before a pull). Each entry is the program and the first difference.
+            public string[] stale;
             public string[] errors;
             public string[] warnings;
             public string[] packages;
@@ -37,6 +46,7 @@ namespace VVBC.Toolchain
             var request = JsonUtility.FromJson<Request>(File.ReadAllText(requestPath));
             var errors = new List<string>();
             var warnings = new List<string>();
+            var stale = new List<string>();
             var registered = PackageInfo.GetAllRegisteredPackages();
             var report = new Report { scope = request.scope,
                 packages = registered.Select(p => p.name + "@" + p.version).OrderBy(p => p).ToArray() };
@@ -76,12 +86,16 @@ namespace VVBC.Toolchain
                     var program = programs[0];
                     if (!AssetDatabase.GetAssetPath(program).StartsWith(Runtime + "TsukimiProgramAssets/", StringComparison.Ordinal))
                         throw new InvalidOperationException("Program Asset outside canonical package path.");
-                    if (!request.recompile && IsCurrent(program)) report.reused++;
+                    if (!request.recompile && IsCurrent(program, stale)) report.reused++;
                     else
                     {
                         if (!program.CompileFromSource())
                             throw new InvalidOperationException("T# compilation failed: " + string.Join("; ", program.lastDiagnostics));
                         report.compiled++;
+                        var left = StoredDifference(program);
+                        if (left != null)
+                            throw new InvalidOperationException("The stored UdonProgram differs from its Program Asset after a compile: " +
+                                script.name + ": " + left);
                     }
                     var serialized = program.SerializedProgramAssetNoCreate;
                     if (serialized == null || serialized.RetrieveProgram() == null)
@@ -103,6 +117,7 @@ namespace VVBC.Toolchain
                 Application.logMessageReceived -= receive;
                 report.errors = errors.ToArray();
                 report.warnings = warnings.ToArray();
+                report.stale = stale.ToArray();
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(resultPath)));
                 File.WriteAllText(resultPath, JsonUtility.ToJson(report, true) + "\n", new System.Text.UTF8Encoding(false));
             }
@@ -112,23 +127,104 @@ namespace VVBC.Toolchain
         // Whether the asset already holds the program of its current sources, so compiling it again
         // would only repeat the work: the last compile succeeded with the installed compiler, the
         // sources it sees are unchanged since (Tsukimi's own fingerprint), and the stored UdonProgram
-        // is the one that compile wrote (same size). Unity compiles a program when its sources are
-        // imported, so in a fresh consumer this holds only after a compile in that project: the
-        // stored programs are not part of the package. Anything unclear compiles.
-        private static bool IsCurrent(TsukimiProgramAsset program)
+        // is the one that compile wrote. Unity compiles a program when its sources are imported, so in
+        // a fresh consumer this holds only after a compile in that project: the stored programs are
+        // not part of the package. Anything unclear compiles.
+        // The fingerprint is in the Program Asset, which Git tracks; the stored program is not tracked.
+        // A pull therefore brings an asset that says "compiled" next to the program of the old sources,
+        // and neither Unity nor Tsukimi compiles it again. Its size can be the same (a changed constant).
+        private static bool IsCurrent(TsukimiProgramAsset program, List<string> stale)
         {
             try
             {
                 if (!program.UnchangedSinceLastCompile()) return false;
-                var serialized = program.SerializedProgramAssetNoCreate;
-                var stored = serialized != null ? serialized.RetrieveProgram() : null;
-                return stored != null && stored.ByteCode != null && stored.ByteCode.Length > 0 &&
-                    stored.ByteCode.Length == program.optBytesAfter;
+                var difference = StoredDifference(program);
+                if (difference != null) stale.Add(program.name + ": " + difference);
+                return difference == null;
             }
             catch (Exception)
             {
                 return false;
             }
+        }
+
+        // The first difference between the stored UdonProgram and the one the asset describes, or null.
+        private static string StoredDifference(TsukimiProgramAsset program)
+        {
+            var serialized = program.SerializedProgramAssetNoCreate;
+            var stored = serialized != null ? serialized.RetrieveProgram() : null;
+            if (stored == null || stored.ByteCode == null) return "no stored program";
+            var assembly = new SerializedObject(program).FindProperty("udonAssembly").stringValue;
+            return Difference(Assemble(assembly, program.optAfterInject), stored);
+        }
+
+        // The program of a Program Asset's text, as the compile builds it: the assembled text, then the
+        // values that the text cannot hold (bool, double, string, arrays, ...) from the asset's own table.
+        private static IUdonProgram Assemble(string assembly, string[] injected)
+        {
+            var parsed = UasmParser.Parse(assembly);
+            UasmParser.ApplyInjectTable(parsed, injected);
+            var program = new UAssemblyAssembler(new HeapFactory(UdonHeapCapacity.ForAssembly(parsed)), new TypeResolver()).Assemble(assembly);
+            foreach (var value in HeapInjectValues.Resolve(parsed, UdonEditorManager.Instance.GetTypeFromTypeString))
+            {
+                if (value.Error != null) throw new InvalidOperationException(value.Slot.Name + ": " + value.Error);
+                program.Heap.SetHeapVariable(program.SymbolTable.GetAddressFromSymbol(value.Slot.Name), value.Value, value.ValueType);
+            }
+            return program;
+        }
+
+        private static string Difference(IUdonProgram expected, IUdonProgram stored)
+        {
+            if (!expected.ByteCode.SequenceEqual(stored.ByteCode)) return "byte code";
+            if (!SameSymbols(expected.EntryPoints, stored.EntryPoints)) return "entry points";
+            if (!SameSymbols(expected.SymbolTable, stored.SymbolTable)) return "symbols";
+            foreach (var symbol in expected.SymbolTable.GetSymbols())
+            {
+                var address = expected.SymbolTable.GetAddressFromSymbol(symbol);
+                if (expected.Heap.GetHeapVariableType(address) != stored.Heap.GetHeapVariableType(address)) return symbol + " (type)";
+                object want = expected.Heap.GetHeapVariable(address), have = stored.Heap.GetHeapVariable(address);
+                // Assets that the compiler generated (GPU materials, model weights) are written into the
+                // program only, not into the asset's text or table.
+                if (want == null && (have is UnityEngine.Object || have is VRC.SDKBase.VRCUrl[])) continue;
+                if (!SameValue(want, have)) return want is Array ? symbol + " (array)" : symbol + " is " + (have ?? "null") + ", not " + (want ?? "null");
+            }
+            return null;
+        }
+
+        private static bool SameSymbols(IUdonSymbolTable expected, IUdonSymbolTable stored)
+        {
+            return expected.GetSymbols().OrderBy(s => s, StringComparer.Ordinal).SequenceEqual(stored.GetSymbols().OrderBy(s => s, StringComparer.Ordinal)) &&
+                expected.GetExportedSymbols().OrderBy(s => s, StringComparer.Ordinal).SequenceEqual(stored.GetExportedSymbols().OrderBy(s => s, StringComparer.Ordinal)) &&
+                expected.GetSymbols().All(s => expected.GetAddressFromSymbol(s) == stored.GetAddressFromSymbol(s));
+        }
+
+        private static bool SameValue(object expected, object stored)
+        {
+            if (expected is Array a && stored is Array b)
+            {
+                if (a.GetType() != b.GetType() || a.Length != b.Length) return false;
+                for (int i = 0; i < a.Length; i++)
+                    if (!SameValue(a.GetValue(i), b.GetValue(i))) return false;
+                return true;
+            }
+            // "this": the object is filled in at run time, so only its type is in the program.
+            if (expected is UdonGameObjectComponentHeapReference self && stored is UdonGameObjectComponentHeapReference other)
+                return self.type == other.type;
+            return Equals(expected, stored);
+        }
+
+        // The SDK's default heap has 512 slots; VVBC programs need more.
+        private sealed class HeapFactory : IUdonHeapFactory
+        {
+            private readonly uint size;
+            public HeapFactory(uint size) { this.size = size; }
+            public IUdonHeap ConstructUdonHeap() { return new UdonHeap(size); }
+            public IUdonHeap ConstructUdonHeap(uint heapSize) { return new UdonHeap(heapSize); }
+        }
+
+        private sealed class TypeResolver : IUAssemblyTypeResolver
+        {
+            public Type GetTypeFromTypeString(string typeString) { return UdonEditorManager.Instance.GetTypeFromTypeString(typeString); }
         }
 
         private static void ValidateHomePlate()
