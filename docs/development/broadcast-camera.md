@@ -185,7 +185,8 @@ Deviations from the draft (2026-12-16):
   director's start / stop calls `SuspendBallEnlargement` on the source, the adapter forwards it to
   `BallBehaviour.SuspendEnlargement`, the model goes back to scale 1 at once, and the player's
   setting is kept (a push from the settings store does not lift it). The outline needs nothing:
-  its shader sizes it per rendering camera (and it is on the UI layer).
+  its shader sizes it per rendering camera (and it is on the UI layer). The feed enlarges and outlines
+  a [ball of its own](#broadcast-ball) (#155).
 - Interactive canvases (PitchSettingsPanel ×5, the main menu) stay on their layer until the
   nested-canvas device check below.
 - Weak contact (class bunt, unchanged: launch speed < 15 m/s) still follows on C3PlateWide →
@@ -925,13 +926,13 @@ Rules for the move:
 - Brain camera culling mask: everything except Water, UI, UiMenu, InternalUI and PlayerLocal. MirrorReflection
   stays in (2026-12-17): the streamer's own avatar is drawn there in full (PlayerLocal is the
   headless first-person copy), so excluding it left the streamer out of the feed. Ballpark has no
-  other renderers on it except the broadcast's [strike zone frame](#strike-zone-frame).
+  other renderers on it except the broadcast's [strike zone frame](#strike-zone-frame) and [ball](#broadcast-ball).
 - Broadcast graphics need no layer of their own: the graphics canvas sits alone in an isolated
   spot under the field (away from the streaming room), on UI; the graphics camera renders only UI
   with a short far clip that reaches nothing but the canvas, clearing depth only.
 - Ball-visibility aids (distance enlargement, outline, marker) are client-local and tuned to the
-  player's view; the broadcast shows the plain ball (aid renderers on UI, enlargement inspected
-  during implementation).
+  player's view, so the feed has none of them (aid renderers on UI, enlargement suspended). It has a
+  [ball of its own](#broadcast-ball) for hits and throws; pitches show the plain ball.
 - The hidden room is below the field surface and never in a broadcast camera's view.
 
 ### Strike zone frame
@@ -959,6 +960,45 @@ canvas whose root (VRCUiShape) stays on its layer with a nested Canvas on UI is 
 VR and desktop with the menu closed. If the UI-layer approach fails, the fallback is a user layer
 (accepted by the user, 2026-12-15).
 
+### Broadcast ball
+
+Decided 2026-12-30 (#155). A follow shot films a fly ball from 60-140 m at 12-40°, where the ball is 1-4 pixels at
+1080p. While the real ball is that small, the feed shows a larger white ball with a black line around it in its
+place. It is always on while the broadcast runs; there is no switch.
+
+| Material `MT_BroadcastBall` | Value | 1080p | 720p |
+|---|---|---|---|
+| `_MinSize`, smallest diameter / picture height | 0.6 % | 6.5 px | 4.3 px |
+| `_MaxScale`, largest scale | 6 (44 cm) | | |
+| `_OutlineWidth` / picture height | 0.2 % | 2.2 px | 1.4 px |
+| `_FadeRange` | 0.25 | | |
+| `_Color`, `_OutlineColor` | white, black | | |
+
+- **Which ball, when**: the main field's ball (knocks included) from a hit or a throw to the catch, pickup or recall, also when
+  the broadcast starts or stops meanwhile. Not a pitch, the bullpens or the practice lanes. All cameras alike.
+- **Size** (`VVBC/Broadcast Ball`): from the projection of the camera that draws it and the ball's depth, so distance, lens and
+  resolution need no Udon. Below `_MinSize` the ball is drawn at `_MinSize`, up to `_MaxScale` times the real one.
+- **Coming and going**: disc and line fade in together while the needed scale goes from 1 to 1 + `_FadeRange`. A ball that is
+  large enough gets neither, and its picture does not change.
+- **Unlit**, because a high ball filmed from below shows its shaded side.
+- **Raised** so that its lowest point is the real ball's: a ball rolling on the grass does not sink into it. In the air
+  that moves it by less than its own radius and line.
+- **Depth-tested**: walls, the fence and players hide it. The backstop net is not in the feed.
+- **Bounds**: the renderer is a Cube of 3 m, which the vertex shader flattens to the disc; so it is not culled while the
+  disc reaches into the picture.
+- **Who sees it**: `Visual/BallModel/BroadcastBall` of `Ball.prefab` is on **MirrorReflection (18)**, which the players' own
+  view does not draw. The shader leaves out mirrors (`_VRChatMirrorMode`) and VRChat's own camera (drawn from
+  `_VRChatPhotoCameraPos`). To check on device.
+- **Udon**: `SuspendBallEnlargement` (start / stop) also tells the ball that a broadcast runs; `BallBehaviour` then switches
+  the renderer at the start and end of a flight. Nothing per frame, nothing synchronised, and on a client without a
+  broadcast one comparison per flight.
+- The speed trail is unchanged; the flight path and the marker stay out of the feed.
+
+The ball in Ballpark at 1080p, before | after, then both magnified: roof, fence, roof from C5, stands, turf, outfielder
+([720p](images/broadcast-ball-720p.png)):
+
+![Broadcast ball before and after at 1080p](images/broadcast-ball-1080p.png)
+
 ## Performance
 
 - Off: zero (inactive hierarchy, no listeners before the first start).
@@ -971,6 +1011,8 @@ VR and desktop with the menu closed. If the UI-layer approach fails, the fallbac
 
 ## Validation plan
 
+- Broadcast ball: T# tests of when it is drawn (`BallBehaviour.Visual.Tests.cs`); sizes at 1080p, 720p and 4K, occlusion, the
+  ground, mirrors and VRChat's camera by rendering the material in the Editor; fly balls from C2 and C5 in ClientSim.
 - T# tests: director state transitions from synthetic event sequences; caption/score text
   formatting; fit-volume inclusion maths (mirrored in C# for the shader); the desktop full-screen
   rule (VR, VRChat camera on, feet inside / outside).
