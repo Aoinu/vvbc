@@ -513,6 +513,17 @@ namespace VVBC.Editor
             const float rightX = leftW + CardGap, rowH = 66f, clearH = 92f;
             float rightW = InnerW - rightX;
             float listY = Heading(page, "ChosenHeading", rightX, bodyY + 14f, rightW, "@perks.chosen");
+            // The upgrade slots end the heading's line: their name, one mark each, and the number.
+            const float markSide = 24f, markGap = 8f, countW = 84f, slotsNameW = 140f;
+            float marksX = rightX + rightW - 12f - countW - 12f - PerkRules.SlotLimit * (markSide + markGap) + markGap;
+            Text(page, "SlotsName", marksX - 14f - slotsNameW, bodyY + 14f, slotsNameW, HeadingH, "@perks.slots", TextSub, SubText, TextAlignmentOptions.MidlineRight);
+            var marks = new Image[PerkRules.SlotLimit];
+            for (int i = 0; i < marks.Length; i++)
+                marks[i] = Box(page, "Slot" + (i + 1), marksX + i * (markSide + markGap), bodyY + 14f + (HeadingH - markSide) / 2f, markSide, markSide, LineColor, 5f);
+            var slots = Text(page, "Slots", rightX + rightW - 12f - countW, bodyY + 14f, countW, HeadingH, "", TextRow, GoodText, TextAlignmentOptions.MidlineRight);
+            slots.fontStyle = FontStyles.Bold;
+            Set(view, "slotMarks", marks);
+            Set(view, "slotsText", slots);
             float listH = InnerH - clearH - CardGap - listY;
             var list = Card.At(page, "Chosen", rightX, listY, rightW);
             list.End(listH);
@@ -520,6 +531,7 @@ namespace VVBC.Editor
             var content = ScrollArea(list.Root, "List", 0f, 8f, rightW - 12f, listH - 16f, rows * rowH, out _);
             float rowW = rightW - 12f - ScrollbarGap - ScrollbarW;
             var rowObjects = new GameObject[rows];
+            var slotUsers = new Image[rows];
             var icons = new Image[rows];
             var stages = new TextMeshProUGUI[rows];
             var names = new TextMeshProUGUI[rows];
@@ -528,6 +540,7 @@ namespace VVBC.Editor
             for (int i = 0; i < rows; i++)
             {
                 var row = Area(content, "Perk" + (i + 1), 0f, i * rowH, rowW, rowH);
+                slotUsers[i] = Box(row, "SlotMark", 5f, (rowH - 14f) / 2f, 14f, 14f, Color.clear, 3f);
                 icons[i] = IconImage(row, "Icon", 24f, (rowH - 36f) / 2f, 36f, MenuIconFolder + "Bunt.svg");
                 stages[i] = Text(row, "Stage", 64f, 0f, 44f, rowH, "", TextSub, GoodText, TextAlignmentOptions.Center);
                 names[i] = Text(row, "Name", 112f, 0f, 176f, rowH, "", TextButton, TextColor);
@@ -537,6 +550,7 @@ namespace VVBC.Editor
                 rowObjects[i].SetActive(false);
             }
             Set(view, "chosenRows", rowObjects);
+            Set(view, "chosenSlotMarks", slotUsers);
             Set(view, "chosenIcons", icons);
             Set(view, "chosenStages", stages);
             Set(view, "cardSprites", cardSprites);
@@ -552,6 +566,8 @@ namespace VVBC.Editor
             Set(view, "buffColor", GoodText);
             Set(view, "debuffColor", BadText);
             Set(view, "badColor", BadText);
+            Set(view, "slotsFullColor", AccentText);
+            Set(view, "slotFreeColor", LineColor);
             Set(view, "offColor", OffText);
             Set(view, "clearColor", CardColor);
             Set(view, "clearAgainColor", AccentText);

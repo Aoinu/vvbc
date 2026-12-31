@@ -362,7 +362,9 @@ not saved: every join starts off.
 A slot past the Pitch repertoire perk's count carries a lock; it can be filled, and counts once the perk covers it.
 
 **Perks.** Three builds, one scroll view with a section per category and jump buttons, the points used and
-available at the top; a perk's stages read ▼, I, II, III. The page saves by itself.
+available at the top; a perk's stages read ▼, I, II, III. Beside the heading of the chosen perks, four marks and a number
+show the upgrade slots used; in the list the same mark stands at the perks that use one (paid upgrades, listed first).
+The page saves by itself.
 
 **Bat.** Nothing of the bat can be set yet. The page holds the place of its settings: every control is off, and
 each heading says that it is being prepared.

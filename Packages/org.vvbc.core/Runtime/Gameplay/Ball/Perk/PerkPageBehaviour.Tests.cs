@@ -99,6 +99,31 @@ public partial class PerkPageBehaviour
     }
 
     [TsukimiTest]
+    public void TheSlotColourSaysFullAndOver()
+    {
+        Assert.AreEqual(buffColor, SlotsColor(0));
+        Assert.AreEqual(buffColor, SlotsColor(PerkRules.SlotLimit - 1));
+        Assert.AreEqual(slotsFullColor, SlotsColor(PerkRules.SlotLimit));
+        Assert.AreEqual(badColor, SlotsColor(PerkRules.SlotLimit + 1), "a saved build over the limit");
+    }
+
+    [TsukimiTest]
+    public void OnlyPaidUpgradesUseASlotAndComeFirst()
+    {
+        Assert.IsTrue(UsesSlot(PerkCatalog.HomingI, false));
+        Assert.IsTrue(!UsesSlot(PerkCatalog.HomingI, true), "granted");
+        Assert.IsTrue(!UsesSlot(PerkCatalog.SpinDebuff, false), "weaker");
+        int[] chosen = { PerkCatalog.SpinDebuff, PerkCatalog.HomingII, PerkCatalog.MaxSpeedDebuff, PerkCatalog.JumpI, 0 };
+        int[] ordered = new int[5];
+        UpgradesFirst(chosen, 4, ordered);
+        Assert.AreEqual(PerkCatalog.HomingII, ordered[0]);
+        Assert.AreEqual(PerkCatalog.JumpI, ordered[1]);
+        Assert.AreEqual(PerkCatalog.SpinDebuff, ordered[2]);
+        Assert.AreEqual(PerkCatalog.MaxSpeedDebuff, ordered[3]);
+        Assert.AreEqual(0, ordered[4], "only the chosen ones");
+    }
+
+    [TsukimiTest]
     public void EffectsAreShownFromTheNormalValue()
     {
         Assert.AreEqual("0 → 60 %", EffectText(PerkCatalog.HomingII));
