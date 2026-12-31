@@ -23,7 +23,8 @@ namespace VVBC.Editor
         private static readonly (string prefab, string[] paths)[] Aids =
         {
             ("HomePlate.prefab", new[] { "BallPhantom", "StrikeZoneFrame", "PitchFade", "LandingIndicator" }),
-            // FlightVisual/SpeedTrail is not an aid: the broadcast shows it (2026-12-17).
+            // FlightVisual/SpeedTrail is not an aid: the broadcast shows it for pitches (BallBehaviour swaps it
+            // for FlightVisual/BroadcastTrail on hits and throws).
             ("Ball.prefab", new[] { "Visual/BallModel/Outline", "FlightVisual/FlightPath", "FlightVisual/Marker" }),
             ("HomePlateSet.prefab", new[] { "PermanentObjects/MachineVisibilitySwitch" }),
             ("ThrowAim.prefab", new[] { "Tracker" }),

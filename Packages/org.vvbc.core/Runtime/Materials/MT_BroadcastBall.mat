@@ -27,6 +27,7 @@ Material:
     m_Floats:
     - _BallRadius: 0.0366
     - _FadeRange: 0.25
+    - _MaxForward: 2
     - _MaxScale: 6
     - _MinSize: 0.006
     - _OutlineWidth: 0.002

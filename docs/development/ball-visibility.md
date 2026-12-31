@@ -105,7 +105,7 @@ The ball keeps private copies of the pushed values (`_showPath`, `_enlarge`, `_s
 
 The instances that override the Ball's Udon variables do not get the prefab's `flightMarker` and
 `flightOutline` references, so the ball takes `FlightVisual/Marker` and `Visual/BallModel/Outline`
-itself when they are empty. `Visual/BallModel/BroadcastBall` has no reference in the prefab: every ball looks it up there.
+itself when they are empty. `Visual/BallModel/BroadcastBall` and `FlightVisual/BroadcastTrail` have no reference in the prefab: every ball looks them up there.
 
 ## Strike zone frame border
 
@@ -164,6 +164,7 @@ Ball
 │       ├── Outline    Quad, MeshRenderer (MT_BallOutline), disabled; no collider, no shadows
 │       └── BroadcastBall   Cube, MeshRenderer (MT_BroadcastBall), disabled; the broadcast's only
 └── FlightVisual
+    ├── BroadcastTrail   TrailRenderer (MT_BroadcastTrail), disabled; the broadcast's only
     └── Marker         Quad, MeshRenderer (MT_BallMarker), disabled; no collider, no shadows
 ```
 
