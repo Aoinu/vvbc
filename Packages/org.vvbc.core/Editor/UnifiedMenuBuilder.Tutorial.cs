@@ -198,20 +198,38 @@ namespace VVBC.Editor
 
         // ---- The clubhouse's guide ----
 
-        internal const float GuideW = 1380f, GuideH = 760f;
+        internal const float GuideW = 1380f, GuideH = 900f;
 
-        // The board in front of the way to the field: where the tutorial is, and SKIP.
+        // The board in front of the way to the field: the language, where the tutorial is, and SKIP.
         internal static void BuildTutorialGuideBoard(RectTransform screen, UdonBehaviour guide)
         {
             const float pad = 56f, inner = GuideW - 2f * pad;
             Box(screen, "Background", 0f, 0f, GuideW, GuideH, Ground, 1f, true);
-            Text(screen, "Title", pad, 40f, inner, 92f, "@tut.guideTitle", 64f, TextColor);
-            Text(screen, "Text", pad, 144f, inner, 60f, "@tut.guideText", 38f, SubText);
-            var way = Box(screen, "Way", pad, 236f, inner, 224f, AccentColor, CardRadius);
+            // First, and in each language's own words: for a reader of none of the others.
+            string[] names = { "Japanese", "English", "Korean" }, pictures = { "FlagJapan", "FlagUnitedStates", "FlagKorea" };
+            const float langGap = 20f, langW = (inner - 2f * langGap) / 3f, langH = 112f;
+            var marks = new GameObject[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                var part = Box(screen, names[i], pad + i * (langW + langGap), 40f, langW, langH, ButtonColor, ButtonRadius);
+                var mark = Chosen(part.transform, langW, langH, ButtonRadius);
+                PictureImage(part.transform, "Flag", 36f, (langH - 60f) / 2f, 90f, 60f, pictures[i]);
+                Text(part.transform, "Label", 150f, 0f, langW - 166f, langH, "@tut.lang" + names[i], 46f, TextColor);
+                var button = part.gameObject.AddComponent<Button>();
+                Veil(button, langW, langH, ButtonRadius, ButtonColor);
+                OnClick(button, guide, "_" + names[i]);
+                marks[i] = mark.gameObject;
+                // As before the saved choice is read: English.
+                marks[i].SetActive(i == 1);
+            }
+            Set(guide, "languageMarks", marks);
+            Text(screen, "Title", pad, 180f, inner, 92f, "@tut.guideTitle", 64f, TextColor);
+            Text(screen, "Text", pad, 284f, inner, 60f, "@tut.guideText", 38f, SubText);
+            var way = Box(screen, "Way", pad, 376f, inner, 224f, AccentColor, CardRadius);
             Text(way.transform, "Text", 48f, 0f, inner - 330f, 224f, "@tut.guideWay", 64f, OnAccentColor);
             IconImage(way.transform, "Arrow", inner - 232f, 22f, 180f, GuideArrow).color = OnAccentColor;
-            Flat(screen, "Skip", pad, 500f, inner, 124f, "@tut.guideSkip", Look.Plain, guide, "_Skip", 46f);
-            Text(screen, "Note", pad, 644f, inner, 60f, "@tut.guideNote", 32f, SubText, TextAlignmentOptions.Center);
+            Flat(screen, "Skip", pad, 640f, inner, 124f, "@tut.guideSkip", Look.Plain, guide, "_Skip", 46f);
+            Text(screen, "Note", pad, 784f, inner, 60f, "@tut.guideNote", 32f, SubText, TextAlignmentOptions.Center);
         }
 
         private const string GuideArrow = Icons + "NextArrow.svg", RouteArrow = Icons + "Next.svg";
@@ -489,24 +507,28 @@ namespace VVBC.Editor
             p.Bar(slot, "@tut.keep", "_Keep");
 
             var typeTexts = new TextMeshProUGUI[2];
-            var placeTexts = new TextMeshProUGUI[2];
-            var cells = new GameObject[18];
+            var cells = new GameObject[9];
             var choose = p.Page("Choose", "@=TutorialPitching.Choose", out var chooseAsk);
             var steps = Card.At(choose, "Steps", TutPad, TutBody, TutInner - 444f);
             typeTexts[0] = ChooseRow(p, steps, 0, "TutorialStick", "@tut.p4Stick");
-            placeTexts[0] = ChooseRow(p, steps, 1, "TutorialTrigger", "@tut.p4Trigger");
+            var placeText = ChooseRow(p, steps, 1, "TutorialTrigger", "@tut.p4Trigger");
             steps.End();
-            Zone(choose, 0, cells);
+            Zone(choose, cells);
             p.Bar(choose, "@tut.skip", "_Skip");
 
             var breaking = p.Page("Breaking", "@=TutorialPitching.Breaking", out var breakingAsk);
-            var chosen = Card.At(breaking, "Chosen", TutPad, TutBody, TutInner - 444f);
-            typeTexts[1] = ReadRow(chosen, "Type", "@tut.type", 112f, 0.4f);
-            placeTexts[1] = ReadRow(chosen, "Location", "@tut.location", 112f, 0.4f);
-            typeTexts[1].fontSizeMax = placeTexts[1].fontSizeMax = 38f;
-            y = chosen.End();
-            p.Slots(breaking, y, 130f, TutPad, TutInner - 444f);
-            Zone(breaking, 1, cells);
+            const float palmW = 420f, leftW = TutInner - palmW - 24f;
+            var told = Card.At(breaking, "Told", TutPad, TutBody, leftW);
+            typeTexts[1] = ReadRow(told, "Type", "@tut.type", 64f, 0.25f);
+            typeTexts[1].fontSizeMax = 34f;
+            var palmText = ResultRow(told, "Palm", "@tut.p5Palm");
+            var timingText = ResultRow(told, "Timing", "@tut.p5Timing");
+            y = told.End();
+            p.Slots(breaking, y, 88f, TutPad, leftW);
+            Text(breaking, "Rule", TutPad + 8f, y + 92f, leftW - 8f, 40f, "@tut.p5Rule", TextSub, SubText);
+            var assist = Text(breaking, "Assist", TutPad + 8f, y + 130f, leftW - 8f, 36f, "@tut.p5Assist", TextSub, SubText);
+            assist.gameObject.SetActive(false);
+            PalmCard(p, breaking, TutorialW - TutPad - palmW, palmW);
             p.Hint(breaking, HintY);
             p.Bar(breaking, "@tut.skip", "_Skip");
 
@@ -521,8 +543,95 @@ namespace VVBC.Editor
             Set(p.Station, "breakingAsk", breakingAsk);
             Set(p.Station, "doneAsk", doneAsk);
             Set(p.Station, "typeTexts", typeTexts);
-            Set(p.Station, "placeTexts", placeTexts);
+            Set(p.Station, "placeText", placeText);
+            Set(p.Station, "palmText", palmText);
+            Set(p.Station, "timingText", timingText);
+            Set(p.Station, "assistNote", assist.gameObject);
+            Set(p.Station, "plainColor", TextColor);
+            Set(p.Station, "goodColor", GoodText);
+            Set(p.Station, "fixColor", AccentText);
             Set(p.Station, "zoneCells", cells);
+        }
+
+        // What one part of the release was like, with what comes of it: two lines.
+        private static TextMeshProUGUI ResultRow(Card card, string name, string text)
+        {
+            const float h = 88f, nameW = 170f;
+            var row = card.Row(name, h);
+            Text(row, "Name", RowPad, 0f, nameW - 12f, h, text, 30f, SubText);
+            var value = Text(row, "Value", RowPad + nameW, 0f, card.W - 2f * RowPad - nameW, h, "-", 32f, TextColor);
+            value.enableWordWrapping = true;
+            return value;
+        }
+
+        // The palm from above, the catcher at the top: the good range, the ideal, and the last pitch.
+        private static void PalmCard(TutorialPanel p, RectTransform page, float x, float w)
+        {
+            const float h = TutBarY - TutBody - 16f, side = 236f, top = 98f;
+            var card = Outline(page, "Palm", x, TutBody, w, h, CardRadius, CardColor);
+            var ask = Text(card.transform, "Ask", 16f, 6f, w - 32f, 84f, "", 30f, TextColor, TextAlignmentOptions.Center);
+            ask.enableWordWrapping = true;
+            var above = Text(card.transform, "Above", 12f, top + 6f, 104f, 72f, "@tut.p5Above", TextMin, SubText, TextAlignmentOptions.TopLeft);
+            above.enableWordWrapping = true;
+            above.fontSizeMin = 18f;
+            Text(card.transform, "Catcher", w - 112f, top, 100f, 36f, "@tut.p5Catcher", TextMin, SubText, TextAlignmentOptions.MidlineRight).fontSizeMin = 18f;
+
+            var view = Turning(card.transform, "View", (w - side) / 2f, top, side);
+            Image Layer(string name, string picture, Color color)
+            {
+                var rect = Turning(view, name, 0f, 0f, side);
+                var image = rect.gameObject.AddComponent<Image>();
+                image.sprite = Picture(picture);
+                image.raycastTarget = false;
+                image.color = color;
+                return image;
+            }
+            var range = Layer("Range", "TutorialPalmRange", new Color(GoodText.r, GoodText.g, GoodText.b, 0.3f));
+            range.type = Image.Type.Filled;
+            range.fillMethod = Image.FillMethod.Radial360;
+            range.fillOrigin = (int)Image.Origin360.Top;
+            range.fillClockwise = true;
+            var ideal = Turning(view, "Ideal", 0f, 0f, side);
+            var hand = Layer("Hand", "TutorialPalmHand", Color.white);
+            var arrow = Layer("Arrow", "TutorialPalmArrow", AccentColor);
+            hand.transform.SetParent(ideal, false);
+            arrow.transform.SetParent(ideal, false);
+            var thrown = Layer("Thrown", "TutorialPalmArrow", AccentText);
+            thrown.gameObject.SetActive(false);
+            var guide = Text(card.transform, "Guide", 12f, top + side + 6f, w - 24f, h - top - side - 12f, "@tut.p5Guide", TextSub, SubText, TextAlignmentOptions.Center);
+            guide.enableWordWrapping = true;
+            Set(p.Station, "palmAsk", ask);
+            Set(p.Station, "palmView", view);
+            Set(p.Station, "palmRange", range);
+            Set(p.Station, "palmIdeal", ideal);
+            Set(p.Station, "palmThrown", thrown);
+        }
+
+        // A square that turns about its middle.
+        private static RectTransform Turning(Transform parent, string name, float x, float y, float side)
+        {
+            var rect = Area(parent, name, x, y, side, side);
+            var middle = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition += Vector2.Scale(middle - rect.pivot, rect.sizeDelta);
+            rect.pivot = middle;
+            return rect;
+        }
+
+        // The short verdict at the release plate, read only (no pointer): the Behaviour moves it there.
+        internal static void BuildPitchVerdict(Transform root, UdonBehaviour station)
+        {
+            const float w = 720f, h = 92f, unit = 0.0007f;
+            var go = new GameObject("Verdict", typeof(RectTransform));
+            go.transform.SetParent(root, false);
+            go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            var rect = (RectTransform)go.transform;
+            rect.sizeDelta = new Vector2(w, h);
+            rect.localScale = Vector3.one * unit;
+            Box(rect, "Background", 0f, 0f, w, h, Ground, 20f);
+            var text = Text(rect, "Text", 16f, 0f, w - 32f, h, "", 46f, TextColor, TextAlignmentOptions.Center);
+            Set(station, "verdict", rect);
+            Set(station, "verdictText", text);
+            go.SetActive(false);
         }
 
         private static void SlotTile(RectTransform body, int index, string number, string text, float w, bool press)
@@ -545,7 +654,7 @@ namespace VVBC.Editor
         }
 
         // The zone as the pitcher sees it.
-        private static void Zone(RectTransform page, int index, GameObject[] cells)
+        private static void Zone(RectTransform page, GameObject[] cells)
         {
             const float w = 420f, h = 412f, cell = 116f, gap = 8f;
             var frame = Outline(page, "Zone", TutorialW - TutPad - w, TutBody, w, h, CardRadius, CardColor);
@@ -553,8 +662,8 @@ namespace VVBC.Editor
             for (int i = 0; i < 9; i++)
             {
                 var box = Box(frame.transform, "Cell" + (i + 1), left + i % 3 * (cell + gap), top + i / 3 * (cell + gap), cell, cell, ButtonColor, 10f);
-                cells[index * 9 + i] = Chosen(box.transform, cell, cell, 10f).gameObject;
-                cells[index * 9 + i].SetActive(false);
+                cells[i] = Chosen(box.transform, cell, cell, 10f).gameObject;
+                cells[i].SetActive(false);
                 Text(box.transform, "Number", 0f, 0f, cell, cell, (i + 1).ToString(), 34f, TextColor, TextAlignmentOptions.Center);
             }
         }

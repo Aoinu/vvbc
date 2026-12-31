@@ -76,6 +76,9 @@ field, with a collider behind it, and arrows on the floor from there to the tuto
   not there on the next visit. A player who had done the Perk lesson before the guide existed (`vvbc.tutorial.done4`)
   does not see it either.
 - Until the saved data is read the way is open: a returning player never meets the board.
+- Its first row chooses the language: a flag and the language's own name for Japanese, English and Korean, the one in use
+  marked. It is the menu's own setting ([Languages](menu.md#languages)), so everything changes with it, it is kept as before,
+  and a change in the menu shows here. A player who chooses nothing keeps VRChat's language. Choosing does not close the board.
 - The Perk panel tells it (`TutorialPanelBehaviour.finishListener`, `_OnTutorialFinished`). Nothing runs between events.
 - The room's menu and pens stand behind the board; the menu can be summoned anywhere.
 - **VVBC > Tutorial > Build Guide** builds the prefab, **Place In Open Scene** stands it under `Clubhouse` and connects it

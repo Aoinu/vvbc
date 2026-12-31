@@ -22,6 +22,7 @@ namespace VVBC.Simulation
         [Category("Tutorial"), ScenarioSeconds(300)] public IEnumerator F6_S1_Tutorial_AssistNeverReachesAMatch() => AssistNeverReachesAMatch(Net.Agreement);
         [Category("Tutorial"), ScenarioSeconds(420)] public IEnumerator F6_S2_Tutorial_AssistNeverReachesAMatch() => AssistNeverReachesAMatch(Net.Latency);
         [Category("Tutorial"), ScenarioSeconds(300)] public IEnumerator F6_S1_Tutorial_PartsAreEachPlayersOwn() => PartsAreEachPlayersOwn();
+        [Category("Tutorial"), ScenarioSeconds(180)] public IEnumerator F6_S1_Tutorial_GloveFollowsTheLesson() => GloveFollowsTheLesson();
         [Category("Tutorial"), ScenarioSeconds(180)] public IEnumerator F6_S1_Tutorial_PartnerThrowsAfterEveryCatch() => PartnerThrowsAfterEveryCatch();
 
         UdonBehaviour TutorialOf(int id) => At(TutorialPath + "/Room", "TutorialBehaviour", id);
@@ -251,6 +252,49 @@ namespace VVBC.Simulation
         }
 
         // Nothing is made for a player who does not come in; two in the same place do not see each other's.
+        // The glove comes off for the bat and on for the ball, once per visit: what the player does after stands.
+        IEnumerator GloveFollowsTheLesson()
+        {
+            condition = Net.Agreement;
+            yield return Connect(condition);
+            var glove = PlayerProgram(Player(LocalId), "GloveBehaviour");
+            bool Worn() => (bool)glove.GetProgramVariable("equipped");
+            IEnumerator Stays(string label, bool worn)
+            {
+                double until = Time.timeAsDouble + 1;
+                while (Time.timeAsDouble < until)
+                {
+                    Assert.AreEqual(worn, Worn(), label);
+                    yield return null;
+                }
+            }
+            // The master is a desktop player: these two lessons are for VR.
+            foreach (var place in new[] { ("/Batting", "TutorialBattingBehaviour"), ("/Pitching", "TutorialPitchingBehaviour") })
+                At(TutorialPath + place.Item1, place.Item2).SetProgramVariable("_vr", true);
+
+            Call(glove, "SetEquipped", true);
+            EnterTutorial(LocalId, BattingSpot);
+            yield return Await("off for batting", () => !Worn(), null, 5);
+            Call(glove, "SetEquipped", true);
+            yield return Stays("put on by hand in the batting place", true);
+            Call(glove, "SetEquipped", false);
+            // Inside the place, away from the mound.
+            EnterTutorial(LocalId, new Vector3(2.05f, 0f, 5.4f));
+            yield return Await("on for pitching, before the mound", Worn, null, 5);
+            Call(glove, "SetEquipped", false);
+            EnterTutorial(LocalId, PitchingSpot);
+            yield return Stays("taken off by hand, on the mound too", false);
+
+            // A ball in the glove keeps it on until the ball is out.
+            Call(glove, "SetEquipped", true);
+            glove.SetProgramVariable("_ballMode", 1);
+            EnterTutorial(LocalId, BattingSpot);
+            yield return Stays("a ball in the glove", true);
+            glove.SetProgramVariable("_ballMode", 0);
+            yield return Await("off once the ball is out", () => !Worn(), null, 5);
+            Pass();
+        }
+
         IEnumerator PartsAreEachPlayersOwn()
         {
             condition = Net.Agreement;

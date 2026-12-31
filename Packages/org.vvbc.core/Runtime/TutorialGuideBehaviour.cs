@@ -2,11 +2,13 @@ using Tsukimi;
 using UnityEngine;
 using VRC.SDK3.Persistence;
 using VRC.SDKBase;
+using VRC.Udon;
 
 // The guide in the clubhouse (docs/development/clubhouse.md, "Guide to the tutorial"): a board that
 // closes the way to the field for a player who has not been through the tutorial, with arrows on the
 // floor to its door. Gone for good (PlayerData) with SKIP or once the Perk lesson's last page came up.
 // This client only, event driven. Until the saved data is read the way is open.
+// Its three language buttons set the menu's own choice (MenuLanguageBehaviour) and show it.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class TutorialGuideBehaviour : TsukimiBehaviour
 {
@@ -98,6 +100,11 @@ public partial class TutorialGuideBehaviour : TsukimiBehaviour
     public string perksKey = "vvbc.tutorial.done4";
     public int perksSteps = 3;
 
+    [Tooltip("The mark of the language in use, on each button: Japanese, English, Korean (the order of the menu's flags).")]
+    public GameObject[] languageMarks = new GameObject[0];
+
+    private VVBC.Menu.MenuLanguageBehaviour _language;
+    private int _shownFlag = -1;
     private bool _restored;
     private bool _over;
 
@@ -114,6 +121,7 @@ public partial class TutorialGuideBehaviour : TsukimiBehaviour
 #endif
     {
         Show();
+        FindLanguage();
     }
 
 #if VVBC_PROFILING
@@ -173,6 +181,96 @@ public partial class TutorialGuideBehaviour : TsukimiBehaviour
         Show();
         return true;
     }
+
+    // ---- The language (the menu's own setting) ----
+
+    private void FindLanguage()
+    {
+        GameObject found = GameObject.Find(VVBC.Menu.MenuLanguageBehaviour.SettingsName);
+        if (found == null) return;
+        _language = found.GetComponent<VVBC.Menu.MenuLanguageBehaviour>();
+        if (_language == null) return;
+        _language.registering = (UdonBehaviour)(Component)this;
+        _language._Register();
+        _OnLanguageSet();
+    }
+
+    // The buttons.
+#if VVBC_PROFILING
+    public void _Japanese()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Japanese();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Japanese()
+#else
+    public void _Japanese()
+#endif
+    {
+        Choose(VVBC.Menu.MenuLanguageBehaviour.ChoiceJapanese);
+    }
+
+#if VVBC_PROFILING
+    public void _English()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_English();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_English()
+#else
+    public void _English()
+#endif
+    {
+        Choose(VVBC.Menu.MenuLanguageBehaviour.ChoiceEnglish);
+    }
+
+#if VVBC_PROFILING
+    public void _Korean()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_Korean();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_Korean()
+#else
+    public void _Korean()
+#endif
+    {
+        Choose(VVBC.Menu.MenuLanguageBehaviour.ChoiceKorean);
+    }
+
+    private void Choose(int choice)
+    {
+        if (_language != null) _language.SetChoice(choice);
+    }
+
+    // From MenuLanguageBehaviour, also for a change made in the menu.
+#if VVBC_PROFILING
+    public void _OnLanguageSet()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnLanguageSet();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnLanguageSet()
+#else
+    public void _OnLanguageSet()
+#endif
+    {
+        if (_language != null) ShowLanguage(_language.language);
+    }
+
+    public void ShowLanguage(int language)
+    {
+        // As MenuLanguageBehaviour.FlagOf: a static method of another Behaviour cannot be called.
+        _shownFlag = language == VVBC.Menu.MenuLanguageBehaviour.Japanese ? 0 : language == VVBC.Menu.MenuLanguageBehaviour.Korean ? 2 : 1;
+        for (int i = 0; i < languageMarks.Length; i++)
+            if (languageMarks[i] != null && languageMarks[i].activeSelf != (i == _shownFlag)) languageMarks[i].SetActive(i == _shownFlag);
+    }
+
+    public int ShownFlag() { return _shownFlag; }
 
     private void Show()
     {

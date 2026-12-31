@@ -29,6 +29,16 @@ public static class TutorialPlayer
         return null;
     }
 
+    // The glove on or off once, as a lesson begins. True when nothing is left to do: it is so, or the
+    // roster decides. False while it cannot be done yet (the ball is in it, or it is being fitted).
+    public static bool SetGlove(GloveBehaviour glove, bool on)
+    {
+        if (glove == null) return false;
+        if (glove.IsAutomaticEquipment() || glove.equipped == on) return true;
+        glove.SetEquipped(on);
+        return glove.equipped == on;
+    }
+
     public static bool InVr()
     {
         VRCPlayerApi local = Networking.LocalPlayer;

@@ -116,6 +116,9 @@ public partial class TutorialBattingBehaviour : TsukimiBehaviour
 
     private BatBehaviour _bat;
     private UdonBehaviour _batUdon;
+    private GloveBehaviour _glove;
+    // Entered with the glove still to take off: once per visit, so that a player may put it on again.
+    private bool _gloveDue;
     private BattingFeedbackBehaviour _feedback;
     private bool _here;
     private bool _vr;
@@ -156,6 +159,7 @@ public partial class TutorialBattingBehaviour : TsukimiBehaviour
 #endif
     {
         _here = true;
+        _gloveDue = true;
         _OnStep();
     }
 
@@ -188,7 +192,9 @@ public partial class TutorialBattingBehaviour : TsukimiBehaviour
     public void _Tick()
 #endif
     {
-        if (!_vr || lane == null || lane.pitcher == null) return;
+        if (!_vr) return;
+        if (_gloveDue) TakeGloveOff();
+        if (lane == null || lane.pitcher == null) return;
         if (!lane.IsBatting()) lane.RequestState(LocalLaneBehaviour.StateBatting);
         if (!panel.restored || panel.finished || panel.completing) return;
         if (_bat == null)
@@ -202,6 +208,12 @@ public partial class TutorialBattingBehaviour : TsukimiBehaviour
         if (panel.step == StepIn) TickStepIn(grip, (bool)_batUdon.GetProgramVariable("isSpawned"));
         else if (panel.step == StepGrip) TickGrip(grip);
         else TickHit(grip);
+    }
+
+    private void TakeGloveOff()
+    {
+        if (_glove == null) _glove = TutorialPlayer.Glove();
+        _gloveDue = !TutorialPlayer.SetGlove(_glove, false);
     }
 
     // ---- Steps ----

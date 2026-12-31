@@ -168,6 +168,12 @@ public partial class ManualPitchBehaviour
 
     public Vector3 PoseOrigin() { return _plate.centre; }
 
+    // What the last pitch was judged by, for the tutorial (debugPoseQuality is its pose quality):
+    // the signed error (PitchQuality.poseError), a palm tipped up too far, and when it was let go.
+    public float ResultPoseError() { return _resultQuality.poseError; }
+    public bool ResultSnapLimited() { return _resultQuality.snapLimited; }
+    public int ResultTiming() { return _resultTiming; }
+
     // In pitcher mode with the plate placed, not while it is moved: with the guide on, or with the
     // last pitch's palm to lay over it (kept after the feet left the pitcher's plate).
     public bool PoseGuideShown()
