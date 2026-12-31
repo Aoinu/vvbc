@@ -152,7 +152,6 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | DeadBallZoneBehaviour | None | OnTriggerEnter |
 | FeedbackImpactAudioBehaviour | None | PlayRemoteImpact, PlayRemoteContact, OnCollisionEnter |
 | FenceJumpZoneBehaviour | None | OnPlayerTriggerEnter, OnPlayerTriggerExit, OnDisable |
-| FieldingBoardBehaviour | None | Start, _OnTeamNamesChanged, _OnTeamColorsChanged, _OnRosterChanged, OnPlayerJoined |
 | GloveBehaviour | Manual | Start, OnDeserialization, OnOwnershipTransferred, PostLateUpdate*, CancelCalibration, OnPlayerRestored |
 | GloveLockerBehaviour | None | Start, ToggleEquip, _CatchVolumeToggled, BeginAdjust, SetLeftHand, SetRightHand, ScaleDown, ScaleUp, ConfirmAdjust, CancelAdjust, _AutosaveTick |
 | HomePageBehaviour | None | _OnPageShown, _OnPageHidden, _OnTextsChanged, _OnMatchChanged, _OnRosterChanged, _OnAuthorityChanged, _OnPerksChanged, _DrawChanges |

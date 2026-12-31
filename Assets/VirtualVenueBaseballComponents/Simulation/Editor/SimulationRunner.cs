@@ -40,6 +40,8 @@ namespace VVBC.Simulation
     internal static class SimulationRunner
     {
         const string Key = "VVBC.Simulation.Run";
+        // What ClientSim keeps for each player between two Plays, and where it waits during a run.
+        const string SavedData = "ClientSimStorage", SavedDataAside = "Library/VVBC/Simulation/ClientSimStorage";
         const double StartupSeconds = 120, ScenarioSeconds = 150;
         static readonly List<string> StartupDiagnostics = new List<string>();
         static readonly Stack<IEnumerator> Steps = new Stack<IEnumerator>();
@@ -196,6 +198,28 @@ namespace VVBC.Simulation
             File.WriteAllText(Path.Combine(directory, "run-" + run.id + ".json"), JsonUtility.ToJson(run, true));
         }
 
+        // Every case starts as a first visit: neither a Play by hand nor the case before it leaves
+        // settings or progress. The first case of a run puts the data aside, the end of the run puts it
+        // back; after a run that was cut off, the next one does.
+        static void EmptySavedData()
+        {
+            if (Directory.Exists(SavedDataAside))
+            {
+                if (Directory.Exists(SavedData)) Directory.Delete(SavedData, true);
+                return;
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(SavedDataAside));
+            if (Directory.Exists(SavedData)) Directory.Move(SavedData, SavedDataAside);
+            else Directory.CreateDirectory(SavedDataAside);
+        }
+
+        static void RestoreSavedData()
+        {
+            if (!Directory.Exists(SavedDataAside)) return;
+            if (Directory.Exists(SavedData)) Directory.Delete(SavedData, true);
+            Directory.Move(SavedDataAside, SavedData);
+        }
+
         static void LaunchNext()
         {
             var run = Current();
@@ -205,11 +229,13 @@ namespace VVBC.Simulation
             {
                 EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(run.previousScene);
                 SessionState.EraseString(Key);
+                RestoreSavedData();
                 Debug.Log("VVBC simulation finished. Report " + suite.name + "/run-" + run.id);
                 return;
             }
             StartupDiagnostics.Clear();
             failure = null;
+            EmptySavedData();
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(suite.scene);
             NewWorld(suite).BeginScenario(run.scenarios[run.index].id);
             EditorApplication.isPlaying = true;
