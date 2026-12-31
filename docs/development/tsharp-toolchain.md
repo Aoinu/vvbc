@@ -81,7 +81,8 @@ after the user approves running them; until then report them as pending:
    development validator once with scope `package` (snippet below). A program whose asset
    already holds the program of its current sources is only verified; any other is compiled
    through the public API first, so do not run **TsukimiCode > Compile All Tsukimi Programs**
-   before it. The report counts both (`reused`, `compiled`). Do not run other heavy jobs
+   before it. The report counts both (`reused`, `compiled`) and names the programs left over from
+   other sources (`stale`). Do not run other heavy jobs
    (Performance Budget, clean consumer) at the same time.
 8. Run the Python tooling tests and the clean consumer below (one run validates both scopes).
 
@@ -125,8 +126,16 @@ cannot be made, compiles it through the public API:
 - `TsukimiProgramAsset.UnchangedSinceLastCompile()`: the last compile succeeded with the
   installed compiler and the sources it sees have not changed since (comments and whitespace
   aside).
-- A serialized UdonProgram is stored, and its bytecode has the size that compile recorded
-  (`optBytesAfter`), so a stored program left over from an earlier compile is not accepted.
+- The stored UdonProgram is the one the Program Asset describes. The validator assembles the asset's
+  text again (`udonAssembly`, with the values of `optAfterInject`) and compares the bytecode, the
+  symbols, the entry points and every heap value. This takes about 40 seconds for all programs.
+
+The second check exists because Git tracks the Program Assets but not `Assets/SerializedUdonPrograms`.
+After a pull, an asset can say "compiled from the current sources" next to the stored program of the
+old ones, and neither Unity nor Tsukimi compiles it again. A changed constant does not even change the
+size: on 2026-12-31 the menu kept its old page numbers this way and opened the wrong pages. The report
+lists such programs in `stale`, each with its first difference; they are compiled and compared again.
+So after pulling runtime changes, run the validator before an upload or a simulation.
 
 Add `\"recompile\":true` to the request to compile every program again regardless (over 20
 minutes): use it only when a stored program is suspected to be wrong although it looks current.
