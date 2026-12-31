@@ -394,9 +394,15 @@ default 100 %), saved in PlayerData, applied at once and on join:
 | AMBIENT | `vvbc.volume.ambient` | the murmur layers |
 | REACTIONS | `vvbc.volume.reactions` | automatic reactions and the umpire's manual buttons |
 | ORGAN | `vvbc.volume.organ` | interludes |
+| UMPIRE | `vvbc.volume.umpire` | the umpire's calls (`UmpireCallBehaviour`), a call already playing included |
+| PLAY | `vvbc.volume.play` | bat contact (the automatic knock's too), swing and drop, ball bounce and wind, glove catch, tag contact, base touch |
 | CHEER | (owned by the sequencer package) | cheer songs; the row is wired when the package exists |
 
-Umpire calls and play sounds (bat, glove, ball) are not on this page.
+100 % is the level set in the config; the sliders only turn it down, since most sources already play at
+their full volume there. They are local: the volume a client sends to others (a dropped bat) is never
+scaled. At 0 % the call texts, effects and call spacing, and the haptics, stay as they are. The wind of a
+flying ball takes the setting once per flight; the other play sounds take it when they sound. Players'
+voices are not on this page: VRChat has its own volume for them.
 
 ## Cheer song hand-over
 

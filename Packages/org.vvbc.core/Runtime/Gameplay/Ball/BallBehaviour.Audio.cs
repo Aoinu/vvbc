@@ -27,12 +27,31 @@ public partial class BallBehaviour
     private float windMaxSpeed = 40f;
     private float windMaxVolume = 0.35f;
 
+    // The personal volume of the play sounds (docs/development/crowd-audio.md#personal-volume-d6), 0-1. The
+    // settings sit outside this folder, so the value is read by name; without them the sounds are unscaled.
+    private const string SoundSettingsName = "VVBCSoundSettings";
+    private UdonBehaviour _soundSettings;
+
+    private void FindSoundSettings()
+    {
+        GameObject settingsObject = GameObject.Find(SoundSettingsName);
+        if (settingsObject != null) _soundSettings = (UdonBehaviour)settingsObject.GetComponent(typeof(UdonBehaviour));
+    }
+
+    private float PlayVolume()
+    {
+        if (_soundSettings == null) return 1f;
+        object value = _soundSettings.GetProgramVariable("playVolume");
+        return value != null ? (float)value : 1f;
+    }
+
     // Once, before the first sound. The root sits outside this folder, so its values are read by
     // name; a value the root does not hold keeps the default.
     private void LoadAudioConfig()
     {
         if (_audioConfigLoaded) return;
         _audioConfigLoaded = true;
+        FindSoundSettings();
         GameObject rootObject = GameObject.Find(ConfigRootName);
         if (rootObject == null) return;
         UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
@@ -72,7 +91,7 @@ public partial class BallBehaviour
         _nextImpactTime = Time.time + Mathf.Max(0f, cooldown);
         impactAudio.clip = impactClip;
         impactAudio.pitch = pitch;
-        impactAudio.volume = volume;
+        impactAudio.volume = volume * PlayVolume();
         impactAudio.Play();
     }
 
@@ -83,6 +102,10 @@ public partial class BallBehaviour
         return Mathf.Lerp(lowVolume, highVolume, (speed - minimum) / (maximum - minimum));
     }
 
+    // The personal volume the wind of this flight uses, read once per flight.
+    private int _windVolumeFlight = -1;
+    private float _windPlayVolume = 1f;
+
     // Wind playback is one-shot until reset.
     private void UpdateWind()
     {
@@ -91,6 +114,15 @@ public partial class BallBehaviour
         if (!flying || body == null || windClip == null)
         { if (windAudio.isPlaying) windAudio.Stop(); windAudio.volume = 0f; return; }
         float volume = WindVolume(body.velocity.magnitude, windStartSpeed, windMaxSpeed, windMaxVolume);
+        if (volume > 0f)
+        {
+            if (_windVolumeFlight != flightSequence)
+            {
+                _windVolumeFlight = flightSequence;
+                _windPlayVolume = PlayVolume();
+            }
+            volume *= _windPlayVolume;
+        }
         windAudio.volume = volume;
         if (volume > 0f && !windAudio.isPlaying && windAudio.clip != windClip)
         { windAudio.clip = windClip; windAudio.Play(); }

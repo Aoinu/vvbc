@@ -172,7 +172,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | BackScreenIntroBehaviour | None | Start, _OnPlayerPicturesChanged |
 | CrowdBehaviour | None | Start, _OnMatchChanged, _FollowMatch, _PostGameDecay, _Fade, _FlushReactions, _ReactionDone, _PlayStrikeout, _OrganDone, _StartGameEndInterlude, _ProbeLater |
 | CrowdBallAdapterBehaviour | None | Start, _OnBallBattedFlightStarted, _OnBallPresentationChanged |
-| CrowdSoundSettingsBehaviour | None | OnPlayerRestored, _AmbientChanged, _ReactionsChanged, _OrganChanged |
+| CrowdSoundSettingsBehaviour | None | OnPlayerRestored, _AmbientChanged, _ReactionsChanged, _OrganChanged, _UmpireChanged, _PlayChanged |
 | MenuLanguageBehaviour | None | Start, _Register, OnPlayerRestored, OnLanguageChanged, _ChoiceToggled |
 | MenuTextsBehaviour | None | Start, _OnLanguageSet, _Step |
 | PracticeStartBehaviour | None | _OnPageShown, _OnPageHidden, _OnTextsChanged, _OnPitcherStateChanged, _OnKnockStateChanged, _OnPracticeDisplayChanged, _PlaceBullpen, _PlaceField, _MainBatting, _MainPitching, _MainFielding, _SideBatting, _SidePitching, _SideFielding, _EndConfirm, _CallBall |

@@ -1,6 +1,7 @@
 using Tsukimi;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.Udon;
 
 // Put this on the colliding Rigidbody, independently of physics observers. The clips, volumes,
 // pitches and speed range come from the scene's VVBCConfigRoot (bat.contact, bat.buntContact,
@@ -128,12 +129,31 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
     private AudioClip criticalContactClip;
     private float criticalContactSpeedKmh = 150f;
 
+    // The personal volume of the play sounds (docs/development/crowd-audio.md#personal-volume-d6), 0-1. The
+    // settings sit outside this folder, so the value is read by name; without them the sounds are unscaled.
+    private const string SoundSettingsName = "VVBCSoundSettings";
+    private UdonBehaviour _soundSettings;
+
+    private void FindSoundSettings()
+    {
+        GameObject settingsObject = GameObject.Find(SoundSettingsName);
+        if (settingsObject != null) _soundSettings = (UdonBehaviour)settingsObject.GetComponent(typeof(UdonBehaviour));
+    }
+
+    private float PlayVolume()
+    {
+        if (_soundSettings == null) return 1f;
+        object value = _soundSettings.GetProgramVariable("playVolume");
+        return value != null ? (float)value : 1f;
+    }
+
     // Once, before the first sound: the Body starts inactive and the remote sounds arrive as calls
     // from other Behaviours, so there is no earlier event that always runs.
     private void LoadConfig()
     {
         if (_configLoaded) return;
         _configLoaded = true;
+        FindSoundSettings();
         GameObject rootObject = GameObject.Find(VVBCConfigRootBehaviour.ObjectName);
         if (rootObject == null) return;
         VVBCConfigRootBehaviour config = rootObject.GetComponent<VVBCConfigRootBehaviour>();
@@ -179,7 +199,7 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
         impactAudio.transform.position = position;
         impactAudio.clip = impactClip;
         impactAudio.pitch = pitch;
-        impactAudio.volume = volume;
+        impactAudio.volume = volume * PlayVolume();
         impactAudio.Play();
     }
 
@@ -218,7 +238,7 @@ public partial class FeedbackImpactAudioBehaviour : TsukimiBehaviour
         // Contact Audio is a Bat-root child (does not follow Body); place it once at the contact point.
         contactAudio.transform.position = position;
         contactAudio.clip = clip;
-        contactAudio.volume = ContactVolume(strength);
+        contactAudio.volume = ContactVolume(strength) * PlayVolume();
         // The Bunt and critical clips are recorded for their case and play at their own pitch.
         contactAudio.pitch = clip == contactClip ? ContactPitch(strength) : 1f;
         contactAudio.Play();

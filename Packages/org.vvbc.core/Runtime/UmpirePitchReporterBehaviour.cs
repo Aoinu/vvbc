@@ -150,6 +150,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     private AudioSource _sound;
     private AudioClip _clip;
     private float _volume;
+    // The personal volume of the play sounds (crowd-audio.md#personal-volume-d6).
+    private CrowdSoundSettingsBehaviour _soundSettings;
     private UdonBehaviour _self;
 
     public int GetReportCount() { return _reports; }
@@ -210,6 +212,8 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
         }
         motion.swingPoseListener = _self;
         if (_sound == null || _clip != null) return;
+        GameObject settingsObject = GameObject.Find(CrowdBehaviour.SettingsName);
+        if (settingsObject != null) _soundSettings = settingsObject.GetComponent<CrowdSoundSettingsBehaviour>();
         GameObject go = GameObject.Find(VVBCConfigRootBehaviour.ObjectName);
         if (go == null) return;
         VVBCConfigRootBehaviour config = go.GetComponent<VVBCConfigRootBehaviour>();
@@ -332,7 +336,7 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
     {
         if (!_inBox || _sound == null || _clip == null || _volume <= 0f) return;
         if (_waiting || _tail) _sounds++;
-        _sound.PlayOneShot(_clip, _volume);
+        _sound.PlayOneShot(_clip, _soundSettings != null ? _volume * _soundSettings.playVolume : _volume);
     }
 
     // The window opens at the release this client saw: a swing far too early is still a swing.

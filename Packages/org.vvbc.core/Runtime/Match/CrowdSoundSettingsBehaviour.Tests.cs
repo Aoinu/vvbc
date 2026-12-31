@@ -17,8 +17,13 @@ public partial class CrowdSoundSettingsBehaviour
         SetAmbient(40f);
         SetReactions(20f);
         SetOrgan(0f);
+        SetUmpire(30f);
+        SetPlay(65f);
         Assert.AreEqual(40f, AmbientPercent());
         Assert.AreEqual(20f, ReactionsPercent());
         Assert.AreEqual(0f, OrganPercent());
+        Assert.AreEqual(30f, UmpirePercent());
+        Assert.AreEqual(65f, PlayPercent());
+        Assert.AreEqual(0.65f, playVolume);
     }
 }
