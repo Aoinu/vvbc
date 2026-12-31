@@ -196,6 +196,37 @@ namespace VVBC.Editor
             }
         }
 
+        // ---- The clubhouse's guide ----
+
+        internal const float GuideW = 1380f, GuideH = 760f;
+
+        // The board in front of the way to the field: where the tutorial is, and SKIP.
+        internal static void BuildTutorialGuideBoard(RectTransform screen, UdonBehaviour guide)
+        {
+            const float pad = 56f, inner = GuideW - 2f * pad;
+            Box(screen, "Background", 0f, 0f, GuideW, GuideH, Ground, 1f, true);
+            Text(screen, "Title", pad, 40f, inner, 92f, "@tut.guideTitle", 64f, TextColor);
+            Text(screen, "Text", pad, 144f, inner, 60f, "@tut.guideText", 38f, SubText);
+            var way = Box(screen, "Way", pad, 236f, inner, 224f, AccentColor, CardRadius);
+            Text(way.transform, "Text", 48f, 0f, inner - 330f, 224f, "@tut.guideWay", 64f, OnAccentColor);
+            IconImage(way.transform, "Arrow", inner - 232f, 22f, 180f, GuideArrow).color = OnAccentColor;
+            Flat(screen, "Skip", pad, 500f, inner, 124f, "@tut.guideSkip", Look.Plain, guide, "_Skip", 46f);
+            Text(screen, "Note", pad, 644f, inner, 60f, "@tut.guideNote", 32f, SubText, TextAlignmentOptions.Center);
+        }
+
+        private const string GuideArrow = Icons + "NextArrow.svg", RouteArrow = Icons + "Next.svg";
+
+        // An arrow of the route on a canvas that lies on the floor, `degrees` from its right.
+        internal static void RouteMark(Transform canvas, int index, Vector2 at, float degrees, float side)
+        {
+            var mark = IconImage(canvas, "Arrow" + index, 0f, 0f, side, RouteArrow);
+            mark.color = AccentColor;
+            var rect = mark.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = at;
+            rect.localRotation = Quaternion.Euler(0f, 0f, degrees);
+        }
+
         // ---- Parts ----
 
         // A rounded rectangle in a thin grey frame; "Fill" is its inside.

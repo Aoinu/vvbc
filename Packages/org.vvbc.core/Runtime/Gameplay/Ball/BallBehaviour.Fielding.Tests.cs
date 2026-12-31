@@ -235,6 +235,33 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void ALocalBallTakenBackFromTheGloveIsFree()
+    {
+        Mimic.Join();
+        localOnly = true;
+        for (int i = 0; i < 3; i++)
+        {
+            _localHold = HoldGlove;
+            _localHolderId = LocalId();
+            QueueSnapshot(PossessionState, Vector3.zero, Vector3.zero, Vector3.zero, 1.0, -1, 0f, HoldGlove, LocalId());
+            Assert.IsTrue(IsHeld(), "caught");
+            TakeBackLocal(Vector3.up, 2.0);
+            Assert.IsFalse(IsHeld(), "taken back: the next throw is not refused");
+            Assert.IsFalse(FieldingPending());
+        }
+    }
+
+    [TsukimiTest]
+    public void TheSharedBallIsNeverTakenBackLocally()
+    {
+        Mimic.Join();
+        _localHold = HoldGlove;
+        TakeBackLocal(Vector3.up, 2.0);
+        Assert.IsTrue(IsHeld());
+        Assert.AreEqual(HoldGlove, LocalHoldState());
+    }
+
+    [TsukimiTest]
     public void AnOlderSnapshotOfTheOwnerDoesNotRollBack()
     {
         Mimic.Join();

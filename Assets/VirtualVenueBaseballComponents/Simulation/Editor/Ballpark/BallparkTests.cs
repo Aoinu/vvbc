@@ -88,7 +88,7 @@ namespace VVBC.Simulation
         {
             var puppet = NetSimApi.AddPlayer(name);
             extraPuppets.Add(puppet);
-            yield return Await("remote world " + name, () => NetSim.Instance.WorldOfPlayer(puppet.Player.playerId)?.Root != null);
+            yield return RemoteWorld(name, puppet);
         }
 
         // ---------------------------------------------------------------- Ballpark objects
@@ -130,10 +130,10 @@ namespace VVBC.Simulation
             ("Bases/FieldGeometry", "FairFoulFieldGeometryBehaviour"),
             ("DugoutVoice", "DugoutVoiceBehaviour"),
             (ClubhouseFieldGate, "TeleportGateBehaviour"),
-            (LineupBoards + "Home Order", "BattingOrderBehaviour"),
-            (LineupBoards + "Home Positions", "FieldingBoardBehaviour"),
-            (LineupBoards + "Away Order", "BattingOrderBehaviour"),
-            (LineupBoards + "Away Positions", "FieldingBoardBehaviour"),
+            (TutorialGate, "TeleportGateBehaviour"),
+            (TutorialGuide, "TutorialGuideBehaviour"),
+            (LockerRoomGate, "TeleportGateBehaviour"),
+            (TutorialFieldGate, "TeleportGateBehaviour"),
             ("DugoutRosterPanels/Away", "RosterPanelBehaviour"),
             ("DugoutRosterPanels/Home", "RosterPanelBehaviour"),
             ("AutomaticKnock", "AutomaticKnockSetBehaviour"),
@@ -171,6 +171,9 @@ namespace VVBC.Simulation
         {
             int slash = path.IndexOf('/');
             string rootName = slash < 0 ? path : path.Substring(0, slash);
+            // The menu leaves its root when it starts (menu.md).
+            if (rootName == "VVBCMainMenu" && slash > 0 && SceneManager.GetActiveScene().GetRootGameObjects().Any(r => r.name == "Menu"))
+                return Object(path.Substring(slash + 1));
             var roots = SceneManager.GetActiveScene().GetRootGameObjects().Where(r => r.name == rootName).ToArray();
             Assert.AreEqual(1, roots.Length, "scene root " + rootName);
             var found = slash < 0 ? roots[0].transform : roots[0].transform.Find(path.Substring(slash + 1));

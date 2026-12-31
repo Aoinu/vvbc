@@ -256,8 +256,8 @@ The door models are part of `BallparkDugouts` in `org.vvbc.assets`; the walls, f
 corridor that players stand against are box colliders of the same prefab. `BullpenArrival`, behind the
 middle of the two bullpen mounds, has no gate at present.
 
-The start room has one more gate, from the clubhouse to the field, and two more lead to the
-tutorial space and back ([clubhouse](clubhouse.md)).
+The start room has one more gate, from the clubhouse to the field, and three more lead to the
+tutorial space, back, and from there to the field ([clubhouse](clubhouse.md)).
 
 **Climbable fences.** VRChat's player steps up onto any collider edge lower than about
 0.4 m (community measurements; 0.5 m in a row is not climbed). A stack of box colliders, each

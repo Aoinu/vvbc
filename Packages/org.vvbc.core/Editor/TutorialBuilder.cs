@@ -11,9 +11,10 @@ using Object = UnityEngine.Object;
 namespace VVBC.Editor
 {
     // Builds the tutorial (docs/development/tutorial.md): Runtime/Prefabs/Tutorial.prefab (the room's
-    // Behaviour, the four places with their panels, two practice lanes) and TutorialPartnerParts.prefab
-    // (the partner with a ball and a ThrowAim of its own, made when a player first comes in), and
-    // places it in the open scene's TutorialSpace. All positions are metres from that root.
+    // Behaviour, the four places with their panels, two practice lanes), TutorialPartnerParts.prefab
+    // (the partner with a ball and a ThrowAim of its own, made when a player first comes in) and
+    // TutorialGuide.prefab (the clubhouse's board and arrows), and places them in the open scene's
+    // TutorialSpace and Clubhouse. All positions are metres from that root.
     internal static class TutorialBuilder
     {
         internal const string PrefabPath = Prefabs + "Tutorial.prefab", PartsPath = Prefabs + "TutorialPartnerParts.prefab";
@@ -21,14 +22,22 @@ namespace VVBC.Editor
         private const string Prefabs = "Packages/org.vvbc.core/Runtime/Prefabs/", RuntimeFolder = "Packages/org.vvbc.core/Runtime/";
         private const string BaseModelGuid = "8044f62ec37cf9a46935cc32f2dd1ebc";
         private const int IgnoreRaycast = 2;
+        // The guide in the clubhouse (docs/development/clubhouse.md); metres from the clubhouse's origin.
+        internal const string GuidePath = Prefabs + "TutorialGuide.prefab", ClubhouseName = "Clubhouse";
+        private const string GuideMaterialPath = RuntimeFolder + "Materials/MT_TutorialGuide.mat";
+        // The way to the field is 2.8 m wide and begins at z -5.2; the board stands just inside it.
+        private const float GuideZ = -5.32f, GuideHeight = 2.3f, GuideCentre = 1.42f, GuideScale = 0.002f;
+        // From the board, past the furniture, to the tutorial's door.
+        private static readonly Vector2[] Route = { new Vector2(-0.9f, -4.0f), new Vector2(-5.0f, -4.0f), new Vector2(-6.15f, -0.9f) };
+        private const float RouteStep = 0.72f, RouteSide = 0.46f, RouteY = 0.012f;
 
         private static readonly string[] Programs =
         {
             "TutorialPanelBehaviour", "TutorialPartnerBehaviour", "TutorialFieldingBehaviour", "TutorialBattingBehaviour",
-            "TutorialPitchingBehaviour", "TutorialPerksBehaviour", "TutorialBehaviour",
+            "TutorialPitchingBehaviour", "TutorialPerksBehaviour", "TutorialBehaviour", "TutorialGuideBehaviour",
         };
 
-        private static readonly Vector3 BasePoint = new Vector3(-6f, 0f, 20f);
+        private static readonly Vector3 BasePoint = new Vector3(-6f, 0.003f, 20f);
 
         [MenuItem("VVBC/Tutorial/Build Prefabs")]
         internal static void Build()
@@ -36,6 +45,95 @@ namespace VVBC.Editor
             foreach (var name in Programs) UmpireConsoleBuilder.EnsureProgram(name, RuntimeFolder);
             BuildParts();
             BuildTutorial();
+            BuildGuide();
+        }
+
+        // ---- The guide in the clubhouse ----
+
+        [MenuItem("VVBC/Tutorial/Build Guide")]
+        internal static void BuildGuide()
+        {
+            UmpireConsoleBuilder.EnsureProgram("TutorialGuideBehaviour", RuntimeFolder);
+            UnifiedMenuBuilder.UseVrcUiFont();
+            var root = new GameObject("TutorialGuide");
+            try
+            {
+                var udon = UnifiedMenuBuilder.AddUdon(root, "TutorialGuideBehaviour", RuntimeFolder);
+                var shown = new GameObject("Shown");
+                shown.transform.SetParent(root.transform, false);
+
+                var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                board.name = "Board";
+                board.transform.SetParent(shown.transform, false);
+                board.transform.localPosition = new Vector3(0f, GuideHeight / 2f, GuideZ - 0.04f);
+                board.transform.localScale = new Vector3(2.78f, GuideHeight, 0.06f);
+                board.GetComponent<MeshRenderer>().sharedMaterial = GuideMaterial();
+                // Behind the canvas, so that it does not take the pointer; as high as the way.
+                Object.DestroyImmediate(board.GetComponent<Collider>());
+                var stop = new GameObject("Stop");
+                stop.transform.SetParent(shown.transform, false);
+                var box = stop.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 1.4f, GuideZ - 0.12f);
+                box.size = new Vector3(2.9f, 2.8f, 0.2f);
+
+                var screen = MenuBuilder.MakeCanvas(shown.transform, "Screen", UnifiedMenuBuilder.GuideW, UnifiedMenuBuilder.GuideH, GuideScale, 0);
+                // A canvas is read from behind its forward; the reader looks towards -Z.
+                screen.localPosition = new Vector3(0f, GuideCentre, GuideZ);
+                screen.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                UnifiedMenuBuilder.BuildTutorialGuideBoard(screen, udon);
+
+                BuildRoute(shown.transform);
+                UnifiedMenuBuilder.Set(udon, "guide", shown);
+
+                var logic = new GameObject("Logic");
+                logic.transform.SetParent(root.transform, false);
+                MenuTextTable.Apply(root, logic.transform);
+                MenuBuilder.TriggerUiShapeColliders(root);
+                UploadReadiness.ApplySuperSampledUi(root);
+                // Closed only once the saved data is read.
+                shown.SetActive(false);
+                PrefabUtility.SaveAsPrefabAsset(root, GuidePath);
+            }
+            finally { Object.DestroyImmediate(root); }
+            Debug.Log("[VVBC] built " + GuidePath);
+        }
+
+        private static Material GuideMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(GuideMaterialPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Unlit/Color"));
+                AssetDatabase.CreateAsset(material, GuideMaterialPath);
+            }
+            material.color = UnifiedMenuBuilder.Ground;
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+            return material;
+        }
+
+        private static void BuildRoute(Transform parent)
+        {
+            var go = new GameObject("Route", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            var rect = (RectTransform)go.transform;
+            const float unit = 0.002f;
+            rect.sizeDelta = Vector2.zero;
+            rect.localScale = Vector3.one * unit;
+            rect.localPosition = new Vector3(0f, RouteY, 0f);
+            // Read from above: its right is +X, its up +Z.
+            rect.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            int index = 1;
+            float left = 0f;
+            for (int i = 0; i + 1 < Route.Length; i++)
+            {
+                Vector2 way = Route[i + 1] - Route[i];
+                float length = way.magnitude, degrees = Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg, at = left;
+                for (; at <= length; at += RouteStep)
+                    UnifiedMenuBuilder.RouteMark(rect, index++, (Route[i] + way / length * at) / unit, degrees, RouteSide / unit);
+                left = at - length;
+            }
         }
 
         // ---- The partner's parts ----
@@ -238,8 +336,18 @@ namespace VVBC.Editor
                 bag.transform.localPosition = BasePoint;
                 Undo.RegisterCreatedObjectUndo(bag, "Place tutorial");
             }
+            PlaceGuide(scene);
             Connect(scene);
             EditorSceneManager.MarkSceneDirty(scene);
+        }
+
+        private static void PlaceGuide(Scene scene)
+        {
+            var house = scene.GetRootGameObjects().FirstOrDefault(r => r.name == ClubhouseName);
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(GuidePath);
+            if (house == null || asset == null) { Debug.LogWarning("[VVBC] the guide needs " + ClubhouseName + " in the scene and " + GuidePath); return; }
+            if (house.transform.Find(asset.name) != null) return;
+            Undo.RegisterCreatedObjectUndo(PrefabUtility.InstantiatePrefab(asset, house.transform), "Place tutorial guide");
         }
 
         // The scene's references of every tutorial; also from the menu's Connect.
@@ -264,7 +372,11 @@ namespace VVBC.Editor
                 Link(fielding, "menu", menu);
                 Link(fielding, "settings", First("FieldingPlayerSettingsBehaviour"));
                 Link(Own("TutorialPitchingBehaviour"), "menu", menu);
-                Link(Own("TutorialPerksBehaviour"), "menu", menu);
+                var perks = Own("TutorialPerksBehaviour");
+                Link(perks, "menu", menu);
+                var last = UdonFields.ReadReference(perks, "panel");
+                if (PrefabUtility.IsPartOfPrefabInstance(last)) PrefabUtility.RevertObjectOverride(last, InteractionMode.UserAction);
+                Link(last, "finishListener", First("TutorialGuideBehaviour"));
 
                 // The scene's own look: the avatar of its AI bodies, the parts of its other lanes.
                 var body = all.FirstOrDefault(u => HomePlateConnections.IsProgram(u, "AiActorBehaviour"));

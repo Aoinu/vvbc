@@ -628,6 +628,11 @@ LocalLaneSwitch.StartPitching	投球練習を始める	Start pitching practice	�
 LocalLaneSwitch.StopPitching	投球練習をやめる	Stop pitching practice	투구 연습 종료
 
 # Tutorial panels (docs/development/tutorial.md)
+tut.guideTitle	はじめての方は、チュートリアルへ	New here? Start with the tutorial	처음이신가요? 튜토리얼부터 시작하세요
+tut.guideText	守備・打撃・投球・Perk の使い方を、順番に練習できます	Practise fielding, batting, pitching and perks step by step	수비·타격·투구·퍼크 사용법을 차례로 연습할 수 있습니다
+tut.guideWay	矢印の先の扉へ	Follow the arrows to the door	화살표를 따라 문으로
+tut.guideSkip	SKIP（とばす）	SKIP	SKIP (건너뛰기)
+tut.guideNote	とばすと、次回からもこの案内は出ません	After SKIP this board stays away on later visits, too	SKIP을 누르면 다음 방문부터도 이 안내가 나오지 않습니다
 tut.fielding	守備	Fielding	수비
 tut.batting	打撃	Batting	타격
 tut.pitching	投球	Pitching	투구
