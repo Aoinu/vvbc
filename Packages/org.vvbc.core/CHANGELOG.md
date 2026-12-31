@@ -124,6 +124,8 @@
 - Balls fly the same course at every refresh rate (90 Hz is as before; at 72 Hz a fly carries a little farther, at 120 and
   144 Hz a little less far), and the batter's view of the fence and the first bounce decides for everyone and for the
   umpire (#125).
+- A ball hit down hard fell through the ground for its batter, or came back up without its first bounce, and the other
+  players' ball was moved after it (#160). Not confirmed on devices yet.
 - Back screen: the home run movie named the next batter, or nobody in practice, instead of the batter who hit it; the
   umpire console's record of the play did the same.
 
