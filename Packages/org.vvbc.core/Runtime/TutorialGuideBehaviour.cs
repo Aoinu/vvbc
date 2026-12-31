@@ -264,7 +264,8 @@ public partial class TutorialGuideBehaviour : TsukimiBehaviour
 
     public void ShowLanguage(int language)
     {
-        _shownFlag = VVBC.Menu.MenuLanguageBehaviour.FlagOf(language);
+        // As MenuLanguageBehaviour.FlagOf: a static method of another Behaviour cannot be called.
+        _shownFlag = language == VVBC.Menu.MenuLanguageBehaviour.Japanese ? 0 : language == VVBC.Menu.MenuLanguageBehaviour.Korean ? 2 : 1;
         for (int i = 0; i < languageMarks.Length; i++)
             if (languageMarks[i] != null && languageMarks[i].activeSelf != (i == _shownFlag)) languageMarks[i].SetActive(i == _shownFlag);
     }
