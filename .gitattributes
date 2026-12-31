@@ -28,3 +28,8 @@
 
 # Baked lighting textures
 *.exr filter=lfs diff=lfs merge=lfs -text
+
+# Values that Unity, T# and the SDK write by themselves stay out of the diff (Tools/VVBC.Toolchain/generated_diff.py).
+# Without the filter in the Git config these lines do nothing.
+/Packages/org.vvbc.core/Runtime/TsukimiProgramAssets/*.asset filter=vvbc-generated
+/Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity filter=vvbc-generated
