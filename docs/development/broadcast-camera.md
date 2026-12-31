@@ -955,6 +955,11 @@ zone frame; no other shot does, and the ball phantom and the practice lanes' fra
 - **VVBC > Broadcast > Build In Open Scene** places it; **Update Cameras And Zone Frame In Open Scene** adds
   it to an existing broadcast and leaves an existing frame's settings.
 
+First device check (in the first Ballpark test build, no separate test world): an interactive
+canvas whose root (VRCUiShape) stays on its layer with a nested Canvas on UI is still clickable in
+VR and desktop with the menu closed. If the UI-layer approach fails, the fallback is a user layer
+(accepted by the user, 2026-12-15).
+
 ### Broadcast ball
 
 Decided 2026-12-30 (#155). A follow shot films a fly ball from 60-140 m at 12-40°, where the ball is 1-4 pixels at
@@ -989,10 +994,10 @@ place. It is always on while the broadcast runs; there is no switch.
   broadcast one comparison per flight.
 - The speed trail is unchanged; the flight path and the marker stay out of the feed.
 
-First device check (in the first Ballpark test build, no separate test world): an interactive
-canvas whose root (VRCUiShape) stays on its layer with a nested Canvas on UI is still clickable in
-VR and desktop with the menu closed. If the UI-layer approach fails, the fallback is a user layer
-(accepted by the user, 2026-12-15).
+The ball in Ballpark at 1080p, before | after, then both magnified: roof, fence, roof from C5, stands, turf, outfielder
+([720p](images/broadcast-ball-720p.png)):
+
+![Broadcast ball before and after at 1080p](images/broadcast-ball-1080p.png)
 
 ## Performance
 
