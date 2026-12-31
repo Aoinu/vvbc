@@ -1083,6 +1083,10 @@ judgement.
   the release, position, distance past the plate plane and plate offset, with the holds the
   samples and the release belong to.
 
+**The tutorial** reads the last pitch through `debugPoseQuality`, `ResultPoseError()`, `ResultSnapLimited()` and
+`ResultTiming()`, and the guide's angles through `IdealTwist`, `PoseGoodAngle` and `PoseEvaluated`, to tell the pitcher
+what to put right ([tutorial](tutorial.md#変化球の説明とフィードバック)). It judges nothing itself.
+
 ## Recalling the ball
 
 The lane has one shared Ball; there is no separate pitching ball and no automatic respawn.

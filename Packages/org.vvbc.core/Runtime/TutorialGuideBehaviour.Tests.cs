@@ -41,4 +41,17 @@ public partial class TutorialGuideBehaviour
         Assert.IsFalse(IsShown());
         Assert.IsFalse(Close(), "nothing to save again");
     }
+
+    [TsukimiTest]
+    public void TheMarkFollowsTheLanguageAndKeepsTheBoard()
+    {
+        Restore(0, 0);
+        ShowLanguage(VVBC.Menu.MenuLanguageBehaviour.Japanese);
+        Assert.AreEqual(0, ShownFlag());
+        ShowLanguage(VVBC.Menu.MenuLanguageBehaviour.English);
+        Assert.AreEqual(1, ShownFlag());
+        ShowLanguage(VVBC.Menu.MenuLanguageBehaviour.Korean);
+        Assert.AreEqual(2, ShownFlag());
+        Assert.IsTrue(IsShown(), "choosing a language does not close the board");
+    }
 }

@@ -1,12 +1,14 @@
 using TMPro;
 using Tsukimi;
 using UnityEngine;
+using UnityEngine.UI;
 using VRC.SDKBase;
 using VRC.Udon;
 
 // The pitching place of the tutorial (docs/development/tutorial.md): the release plate, a 4-seam,
 // changing a pitch slot in the menu, choosing type and location, a breaking ball. Runs its own lane
-// (LocalLaneBehaviour) and reads its mound; writes no setting. Ticked by TutorialBehaviour while
+// (LocalLaneBehaviour) and reads its mound; writes no setting. A breaking ball is told by its palm
+// and its timing, as the mound judged them. Ticked by TutorialBehaviour while
 // the local player is in the place.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class TutorialPitchingBehaviour : TsukimiBehaviour
@@ -108,8 +110,20 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     public const int HintAfter = 3;
     // A ball left free this long comes back to the glove, in seconds.
     public const float ReturnSeconds = 3f;
-    // On the mound, for putting the glove on: this near its centre, in metres.
-    public const float MoundRadius = 1.6f;
+    // The breaking ball is done with three good palms, or after this many of the type whatever they were.
+    public const int GoodPitches = 3;
+    public const int EnoughPitches = 8;
+    // A good palm: inside the green lines of the mound's guide, where the pose costs nothing.
+    public const float GoodPose = 0.999f;
+    // The verdict stands this far above the release plate's centre, in metres.
+    public const float VerdictHeight = 0.42f;
+
+    // What to put right first after a pitch: the palm (it makes the break), then the timing (control only).
+    public const int CauseNone = 0;
+    public const int CausePalm = 1;
+    public const int CausePalmUp = 2;
+    public const int CauseEarly = 3;
+    public const int CauseLate = 4;
 
     public TutorialPanelBehaviour panel;
     public LocalLaneBehaviour lane;
@@ -117,11 +131,30 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     public TextMeshProUGUI chooseAsk;
     public TextMeshProUGUI breakingAsk;
     public TextMeshProUGUI doneAsk;
-    [Tooltip("The type chosen and the location, on the pages of steps 4 and 5.")]
+    [Tooltip("The type chosen, on the pages of steps 4 and 5; the location on that of step 4.")]
     public TextMeshProUGUI[] typeTexts = new TextMeshProUGUI[0];
-    public TextMeshProUGUI[] placeTexts = new TextMeshProUGUI[0];
-    [Tooltip("The nine cells of the zone as the pitcher sees it, per page.")]
+    public TextMeshProUGUI placeText;
+    [Tooltip("The nine cells of the zone as the pitcher sees it.")]
     public GameObject[] zoneCells = new GameObject[0];
+
+    [Header("The breaking ball: how to hold the palm, and how it was")]
+    public TextMeshProUGUI palmAsk;
+    public TextMeshProUGUI palmText;
+    public TextMeshProUGUI timingText;
+    [Tooltip("The palm seen from above, the catcher at the top, for a right-hander; mirrored for the other hand.")]
+    public RectTransform palmView;
+    [Tooltip("The good range: a radial fill from the top, clockwise.")]
+    public Image palmRange;
+    public RectTransform palmIdeal;
+    public Image palmThrown;
+    [Tooltip("Shown while the training assist helps the control.")]
+    public GameObject assistNote;
+    [Tooltip("The short verdict at the release plate.")]
+    public Transform verdict;
+    public TextMeshProUGUI verdictText;
+    public Color plainColor = Color.white;
+    public Color goodColor = Color.green;
+    public Color fixColor = Color.yellow;
 
     [Header("Scene (wired by the menu's Connect)")]
     public VVBC.Menu.UnifiedMenuNavigationBehaviour menu;
@@ -139,6 +172,13 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     private bool _ballFree;
     private float _freeSince;
     private int _shownType = -1;
+    // Entered with the glove still to put on: once per visit, so that a player may take it off again.
+    private bool _gloveDue;
+    // The breaking balls of the step so far, and the good ones.
+    private int _thrown;
+    private int _good;
+    private int _palmType = -1;
+    private int _palmHand = -1;
     private int _shownCell = -1;
 
 #if VVBC_PROFILING
@@ -172,6 +212,7 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
 #endif
     {
         _here = true;
+        _gloveDue = true;
         _OnStep();
     }
 
@@ -188,6 +229,7 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
 #endif
     {
         _here = false;
+        HideVerdict();
         if (lane != null && lane.IsPitching()) lane.RequestState(LocalLaneBehaviour.StatePitching);
     }
 
@@ -203,10 +245,11 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     public void _Tick()
 #endif
     {
-        if (!_vr || lane == null || lane.mound == null) return;
+        if (!_vr) return;
+        if (_gloveDue) PutGloveOn();
+        if (lane == null || lane.mound == null) return;
         if (_ball == null && !FindBall()) return;
         if (!lane.IsPitching()) lane.RequestState(LocalLaneBehaviour.StatePitching);
-        WearGloveOnMound();
         bool ready = lane.mound.state != ManualPitchBehaviour.StateInactive;
         if (ready) ReturnBall();
         if (!panel.restored || panel.finished || panel.completing) return;
@@ -245,7 +288,10 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
 #endif
     {
         _fails = 0;
+        _thrown = 0;
+        _good = 0;
         _adjusting = false;
+        HideVerdict();
         _shownType = -1;
         _shownCell = -1;
         if (!TutorialPlayer.InVr())
@@ -299,7 +345,7 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
         ManualPitchBehaviour mound = lane.mound;
         bool chosen = mound.state != ManualPitchBehaviour.StateInactive && mound.SelectedPitchType() == TargetType();
         bool locked = mound.state == ManualPitchBehaviour.StateLockedReady;
-        ShowChoice(mound, 0, locked);
+        ShowChoice(mound, locked);
         panel.SetTodo(!chosen ? 0 : locked ? 2 : 1);
         if (chosen && locked) panel.Complete();
     }
@@ -307,25 +353,168 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     private void TickPitch()
     {
         ManualPitchBehaviour mound = lane.mound;
-        if (panel.step == StepBreaking) ShowChoice(mound, 1, mound.state == ManualPitchBehaviour.StateLockedReady);
+        if (panel.step == StepBreaking)
+        {
+            ShowType(mound, 1);
+            // The hand and the player's own types can be known after the step began.
+            if (TargetType() != _palmType || Hand() != _palmHand) _OnTextsChanged();
+        }
         if (_ball.releaseCount == _releases) return;
         _releases = _ball.releaseCount;
         int number = mound.releasePitchNumber;
         if (number != 0 && number != _pitch)
         {
             _pitch = number;
-            Pitched(mound.releasePitchType, mound.releaseVelocity.magnitude * 3.6f);
+            float kmh = mound.releaseVelocity.magnitude * 3.6f;
+            if (panel.step == StepBreaking) JudgeBreaking(mound, kmh);
+            else Pitched(mound.releasePitchType, kmh);
         }
-        else Rejected(mound.debugReason);
+        else
+        {
+            HideVerdict();
+            Rejected(mound.debugReason);
+        }
     }
 
     public void Pitched(int type, float kmh)
     {
-        int asked = panel.step == StepBreaking ? TargetType() : PitchType.FourSeam;
         // Another type is no failure, and does not count.
-        if (type != asked) return;
+        if (type != PitchType.FourSeam) return;
         _fails = 0;
         if (panel.Fill(Mathf.RoundToInt(kmh).ToString() + " km/h")) panel.Complete();
+    }
+
+    // ---- The breaking ball: judged by what the mound judged the release by ----
+
+    private void JudgeBreaking(ManualPitchBehaviour mound, float kmh)
+    {
+        HideVerdict();
+        if (mound.releasePitchType != TargetType()) return;
+        bool good = mound.debugPoseQuality >= GoodPose;
+        float error = mound.ResultPoseError();
+        int cause = Cause(good, mound.ResultSnapLimited(), mound.ResultTiming());
+        bool done = CountBreaking(good);
+        if (good) panel.Fill(Mathf.RoundToInt(kmh).ToString() + " km/h");
+        else if (_fails >= HintAfter) panel.SetHint(texts[TextHintPalm]);
+        ShowResult(cause, error, good, mound.ResultTiming());
+        ShowVerdict(mound, cause, error);
+        if (done) panel.Complete();
+    }
+
+    // True when the step is done: with three good ones, or with enough of them.
+    public bool CountBreaking(bool good)
+    {
+        _thrown++;
+        if (good)
+        {
+            _good++;
+            _fails = 0;
+        }
+        else _fails++;
+        return _good >= GoodPitches || _thrown >= EnoughPitches;
+    }
+
+    public static int Cause(bool goodPalm, bool tippedUp, int timing)
+    {
+        if (!goodPalm) return tippedUp ? CausePalmUp : CausePalm;
+        return TimingCause(timing);
+    }
+
+    public static int TimingCause(int timing)
+    {
+        if (timing == ReleasePlateMath.TimingEarly) return CauseEarly;
+        if (timing == ReleasePlateMath.TimingAuto || timing == ReleasePlateMath.TimingLate) return CauseLate;
+        return CauseNone;
+    }
+
+    // Degrees as they are told: to the nearest five.
+    public static int Told(float degrees)
+    {
+        return Mathf.RoundToInt(Mathf.Abs(degrees) / 5f) * 5;
+    }
+
+    // The side to turn the palm to, named by the body so that it is right for both hands:
+    // positive (pronation) is the throwing arm's side, negative the glove's.
+    public string SideName(float degrees)
+    {
+        return texts[degrees > 0f ? TextSideArm : TextSideGlove];
+    }
+
+    // How to hold the palm of a type before the throw.
+    public string PalmAsk(bool judged, float idealTwist)
+    {
+        if (!judged) return texts[TextPalmAny];
+        int degrees = Told(idealTwist);
+        return degrees == 0 ? texts[TextPalmFront] : string.Format(texts[TextPalmTurn], degrees, SideName(idealTwist));
+    }
+
+    // How far the palm is to be turned, and where to: back against its error.
+    public string PalmFix(int text, float error)
+    {
+        return string.Format(texts[text], Told(error), SideName(-error));
+    }
+
+    private void ShowResult(int cause, float error, bool good, int timing)
+    {
+        bool up = cause == CausePalmUp;
+        palmText.text = good ? texts[TextGood] : up ? texts[TextPalmUp] : PalmFix(TextPalmFix, error);
+        palmText.color = good ? goodColor : fixColor;
+        int when = TimingCause(timing);
+        timingText.text = texts[when == CauseEarly ? TextEarly : when == CauseLate ? TextLate : TextGood];
+        timingText.color = when == CauseNone ? goodColor : fixColor;
+        // On the drawing: as far off the ideal as it was judged. A palm tipped up is off another way.
+        bool drawn = !up && _palmHand >= 0 && lane.mound.PoseEvaluated(_palmType);
+        if (drawn)
+        {
+            ((Component)palmThrown).transform.localRotation = Quaternion.Euler(0f, 0f, -(lane.mound.IdealTwist(_palmType) + error));
+            palmThrown.color = good ? goodColor : fixColor;
+        }
+        panel.SetOn(palmThrown.gameObject, drawn);
+    }
+
+    private void ShowVerdict(ManualPitchBehaviour mound, int cause, float error)
+    {
+        verdictText.text = cause == CausePalm ? PalmFix(TextVerdictPalm, error)
+            : texts[cause == CausePalmUp ? TextVerdictUp : cause == CauseEarly ? TextVerdictEarly : cause == CauseLate ? TextVerdictLate : TextVerdictGood];
+        verdictText.color = cause == CauseNone ? goodColor : fixColor;
+        // A canvas is read from behind its forward: the pitcher looks towards the plate.
+        verdict.SetPositionAndRotation(mound.PoseOrigin() + Vector3.up * VerdictHeight, mound.PlateFrame());
+        panel.SetOn(verdict.gameObject, true);
+    }
+
+    private void HideVerdict()
+    {
+        if (verdict != null) panel.SetOn(verdict.gameObject, false);
+    }
+
+    // The throwing hand: the glove's setting, which the mound follows once it is stood on.
+    private int Hand()
+    {
+        return _glove != null ? _glove.throwHand : lane.mound.ThrowingHand();
+    }
+
+    // What to do, before the first pitch of the step.
+    private void ShowPalm()
+    {
+        ManualPitchBehaviour mound = lane != null ? lane.mound : null;
+        if (mound == null || palmView == null) return;
+        _palmType = TargetType();
+        _palmHand = Hand();
+        bool judged = mound.PoseEvaluated(_palmType);
+        float ideal = mound.IdealTwist(_palmType);
+        float range = Mathf.Clamp(mound.PoseGoodAngle(_palmType), 0f, 90f);
+        palmAsk.text = PalmAsk(judged, ideal);
+        // Twists grow to the throwing arm's side, clockwise from above for a right-hander.
+        palmView.localScale = new Vector3(_palmHand == GloveBehaviour.HandLeft ? -1f : 1f, 1f, 1f);
+        palmIdeal.localRotation = Quaternion.Euler(0f, 0f, judged ? -ideal : 0f);
+        palmRange.fillAmount = judged ? range / 180f : 1f;
+        ((Component)palmRange).transform.localRotation = Quaternion.Euler(0f, 0f, judged ? range - ideal : 0f);
+        palmText.text = "-";
+        palmText.color = plainColor;
+        timingText.text = texts[TextRelease];
+        timingText.color = plainColor;
+        panel.SetOn(palmThrown.gameObject, false);
+        panel.SetOn(assistNote, _perks != null && _perks.IsTrainingAssisted());
     }
 
     public void Rejected(string reason)
@@ -345,15 +534,11 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
 
     // ---- The mound ----
 
-    private void WearGloveOnMound()
+    // A pitch needs the glove on.
+    private void PutGloveOn()
     {
-        VRCPlayerApi local = Networking.LocalPlayer;
-        if (!Utilities.IsValid(local)) return;
-        Vector3 away = local.GetPosition() - lane.mound.ReleaseAnchorPosition();
-        away.y = 0f;
-        if (away.sqrMagnitude > MoundRadius * MoundRadius) return;
         if (_glove == null) _glove = TutorialPlayer.Glove();
-        if (_glove != null && !_glove.equipped && !_glove.IsAutomaticEquipment()) _glove.SetEquipped(true);
+        _gloveDue = !TutorialPlayer.SetGlove(_glove, true);
     }
 
     // A pitched ball, or one that rolled away, comes back by itself.
@@ -377,7 +562,7 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
         return code > 0 ? name.Substring(0, code) : name;
     }
 
-    private void ShowChoice(ManualPitchBehaviour mound, int page, bool locked)
+    private void ShowType(ManualPitchBehaviour mound, int page)
     {
         int type = mound.state == ManualPitchBehaviour.StateInactive ? -1 : mound.SelectedPitchType();
         if (type != _shownType)
@@ -385,6 +570,11 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
             _shownType = type;
             typeTexts[page].text = type < 0 ? "-" : TypeName(type);
         }
+    }
+
+    private void ShowChoice(ManualPitchBehaviour mound, bool locked)
+    {
+        ShowType(mound, 0);
         int cell = 0;
         if (locked)
         {
@@ -394,8 +584,8 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
         }
         if (cell == _shownCell) return;
         _shownCell = cell;
-        placeTexts[page].text = cell > 0 ? cell.ToString() : locked ? texts[TextOutside] : "-";
-        for (int i = 0; i < 9; i++) panel.SetOn(zoneCells[page * 9 + i], i + 1 == cell);
+        placeText.text = cell > 0 ? cell.ToString() : locked ? texts[TextOutside] : "-";
+        for (int i = 0; i < 9; i++) panel.SetOn(zoneCells[i], i + 1 == cell);
     }
 
     // 1 to 9 from the upper left as the pitcher sees the zone; 0 outside it. h is to the catcher's right.
@@ -440,5 +630,8 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
         doneAsk.text = panel.IsDone(StepBreaking) ? string.Format(texts[TextDone], name) : texts[TextNext];
         _shownType = -1;
         _shownCell = -1;
+        // A change of language starts the page over: the next pitch is told in the new one.
+        if (panel.step == StepBreaking && !panel.finished) ShowPalm();
+        HideVerdict();
     }
 }

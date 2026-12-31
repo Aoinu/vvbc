@@ -220,6 +220,8 @@ PLAY / TIME, BAN / FREE and AUTO are the same in every language.
   before a choice is made it follows VRChat's own language, and English for the others. A change is sent to every
   `MenuTextsBehaviour` in the world (the menu, the dugout panels, the bullpens), which fills its labels and gives
   each view its texts with `_OnTextsChanged`.
+- The [tutorial's guide board](clubhouse.md#guide-to-the-tutorial) in the clubhouse has a second set of buttons for it:
+  `TutorialGuideBehaviour` calls `SetChoice` and registers as a listener (`_OnLanguageSet`) to mark the language in use.
 
 ### Header
 

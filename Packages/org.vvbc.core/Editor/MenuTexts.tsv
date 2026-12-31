@@ -633,6 +633,9 @@ tut.guideText	守備・打撃・投球・Perk の使い方を、順番に練習�
 tut.guideWay	矢印の先の扉へ	Follow the arrows to the door	화살표를 따라 문으로
 tut.guideSkip	SKIP（とばす）	SKIP	SKIP (건너뛰기)
 tut.guideNote	とばすと、次回からもこの案内は出ません	After SKIP this board stays away on later visits, too	SKIP을 누르면 다음 방문부터도 이 안내가 나오지 않습니다
+tut.langJapanese	日本語	日本語	日本語
+tut.langEnglish	English	English	English
+tut.langKorean	한국어	한국어	한국어
 tut.fielding	守備	Fielding	수비
 tut.batting	打撃	Batting	타격
 tut.pitching	投球	Pitching	투구
@@ -676,7 +679,7 @@ tut.f4Held	グローブ側のグリップを握ったまま、塁に投げよう
 tut.f5	グローブ側のグリップを握ったまま、選手に投げよう	Hold the glove-hand grip and throw to the player	글러브 쪽 그립을 쥔 채 선수에게 던져 보세요
 tut.f5Free	球を持ちかえて、選手に投げよう	Take the ball and throw to the player	공을 옮겨 쥐고 선수에게 던져 보세요
 tut.take	グローブから球を取る	Take the ball from the glove	글러브에서 공 꺼내기
-tut.aimBase	黄色い印の方へ	Aim at the yellow mark	노란 표시 쪽으로
+tut.aimBase	灰色の印の方へ	Aim at the gray mark	회색 표시 쪽으로
 tut.aimPlayer	水色の印の方へ	Aim at the blue mark	하늘색 표시 쪽으로
 tut.swing	腕を振って離す	Swing your arm and let go	팔을 휘두르며 놓기
 tut.grip	グリップを握り続ける	Keep holding the grip	그립을 계속 쥐기
@@ -711,6 +714,13 @@ tut.p3OffWhy	上では、メニューが開かない	The menu stays shut on it	�
 tut.p3Slot	2 番 → スイーパー	Slot 2 → Sweeper	2번 → 스위퍼
 tut.p4Stick	右スティックを上下	Right stick up / down	오른쪽 스틱을 위아래로
 tut.p4Trigger	投げたい所を見て、\nグローブ側トリガー	Look at the spot, pull the glove-hand trigger	던질 곳을 보며\n글러브 쪽 트리거
+tut.p5Palm	手のひら	Palm	손바닥
+tut.p5Timing	離す時	Release	놓는 때
+tut.p5Above	上から見た手	Hand from above	위에서 본 손
+tut.p5Catcher	捕手	Catcher	포수
+tut.p5Guide	マウンドの青い線に重ねる。\n緑の線の間なら合格	Match the blue line on the mound.\nBetween the green lines is good	마운드의 파란 선에 맞추기.\n초록 선 사이면 합격
+tut.p5Rule	合格 3 球で次へ（8 球投げても進む）	3 good ones to go on (or 8 in all)	합격 3구면 다음으로 (8구를 던져도 진행)
+tut.p5Assist	制球は、今だけ補助中	Control gets extra help for now	제구는 지금만 보조 중
 tut.type	球種	Pitch type	구종
 tut.location	コース	Location	코스
 tut.plate	リリースプレート	Release plate	릴리스 플레이트
@@ -750,11 +760,28 @@ TutorialBatting.HintEarly	少し早い。引きつけて振ろう	A little early
 TutorialBatting.HintLate	少し遅い。早めに振ろう	A little late. Start the swing sooner	조금 늦습니다. 더 일찍 휘둘러 보세요
 TutorialPitching.Choose	{0}を選んで、コースを決めよう	Choose the {0}, then a location	{0}: 고르고 코스를 정해 보세요
 TutorialPitching.Breaking	{0}を投げてみよう	Throw the {0}	{0}: 던져 보세요
-TutorialPitching.Done	{0}を 3 球投げました	You threw 3 pitches: {0}	{0}: 3구를 던졌습니다
+TutorialPitching.Done	{0}を投げました	You threw the {0}	{0}: 던져 보았습니다
 TutorialPitching.Next	次の場所へ進もう	On to the next place	다음 장소로 가 보세요
 TutorialPitching.HintPlate	板を通っていない。板の所で離そう	It missed the plate. Let go at the plate	판을 지나지 않았습니다. 판에서 놓아 보세요
 TutorialPitching.HintArm	腕の振りが遅い。もう少し速く振ろう	The arm is slow. Swing a little faster	팔 스윙이 느립니다. 조금 더 빨리 휘둘러 보세요
 TutorialPitching.Outside	ゾーンの外	Outside	존 밖
+TutorialPitching.PalmTurn	手のひらを捕手の方から、{1}へ約 {0}° 向ける	From the catcher, turn the palm about {0}° to the {1}	손바닥을 포수 쪽에서 {1}으로 약 {0}° 돌리기
+TutorialPitching.PalmFront	手のひらを、捕手の方へ向ける	Face the palm to the catcher	손바닥을 포수 쪽으로 향하기
+TutorialPitching.PalmAny	手のひらの向きは、どちらでもよい	The palm may face any way	손바닥 방향은 상관없음
+TutorialPitching.SideGlove	グローブ側	glove side	글러브 쪽
+TutorialPitching.SideArm	投げる腕側	throwing-arm side	던지는 팔 쪽
+TutorialPitching.Release	板を通る所で離す	Let go at the plate	판을 지날 때 놓기
+TutorialPitching.Good	良い	Good	좋음
+TutorialPitching.PalmFix	あと約 {0}° {1}へ\n今の向きは、変化が小さい	About {0}° more to the {1}\nThis way it breaks less	{1}으로 약 {0}° 더\n지금 방향은 변화가 작음
+TutorialPitching.PalmUp	上を向きすぎ。もっと下へ\n今の向きは、変化が小さい	Tipped up too far. Lower it\nThis way it breaks less	너무 위를 향함. 더 아래로\n지금 방향은 변화가 작음
+TutorialPitching.Early	早い。板の所まで待つ\n狙いから外れやすい	Early. Wait for the plate\nIt strays from your aim	빠름. 판까지 기다리기\n노린 곳에서 벗어나기 쉬움
+TutorialPitching.Late	遅い。板の所で離す\n狙いから外れやすい	Late. Let go at the plate\nIt strays from your aim	늦음. 판에서 놓기\n노린 곳에서 벗어나기 쉬움
+TutorialPitching.HintPalm	まず手のひらから。青い線に重ねて投げよう	The palm first: match it to the blue line	먼저 손바닥부터. 파란 선에 맞춰 던져 보세요
+TutorialPitching.VerdictGood	良い球！	Good pitch!	좋은 공!
+TutorialPitching.VerdictPalm	手のひらを、あと約 {0}° {1}へ	Palm: about {0}° more to the {1}	손바닥을 {1}으로 약 {0}° 더
+TutorialPitching.VerdictUp	手のひらが上を向きすぎ	The palm is tipped up too far	손바닥이 너무 위를 향함
+TutorialPitching.VerdictEarly	手のひらは良い。離すのが早い	Good palm. Let go later	손바닥은 좋음. 놓는 때가 빠름
+TutorialPitching.VerdictLate	手のひらは良い。離すのが遅い	Good palm. Let go earlier	손바닥은 좋음. 놓는 때가 늦음
 TutorialPitching.Types	=pitch.
 TutorialPerks.Done	{0} III がつきました	{0} III is on	{0} III을 장착했습니다
 TutorialPerks.Over	ここまでで終わりです	That is everything	여기까지입니다
