@@ -117,6 +117,9 @@ Ballpark は未保存の変更がある間は実行を拒否する。各ケー�
 インタラクトした本人を同じ扉の反対側へ移すこと、入っただけでは動かさないこと、移った後の居場所の記録（裏通路は範囲の中、
 ブルペンとカメラマン席は外）が全クライアントで一致することを確認する。
 
+`F6_S6_BroadcastRoom_LeadsBackToItsSide`：[配信室](broadcast-camera.md)へ一塁側・三塁側のどちらの裏通路から入っても、EXIT で
+入った側の裏通路へ戻ること（一塁側→三塁側→一塁側の順）、戻る位置で体の周り 0.5 m に壁がないことを確認する。
+
 #### チームの色（TeamColors）
 
 `F9_S1/S2_TeamColors_SameOnEveryScreen`（カテゴリ `TeamColors`）：審判が選んだ [2 チームの色](team-colors.md)と入れ替えが、

@@ -8,6 +8,8 @@
   paid upgrades first, then the weaker perks, then the free ones (#178).
 - The board at the way to the field lets a player choose Japanese, English or Korean before the tutorial. It is the
   menu's own setting: both show the same (#175).
+- The broadcast room has an entry behind the third-base dugout too. Its EXIT leads back to the side the player came
+  from.
 - Tutorial, breaking ball: a drawing of the hand shows where to turn the palm for the type, and every pitch is told by
   its palm and its release, on the panel and in one line at the release plate, with what to put right (#173).
 
@@ -21,6 +23,8 @@
 ### Fixed
 
 - Tutorial: the text and the picture of throwing to the base name the mark's real colour, gray (#171).
+- Leaving the broadcast room no longer puts the player into the wall of the corridor.
+- The stairs from the dugouts to the field are a flat slope for players, who no longer catch on the steps (#174).
 
 ## [0.2.0]
 
