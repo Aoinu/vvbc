@@ -53,6 +53,28 @@ The copy leaves out `Bee` (build state with absolute paths), `ilpp.pid`, `Editor
 `TempArtifacts` and `VVBC` (simulation results). It is a real copy of several GB, not a link: two Editors
 must never share a Library.
 
+## Generated differences
+
+Unity, T# and the SDK write values into tracked files that nobody has to commit: `sourceFingerprint` and
+the link to the local program in the Program Assets, and in `Ballpark.unity` the SDK's lists of materials
+and player objects and the links to the local programs. A Git filter keeps them out of the diff. Install it
+once per clone; it then works in all its worktrees whose branch has `generated_diff.py`:
+
+```powershell
+python Tools/VVBC.Toolchain/generated_diff.py install
+```
+
+- A file that differs only in these values counts as unchanged. With any other change (the program itself, a
+  scene edit, a network ID) the whole file is shown and committed as it is, generated values included.
+- The files on disk are never changed by it, and a pull replaces them without a conflict.
+- Git shows a file whose length changed without asking the filter. When `Ballpark.unity` shows up after a build,
+  run `git add` on it: nothing is staged if only generated values differ, and it stays hidden until the length
+  changes again.
+- `git restore` does nothing for a hidden file, since Git sees no change. Delete the file first to get the
+  committed one back.
+- `python Tools/VVBC.Toolchain/generated_diff.py uninstall` shows everything again after the files are
+  touched. Without the filter (CI, a new clone) the lines in `.gitattributes` do nothing.
+
 ## Rules for private assets
 
 - Add only files that tracked scenes, prefabs or the development config use, together with their
