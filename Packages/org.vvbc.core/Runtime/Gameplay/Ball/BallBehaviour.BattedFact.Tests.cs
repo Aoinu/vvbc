@@ -67,6 +67,7 @@ public partial class BallBehaviour
         BeginBatted(5, 120.0, lineage);
         Assert.IsFalse(_battedContactKnown);
         // A fact ahead of its Hit waits for it.
+        // One that starts on the ground sends it before the Hit itself (issue #160).
         FactForTest(FactGround, true, Vector3.zero, Vector3.up);
         _TakeFact();
         Assert.IsTrue(_factPending);
