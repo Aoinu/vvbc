@@ -237,7 +237,9 @@ every client moves its own player. There is no restriction by team, role or matc
 a ball held in a hand moves with the player. Keep every destination outside every gate's
 collider, so an arrival never sends the player straight back. Unlike `LocomotionBehaviour`,
 which never moves the player, a gate teleports once per entry or interaction. After it, the
-gate sends `_LocalTeleported` to its `teleportListener`, the [dugout voice](dugout-voice.md).
+gate sends `_LocalTeleported` to its `teleportListener`, the [dugout voice](dugout-voice.md). A place with
+several entrances and one exit sets `returnGate` (the exit) and `returnDestination` on each entrance: a teleport
+through it makes the exit lead there, on that client only. The [streaming room](broadcast-camera.md) uses it.
 
 **Ballpark.** The corridor behind each dugout can be walked freely (its two doorways are open) and has a
 door at each end. Nothing teleports on entry: every door is a gate that only answers to an interaction
@@ -271,6 +273,12 @@ the Ballpark (`DugoutBullpenAccess/<Side>/`):
   bullpen nets, steps at 0.295 / 0.59 / 0.885 m, 0.47 / 0.37 / 0.27 m wide.
 - `DugoutRailSteps`: the dugout's padded rail (0.75 m), steps at 0.15 / 0.45 m, 0.35 / 0.25 m
   wide, down to the dugout floor so the inside steps meet the dugout stairs.
+
+**Dugout stairs.** The four stairs between the dugouts and the field have an invisible flat slope each
+(`DugoutBullpenAccess/<Side>/DugoutStairSlopes/Home` and `Outfield`), so that players do not catch on the steps
+(#174). It is a box collider on `MirrorReflection`, 1.2 m wide like the stairs, whose top runs from the field
+(y 0) to the dugout floor (y -0.45) over 0.9 m, 27°, 5 mm above the steps' edges. Balls do not touch it and
+still meet the steps of the visible mesh. Feet stand up to 0.15 m above the treads.
 
 ClientSim's player collider differs from VRChat's, so step climbing, comfort (view bobbing)
 and the interaction prompt are checked on real clients; if a step is not climbed, widen the

@@ -102,6 +102,10 @@ namespace VVBC.Locomotion
         public bool teleportOnInteract;
         [Tooltip("Sent _LocalTeleported after a teleport (the scene's Dugout Voice). Optional.")]
         public UdonBehaviour teleportListener;
+        [Tooltip("The gate that leads back out of the place this gate leads to. A teleport here sets its destination to Return Destination. Optional.")]
+        public TeleportGateBehaviour returnGate;
+        [Tooltip("Where Return Gate leads after the local player came in through this gate.")]
+        public Transform returnDestination;
 
 #if VVBC_PROFILING
         private void Start()
@@ -161,11 +165,19 @@ namespace VVBC.Locomotion
             return localPlayer && Accepts(true);
         }
 
+        // A place with several entrances and one exit: the exit leads back to the side the local player came in from.
+        public void SetWayBack()
+        {
+            if (returnGate == null || returnDestination == null) return;
+            returnGate.destination = returnDestination;
+        }
+
         private void TeleportLocalPlayer()
         {
             VRCPlayerApi local = Networking.LocalPlayer;
             if (!Utilities.IsValid(local)) return;
             local.TeleportTo(destination.position, destination.rotation);
+            SetWayBack();
             if (teleportListener != null) teleportListener.SendCustomEvent("_LocalTeleported");
         }
     }

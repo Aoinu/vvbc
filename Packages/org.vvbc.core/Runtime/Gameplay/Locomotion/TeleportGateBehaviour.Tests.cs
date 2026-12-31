@@ -39,5 +39,31 @@ namespace VVBC.Locomotion
             teleportOnEnter = false;
             Assert.IsFalse(AcceptsEnter(true), "an interact-only gate");
         }
+
+        // The other gate is played by this one, since a test has only its own Behaviour.
+        [TsukimiTest]
+        public void AnEntrancePointsTheExitBackToItsOwnSide()
+        {
+            destination = null;
+            returnGate = this;
+            returnDestination = transform;
+            SetWayBack();
+            Assert.IsTrue(destination == transform, "the exit leads to this entrance's side");
+        }
+
+        [TsukimiTest]
+        public void AGateWithoutAWayBackLeavesTheOtherGateAlone()
+        {
+            destination = transform;
+            returnGate = this;
+            returnDestination = null;
+            SetWayBack();
+            Assert.IsTrue(destination == transform, "no return destination");
+            returnGate = null;
+            returnDestination = transform;
+            destination = null;
+            SetWayBack();
+            Assert.IsTrue(destination == null, "no return gate");
+        }
     }
 }
