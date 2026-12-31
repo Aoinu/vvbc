@@ -20,10 +20,10 @@ namespace VVBC.Simulation
         // CrowdBehaviour.Reaction* and Moment*.
         const int CrowdNone = 0, CrowdContact = 1, CrowdCheerSmall = 2, CrowdCheerLarge = 3, CrowdHomeRun = 4, CrowdSigh = 5,
             CrowdApplause = 6, CrowdSurprise = 7, CrowdBoo = 8, CrowdGameEnd = 9;
-        const int OrganHalfInning = 1, OrganTime = 2, OrganGameStart = 3, OrganGameEnd = 4, OrganStrikeout = 5, OrganHomeRun = 6;
+        const int OrganHalfInning = 1, OrganTime = 2, OrganGameStart = 3, OrganGameEnd = 4, OrganStrikeout = 5, OrganHomeRun = 6, OrganWalk = 7;
 
         static readonly string[] CrowdReactionNames = { "None", "Contact", "CheerSmall", "CheerLarge", "HomeRun", "Sigh", "Applause", "Surprise", "Boo", "GameEnd" };
-        static readonly string[] OrganMomentNames = { "None", "HalfInning", "Time", "GameStart", "GameEnd", "Strikeout", "HomeRun" };
+        static readonly string[] OrganMomentNames = { "None", "HalfInning", "Time", "GameStart", "GameEnd", "Strikeout", "HomeRun", "Walk" };
 
         static string CrowdName(int kind) => kind >= 0 && kind < CrowdReactionNames.Length ? CrowdReactionNames[kind] : $"reaction {kind}";
         static string OrganName(int moment) => moment >= 0 && moment < OrganMomentNames.Length ? OrganMomentNames[moment] : $"moment {moment}";
@@ -152,7 +152,8 @@ namespace VVBC.Simulation
         // The step's reactions and organ: the outcome's, and those its state change makes
         // (crowd-audio.md#triggers): the start (the GameStart organ), a change of sides (Applause,
         // the HalfInning organ), the end (GameEnd, then its organ), a run that is not a home run
-        // (CheerLarge), TIME (its organ), a caught strikeout (Applause, the Strikeout organ), a home
+        // (CheerLarge), TIME (its organ, or a walk's that goes on), a walk (CheerSmall, or the CheerLarge of its
+        // forced-in run; the Walk organ unless it won the game), a caught strikeout (Applause, the Strikeout organ), a home
         // run (HomeRun, its organ; a run before it may cheer), and a batted ball's contact cheer. Every out may applaud
         // (the first out of a double play, a force out).
         CrowdExpectation ExpectCrowd(StepWindow w, StepOutcome o)
@@ -183,6 +184,13 @@ namespace VVBC.Simulation
                 }
             }
             if (o.calls.Any(c => c.call == CallTime)) e.organ.Add(OrganTime);
+            if (o.calls.Any(c => c.call == CallWalk))
+            {
+                if (before == null || TotalRuns(want) == TotalRuns(before)) e.reactions.Add(Either(CrowdCheerSmall));
+                bool walkOff = want[St.Half] != St.Top && want[St.Inning] >= (int)Match(LocalId).GetProgramVariable("regulationInnings") &&
+                    TeamRuns(want, TeamHome) > TeamRuns(want, TeamAway);
+                if (!walkOff) e.organ.Add(OrganWalk);
+            }
             if (o.strikeoutOut)
             {
                 e.reactions.Add(Either(CrowdApplause));
@@ -210,12 +218,21 @@ namespace VVBC.Simulation
                 crowdDrops[id].Skip(w.drops[id]).Any(d => CrowdPriority(d.playing) >= priority);
         }
 
+        // TIME leaves a walk's organ playing (CrowdBehaviour.OnTime): no Time piece within the longest clip after one.
+        bool OrganHeard(int id, StepWindow w, int moment)
+        {
+            if (crowdOrgan[id].Skip(w.organ[id]).Any(x => x.moment == moment)) return true;
+            if (moment != OrganTime || crowdOrgan[id].Count == 0) return false;
+            var last = crowdOrgan[id].Last();
+            return last.moment == OrganWalk && w.opened - last.serverTime < 17;
+        }
+
         bool CrowdHeard(StepWindow w, CrowdExpectation e)
         {
             if (crowds == null) return true;
             return Clients.All(id => !crowds[id] ||
                 (e.reactions.All(g => CrowdGroupHeard(id, w, g)) &&
-                 e.organ.All(m => crowdOrgan[id].Skip(w.organ[id]).Any(x => x.moment == m)) &&
+                 e.organ.All(m => OrganHeard(id, w, m)) &&
                  crowdLifts[id].Skip(w.lifts[id]).All(l => Networking.GetServerTimeInSeconds() - l.serverTime > LiftAttackSeconds(l.kind) + 0.5)));
         }
 
@@ -252,7 +269,7 @@ namespace VVBC.Simulation
                 foreach (var r in played.Where(r => !allowed.Contains(r.kind)))
                     verdicts.Add($"player {id}'s crowd played {CrowdName(r.kind)}, not expected here");
                 foreach (var m in e.organ)
-                    if (!organ.Any(x => x.moment == m)) verdicts.Add($"player {id}'s organ did not play {OrganName(m)}");
+                    if (!OrganHeard(id, w, m)) verdicts.Add($"player {id}'s organ did not play {OrganName(m)}");
                 foreach (var x in organ.Where(x => !e.organ.Contains(x.moment)))
                     verdicts.Add($"player {id}'s organ played {OrganName(x.moment)}, not expected here");
                 foreach (var l in crowdLifts[id].Skip(w.lifts[id]))

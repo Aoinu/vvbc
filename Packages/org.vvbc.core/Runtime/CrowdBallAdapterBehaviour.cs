@@ -4,7 +4,7 @@ using VRC.Udon;
 
 // Hands the main field ball's events to the crowd (CrowdBehaviour, docs/development/crowd-audio.md).
 // It sits in Runtime/ because Match/ does not see Gameplay/Ball/; it only reads and forwards, one
-// call per event: a batted flight's exit speed, launch angle and side (OnBattedFlight), and every newly
+// call per event: a pitch's release (OnPitchReleased), a batted flight's exit speed, launch angle and side (OnBattedFlight), and every newly
 // accepted Throw state's publisher and distance from the pitching plate (OnBallThrow, the
 // pickoff check). The throws come from the ball's possession history, read when the ball notifies
 // a presentation change and its history revision moved, so every client sees the same accepted
@@ -130,6 +130,21 @@ public partial class CrowdBallAdapterBehaviour : TsukimiBehaviour
         if (ball == null || crowd == null) return;
         ball.RegisterPresentationListener((UdonBehaviour)(Component)this);
         _revision = ball.GetPossessionHistoryRevision();
+    }
+
+#if VVBC_PROFILING
+    public void _OnBallPitchReleased()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_OnBallPitchReleased();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_OnBallPitchReleased()
+#else
+    public void _OnBallPitchReleased()
+#endif
+    {
+        crowd.OnPitchReleased();
     }
 
 #if VVBC_PROFILING
