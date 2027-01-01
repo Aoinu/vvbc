@@ -31,6 +31,8 @@
 - Tutorial, pitching: the mound and its release plate did not work for anyone in Ballpark: a stale object list in the
   scene made the batting lane hide the parts prefab, and the pitching lane was made from it hidden. Connect now wires
   the tutorial's lanes from the prefab again, and entering Play or building a world reports a lane wired wrongly.
+- Ballpark, bullpens and tutorial: the catcher's box no longer reaches past the net, and plates and boxes are drawn once.
+  Connect had put the lanes back to the standard parts; it now keeps the scene's own.
 - Tutorial, pitching: the release plate did not show up for a player whose PITCHER MODE is "Plate". The tutorial's
   mound now always works as "Mound"; the setting itself stays.
 - Tutorial: the text and the picture of throwing to the base name the mark's real colour, gray (#171).
