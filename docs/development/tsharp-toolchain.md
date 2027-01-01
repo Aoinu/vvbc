@@ -1,7 +1,7 @@
 # Direct TsukimiSharp package toolchain
 
 VVBC runtime is authored directly in `Packages/org.vvbc.core`. Required versions:
-Unity 2022.3.22f1, Worlds SDK 3.10.6, and `com.tsukimicode.udon-tools` 0.11.0.
+Unity 2022.3.22f1, Worlds SDK 3.10.7, and `com.tsukimicode.udon-tools` 0.11.0.
 The compiler ID/version were verified against installed `package.json` metadata.
 Both SDK and compiler are formal VPM dependencies of core, as is the UI theme
 `black.kit.vrcui` 0.14.2 (with its `black.kit.toybox` dependency) and
@@ -240,7 +240,7 @@ a licensed Unity install and a separately acquired, licensed Tsukimi 0.11.0 inst
 The default compiler location is this project's installed package directory.
 The runner creates a fresh project from the VCC `World 2022` template (Unity 2022.3.22f1;
 the unversioned templates now target Unity 6) in a unique OS temporary directory,
-installs Worlds 3.10.6 via official VPM CLI 0.1.28, embeds core's snapshot and
+installs Worlds 3.10.7 via official VPM CLI 0.1.28, embeds core's snapshot and
 the tracked files of the local `org.vvbc.assets` package snapshot
 and deploys the independent validator. It never copies development Assets,
 Library, the development manifest, UnityMCP, or Tsukimi source/binaries.
