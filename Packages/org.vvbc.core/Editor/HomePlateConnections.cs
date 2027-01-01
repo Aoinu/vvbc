@@ -268,6 +268,14 @@ namespace VVBC.Editor
             return null;
         }
 
+        // What a local lane knows of the menu, by the program of each.
+        internal static readonly (string symbol, string program)[] LaneMenuLinks =
+        {
+            ("pitchPanel", "ManualPitchPanelBehaviour"), ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"),
+            ("menuSummon", "MainMenuSummonBehaviour"), ("battingInfoPage", "BattingInfoPageBehaviour"),
+            ("battingPanelSettings", "BattingPanelSettingsBehaviour")
+        };
+
         // A local practice lane (docs/development/local-practice-lane.md): every client has its own
         // copy, nothing in it is synced, and its mound pitches only in the lane's Pitching state.
         // The machine, HomePlate, Ball and mound are in the lane's parts prefab, instantiated at
@@ -342,10 +350,7 @@ namespace VVBC.Editor
             if (!EditorUtility.IsPersistent(lane) && PrefabStageUtility.GetPrefabStage(lane.gameObject) == null)
             {
                 var inScene = lane.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<UdonBehaviour>(true)).ToArray();
-                foreach (var (symbol, program) in new[] { ("pitchPanel", "ManualPitchPanelBehaviour"),
-                             ("pitcherSettings", "ManualPitchPlayerSettingsBehaviour"),
-                             ("menuSummon", "MainMenuSummonBehaviour"), ("battingInfoPage", "BattingInfoPageBehaviour"),
-                             ("battingPanelSettings", "BattingPanelSettingsBehaviour") })
+                foreach (var (symbol, program) in LaneMenuLinks)
                     if (inScene.Any(b => IsProgram(b, program)) && !IsProgram(ReadReference(lane, symbol), program))
                         return "LocalLane." + symbol + " is not wired: run Connect Unified Menu In Open Scene.";
             }

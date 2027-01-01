@@ -199,12 +199,13 @@ public partial class LocalLaneBehaviour : FieldModeSourceBehaviour
         if (settingsPage != null && pitcher != null) pitcher.RegisterSettingsListener((UdonBehaviour)(Component)settingsPage);
         if (mound == null) return;
         mound.fieldMode = this;
+        mound.guided = createOnRequest;
         mound.playerSettings = pitcherSettings;
         if (pitchPanel != null) mound.statusListener = (UdonBehaviour)(Component)pitchPanel;
         if (pitcherSettings != null)
         {
             mound.timingScoreCap = pitcherSettings.TimingCap();
-            mound.rubberContact = pitcherSettings.rubberContact;
+            mound.rubberContact = pitcherSettings.rubberContact && !createOnRequest;
         }
     }
 

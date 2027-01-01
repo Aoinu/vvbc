@@ -52,7 +52,8 @@ LocalPracticeLaneParts    partsPrefab — identity root, placed at the lane's or
 - After instantiating, the lane wires what crosses the prefab boundary (`_WireParts`): the
   HomePlate's `occupantOnlyObjects` = the lane's `batSwitches`, the page's machine, the mound's
   `fieldMode` (the lane), `playerSettings`, `statusListener` (the menu's pitching pages) and
-  `timingScoreCap` and `rubberContact`. It then adds the mound to the menu's lists (`_ListMound`):
+  `timingScoreCap`, `rubberContact` and `guided` (the tutorial's lanes, `createOnRequest`: PITCHER MODE is
+  always Mound there). It then adds the mound to the menu's lists (`_ListMound`):
   `ManualPitchPlayerSettingsBehaviour.mounds`, `ManualPitchPanelBehaviour.mounds` and
   `MainMenuSummonBehaviour.stickUsers`.
 - The lane's menu references (`pitchPanel`, `pitcherSettings`, `menuSummon`,
@@ -151,7 +152,8 @@ pitching are the same code as on the main field.
 ## Validation
 
 **Tools > VVBC > HomePlate > Validate Package Prefabs** checks this prefab and its parts prefab with
-HomePlateSet; **Validate Open Scenes** checks every lane (`HomePlateConnections.CheckLocalLane`):
+HomePlateSet; **Validate Open Scenes** checks every lane (`HomePlateConnections.CheckLocalLane`). Entering Play
+and building a world make the same check and log an error:
 
 - the lane: Sync None, no nested lane, no `VRCObjectSync`, and no machine, HomePlate, Ball or mound
   placed inside it;

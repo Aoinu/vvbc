@@ -23,6 +23,7 @@ namespace VVBC.Simulation
         [Category("Tutorial"), ScenarioSeconds(420)] public IEnumerator F6_S2_Tutorial_AssistNeverReachesAMatch() => AssistNeverReachesAMatch(Net.Latency);
         [Category("Tutorial"), ScenarioSeconds(300)] public IEnumerator F6_S1_Tutorial_PartsAreEachPlayersOwn() => PartsAreEachPlayersOwn();
         [Category("Tutorial"), ScenarioSeconds(180)] public IEnumerator F6_S1_Tutorial_GloveFollowsTheLesson() => GloveFollowsTheLesson();
+        [Category("Tutorial"), ScenarioSeconds(180)] public IEnumerator F6_S1_Tutorial_ReleasePlateIsPointedAt() => ReleasePlateIsPointedAt();
         [Category("Tutorial"), ScenarioSeconds(180)] public IEnumerator F6_S1_Tutorial_PartnerThrowsAfterEveryCatch() => PartnerThrowsAfterEveryCatch();
 
         UdonBehaviour TutorialOf(int id) => At(TutorialPath + "/Room", "TutorialBehaviour", id);
@@ -292,6 +293,67 @@ namespace VVBC.Simulation
             yield return Stays("a ball in the glove", true);
             glove.SetProgramVariable("_ballMode", 0);
             yield return Await("off once the ball is out", () => !Worn(), null, 5);
+            Pass();
+        }
+
+        // A player whose PITCHER MODE is "Plate" gets the release plate on the tutorial's mound all the same, and an
+        // arrow leads to it: to the mound, then to the plate until it is held, again when it is let go of unset, and
+        // no more once it is set. The player's choice and the field's mound stay as they are.
+        IEnumerator ReleasePlateIsPointedAt()
+        {
+            condition = Net.Agreement;
+            yield return Connect(condition);
+            using (pose = new ScenarioPose())
+            {
+                var station = At(TutorialPath + "/Pitching", "TutorialPitchingBehaviour");
+                var panel = (UdonBehaviour)station.GetProgramVariable("panel");
+                var lane = (UdonBehaviour)station.GetProgramVariable("lane");
+                var settings = (UdonBehaviour)lane.GetProgramVariable("pitcherSettings");
+                var moundMark = (GameObject)station.GetProgramVariable("moundMark");
+                var plateMark = (GameObject)station.GetProgramVariable("plateMark");
+                string Marks() => $"mound {moundMark.activeInHierarchy}, plate {plateMark.activeInHierarchy}, step {panel.GetProgramVariable("step")}";
+                IEnumerator Pointed(string label, bool mound, bool plate) =>
+                    Await(label, () => moundMark.activeInHierarchy == mound && plateMark.activeInHierarchy == plate, Marks, 10);
+
+                Call(settings, "SetRubberContact", true);
+                // The master is a desktop player: this lesson is for VR.
+                station.SetProgramVariable("_vr", true);
+                EnterTutorial(LocalId, new Vector3(2.05f, 0f, 5.4f));
+                yield return Pointed("the arrow points at the mound", true, false);
+                var at = lane.GetProgramVariable("mound") as UdonBehaviour;
+                // The lists of the settings are read again after the lane's mound joined them.
+                Call(settings, "SetRubberContact", false);
+                Call(settings, "SetRubberContact", true);
+                Assert.IsFalse((bool)at.GetProgramVariable("rubberContact"), "the tutorial's mound works as Mound");
+                Assert.IsTrue((bool)MoundOf(LocalId).GetProgramVariable("rubberContact"), "the field's mound follows the setting");
+
+                // The lane was made only now: its trigger has to be there before the player walks into it.
+                yield return AwaitSeconds(0.5);
+                EnterTutorial(LocalId, PitchingSpot);
+                yield return Await("on the mound", () => (bool)at.GetProgramVariable("inMound"), null, 5);
+                at.SetProgramVariable("_vr", true);
+                Call(at, "Evaluate");
+                yield return Pointed("the arrow points at the release plate", false, true);
+                var shown = (Transform)at.GetProgramVariable("releasePlate");
+                Assert.IsTrue(shown.gameObject.activeInHierarchy, "the release plate is shown");
+                Assert.Less(Vector3.Distance(shown.position, plateMark.transform.position), 0.001f, "the arrow is at the release plate");
+
+                var grip = Program(at.transform.Find("PlateGrip"), "ReleasePlateGripBehaviour");
+                Call(grip, "_onPickup");
+                yield return Pointed("held", false, false);
+                Call(grip, "_onDrop");
+                yield return Pointed("let go of without setting it", false, true);
+                Call(grip, "_onPickup");
+                yield return Pointed("held again", false, false);
+                grip.transform.position += new Vector3(0.1f, 0.05f, 0f);
+                yield return null;
+                Call(grip, "_onPickupUseDown");
+                yield return Await("the release plate is set and the next step follows", () => (int)panel.GetProgramVariable("step") == 1, Marks, 8);
+                Call(grip, "_onPickupUseUp");
+                yield return AwaitSeconds(0.5);
+                yield return Pointed("nothing is pointed at in the next step", false, false);
+                Assert.IsTrue((bool)settings.GetProgramVariable("rubberContact"), "the player's choice stays");
+            }
             Pass();
         }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -36,6 +37,12 @@ namespace VVBC.Editor
             "TutorialPanelBehaviour", "TutorialPartnerBehaviour", "TutorialFieldingBehaviour", "TutorialBattingBehaviour",
             "TutorialPitchingBehaviour", "TutorialPerksBehaviour", "TutorialBehaviour", "TutorialGuideBehaviour",
         };
+
+        // What points at the mound and at the release plate (tutorial.md, step 3-1).
+        private const string MarkMotionPath = RuntimeFolder + "Animations/TutorialMark.controller";
+        private const float MarkSeconds = 1.2f, MoundMarkScale = 0.002f, PlateMarkScale = 0.0007f;
+        // On the mound's centre, read from the entrance.
+        private static readonly Vector3 MoundPoint = new Vector3(2.05f, 0.3f, 7.76f);
 
         private static readonly Vector3 BasePoint = new Vector3(-6f, 0.003f, 20f);
 
@@ -207,6 +214,11 @@ namespace VVBC.Editor
                     new Vector3(3.6f, 1.75f, 9.4f), new Vector3(2.05f, 1.9f, 7.7f), 1.4f, out done));
                 done();
                 UnifiedMenuBuilder.BuildPitchVerdict(pitching.transform, pitching);
+                var motion = MarkMotion();
+                var moundMark = UnifiedMenuBuilder.BuildMark(pitching.transform, "MoundMark", "@tut.markMound", MoundMarkScale, false, motion);
+                moundMark.transform.localPosition = MoundPoint;
+                UnifiedMenuBuilder.Set(pitching, "moundMark", moundMark);
+                UnifiedMenuBuilder.Set(pitching, "plateMark", UnifiedMenuBuilder.BuildMark(pitching.transform, "PlateMark", "@tut.markPlate", PlateMarkScale, true, motion));
                 UnifiedMenuBuilder.BuildTutorialPerks(Panel(perks, "@tut.perks", 3, 4, TutorialPerksBehaviour.StepHow,
                     new Vector3(6.75f, 1.79f, 8.92f), new Vector3(6.75f, 1.79f, 5f), 2.88f, out done));
                 done();
@@ -237,6 +249,42 @@ namespace VVBC.Editor
             }
             finally { Object.DestroyImmediate(root); }
             Debug.Log("[VVBC] built " + PrefabPath);
+        }
+
+        // The marks' one motion, over and over: the arrow bobs, the ring spreads and fades. The assets are kept over a rebuild.
+        private static AnimatorController MarkMotion()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(MarkMotionPath);
+            if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(MarkMotionPath);
+            var machine = controller.layers[0].stateMachine;
+            var state = machine.states.Select(s => s.state).FirstOrDefault(s => s.name == "Point");
+            if (state == null) state = machine.AddState("Point");
+            machine.defaultState = state;
+            var clip = state.motion as AnimationClip;
+            if (clip == null)
+            {
+                clip = new AnimationClip { name = "Point" };
+                AssetDatabase.AddObjectToAsset(clip, controller);
+                state.motion = clip;
+            }
+            clip.ClearCurves();
+            clip.frameRate = 60f;
+            void Curve(string path, Type type, string property, AnimationCurve curve) =>
+                AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(path, type, property), curve);
+            const float low = -UnifiedMenuBuilder.MarkArrowTop - UnifiedMenuBuilder.MarkArrowBob, high = -UnifiedMenuBuilder.MarkArrowTop + UnifiedMenuBuilder.MarkArrowBob;
+            Curve("Arrow", typeof(RectTransform), "m_AnchoredPosition.y",
+                new AnimationCurve(new Keyframe(0f, high, 0f, 0f), new Keyframe(MarkSeconds / 2f, low, 0f, 0f), new Keyframe(MarkSeconds, high, 0f, 0f)));
+            var spread = AnimationCurve.Linear(0f, 0.65f, MarkSeconds, 1.1f);
+            Curve("Ring", typeof(RectTransform), "m_LocalScale.x", spread);
+            Curve("Ring", typeof(RectTransform), "m_LocalScale.y", spread);
+            Curve("Ring", typeof(Image), "m_Color.a", new AnimationCurve(new Keyframe(0f, 1f, 0f, 0f), new Keyframe(MarkSeconds, 0f, -2f / MarkSeconds, 0f)));
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            EditorUtility.SetDirty(clip);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssetIfDirty(controller);
+            return controller;
         }
 
         private static UnifiedMenuBuilder.TutorialPanel Panel(UdonBehaviour station, string title, int steps, int number, int againStep,
@@ -386,7 +434,14 @@ namespace VVBC.Editor
                 var other = all.FirstOrDefault(u => HomePlateConnections.IsProgram(u, "LocalLaneBehaviour") && !u.transform.IsChildOf(tutorial));
                 var lanePart = other != null ? UdonFields.Read<GameObject>(other, "partsPrefab") : null;
                 foreach (var lane in parts.Where(u => HomePlateConnections.IsProgram(u, "LocalLaneBehaviour")))
+                {
+                    // Also from the prefab: the scene keeps only the entries of the object list that differed, so after
+                    // the tutorial was built anew an old table names other objects (the bat switches became the parts
+                    // prefab, which the home plate then hid, and the next lane's mound with it).
+                    if (PrefabUtility.IsPartOfPrefabInstance(lane)) PrefabUtility.RevertObjectOverride(lane, InteractionMode.UserAction);
+                    foreach (var (symbol, program) in HomePlateConnections.LaneMenuLinks) Link(lane, symbol, First(program));
                     if (lanePart != null) UnifiedMenuBuilder.SetInScene(lane, "partsPrefab", lanePart);
+                }
             }
         }
 

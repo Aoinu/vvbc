@@ -17,6 +17,16 @@ public partial class TutorialPitchingBehaviour
     }
 
     [TsukimiTest]
+    public void TheMarkPointsAtTheMoundThenAtThePlateUntilItIsHeld()
+    {
+        Assert.AreEqual(MarkMound, MarkFor(false, false, false), "off the mound");
+        Assert.AreEqual(MarkPlate, MarkFor(true, true, false), "on it, and the plate can be grabbed");
+        Assert.AreEqual(MarkNone, MarkFor(true, true, true), "in the hand");
+        Assert.AreEqual(MarkNone, MarkFor(true, false, false), "nothing to grab: the ball in the hand, or no glove");
+        Assert.AreEqual(MarkNone, MarkFor(false, true, true), "held while stepping off");
+    }
+
+    [TsukimiTest]
     public void ATypeIsNamedWithoutItsCode()
     {
         Assert.AreEqual("Sweeper", TypeName(PitchType.Sweeper));

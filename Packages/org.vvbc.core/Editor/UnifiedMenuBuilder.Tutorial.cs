@@ -485,7 +485,7 @@ namespace VVBC.Editor
             p.Bar(plate, "@tut.keep", "_Keep");
 
             var straight = p.Page("Straight", "@tut.p2");
-            y = p.Pictures(straight, TutBody, false, ("TutorialTake", "@tut.take"), ("TutorialThrow", "@tut.p2Swing"));
+            y = p.Pictures(straight, TutBody, false, ("TutorialTake", "@tut.take"), ("TutorialPlateThrow", "@tut.p2Swing"));
             p.Slots(straight, y + 20f, 116f);
             p.Hint(straight, HintY);
             p.Bar(straight, "@tut.skip", "_Skip");
@@ -632,6 +632,43 @@ namespace VVBC.Editor
             Set(station, "verdict", rect);
             Set(station, "verdictText", text);
             go.SetActive(false);
+        }
+
+        // What points at a thing in the room: a word, an arrow that bobs over the canvas's centre and,
+        // around it, a ring that spreads. Read only; its Animator moves it (TutorialBuilder.MarkMotion).
+        internal const float MarkArrowTop = 126f, MarkArrowBob = 18f;
+
+        internal static GameObject BuildMark(Transform root, string name, string text, float unit, bool ring, RuntimeAnimatorController motion)
+        {
+            const float w = 520f, h = 900f, label = 92f, arrowW = 110f, arrowH = 120f, side = 300f;
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(root, false);
+            go.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            var rect = (RectTransform)go.transform;
+            rect.sizeDelta = new Vector2(w, h);
+            rect.localScale = Vector3.one * unit;
+            Image Part(string part, float x, float y, float partW, float partH, string picture)
+            {
+                var image = PictureImage(rect, part, x, y, partW, partH, picture);
+                image.color = AccentText;
+                return image;
+            }
+            if (ring)
+            {
+                var around = (RectTransform)Part("Ring", (w - side) / 2f, (h - side) / 2f, side, side, "TutorialMarkRing").transform;
+                around.anchoredPosition += Vector2.Scale(new Vector2(0.5f, 0.5f) - around.pivot, around.sizeDelta);
+                around.pivot = new Vector2(0.5f, 0.5f);
+            }
+            Part("Arrow", (w - arrowW) / 2f, MarkArrowTop, arrowW, arrowH, "TutorialMarkArrow");
+            Box(rect, "Background", 0f, 0f, w, label, Ground, 20f);
+            Text(rect, "Text", 16f, 0f, w - 32f, label, text, 50f, TextColor, TextAlignmentOptions.Center);
+            var animator = go.AddComponent<Animator>();
+            animator.runtimeAnimatorController = motion;
+            animator.applyRootMotion = false;
+            // A canvas has no renderer to be culled by; the object is off unless it is needed.
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            go.SetActive(false);
+            return go;
         }
 
         private static void SlotTile(RectTransform body, int index, string number, string text, float w, bool press)

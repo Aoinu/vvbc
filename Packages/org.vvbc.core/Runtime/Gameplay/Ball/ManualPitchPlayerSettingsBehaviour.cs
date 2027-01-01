@@ -13,7 +13,7 @@ using VRC.Udon;
 //
 // Pitcher mode: whether it is on anywhere on the mound (off, the default) or only while a foot
 // touches the pitcher's plate (rubberContact, for players with foot tracking), kept in PlayerData
-// and handed to every mound in the same way.
+// and handed to every mound in the same way, except the tutorial's (guided), where it is always off.
 //
 // Calibration: every mound restores the same PlayerData calibration when the player joins; a
 // calibration saved on one mound is handed to every other mound at once.
@@ -206,7 +206,7 @@ public partial class ManualPitchPlayerSettingsBehaviour : TsukimiBehaviour
     private void PushRubberContact()
     {
         for (int i = 0; i < mounds.Length; i++)
-            if (mounds[i] != null) mounds[i].rubberContact = rubberContact;
+            if (mounds[i] != null) mounds[i].rubberContact = rubberContact && !mounds[i].guided;
     }
 
     private void Notify()
