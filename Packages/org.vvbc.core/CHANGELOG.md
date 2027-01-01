@@ -4,6 +4,10 @@
 
 ### Added
 
+- Batting practice: the pitcher of the main field has three pitching forms, a right-handed overhand, a left-handed
+  overhand and a right-handed underhand one, chosen for everyone in the details of the pitch settings. Each releases the
+  ball from its own hand and height, the breaking balls of the left-hander move the other way, and after the
+  follow-through the pitcher regains balance and stands until shortly before the next pitch.
 - Main menu, Settings, Sound: the volume of the umpire calls, and one of the play sounds (bat, ball, glove, tags and
   bases).
 - Main menu, Perks: how many of the four upgrade slots are used, and which of the chosen perks use one. The list shows the

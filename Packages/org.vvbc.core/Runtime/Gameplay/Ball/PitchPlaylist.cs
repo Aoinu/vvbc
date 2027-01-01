@@ -13,8 +13,8 @@ using UnityEngine;
 //
 // State (one int): bits 0-3 count, bits 4-13 done history (one bit per array index, so it
 // moves with the item), bit 14 Sequence (clear = Random), bit 15 running, bit 16 reset On Timer
-// (clear = On Event). The next item is the first not-done item from the top of the array,
-// so no separate cursor is stored.
+// (clear = On Event), bits 17-20 the chosen pitching form (BattingPitcherBehaviour.formStates).
+// The next item is the first not-done item from the top of the array, so no separate cursor is stored.
 public static class PitchPlaylist
 {
     public const int MaxItems = 10;
@@ -40,6 +40,8 @@ public static class PitchPlaylist
     public const int SequenceFlag = 1 << 14;
     public const int RunningFlag = 1 << 15;
     public const int TimerFlag = 1 << 16;
+    private const int FormShift = 17;
+    private const int FormBits = 0xF;
 
     public static int Pack(int id, int mask)
     {
@@ -100,6 +102,13 @@ public static class PitchPlaylist
     public static int WithFlag(int state, int flag, bool on)
     {
         return on ? state | flag : state & ~flag;
+    }
+
+    public static int Form(int state) { return (state >> FormShift) & FormBits; }
+
+    public static int WithForm(int state, int form)
+    {
+        return (state & ~(FormBits << FormShift)) | ((form & FormBits) << FormShift);
     }
 
     private static int With(int state, int count, int history)

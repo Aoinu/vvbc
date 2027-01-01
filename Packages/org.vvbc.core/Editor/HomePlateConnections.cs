@@ -130,7 +130,9 @@ namespace VVBC.Editor
                 return "Pitcher must reference a HomePlate StrikeZone.";
             if (zone.gameObject.scene != pitcher.gameObject.scene) return "Pitcher and HomePlate must belong to the same scene.";
             var error = Check(zone);
-            return error == null ? null : "Pitcher HomePlate: " + error;
+            if (error != null) return "Pitcher HomePlate: " + error;
+            error = PitchingForms.Check(pitcher);
+            return error == null ? null : pitcher.name + ": " + error;
         }
 
         // Every object reference held by a behaviour of this lane must stay inside the lane, so

@@ -97,6 +97,7 @@ namespace VVBC.Simulation
         [MenuItem("VVBC/Simulation/Run All Simulation Tests (Milestone)")] static void AllMilestone() => Begin("Ballpark", null, milestone: true);
         [MenuItem("VVBC/Simulation/Run Startup Tests")] static void Startup() => Begin("Ballpark", "Startup");
         [MenuItem("VVBC/Simulation/Run Umpire Tests")] static void Umpire() => Begin("Ballpark", "Umpire");
+        [MenuItem("VVBC/Simulation/Run Pitcher Tests")] static void Pitcher() => Begin("Ballpark", "Pitcher");
         [MenuItem("VVBC/Simulation/Run Late Contact Tests")] static void LateContact() => Begin("Ballpark", "LateContact");
         [MenuItem("VVBC/Simulation/Run Flight Sync Tests")] static void FlightSync() => Begin("Ballpark", "FlightSync");
         [MenuItem("VVBC/Simulation/Run Fielding Tests")] static void BallparkFielding() => Begin("Ballpark", "Fielding");

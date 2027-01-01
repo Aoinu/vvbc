@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -100,7 +102,7 @@ namespace VVBC.Editor
         private static GameObject BuildBattingPage(RectTransform host, UdonBehaviour machine, UdonBehaviour start, PracticeParts parts)
         {
             var page = Page(host, "BattingPage");
-            BuildMachine(page, machine, out var controls, out var top, out var speedRow);
+            BuildMachine(page, machine, true, out var controls, out var top, out var speedRow);
             var phase = Text(PlaceRow(top, 0, 98f, start, parts), "Phase", 660f, 0f, top.W - RowPad - 660f, 98f, "", TextButton, AccentText, TextAlignmentOptions.MidlineRight);
             speedRow();
             Set(machine, "phaseText", phase);
@@ -111,7 +113,8 @@ namespace VVBC.Editor
 
         // The machine's controls on a sheet of InnerW x InnerH without its bottom bar, and its details
         // on another. `top` is the card at the top right: its first row is the caller's, then `speedRow` adds the speed.
-        private static void BuildMachine(RectTransform page, UdonBehaviour machine, out RectTransform controls, out Card top, out Action speedRow)
+        // `forms`: with the pitching forms, for a page that can show a pitcher that has some.
+        private static void BuildMachine(RectTransform page, UdonBehaviour machine, bool forms, out RectTransform controls, out Card top, out Action speedRow)
         {
             const float listW = 600f, rightX = listW + CardGap, rightW = InnerW - rightX, gap = 16f;
             var sheet = Sheet(page, "Controls", true);
@@ -217,7 +220,7 @@ namespace VVBC.Editor
             BuildCourses(pitch.Root, courseX, partsY, machine);
 
             var more = Card.At(sheet, "More", rightX, pitchY + pitchH + gap, rightW);
-            PressRow(more, "ToDetails", "@practice.details", machine, "_ShowDetails", out var details, out _, RowTight, nameShare: 0.32f);
+            PressRow(more, "ToDetails", "@practice.details", machine, "_ShowDetails", out var details, out _, RowTight, nameShare: 0.19f);
             more.End();
             Set(machine, "detailsText", details);
 
@@ -225,8 +228,11 @@ namespace VVBC.Editor
             var second = Sheet(page, "Details", false);
             float y = BackTitle(second, "@practice.details", machine, "_ShowControls", out _);
             y = Heading(second, "AllHeading", 0f, y, InnerW, "@practice.allPitches");
-            const float h1 = 108f, labelW = 270f, choiceW = 260f;
+            const float labelW = 270f, choiceW = 260f;
+            int formLines = forms ? (PitchingForms.All.Length + FormsPerLine - 1) / FormsPerLine : 0;
+            float h1 = forms ? (460f - (formLines - 1) * FormLineH) / 5f : 108f;
             var all = Card.At(second, "All", 0f, y, InnerW);
+            if (forms) FormRow(all, machine, choiceW, h1, formLines);
             Set(machine, "spinSlider", SliderRow(all, "Spin", "@machine.spin", BattingPitcherBehaviour.MinSpinRpm, BattingPitcherBehaviour.MaxSpinRpm, false,
                 machine, "_SpinChanged", out var spin, labelW, h1));
             Set(machine, "spinText", spin);
@@ -285,6 +291,37 @@ namespace VVBC.Editor
             Set(machine, "noParameterHint", none.Root.gameObject);
             Set(machine, "controlsPage", sheet.gameObject);
             Set(machine, "detailsPage", second.gameObject);
+        }
+
+        private const int FormsPerLine = 5;
+        private const float FormLineH = 76f;
+
+        // The pitching forms (PitchingForms.All), or a word in their place for a machine without any.
+        private static void FormRow(Card card, UdonBehaviour machine, float cell, float h, int lines)
+        {
+            var row = card.Row("Form", h + (lines - 1) * FormLineH);
+            RowName(row, "@machine.form", 270f);
+            var choices = Area(row, "Forms", 0f, 0f, card.W, row.sizeDelta.y);
+            var forms = PitchingForms.All;
+            // The view finds a form's name by its number.
+            if (!MenuTextTable.KeysFrom("pitchForm.").SequenceEqual(forms.Select(f => "pitchForm." + f.Key)))
+                throw new InvalidOperationException("MenuTexts.tsv: the pitchForm. rows must be those of PitchingForms.All, in its order.");
+            var images = new List<Image>();
+            int across = Mathf.Min(forms.Length, FormsPerLine);
+            float x = card.W - RowPad - across * cell - (across + 1) * 4f;
+            for (int line = 0; line < lines; line++)
+            {
+                int first = line * FormsPerLine, count = Mathf.Min(FormsPerLine, forms.Length - first);
+                var some = forms.Skip(first).Take(count).ToArray();
+                Choices(Area(choices, "Line" + (line + 1), 0f, line * FormLineH, card.W, h), x, cell, h, some.Select(f => f.State.Replace(" ", "")).ToArray(),
+                    some.Select(f => "@pitchForm." + f.Key).ToArray(), machine, Enumerable.Range(first, count).Select(i => "_Form" + i).ToArray(), out _, out var fills, out _);
+                images.AddRange(fills);
+            }
+            var note = RowValue(row, card.W, x, RowPad, "@machine.noForm");
+            note.gameObject.SetActive(false);
+            Set(machine, "formChoices", choices.gameObject);
+            Set(machine, "formImages", images.ToArray());
+            Set(machine, "formNote", note.gameObject);
         }
 
         // Grows downwards when its height changes.
@@ -373,7 +410,7 @@ namespace VVBC.Editor
                 foreach (var old in root.GetComponents<HorizontalOrVerticalLayoutGroup>()) Object.DestroyImmediate(old);
                 var machine = root.GetComponent<UdonBehaviour>();
                 UmpireConsoleBuilder.EnsureProgram("PitchSettingsBehaviour", BallFolder);
-                foreach (var symbol in new System.Collections.Generic.List<string>(machine.publicVariables.VariableSymbols)) machine.publicVariables.RemoveVariable(symbol);
+                foreach (var symbol in new List<string>(machine.publicVariables.VariableSymbols)) machine.publicVariables.RemoveVariable(symbol);
                 var background = root.GetComponent<Image>();
                 background.sprite = LoadIcon(PanelSprite);
                 background.type = Image.Type.Sliced;
@@ -383,7 +420,7 @@ namespace VVBC.Editor
                 const float w = 1280f, h = 720f, scale = 0.735f;
                 var page = Area(root.transform, "Content", 0f, 0f, InnerW, InnerH);
                 Place(page, (w - InnerW * scale) / 2f, (h - InnerH * scale) / 2f, InnerW * scale, InnerH * scale, scale);
-                BuildMachine(page, machine, out var controls, out var top, out var speedRow);
+                BuildMachine(page, machine, false, out var controls, out var top, out var speedRow);
                 var row = top.Row("State", 98f);
                 Set(machine, "phaseText", Text(row, "Phase", RowPad, 0f, top.W - 2f * RowPad, 98f, "", TextRow, AccentText));
                 speedRow();

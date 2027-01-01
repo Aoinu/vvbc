@@ -152,6 +152,14 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     [Tooltip("Quiet time after the last edit before the settings are committed, in seconds.")]
     public float commitDelaySeconds = 0.5f;
 
+    [Header("Pitching form")]
+    [Tooltip("The buttons of the forms, shown for a pitcher that has some.")]
+    public GameObject formChoices;
+    [Tooltip("One per form, in the pitcher's order.")]
+    public Image[] formImages = new Image[0];
+    [Tooltip("Shown in their place for a pitcher without forms (a machine).")]
+    public GameObject formNote;
+
     [Header("The chosen pitch")]
     [Tooltip("One per course (PitchPlaylist: rows high to low, columns batter-left to batter-right).")]
     public Image[] courseImages = new Image[0];
@@ -191,6 +199,8 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     private bool commitScheduled;
     private float lastEditTime;
     private bool draftTimer;
+    // The pitcher's chosen form; -1 for a machine.
+    private int shownForm = -1;
     // The chosen pitch: its item id (0 = none, an empty list) and what is shown and edited of it.
     private int chosenId;
     private int chosenIndex;
@@ -298,6 +308,7 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         CheckSave();
         if (!pageShown) return;
         RefreshHeader();
+        _RefreshForm();
         RefreshControls();
         RefreshPlaylist();
         RefreshPitch();
@@ -541,10 +552,35 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
         if (onTimerImage != null) onTimerImage.color = draftTimer ? chosenColor : outsideColor;
         bool sequence = pitcher.IsSequence();
         if (detailsText != null && spinSlider != null && resetSlider != null)
-            detailsText.text = Mathf.RoundToInt(spinSlider.value) + " rpm  \u30fb  " + texts[sequence ? TextInOrder : TextRandom] + "  \u30fb  " +
+            detailsText.text = (shownForm >= 0 ? texts[TextForm + shownForm] + "  \u30fb  " : "") +
+                Mathf.RoundToInt(spinSlider.value) + " rpm  \u30fb  " + texts[sequence ? TextInOrder : TextRandom] + "  \u30fb  " +
                 string.Format(texts[draftTimer ? TextOnTimer : TextAfterCatch], resetSlider.value.ToString("F1"));
         if (randomImage != null) randomImage.color = sequence ? outsideColor : chosenColor;
         if (sequenceImage != null) sequenceImage.color = sequence ? chosenColor : outsideColor;
+    }
+
+    // ---- Pitching form ----
+
+    public void _Form0() { SelectForm(0); } public void _Form1() { SelectForm(1); } public void _Form2() { SelectForm(2); }
+    public void _Form3() { SelectForm(3); } public void _Form4() { SelectForm(4); } public void _Form5() { SelectForm(5); }
+    public void _Form6() { SelectForm(6); } public void _Form7() { SelectForm(7); } public void _Form8() { SelectForm(8); }
+    public void _Form9() { SelectForm(9); }
+
+    private void SelectForm(int form)
+    {
+        if (pitcher != null) pitcher.RequestForm(form);
+    }
+
+    // Public to stay a method of its own: its calls would save every local of the refresh around it.
+    public void _RefreshForm()
+    {
+        if (pitcher == null) return;
+        bool forms = pitcher.formStates.Length > 0;
+        shownForm = forms ? pitcher.SelectedForm() : -1;
+        for (int i = 0; i < formImages.Length; i++)
+            if (formImages[i] != null) formImages[i].color = i == shownForm ? chosenColor : outsideColor;
+        if (formChoices != null && formChoices.activeSelf != forms) formChoices.SetActive(forms);
+        if (formNote != null && formNote.activeSelf == forms) formNote.SetActive(!forms);
     }
 
     // ---- Playlist ----

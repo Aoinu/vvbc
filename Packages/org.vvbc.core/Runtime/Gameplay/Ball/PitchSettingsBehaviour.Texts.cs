@@ -25,6 +25,7 @@ public partial class PitchSettingsBehaviour
     public const int TextParameter = 29;
     public const int TextLow = 45;
     public const int TextHigh = 61;
+    public const int TextForm = 77;
 
     [UnityEngine.HideInInspector]
     public string[] texts =
@@ -106,5 +107,8 @@ public partial class PitchSettingsBehaviour
         "Fast", // parameterHigh.KN1
         "Arm side", // parameterHigh.KN2
         "Large", // parameterHigh.KN3
+        "Overhand R1", // pitchForm.overR1
+        "Overhand L1", // pitchForm.overL1
+        "Underhand R1", // pitchForm.underR1
     };
 }
