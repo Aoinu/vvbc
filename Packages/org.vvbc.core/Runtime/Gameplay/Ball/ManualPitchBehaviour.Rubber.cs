@@ -32,6 +32,9 @@ public partial class ManualPitchBehaviour
 
     // The player's setting, handed to every mound by ManualPitchPlayerSettingsBehaviour.
     [HideInInspector] public bool rubberContact;
+    // The tutorial's mound (set by its lane): in pitcher mode all over it, whatever the player's
+    // setting, so that the release plate it teaches is always there.
+    [HideInInspector] public bool guided;
     // Ready, but not in pitcher mode: the pivot foot is not on the rubber. Read by the Ball at a release.
     [HideInInspector] public bool offRubber;
 

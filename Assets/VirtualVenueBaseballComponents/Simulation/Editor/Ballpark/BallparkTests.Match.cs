@@ -593,7 +593,7 @@ namespace VVBC.Simulation
             mound.SetProgramVariable("_vr", true);
             NetSim.Instance.RunOnClient(PuppetOf(id), mound.gameObject, _ => Call(mound, "Evaluate"));
             yield return Await($"player {id} is in pitcher mode on the mound", () => MoundState(id) != ManualInactive,
-                () => $"state {MoundState(id)}, in mound {mound.GetProgramVariable("_inMound")}, glove {gloveOf[id].GetProgramVariable("equipped")}", 10);
+                () => $"state {MoundState(id)}, in mound {mound.GetProgramVariable("inMound")}, glove {gloveOf[id].GetProgramVariable("equipped")}", 10);
         }
 
         IEnumerator LeaveMound(int id)

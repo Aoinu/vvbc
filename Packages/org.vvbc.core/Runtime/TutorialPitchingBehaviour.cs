@@ -125,6 +125,11 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     public const int CauseEarly = 3;
     public const int CauseLate = 4;
 
+    // What points at the thing to do in the first step: at the mound, or at the release plate on it.
+    public const int MarkNone = 0;
+    public const int MarkMound = 1;
+    public const int MarkPlate = 2;
+
     public TutorialPanelBehaviour panel;
     public LocalLaneBehaviour lane;
     public UdonBehaviour room;
@@ -136,6 +141,11 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     public TextMeshProUGUI placeText;
     [Tooltip("The nine cells of the zone as the pitcher sees it.")]
     public GameObject[] zoneCells = new GameObject[0];
+
+    [Header("The release plate: what points at it until it is grabbed (moved by their Animators)")]
+    public GameObject moundMark;
+    [Tooltip("The Behaviour puts it on the release plate.")]
+    public GameObject plateMark;
 
     [Header("The breaking ball: how to hold the palm, and how it was")]
     public TextMeshProUGUI palmAsk;
@@ -180,6 +190,7 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     private int _palmType = -1;
     private int _palmHand = -1;
     private int _shownCell = -1;
+    private int _mark = MarkNone;
 
 #if VVBC_PROFILING
     private void Start()
@@ -230,6 +241,7 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
     {
         _here = false;
         HideVerdict();
+        ShowMark(MarkNone);
         if (lane != null && lane.IsPitching()) lane.RequestState(LocalLaneBehaviour.StatePitching);
     }
 
@@ -292,6 +304,7 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
         _good = 0;
         _adjusting = false;
         HideVerdict();
+        ShowMark(MarkNone);
         _shownType = -1;
         _shownCell = -1;
         if (!TutorialPlayer.InVr())
@@ -325,7 +338,38 @@ public partial class TutorialPitchingBehaviour : TsukimiBehaviour
         if (adjusting && !_adjusting) _plateBefore = mound.CalibratedReleaseOffset();
         bool ended = _adjusting && !adjusting;
         _adjusting = adjusting;
-        if (ended && mound.HasCalibratedRelease() && mound.CalibratedReleaseOffset() != _plateBefore) panel.Complete();
+        if (ended && mound.HasCalibratedRelease() && mound.CalibratedReleaseOffset() != _plateBefore)
+        {
+            panel.Complete();
+            ShowMark(MarkNone);
+            return;
+        }
+        int mark = MarkFor(mound.inMound, mound.gripShown, adjusting);
+        if (mark == MarkPlate && plateMark != null) plateMark.transform.SetPositionAndRotation(mound.PoseOrigin(), mound.PlateFrame());
+        ShowMark(mark);
+    }
+
+    // Nothing points at a plate in the hand, nor at one that cannot be grabbed now (the ball is in
+    // the throwing hand, or the glove is off).
+    public static int MarkFor(bool onMound, bool grip, bool held)
+    {
+        if (held) return MarkNone;
+        if (!onMound) return MarkMound;
+        return grip ? MarkPlate : MarkNone;
+    }
+
+    private void ShowMark(int mark)
+    {
+        if (mark == _mark) return;
+        _mark = mark;
+        _ApplyMark();
+    }
+
+    // Public, so that the calls do not save the locals of every method that changes the mark.
+    public void _ApplyMark()
+    {
+        if (moundMark != null) moundMark.SetActive(_mark == MarkMound);
+        if (plateMark != null) plateMark.SetActive(_mark == MarkPlate);
     }
 
     private void TickSlot(bool onMound)

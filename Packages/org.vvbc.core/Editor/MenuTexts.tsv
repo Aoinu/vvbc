@@ -704,13 +704,15 @@ tut.lockedText	今の持ち方で固定する。\n片手を離してもそのま
 tut.b3	投手の球を打とう	Hit the pitcher’s ball	투수의 공을 쳐 보세요
 tut.batGrip	バットの握り	Bat grip	배트 그립
 tut.batGripHow	バットを握って、トリガー	Hold the bat, pull the trigger	배트를 잡고 트리거
-tut.p1	板を、腕を振って球を離す所へ動かそう	Move the plate to where you let go of the ball	판을 공을 놓는 위치로 옮겨 보세요
-tut.p1Grab	板をつかむ	Grab the plate	판 잡기
-tut.p1Move	離す所へ動かす	Move it to your release point	놓는 위치로 옮기기
-tut.p1Hold	つかんだままトリガーを 1 秒	Still holding, pull the trigger for 1 second	잡은 채로 트리거 1초
+tut.p1	リリースプレートを、球を離す所へ動かそう	Move the release plate to where you let go of the ball	릴리스 플레이트를 공을 놓는 위치로 옮겨 보세요
+tut.p1Grab	丸い目印をつかむ	Grab the round mark	둥근 표시 잡기
+tut.p1Move	腕を振って、\n球を離す所へ動かす	Swing your arm and move it\nto where you let go	팔을 휘둘러\n공을 놓는 위치로 옮기기
+tut.p1Hold	つかんだまま\nトリガーを 1 秒	Still holding, pull the trigger for 1 second	잡은 채로 트리거 1초
 tut.p1Reset	最初の位置に戻す	Back to the first position	처음 위치로 되돌리기
-tut.p2	板を通すように、フォーシームを投げよう	Throw a 4-seam through the plate	판을 통과하도록 포심을 던져 보세요
-tut.p2Swing	腕を振って、板の所で離す	Swing and let go at the plate	팔을 휘둘러 판에서 놓기
+tut.markMound	マウンドに立つ	Stand on the mound	마운드에 서기
+tut.markPlate	ここをつかむ	Grab here	여기를 잡기
+tut.p2	リリースプレートを通すように、フォーシームを投げよう	Throw a 4-seam through the release plate	릴리스 플레이트를 통과하도록 포심을 던져 보세요
+tut.p2Swing	腕を振って、目印の所で離す	Swing and let go at the mark	팔을 휘둘러 표시에서 놓기
 tut.p3	メニューで、2 番をスイーパーに変えよう	In the menu, change slot 2 to the sweeper	메뉴에서 2번을 스위퍼로 바꿔 보세요
 tut.p3Off	マウンドを降りる	Step off the mound	마운드에서 내려오기
 tut.p3OffWhy	上では、メニューが開かない	The menu stays shut on it	위에서는 메뉴가 열리지 않음
@@ -727,8 +729,8 @@ tut.p5Assist	制球は、今だけ補助中	Control gets extra help for now	제�
 tut.type	球種	Pitch type	구종
 tut.location	コース	Location	코스
 tut.plate	リリースプレート	Release plate	릴리스 플레이트
-tut.plateHow	マウンドで板をつかむ	Grab it on the mound	마운드에서 판 잡기
-tut.plateReset	プレートを最初の位置に	Reset the release plate	릴리스 플레이트를 기본 위치로
+tut.plateHow	マウンドで丸い目印をつかむ	Grab the round mark on the mound	마운드에서 둥근 표시 잡기
+tut.plateReset	リリースプレートを最初の位置に	Reset the release plate	릴리스 플레이트를 기본 위치로
 tut.k1	弱くするとポイントが増え、強くするのに使える。押してみよう	Weaken something to get points, then spend them. Try it	약하게 하면 포인트가 늘고, 강화에 쓸 수 있습니다. 눌러 보세요
 tut.weaken	弱くする	Weaker	약화
 tut.strengthen	強くする	Stronger	강화
@@ -765,7 +767,7 @@ TutorialPitching.Choose	{0}を選んで、コースを決めよう	Choose the {0
 TutorialPitching.Breaking	{0}を投げてみよう	Throw the {0}	{0}: 던져 보세요
 TutorialPitching.Done	{0}を投げました	You threw the {0}	{0}: 던져 보았습니다
 TutorialPitching.Next	次の場所へ進もう	On to the next place	다음 장소로 가 보세요
-TutorialPitching.HintPlate	板を通っていない。板の所で離そう	It missed the plate. Let go at the plate	판을 지나지 않았습니다. 판에서 놓아 보세요
+TutorialPitching.HintPlate	リリースプレートを通っていない。目印の所で離そう	It missed the release plate. Let go at the mark	릴리스 플레이트를 지나지 않았습니다. 표시에서 놓아 보세요
 TutorialPitching.HintArm	腕の振りが遅い。もう少し速く振ろう	The arm is slow. Swing a little faster	팔 스윙이 느립니다. 조금 더 빨리 휘둘러 보세요
 TutorialPitching.Outside	ゾーンの外	Outside	존 밖
 TutorialPitching.PalmTurn	手のひらを捕手の方から、{1}へ約 {0}° 向ける	From the catcher, turn the palm about {0}° to the {1}	손바닥을 포수 쪽에서 {1}으로 약 {0}° 돌리기
@@ -773,12 +775,12 @@ TutorialPitching.PalmFront	手のひらを、捕手の方へ向ける	Face the p
 TutorialPitching.PalmAny	手のひらの向きは、どちらでもよい	The palm may face any way	손바닥 방향은 상관없음
 TutorialPitching.SideGlove	グローブ側	glove side	글러브 쪽
 TutorialPitching.SideArm	投げる腕側	throwing-arm side	던지는 팔 쪽
-TutorialPitching.Release	板を通る所で離す	Let go at the plate	판을 지날 때 놓기
+TutorialPitching.Release	目印を通る所で離す	Let go at the mark	표시를 지날 때 놓기
 TutorialPitching.Good	良い	Good	좋음
 TutorialPitching.PalmFix	あと約 {0}° {1}へ\n今の向きは、変化が小さい	About {0}° more to the {1}\nThis way it breaks less	{1}으로 약 {0}° 더\n지금 방향은 변화가 작음
 TutorialPitching.PalmUp	上を向きすぎ。もっと下へ\n今の向きは、変化が小さい	Tipped up too far. Lower it\nThis way it breaks less	너무 위를 향함. 더 아래로\n지금 방향은 변화가 작음
-TutorialPitching.Early	早い。板の所まで待つ\n狙いから外れやすい	Early. Wait for the plate\nIt strays from your aim	빠름. 판까지 기다리기\n노린 곳에서 벗어나기 쉬움
-TutorialPitching.Late	遅い。板の所で離す\n狙いから外れやすい	Late. Let go at the plate\nIt strays from your aim	늦음. 판에서 놓기\n노린 곳에서 벗어나기 쉬움
+TutorialPitching.Early	早い。目印の所まで待つ\n狙いから外れやすい	Early. Wait for the mark\nIt strays from your aim	빠름. 표시까지 기다리기\n노린 곳에서 벗어나기 쉬움
+TutorialPitching.Late	遅い。目印の所で離す\n狙いから外れやすい	Late. Let go at the mark\nIt strays from your aim	늦음. 표시에서 놓기\n노린 곳에서 벗어나기 쉬움
 TutorialPitching.HintPalm	まず手のひらから。青い線に重ねて投げよう	The palm first: match it to the blue line	먼저 손바닥부터. 파란 선에 맞춰 던져 보세요
 TutorialPitching.VerdictGood	良い球！	Good pitch!	좋은 공!
 TutorialPitching.VerdictPalm	手のひらを、あと約 {0}° {1}へ	Palm: about {0}° more to the {1}	손바닥을 {1}으로 약 {0}° 더

@@ -292,7 +292,8 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     private int _clickFrame = NoFrame;
     // Changes whenever a lock starts or ends, so an undo never restores a lock something else ended.
     private int _lockEpoch;
-    private bool _inMound;
+    // The local player stands on the mound. Read by the tutorial.
+    [HideInInspector] public bool inMound;
     private bool _vr;
     private GloveBehaviour _glove;
     private float _nextGloveSearch;
@@ -557,7 +558,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 #endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal) return;
-        _inMound = true;
+        inMound = true;
         _vr = player.IsUserInVR();
         Evaluate();
     }
@@ -575,7 +576,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 #endif
     {
         if (!Utilities.IsValid(player) || !player.isLocal) return;
-        _inMound = false;
+        inMound = false;
         Evaluate();
     }
 
@@ -595,7 +596,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
     public override void PostLateUpdate()
 #endif
     {
-        if (!_inMound) return;
+        if (!inMound) return;
         UpdateInMound();
     }
 
@@ -733,7 +734,7 @@ public partial class ManualPitchBehaviour : TsukimiBehaviour
 
     private bool CanPitch(GloveBehaviour glove)
     {
-        return _inMound && _vr && !_pitchingHeld && glove != null && glove.equipped && strikeZone != null && _ball != null;
+        return inMound && _vr && !_pitchingHeld && glove != null && glove.equipped && strikeZone != null && _ball != null;
     }
 
     // The field-mode source's answer, as last told (FieldModeSourceBehaviour.IsPitchingHeld).

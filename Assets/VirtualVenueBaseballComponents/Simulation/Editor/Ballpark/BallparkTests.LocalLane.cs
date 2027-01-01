@@ -345,7 +345,7 @@ namespace VVBC.Simulation
             mound.SetProgramVariable("_vr", true);
             RunAs(id, mound, () => Call(mound, "Evaluate"));
             yield return Await($"P{id} is in pitcher mode on the lane's mound", () => (int)mound.GetProgramVariable("state") != ManualInactive,
-                () => $"state {mound.GetProgramVariable("state")}, in mound {mound.GetProgramVariable("_inMound")}, held {mound.GetProgramVariable("_pitchingHeld")}", 10);
+                () => $"state {mound.GetProgramVariable("state")}, in mound {mound.GetProgramVariable("inMound")}, held {mound.GetProgramVariable("_pitchingHeld")}", 10);
             Snapshot($"P{id} on the lane's mound");
         }
 
