@@ -89,6 +89,42 @@ public partial class BallBehaviour
     }
 
     [TsukimiTest]
+    public void TheBroadcastTrailFollowsTheBroadcastBallWhileTheBallIsFast()
+    {
+        flying = true;
+        _trailVisible = true;
+        ApplyFlightRenderers();
+        Assert.IsFalse(_broadcastTrailShown, "no broadcast");
+        SuspendEnlargement(true);
+        Assert.IsTrue(_broadcastTrailShown, "started mid-flight");
+        SuspendEnlargement(false);
+        Assert.IsFalse(_broadcastTrailShown, "stopped mid-flight");
+        SuspendEnlargement(true);
+        _trailVisible = false;
+        ApplyFlightRenderers();
+        Assert.IsFalse(_broadcastTrailShown, "too slow for a trail");
+        Assert.IsTrue(_broadcastBallShown, "the ball itself stays");
+        _trailVisible = true;
+        ApplyFlightRenderers();
+        EndFlight();
+        Assert.IsFalse(_broadcastTrailShown, "caught or recalled");
+    }
+
+    [TsukimiTest]
+    public void APitchKeepsTheSpeedTrailInTheBroadcast()
+    {
+        SuspendEnlargement(true);
+        flying = true;
+        _trailVisible = true;
+        _pitchFlight = true;
+        ApplyFlightRenderers();
+        Assert.IsFalse(_broadcastTrailShown, "a pitch");
+        _pitchFlight = false;
+        ApplyFlightRenderers();
+        Assert.IsTrue(_broadcastTrailShown, "the hit on it");
+    }
+
+    [TsukimiTest]
     public void ThePlayersSettingsDoNotChangeTheBroadcastBall()
     {
         SuspendEnlargement(true);

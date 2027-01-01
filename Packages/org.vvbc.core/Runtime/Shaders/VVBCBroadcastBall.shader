@@ -6,8 +6,9 @@
 //             _MinSize, but never more than _MaxScale times the real ball
 //   fade    = 0 where the real ball has _MinSize or more, 1 once it needs 1 + _FadeRange times its
 //             size: disc and line come and go smoothly, and a large ball looks as it is
-//   raised  so that its lowest point is the real ball's: a ball on the ground does not sink into it
-// Drawn on a Cube used only for its bounds (the disc is larger than the ball and beside its centre):
+//   centre  = the real ball's, where the trail (VVBC/Broadcast Trail) ends too
+//   nearer  to the camera than the real ball, so that a ball on the ground does not sink into it
+// Drawn on a Cube used only for its bounds (the disc is larger than the ball):
 // the vertex shader flattens it to a square parallel to the picture. Depth-tested (hidden behind walls
 // and players), no depth write, no shadows. The layer (MirrorReflection) keeps it out of the players'
 // own view; mirrors and VRChat's camera are left out here.
@@ -22,6 +23,7 @@ Shader "VVBC/Broadcast Ball"
         _OutlineWidth ("Outline Width (part of the picture height)", Range(0, 0.01)) = 0.002
         _FadeRange ("Fade Range (scale above 1)", Range(0.01, 1)) = 0.25
         _BallRadius ("Ball Radius (m)", Float) = 0.0366
+        _MaxForward ("Largest Shift Towards The Camera (m)", Range(0, 5)) = 2
     }
 
     SubShader
@@ -49,10 +51,7 @@ Shader "VVBC/Broadcast Ball"
             #pragma target 3.0
             #pragma multi_compile_instancing
 
-            #include "UnityCG.cginc"
-
-            // Two cameras nearer than this (m) are the same one, as in VVBC/Broadcast Fit.
-            static const float SameCamera = 0.05;
+            #include "VVBCBroadcastBall.cginc"
 
             struct appdata
             {
@@ -72,14 +71,6 @@ Shader "VVBC/Broadcast Ball"
 
             half4 _Color;
             half4 _OutlineColor;
-            float _MinSize;
-            float _MaxScale;
-            float _OutlineWidth;
-            float _FadeRange;
-            float _BallRadius;
-            // Set by VRChat: not 0 while a mirror renders; the place of the user's camera.
-            float _VRChatMirrorMode;
-            float3 _VRChatPhotoCameraPos;
 
             v2f vert(appdata v)
             {
@@ -90,13 +81,10 @@ Shader "VVBC/Broadcast Ball"
 
                 float3 centre = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
                 float depth = -mul(UNITY_MATRIX_V, float4(centre, 1)).z;
-                // The picture's height (m) at the ball.
-                float height = 2 * depth / abs(UNITY_MATRIX_P._m11);
-                float needed = _MinSize * height / (2 * _BallRadius);
-                float fade = saturate((needed - 1) / max(_FadeRange, 0.0001));
-                bool otherCamera = _VRChatMirrorMode != 0 || unity_OrthoParams.w != 0
-                    || distance(_WorldSpaceCameraPos, _VRChatPhotoCameraPos) < SameCamera;
-                if (fade <= 0 || depth <= 0 || otherCamera)
+                float height = PictureHeight(depth);
+                float needed = NeededScale(height);
+                float fade = FadeIn(needed);
+                if (fade <= 0 || depth <= 0 || OtherCamera())
                 {
                     // Not drawn: every vertex on one point outside the view.
                     o.pos = float4(0, 0, -1, 1);
@@ -106,11 +94,8 @@ Shader "VVBC/Broadcast Ball"
                 float radius = _BallRadius * min(needed, _MaxScale);
                 float outer = radius + _OutlineWidth * fade * height;
                 float pixel = height / _ScreenParams.y;
-                centre.y += outer - _BallRadius;
                 float3 view = mul(UNITY_MATRIX_V, float4(centre, 1)).xyz;
-                // Towards the camera by its own radius, so that it covers the real ball; everything
-                // shrinks with the distance, which leaves the picture as it is.
-                float nearer = 1 - outer / max(length(view), outer * 2);
+                float nearer = TowardsCamera(centre, outer);
                 view *= nearer;
                 o.disc = float4(radius, outer, pixel, fade);
                 // A margin of one and a half pixels for the smoothed edge.

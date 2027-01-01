@@ -25,6 +25,8 @@
 ### Fixed
 
 - Tutorial: the text and the picture of throwing to the base name the mark's real colour, gray (#171).
+- Broadcast: the larger ball of hits and throws and its trail fit together. The ball is drawn at its real centre and
+  the trail is as wide as the ball (#155).
 - Leaving the broadcast room no longer puts the player into the wall of the corridor.
 - The stairs from the dugouts to the field are a flat slope for players, who no longer catch on the steps (#174).
 
