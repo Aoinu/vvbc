@@ -44,6 +44,8 @@ ball.width	太さ	Width	두께
 sound.ambient	球場のざわめき	Crowd murmur	관중 소음
 sound.reactions	歓声と拍手	Cheers and applause	환호와 박수
 sound.organ	オルガン	Organ	오르간
+sound.umpire	審判のコール	Umpire calls	심판 콜
+sound.play	プレーの音	Play sounds	플레이 소리
 stadium.model	描画	Drawing	그래픽
 stadium.high	高品質	High quality	고품질
 stadium.light	軽量	Light	가벼움

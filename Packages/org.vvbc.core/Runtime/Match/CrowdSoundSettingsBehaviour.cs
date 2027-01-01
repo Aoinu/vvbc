@@ -5,11 +5,12 @@ using UnityEngine.UI;
 using VRC.SDK3.Persistence;
 using VRC.SDKBase;
 
-// The local player's crowd volumes (docs/development/crowd-audio.md#personal-volume): AMBIENT,
-// REACTIONS and ORGAN, each 0-100 % in steps of 5. One per scene, on the menu's Logic object named
+// The local player's volumes (docs/development/crowd-audio.md#personal-volume-d6): AMBIENT, REACTIONS,
+// ORGAN, UMPIRE and PLAY, each 0-100 % in steps of 5. One per scene, on the menu's Logic object named
 // CrowdBehaviour.SettingsName; local only, nothing synced. It is also the view of the menu's
 // Settings / Sound page. The values are kept in PlayerData; the crowd registers at its Start and is
-// pushed the values whenever one changes. Umpire calls and play sounds are not affected.
+// pushed the values whenever one changes, the umpire calls' AudioSource registers and is scaled here,
+// and the play sounds read playVolume when they sound.
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
 {
@@ -100,6 +101,8 @@ public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
     private const string KeyAmbient = "vvbc.volume.ambient";
     private const string KeyReactions = "vvbc.volume.reactions";
     private const string KeyOrgan = "vvbc.volume.organ";
+    private const string KeyUmpire = "vvbc.volume.umpire";
+    private const string KeyPlay = "vvbc.volume.play";
 
     [Header("Page (Settings / Sound)")]
     [Tooltip("AMBIENT slider, 0-100 (sends _AmbientChanged).")]
@@ -108,20 +111,36 @@ public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
     public Slider reactionsSlider;
     [Tooltip("ORGAN slider, 0-100 (sends _OrganChanged).")]
     public Slider organSlider;
+    [Tooltip("UMPIRE slider, 0-100 (sends _UmpireChanged).")]
+    public Slider umpireSlider;
+    [Tooltip("PLAY slider, 0-100 (sends _PlayChanged).")]
+    public Slider playSlider;
     public TextMeshProUGUI ambientText;
     public TextMeshProUGUI reactionsText;
     public TextMeshProUGUI organText;
+    public TextMeshProUGUI umpireText;
+    public TextMeshProUGUI playText;
+
+    // The play sounds (bat, ball, glove, tag, base) read this 0-1 factor each time they sound, by name
+    // where the program is in another folder.
+    [System.NonSerialized] public float playVolume = 1f;
 
     private float _ambient = DefaultPercent;
     private float _reactions = DefaultPercent;
     private float _organ = DefaultPercent;
+    private float _umpire = DefaultPercent;
+    private float _play = DefaultPercent;
     private bool _restored;
     private bool _applying;
     private CrowdBehaviour _crowd;
+    private AudioSource _umpireSource;
+    private float _umpireSourceVolume;
 
     public float AmbientPercent() { return _ambient; }
     public float ReactionsPercent() { return _reactions; }
     public float OrganPercent() { return _organ; }
+    public float UmpirePercent() { return _umpire; }
+    public float PlayPercent() { return _play; }
 
     // ---- Settings ----
 
@@ -153,6 +172,24 @@ public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
         Changed();
     }
 
+    public void SetUmpire(float percent)
+    {
+        percent = ClampPercent(percent);
+        if (percent == _umpire) return;
+        _umpire = percent;
+        if (_restored) PlayerData.SetFloat(KeyUmpire, percent);
+        Changed();
+    }
+
+    public void SetPlay(float percent)
+    {
+        percent = ClampPercent(percent);
+        if (percent == _play) return;
+        _play = percent;
+        if (_restored) PlayerData.SetFloat(KeyPlay, percent);
+        Changed();
+    }
+
     // Steps of 5 % within 0-100 (a stored value from another build is clamped too).
     public static float ClampPercent(float percent)
     {
@@ -176,6 +213,8 @@ public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
         if (PlayerData.TryGetFloat(player, KeyAmbient, out float ambient)) _ambient = ClampPercent(ambient);
         if (PlayerData.TryGetFloat(player, KeyReactions, out float reactions)) _reactions = ClampPercent(reactions);
         if (PlayerData.TryGetFloat(player, KeyOrgan, out float organ)) _organ = ClampPercent(organ);
+        if (PlayerData.TryGetFloat(player, KeyUmpire, out float umpire)) _umpire = ClampPercent(umpire);
+        if (PlayerData.TryGetFloat(player, KeyPlay, out float play)) _play = ClampPercent(play);
         Changed();
     }
 
@@ -190,8 +229,27 @@ public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
 
     public bool HasCrowd() { return _crowd != null; }
 
+    // ---- Umpire calls ----
+
+    // UmpireCallBehaviour registers its source once, at its Start. The source's own volume scales every
+    // one-shot, a call already playing included.
+    public void RegisterUmpireSource(AudioSource source)
+    {
+        if (source == null || _umpireSource != null) return;
+        _umpireSource = source;
+        _umpireSourceVolume = source.volume;
+        ApplyUmpire();
+    }
+
+    private void ApplyUmpire()
+    {
+        if (_umpireSource != null) _umpireSource.volume = _umpireSourceVolume * _umpire / 100f;
+    }
+
     private void Changed()
     {
+        playVolume = _play / 100f;
+        ApplyUmpire();
         Push();
         Refresh();
     }
@@ -252,6 +310,36 @@ public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
         if (!_applying && organSlider != null) SetOrgan(organSlider.value);
     }
 
+#if VVBC_PROFILING
+    public void _UmpireChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_UmpireChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_UmpireChanged()
+#else
+    public void _UmpireChanged()
+#endif
+    {
+        if (!_applying && umpireSlider != null) SetUmpire(umpireSlider.value);
+    }
+
+#if VVBC_PROFILING
+    public void _PlayChanged()
+    {
+        double vvbcStart = VvbcBegin(false);
+        VvbcBodyU_PlayChanged();
+        VvbcEnd(vvbcStart);
+    }
+    private void VvbcBodyU_PlayChanged()
+#else
+    public void _PlayChanged()
+#endif
+    {
+        if (!_applying && playSlider != null) SetPlay(playSlider.value);
+    }
+
     // The controls show the saved settings; _applying keeps a slider's notification from coming
     // back here as a change.
     private void Refresh()
@@ -260,6 +348,8 @@ public partial class CrowdSoundSettingsBehaviour : TsukimiBehaviour
         SetValue(ambientSlider, ambientText, _ambient);
         SetValue(reactionsSlider, reactionsText, _reactions);
         SetValue(organSlider, organText, _organ);
+        SetValue(umpireSlider, umpireText, _umpire);
+        SetValue(playSlider, playText, _play);
         _applying = false;
     }
 

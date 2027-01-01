@@ -60,12 +60,31 @@ public partial class GloveBehaviour
         if (local) PlayCatchHaptics();
     }
 
+    // The personal volume of the play sounds (docs/development/crowd-audio.md#personal-volume-d6), 0-1. The
+    // settings sit outside this folder, so the value is read by name; without them the sounds are unscaled.
+    private const string SoundSettingsName = "VVBCSoundSettings";
+    private UdonBehaviour _soundSettings;
+
+    private void FindSoundSettings()
+    {
+        GameObject settingsObject = GameObject.Find(SoundSettingsName);
+        if (settingsObject != null) _soundSettings = (UdonBehaviour)settingsObject.GetComponent(typeof(UdonBehaviour));
+    }
+
+    private float PlayVolume()
+    {
+        if (_soundSettings == null) return 1f;
+        object value = _soundSettings.GetProgramVariable("playVolume");
+        return value != null ? (float)value : 1f;
+    }
+
     // Once, before the first catch sound. The root sits outside this folder, so its values are
     // read by name; a value the root does not hold keeps the default.
     private void LoadCatchConfig()
     {
         if (_catchConfigLoaded) return;
         _catchConfigLoaded = true;
+        FindSoundSettings();
         GameObject rootObject = GameObject.Find(ConfigRootName);
         if (rootObject == null) return;
         UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));
@@ -154,7 +173,7 @@ public partial class GloveBehaviour
         if (source == null) return;
         source.transform.position = position;
         source.clip = clip;
-        source.volume = volume;
+        source.volume = volume * PlayVolume();
         source.pitch = pitch;
         source.Play();
         catchSoundsPlayed++;

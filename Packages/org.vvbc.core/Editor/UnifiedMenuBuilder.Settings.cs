@@ -63,12 +63,12 @@ namespace VVBC.Editor
             return page.gameObject;
         }
 
-        // The crowd volumes, 0-100 % (docs/development/crowd-audio.md#personal-volume).
+        // The volumes of the crowd, the umpire calls and the play sounds, 0-100 % (docs/development/crowd-audio.md#personal-volume).
         private static GameObject BuildSoundPage(RectTransform host, UdonBehaviour sound)
         {
             var page = Page(host, "SoundPage");
             var card = Card.At(page, "Volumes", 0f, 0f, InnerW);
-            foreach (var (name, symbol) in new[] { ("Ambient", "ambient"), ("Reactions", "reactions"), ("Organ", "organ") })
+            foreach (var (name, symbol) in new[] { ("Ambient", "ambient"), ("Reactions", "reactions"), ("Organ", "organ"), ("Umpire", "umpire"), ("Play", "play") })
             {
                 Set(sound, symbol + "Slider", SliderRow(card, name, "@sound." + symbol, 0f, 100f, true, sound, "_" + name + "Changed", out var value, 400f, 112f));
                 Set(sound, symbol + "Text", value);

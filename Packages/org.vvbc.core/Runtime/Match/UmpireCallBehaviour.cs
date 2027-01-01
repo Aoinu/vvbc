@@ -222,11 +222,22 @@ public partial class UmpireCallBehaviour : TsukimiBehaviour
 #endif
     {
         if (audioSource != null && twoDimensional) audioSource.spatialBlend = 0f;
+        RegisterSound();
         if (match != null && !_listening)
         {
             _listening = true;
             match.AddChangeListener((UdonBehaviour)GetComponent(typeof(UdonBehaviour)));
         }
+    }
+
+    // The personal volume of the calls (crowd-audio.md#personal-volume-d6) is set on the source.
+    private void RegisterSound()
+    {
+        if (audioSource == null) return;
+        GameObject settingsObject = GameObject.Find(CrowdBehaviour.SettingsName);
+        if (settingsObject == null) return;
+        CrowdSoundSettingsBehaviour settings = settingsObject.GetComponent<CrowdSoundSettingsBehaviour>();
+        if (settings != null) settings.RegisterUmpireSource(audioSource);
     }
 
     public static string CallName(int call)

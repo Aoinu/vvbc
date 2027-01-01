@@ -117,10 +117,13 @@ public partial class TagContactFeedbackBehaviour : TsukimiBehaviour
             if (clip == null) return;
             sound.transform.position = position;
             sound.clip = clip;
-            sound.volume = volume;
+            sound.volume = _soundSettings != null ? volume * _soundSettings.playVolume : volume;
             sound.Play();
         }
     }
+
+    // The personal volume of the play sounds (crowd-audio.md#personal-volume-d6).
+    private CrowdSoundSettingsBehaviour _soundSettings;
 
     // Once, before the first sound. The root sits outside this folder, so its values are read by
     // name; a value the root does not hold keeps the default.
@@ -128,6 +131,8 @@ public partial class TagContactFeedbackBehaviour : TsukimiBehaviour
     {
         if (_configLoaded) return;
         _configLoaded = true;
+        GameObject settingsObject = GameObject.Find(CrowdBehaviour.SettingsName);
+        if (settingsObject != null) _soundSettings = settingsObject.GetComponent<CrowdSoundSettingsBehaviour>();
         GameObject rootObject = GameObject.Find(ConfigRootName);
         if (rootObject == null) return;
         UdonBehaviour config = (UdonBehaviour)rootObject.GetComponent(typeof(UdonBehaviour));

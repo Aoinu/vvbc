@@ -131,6 +131,8 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     public float hapticFrequency = 150f;
 
     // An AudioSource on the TouchBox opts that base into local feedback, even with no clip.
+    // The personal volume of the play sounds (crowd-audio.md#personal-volume-d6).
+    private CrowdSoundSettingsBehaviour _soundSettings;
     private readonly AudioSource[] _touchAudio = new AudioSource[ContactRules.BaseCount];
     private readonly Vector3[] _center = new Vector3[ContactRules.BaseCount];
     private readonly Quaternion[] _rotation = new Quaternion[ContactRules.BaseCount];
@@ -199,6 +201,8 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
     public void CacheGeometry()
     {
         _geometryCached = true;
+        GameObject settingsObject = GameObject.Find(CrowdBehaviour.SettingsName);
+        if (settingsObject != null) _soundSettings = settingsObject.GetComponent<CrowdSoundSettingsBehaviour>();
         for (int b = 0; b < ContactRules.BaseCount; b++)
         {
             BaseZoneBehaviour zone = zones != null && b < zones.Length ? zones[b] : null;
@@ -445,7 +449,7 @@ public partial class BaseTouchDetectorBehaviour : TsukimiBehaviour
         AudioSource source = _touchAudio[baseIndex];
         if (source == null) return;
         AudioClip clip = source.clip;
-        if (clip != null) source.PlayOneShot(clip, 1f);
+        if (clip != null) source.PlayOneShot(clip, _soundSettings != null ? _soundSettings.playVolume : 1f);
 
         if (!local.IsUserInVR()) return;
         int hands = TouchHapticHands(parts);

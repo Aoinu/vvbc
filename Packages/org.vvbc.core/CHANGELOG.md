@@ -4,6 +4,8 @@
 
 ### Added
 
+- Main menu, Settings, Sound: the volume of the umpire calls, and one of the play sounds (bat, ball, glove, tags and
+  bases).
 - Main menu, Perks: how many of the four upgrade slots are used, and which of the chosen perks use one. The list shows the
   paid upgrades first, then the weaker perks, then the free ones (#178).
 - The board at the way to the field lets a player choose Japanese, English or Korean before the tutorial. It is the
