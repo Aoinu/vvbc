@@ -24,6 +24,10 @@ public partial class BallBehaviour
     private const string MarkerPath = "FlightVisual/Marker";
     private const string OutlinePath = "Visual/BallModel/Outline";
     private const string BroadcastBallPath = "Visual/BallModel/BroadcastBall";
+    private const string BroadcastTrailPath = "FlightVisual/BroadcastTrail";
+    // The speed trail's own layer, and the one the broadcast does not draw (players still see it).
+    private const int DefaultLayer = 0;
+    private const int UiLayer = 5;
 
     // Values pushed by the settings store (on for the main field's ball only). Without a store:
     // today's look (flight path on, nothing else).
@@ -41,6 +45,10 @@ public partial class BallBehaviour
     // draws; whether it is on now (kept so that clients without a broadcast do nothing).
     private Renderer _broadcastBall;
     private bool _broadcastBallShown;
+    // The trail of the broadcast's ball (VVBC/Broadcast Trail, as wide as that ball), on the same layer;
+    // while it is on, the speed trail is on UI, so the feed never shows both.
+    private TrailRenderer _broadcastTrail;
+    private bool _broadcastTrailShown;
     // The current flight is a pitch: no flight path and no enlargement (marker and outline still apply).
     private bool _pitchFlight;
     // The model's own material, read the first time the unlit material replaces it.
@@ -111,9 +119,12 @@ public partial class BallBehaviour
         _enlargeSuspended = suspended;
         if (suspended) ApplyScale(1f);
         ShowBroadcastBall(BroadcastBallWanted());
+        ShowBroadcastTrail(BroadcastTrailWanted());
     }
     // Hits and throws while the broadcast runs; not a pitch, not a held or staged ball.
     public bool BroadcastBallWanted() { return _enlargeSuspended && flying && !_pitchFlight; }
+    // Pitches keep the speed trail in the feed, as they keep the real ball.
+    public bool BroadcastTrailWanted() { return _trailVisible && BroadcastBallWanted(); }
     public bool ShowsMarker() { return _showMarker; }
     public bool ShowsOutline() { return _showOutline; }
     public bool PitchFlight() { return _pitchFlight; }
@@ -136,6 +147,8 @@ public partial class BallBehaviour
         }
         Transform broadcastBall = transform.Find(BroadcastBallPath);
         if (broadcastBall != null) _broadcastBall = broadcastBall.GetComponent<Renderer>();
+        Transform broadcastTrail = transform.Find(BroadcastTrailPath);
+        if (broadcastTrail != null) _broadcastTrail = broadcastTrail.GetComponent<TrailRenderer>();
         GameObject settingsObject = GameObject.Find(VisibilitySettingsName);
         if (settingsObject == null) return;
         BallVisibilitySettingsBehaviour settings = settingsObject.GetComponent<BallVisibilitySettingsBehaviour>();
@@ -170,6 +183,7 @@ public partial class BallBehaviour
         if (flightMarker != null) flightMarker.enabled = _showMarker && flying;
         if (flightOutline != null) flightOutline.enabled = _showOutline && flying;
         ShowBroadcastBall(BroadcastBallWanted());
+        ShowBroadcastTrail(BroadcastTrailWanted());
     }
 
     private void ShowBroadcastBall(bool show)
@@ -177,6 +191,20 @@ public partial class BallBehaviour
         if (show == _broadcastBallShown) return;
         _broadcastBallShown = show;
         if (_broadcastBall != null) _broadcastBall.enabled = show;
+    }
+
+    // Swaps the feed's trail between the speed trail and the broadcast's own. Without the latter (an
+    // older Ball) the speed trail stays in the feed.
+    private void ShowBroadcastTrail(bool show)
+    {
+        if (show == _broadcastTrailShown) return;
+        _broadcastTrailShown = show;
+        if (_broadcastTrail == null || speedTrail == null) return;
+        if (show) _broadcastTrail.time = speedTrail.time;
+        _broadcastTrail.Clear();
+        _broadcastTrail.emitting = show;
+        _broadcastTrail.enabled = show;
+        speedTrail.gameObject.layer = show ? UiLayer : DefaultLayer;
     }
 
     private void EndFlight()
@@ -194,6 +222,7 @@ public partial class BallBehaviour
         if (flightMarker != null) flightMarker.enabled = false;
         if (flightOutline != null) flightOutline.enabled = false;
         ShowBroadcastBall(false);
+        ShowBroadcastTrail(false);
     }
 
     private void UpdateFlightVisual()
@@ -205,7 +234,9 @@ public partial class BallBehaviour
         if (showTrail)
         {
             if (_trailFullTime <= 0f) _trailFullTime = speedTrail.time;
-            speedTrail.time = _trailFullTime * TrailLengthFraction(speed);
+            float trailTime = _trailFullTime * TrailLengthFraction(speed);
+            speedTrail.time = trailTime;
+            if (_broadcastTrailShown && _broadcastTrail != null) _broadcastTrail.time = trailTime;
         }
         if (showTrail != _trailVisible)
         {
@@ -213,6 +244,7 @@ public partial class BallBehaviour
             speedTrail.emitting = showTrail;
             speedTrail.enabled = showTrail;
             if (!showTrail) speedTrail.Clear();
+            ShowBroadcastTrail(BroadcastTrailWanted());
         }
         AppendPath(position);
         if (_enlarge && !_enlargeSuspended && !_pitchFlight) UpdateEnlargement(position);

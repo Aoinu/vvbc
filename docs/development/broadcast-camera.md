@@ -976,6 +976,7 @@ place. It is always on while the broadcast runs; there is no switch.
 | `_MaxScale`, largest scale | 6 (44 cm) | | |
 | `_OutlineWidth` / picture height | 0.2 % | 2.2 px | 1.4 px |
 | `_FadeRange` | 0.25 | | |
+| `_MaxForward`, largest shift towards the camera | 2 m | | |
 | `_Color`, `_OutlineColor` | white, black | | |
 
 - **Which ball, when**: the main field's ball (knocks included) from a hit or a throw to the catch, pickup or recall, also when
@@ -985,8 +986,10 @@ place. It is always on while the broadcast runs; there is no switch.
 - **Coming and going**: disc and line fade in together while the needed scale goes from 1 to 1 + `_FadeRange`. A ball that is
   large enough gets neither, and its picture does not change.
 - **Unlit**, because a high ball filmed from below shows its shaded side.
-- **Raised** so that its lowest point is the real ball's: a ball rolling on the grass does not sink into it. In the air
-  that moves it by less than its own radius and line.
+- **Centre**: the real ball's. It is drawn nearer to the camera on the same line of sight, which does not change the picture,
+  until its lowest point is no lower than the real ball's: a ball rolling on the grass does not sink into it. The shift
+  ends at `_MaxForward`, so a wall or a player up to 2 m in front of the ball may not hide it. (Until 2027-01-01 the disc was raised instead,
+  up to 1.7 times its radius, and the trail ended below it.)
 - **Depth-tested**: walls, the fence and players hide it. The backstop net is not in the feed.
 - **Bounds**: the renderer is a Cube of 3 m, which the vertex shader flattens to the disc; so it is not culled while the
   disc reaches into the picture.
@@ -996,12 +999,24 @@ place. It is always on while the broadcast runs; there is no switch.
 - **Udon**: `SuspendBallEnlargement` (start / stop) also tells the ball that a broadcast runs; `BallBehaviour` then switches
   the renderer at the start and end of a flight. Nothing per frame, nothing synchronised, and on a client without a
   broadcast one comparison per flight.
-- The speed trail is unchanged; the flight path and the marker stay out of the feed.
+- **Trail** (`VVBC/Broadcast Trail`, `FlightVisual/BroadcastTrail`, MirrorReflection): the feed's own trail for these flights, as
+  wide at the ball as the disc and at the same depth; the size code is shared (`VVBCBroadcastBall.cginc`). Its
+  TrailRenderer only gives the line (width next to nothing, lighting data for its direction, texture mode Stretch); the
+  shader makes the width. `MT_BroadcastTrail` must keep the size values of `MT_BroadcastBall`.
+  `BallBehaviour` shows it while the broadcast's ball and the speed trail are both on, with the speed trail's length. Meanwhile the
+  speed trail is on UI on this client, so the feed shows one trail and the streamer still sees the usual one. A pitch
+  keeps the speed trail in the feed.
+- The flight path and the marker stay out of the feed.
 
 The ball in Ballpark at 1080p, before | after, then both magnified: roof, fence, roof from C5, stands, turf, outfielder
 ([720p](images/broadcast-ball-720p.png)):
 
 ![Broadcast ball before and after at 1080p](images/broadcast-ball-1080p.png)
+
+These pictures are from before 2027-01-01, with the disc raised and the thin trail. The ball at its centre with its own trail,
+same moment and camera, 6x magnified:
+
+![Broadcast ball and trail before and after](images/broadcast-ball-trail.png)
 
 ## Performance
 
