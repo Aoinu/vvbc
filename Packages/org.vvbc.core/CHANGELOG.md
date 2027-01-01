@@ -17,6 +17,7 @@
 
 ### Changed
 
+- The required VRChat Worlds SDK is 3.10.7. It asks for the use of AI in the world ("AI Usage") before an upload.
 - Tutorial: the glove comes off when the batting place is entered and goes on when the pitching place is, once per
   visit (#172).
 - Tutorial, breaking ball: done with three pitches with a good palm, or after eight whatever they were (#173).

@@ -8,7 +8,7 @@ Virtual Venue Baseball Components (VVBC) is a modular, open-source baseball syst
 
 VPM dependencies (declared in `package.json`):
 
-- VRChat SDK - Worlds (`com.vrchat.worlds`) 3.10.6
+- VRChat SDK - Worlds (`com.vrchat.worlds`) 3.10.7
 - TsukimiSharp (`com.tsukimicode.udon-tools`) 0.11.0
 - VVBC Assets (`org.vvbc.assets`) 0.0.1: models, textures, materials and sounds; it
   depends on Mochie's Unity Shaders (`com.mochie.shaders`)

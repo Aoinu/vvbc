@@ -55,7 +55,7 @@ class Toolchain:
     def check(self):
         metadata = read_json(self.root / CORE / 'package.json')
         if metadata['name'] != 'org.vvbc.core' or metadata['vpmDependencies'] != {
-                'com.vrchat.worlds': '3.10.6', TSUKIMI: '0.11.0', 'org.vvbc.assets': '0.0.1', VRCUI: '0.14.2',
+                'com.vrchat.worlds': '3.10.7', TSUKIMI: '0.11.0', 'org.vvbc.assets': '0.0.1', VRCUI: '0.14.2',
                 LAUNCHPAD_ICONS: '0.14.1'}:
             raise ValueError('Core must declare exactly the verified Worlds/Tsukimi/assets/VRCUI/icon dependencies')
         if metadata.get('dependencies'):
