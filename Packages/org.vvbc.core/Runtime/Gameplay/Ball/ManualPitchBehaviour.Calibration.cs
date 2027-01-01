@@ -78,7 +78,8 @@ public partial class ManualPitchBehaviour
     private readonly Vector3[] _outlinePoints = new Vector3[4];
     private readonly Vector3[] _rangePoints = new Vector3[16];
     // What the view shows now, so that nothing is written twice.
-    private bool _gripShown;
+    // The release plate can be grabbed, or is. Read by the tutorial.
+    [HideInInspector] public bool gripShown;
     private bool _outlineLimited;
     private Vector3 _labelOffset;
     private int _labelState;
@@ -443,7 +444,7 @@ public partial class ManualPitchBehaviour
         _outlinePoints[1] = new Vector3(-halfWidth, halfHeight, 0f);
         _outlinePoints[2] = new Vector3(halfWidth, halfHeight, 0f);
         _outlinePoints[3] = new Vector3(halfWidth, -halfHeight, 0f);
-        _gripShown = true;
+        gripShown = true;
         ShowGrip(false);
         HideAdjustView();
     }
@@ -451,14 +452,14 @@ public partial class ManualPitchBehaviour
     // The grip is there while the plate may be moved; it is switched only when that changes.
     private void ShowGrip(bool shown)
     {
-        if (shown == _gripShown) return;
-        _gripShown = shown;
+        if (shown == gripShown) return;
+        gripShown = shown;
         _ApplyPlateGrip();
     }
 
     public void _ApplyPlateGrip()
     {
-        SetActive(_plateGripTransform, _gripShown);
+        SetActive(_plateGripTransform, gripShown);
     }
 
     // The grip rests on the plate centre whenever no hand holds it.
@@ -536,12 +537,13 @@ public partial class ManualPitchBehaviour
     }
 
     // The label above the plate: while held, what the trigger does and where the plate stands;
-    // before the player ever moved the plate, that it can be grabbed. Written only when it changes
+    // before the player ever moved the plate, that it can be grabbed (the tutorial says so itself).
+    // Written only when it changes
     // (while held: when the plate moved 5 mm).
     private void ShowPlateLabel()
     {
         if (_plateLabel == null) return;
-        int labelState = _adjusting ? 2 : !_calHasRelease && state != StateInactive ? 1 : 0;
+        int labelState = _adjusting ? 2 : !_calHasRelease && !guided && state != StateInactive ? 1 : 0;
         if (labelState == _labelState && (labelState != 2 || (_adjustOffset - _labelOffset).sqrMagnitude < 0.000025f)) return;
         _labelState = labelState;
         _labelOffset = _adjustOffset;

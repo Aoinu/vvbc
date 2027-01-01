@@ -14,9 +14,12 @@
   from.
 - Tutorial, breaking ball: a drawing of the hand shows where to turn the palm for the type, and every pitch is told by
   its palm and its release, on the panel and in one line at the release plate, with what to put right (#173).
+- Tutorial, release plate: an arrow points at the mound, then at the release plate until it is grabbed.
 
 ### Changed
 
+- Tutorial, pitching: the release plate is called by its name and "the mark" in every text, and the pictures show it as
+  it looks on the mound.
 - The required VRChat Worlds SDK is 3.10.7. It asks for the use of AI in the world ("AI Usage") before an upload.
 - Tutorial: the glove comes off when the batting place is entered and goes on when the pitching place is, once per
   visit (#172).
@@ -25,6 +28,11 @@
 
 ### Fixed
 
+- Tutorial, pitching: the mound and its release plate did not work for anyone in Ballpark: a stale object list in the
+  scene made the batting lane hide the parts prefab, and the pitching lane was made from it hidden. Connect now wires
+  the tutorial's lanes from the prefab again, and entering Play or building a world reports a lane wired wrongly.
+- Tutorial, pitching: the release plate did not show up for a player whose PITCHER MODE is "Plate". The tutorial's
+  mound now always works as "Mound"; the setting itself stays.
 - Tutorial: the text and the picture of throwing to the base name the mark's real colour, gray (#171).
 - Broadcast: the larger ball of hits and throws and its trail fit together. The ball is drawn at its real centre and
   the trail is as wide as the ball (#155).

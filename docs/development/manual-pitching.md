@@ -116,6 +116,9 @@ Elsewhere in this document "pitcher mode" means ready for the first two rows and
 the others. Both choices share every condition above: outside the mound, on desktop, without the glove or
 while pitching is held the foot is not read at all.
 
+The tutorial's mound (`guided`, set by its lane) is always Mound, whatever the player chose: its lesson is
+about a release plate that Plate would hide. The choice itself is not changed.
+
 **Contact.** `TrackRubberAt` reads the pivot foot's ankle bone once per frame while ready. It touches within
 `rubberMargin` (0.10 m) around the rubber (`rubberWidth` x `rubberDepth`, 0.61 x 0.15 m) and up to
 `rubberHeight` (0.20 m) above it. `MoundCenter` lies on the rubber's front edge, so its centre is
@@ -199,7 +202,8 @@ throwing hand changes.
 
 **First-time hint.** Until the player has set the plate once (no stored release offset) the label
 above the plate reads `Grab to move` in pitcher mode. It is a child of `Feedback/ReleasePlate`, so
-it is hidden with the plate when `showReleaseFeedback` is off.
+it is hidden with the plate when `showReleaseFeedback` is off. The tutorial's mound (`guided`) does not
+show it: the [tutorial](tutorial.md) points at the plate itself.
 
 **Reset.** The menu's Pitch & throw page has one button, **Reset**
 (`ManualPitchPanelBehaviour.ResetReleasePlate` → the mound's `ResetReleasePlate`): the plate goes

@@ -29,7 +29,7 @@ namespace VVBC.Editor
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 Scene scene = SceneManager.GetSceneAt(i);
-                if (scene.isLoaded) Refresh(scene);
+                if (scene.isLoaded) { Refresh(scene); Report(scene); }
             }
         }
 
@@ -39,6 +39,16 @@ namespace VVBC.Editor
             int written = 0;
             foreach (string path in PartsPrefabPaths(scene)) written += Refresh(path);
             return written;
+        }
+
+        // A lane wired to the wrong objects runs without an error of its own (docs/development/local-practice-lane.md).
+        internal static void Report(Scene scene)
+        {
+            foreach (var lane in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<UdonBehaviour>(true)))
+            {
+                string error = HomePlateConnections.CheckLocalLane(lane);
+                if (error != null) Debug.LogError("[VVBC] LocalLane " + lane.name + ": " + error, lane);
+            }
         }
 
         internal static IEnumerable<string> PartsPrefabPaths(Scene scene)
@@ -110,6 +120,7 @@ namespace VVBC.Editor
         {
             if (report == null) return; // entering Play: done by the play mode hook
             LocalLanePartsPrograms.Refresh(scene);
+            LocalLanePartsPrograms.Report(scene);
         }
     }
 }
