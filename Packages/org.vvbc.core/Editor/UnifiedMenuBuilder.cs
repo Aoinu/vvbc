@@ -766,8 +766,11 @@ namespace VVBC.Editor
             foreach (var localLane in Outside("LocalLaneBehaviour"))
             {
                 bool onRequest = UdonFields.Read(localLane, "createOnRequest", false);
+                // The scene's own parts (a ballpark with its own plates hides the parts') outlive the revert.
+                var laneParts = UdonFields.Read<GameObject>(localLane, "partsPrefab");
                 if (PrefabUtility.IsPartOfPrefabInstance(localLane))
                     PrefabUtility.RevertObjectOverride(localLane, InteractionMode.UserAction);
+                if (laneParts != null) SetInScene(localLane, "partsPrefab", laneParts);
                 if (onRequest) SetInScene(localLane, "createOnRequest", true);
                 if (pitch != null) SetInScene(localLane, "pitchPanel", pitch);
                 if (pitcherSettings != null) SetInScene(localLane, "pitcherSettings", pitcherSettings);

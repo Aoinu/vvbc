@@ -296,6 +296,11 @@ namespace VVBC.Editor
                 return "LocalLane partsPrefab must be a prefab asset.";
             string partsError = CheckLaneParts(parts);
             if (partsError != null) return "LocalLane parts: " + partsError;
+            // The lane's own static plate and the parts' one (with a catcher's box, past the net) in the same place.
+            var ownPlate = root.Find("Visual/HomePlate");
+            var partsPlate = parts.transform.Find("HomePlate/Visual");
+            if (ownPlate != null && ownPlate.gameObject.activeSelf && partsPlate != null && partsPlate.gameObject.activeSelf)
+                return "LocalLane partsPrefab draws a second home plate: use the scene's variant that hides HomePlate/Visual.";
             var page = ReadReference(lane, "settingsPage");
             if (!IsProgram(page, "PitchSettingsBehaviour") || !page.transform.IsChildOf(root) ||
                 behaviours.Count(b => IsProgram(b, "PitchSettingsBehaviour")) != 1)
