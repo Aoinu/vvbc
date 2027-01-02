@@ -173,12 +173,13 @@ the previous one, so a follow-through past the half turn keeps counting up (190�
 | S | First yaw in [−10°, 155°] within 220 ms of A. |
 | P | While yaw and sweet spot both advance between A and D, at least one endpoint intersects the plate. Two observations ≤110 ms apart may also bridge it: a pose between them intersects the plate (the yaw turned in steps of at most 5°, with elevation and root moved linearly), or, for a strict zero crossing, both zero-yaw projections share a barrel interval 20 mm inside the edges and above the ground. |
 | D | Yaw ≥45°, sweet spot ≥20% bat length farther forward than A and not behind the rear tip of the plate. |
+| F | Sweet spot at least 0.2 m past the front edge of the plate and ≥20% bat length farther forward than A, within 220 ms of A, whatever the yaw. F also counts as S when S has not come yet. |
 | Q | A later observation than D, at least 5° farther and ≥60°, within 300 ms of S. When D falls between two observations of the stroke (the earlier below 45°, a later one already ≥60°), that later observation is both D and Q. |
 
-D is the swing at a pitch (rule version 2, 2026-12-19): what follows it does not matter, and neither
-does P. The follow-through often leaves the measurable range, a hand leaving the bat turns the
-two-hand axis back by 20° or more right after D, and a steep swing from far off the plate never has
-its barrel over it (device logs 2026-12-18). P and Q remain for the swing sound only.
+D or F is the swing at a pitch (D: rule version 2, 2026-12-19; F: 2027-01-02): what follows it does not
+matter, and neither does P. The follow-through often leaves the measurable range, a hand leaving the
+bat turns the two-hand axis back by 20° or more right after D, and a steep swing from far off the plate
+never has its barrel over it (device logs 2026-12-18). P and Q remain for the swing sound only.
 
 The place of the sweet spot at D tells a swing from a bat turned in the stance, which can pass 45° and
 move 20% forward behind the batter. In the device logs of 2026-12-18, 12-25, 12-27 and 12-29 (1,315
@@ -186,6 +187,13 @@ pitches, 924 deep poses) three such turns were 0.52, 0.37 and 0.20 m behind the 
 nearer; the other 921 deep poses were 0.22 m or more in front of it. The bound was 0.2 m behind it until
 2026-12-29, which the third turn passed by 2 mm. A stroke that is not there yet goes on and reaches D
 when it gets there. A turn in the stance large enough to come in front of the rear tip is still a swing.
+
+F finds the low-to-high swing (#67): the bat is pulled up in front of the plate and its yaw stops before
+45°, or the hands lead and the yaw never comes round. In the device logs of 2026-12-18 to 2027-01-01
+(1,962 pitches) the checked swings of the replays came 0.42 to 0.46 m in front of the rear tip, 0.03 m past
+the front edge at most, and the lost swings the umpire corrected 0.67 m or more. A swing stopped farther
+out than F is a swing. Without the 220 ms limit a bat pushed slowly forward would count. F does not change
+the phase, so the swing sound still needs D and Q.
 
 A retreat of more than 10° from the peak before D cancels that attempt (a checked swing), and one
 before Q cancels the sound, only when it lasts: the first observation more than 10° back is held, and
@@ -196,10 +204,11 @@ else: no A, S, P, D or Q. One frame turned back is the solved bat axis shaking, 
 swing at 90 fps turned back 17° for one frame halfway to D and went on to 97° (device logs
 2026-12-20). At 20 fps the next observation decides, so a check is confirmed one frame later; the
 judgment still waits only as long as the window allows. A gap over 220 ms,
-a non-increasing sample time, a root jump over one bat length or a turn over 155° between two
-observations breaks continuity. A turn over 155° from a ready or started pose that ends with the sweet
-spot farther forward and at a yaw of at most 155° is the forward turn and does not break it (a take-back
-past the half turn ends beyond that). The gap is as long as a ready pose may
+a non-increasing sample time, a root jump over one bat length (in proportion more when the two poses
+compared are more than 33 ms apart: at 20 to 25 fps a swing moves the root 0.9 to 1.1 m in one frame,
+device logs 2027-01-01) or a turn over 155° between two observations breaks continuity. A turn over 155°
+from a ready or started pose that ends with the sweet spot farther forward and at a yaw of at most 155°
+is the forward turn and does not break it (a take-back past the half turn ends beyond that). The gap is as long as a ready pose may
 precede S: a client at 20 fps that loses one frame sees 150-185 ms between two observations, which
 turned the swing into an unknown (2026-12-19; an offer still needs an observation within 150 ms of the
 plate crossing). The detector needs a fresh A after completion.
@@ -221,8 +230,8 @@ A grip change or a reset bat history only measures the bat length again. The att
 pose passes the continuity checks, so a hand leaving the bat during the follow-through does not lose the
 swing.
 
-Known limit (#67): a swing pulled up before its yaw reaches 45° is still a check. The rise of the bat
-alone does not tell it from a checked swing pulled up the same way (`ReplayB7_CheckedSwing`).
+Known limit (#67): a swing pulled up before its yaw reaches 45° and before F is still a check. The rise of
+the bat alone does not tell it from a checked swing pulled up the same way (`ReplayB7_CheckedSwing`).
 
 Use the batter's local clock. The window opens at the release this client saw: a swing far too
 early is still a swing (a take-back turns away from the pitcher and is never a stroke). D has to
