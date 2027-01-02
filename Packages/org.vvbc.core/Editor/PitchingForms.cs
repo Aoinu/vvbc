@@ -28,7 +28,14 @@ namespace VVBC.Editor
         internal static readonly Form[] All =
         {
             new Form { Key = "overR1", State = "Overhand R1", Release = 2.25f },
+            new Form { Key = "overR2", State = "Overhand R2", Release = 2.35f },
+            new Form { Key = "overR3", State = "Overhand R3", Release = 1.2f },
+            new Form { Key = "overR4", State = "Overhand R4", Release = 4.95f },
+            new Form { Key = "overR5", State = "Overhand R5", Release = 1.8f },
             new Form { Key = "overL1", State = "Overhand L1", Release = 2.25f, LeftHanded = true },
+            new Form { Key = "overL2", State = "Overhand L2", Release = 1.6f, LeftHanded = true },
+            new Form { Key = "overL3", State = "Overhand L3", Release = 1.98f, LeftHanded = true },
+            new Form { Key = "overL4", State = "Overhand L4", Release = 1.8f, LeftHanded = true },
             new Form { Key = "underR1", State = "Underhand R1", Release = 1.75f },
         };
 

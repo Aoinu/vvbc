@@ -117,7 +117,7 @@ motion, and nothing in this section applies to it. The bullpens keep the machine
 each form, and the menu command below writes them into the pitcher. Forms have a side and a number
 (Overhand R1, Overhand L1, Underhand R1), so more of a kind can follow. To add one:
 
-1. Put the clip beside the controller as `Pitch<State without spaces>.anim` (`PitchOverhandR2.anim`). It runs
+1. Put the clip beside the controller as `Pitch<State without spaces>.anim` (`PitchOverhandR6.anim`). It runs
    from the still set position to a still standing position after the follow-through, with the root
    transform baked into the pose (orientation, Y and XZ): the model itself never moves. Its axes
    are the pitcher's: origin at the middle of the front edge of the pitcher's plate, +Z toward home.
@@ -128,7 +128,7 @@ each form, and the menu command below writes them into the pitcher. Forms have a
    and writes `formStates`, `formLeftHanded`, `formReleaseSeconds`, `formMotionSeconds` and
    `formReleasePositions`, the last measured from the ball in the model's hand.
 4. Rebuild the menu for the new button, connect it in the scene and link its network IDs again
-   (see **Network IDs** in [Menu](menu.md#old-world-uis)). There is room for ten, in two lines; the synced number
+   (see **Network IDs** in [Menu](menu.md#old-world-uis)). There is room for 15, in three lines; the synced number
    has four bits.
 
 **Validate Open Scenes** and the pitcher's Inspector report forms that are not those of the table.

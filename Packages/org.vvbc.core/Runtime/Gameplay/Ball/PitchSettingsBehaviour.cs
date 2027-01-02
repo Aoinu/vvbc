@@ -564,7 +564,8 @@ public partial class PitchSettingsBehaviour : TsukimiBehaviour
     public void _Form0() { SelectForm(0); } public void _Form1() { SelectForm(1); } public void _Form2() { SelectForm(2); }
     public void _Form3() { SelectForm(3); } public void _Form4() { SelectForm(4); } public void _Form5() { SelectForm(5); }
     public void _Form6() { SelectForm(6); } public void _Form7() { SelectForm(7); } public void _Form8() { SelectForm(8); }
-    public void _Form9() { SelectForm(9); }
+    public void _Form9() { SelectForm(9); } public void _Form10() { SelectForm(10); } public void _Form11() { SelectForm(11); }
+    public void _Form12() { SelectForm(12); } public void _Form13() { SelectForm(13); } public void _Form14() { SelectForm(14); }
 
     private void SelectForm(int form)
     {

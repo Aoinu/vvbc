@@ -4,9 +4,9 @@
 
 ### Added
 
-- Batting practice: the pitcher of the main field has three pitching forms, a right-handed overhand, a left-handed
+- Batting practice: the pitcher of the main field has ten pitching forms, five right-handed overhand, four left-handed
   overhand and a right-handed underhand one, chosen for everyone in the details of the pitch settings. Each releases the
-  ball from its own hand and height, the breaking balls of the left-hander move the other way, and after the
+  ball from its own hand and height, the breaking balls of the left-handers move the other way, and after the
   follow-through the pitcher regains balance and stands until shortly before the next pitch.
 
 ## [0.2.0]

@@ -108,7 +108,14 @@ public partial class PitchSettingsBehaviour
         "Arm side", // parameterHigh.KN2
         "Large", // parameterHigh.KN3
         "Overhand R1", // pitchForm.overR1
+        "Overhand R2", // pitchForm.overR2
+        "Overhand R3", // pitchForm.overR3
+        "Overhand R4", // pitchForm.overR4
+        "Overhand R5", // pitchForm.overR5
         "Overhand L1", // pitchForm.overL1
+        "Overhand L2", // pitchForm.overL2
+        "Overhand L3", // pitchForm.overL3
+        "Overhand L4", // pitchForm.overL4
         "Underhand R1", // pitchForm.underR1
     };
 }

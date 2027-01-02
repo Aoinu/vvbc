@@ -104,7 +104,7 @@ public partial class PitchSettingsBehaviour
         _Form2();
         _RefreshForm();
         Assert.AreEqual(2, shownForm);
-        Assert.AreEqual("Underhand R1", texts[TextForm + shownForm]);
+        Assert.AreEqual("Overhand R3", texts[TextForm + shownForm]);
     }
 
     [TsukimiTest]
