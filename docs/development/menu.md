@@ -391,8 +391,8 @@ button is **Stop**.
 - Pitching and fielding put the glove on.
 
 **Batting.** The machine's pitch list (up to ten) on the left; on the right the place, the speed and the chosen
-pitch: its type and its courses, a 5 x 5 grid whose nine middle cells are the strike zone. The details (spin,
-order, the wait, the pitch's shape) are on a sheet of their own. The controls are `BuildMachine`'s, and the same
+pitch: its type and its courses, a 5 x 5 grid whose nine middle cells are the strike zone. The details (the
+[pitching form](batting-pitcher.md#pitching-forms), spin, order, the wait, the pitch's shape) are on a sheet of their own. The controls are `BuildMachine`'s, and the same
 ones make `PitchSettingsPage.prefab`, a bullpen's own panel (**VVBC > Menu > Build Pitch Settings Page**).
 
 **Pitching.** The place, the pitch types and the release plate, then the three things the pitcher does with the
@@ -490,6 +490,12 @@ settings to the prefab (keeping the roster panel's per-team points, which are sc
 then writes the scene references: run it again after **Build Menu Prefabs**, or the scene keeps the
 old table (missing variables, references into the rebuilt prefab mixed up). Connect is safe to run
 repeatedly.
+
+**Network IDs.** A rebuilt prefab keeps the names of its objects, not the objects: rows of the scene descriptor's
+network ID list become empty or point to another object, and Connect does not repair them. Before the rebuild write
+down the ID and the hierarchy path of every row (with the index among siblings of the same name), and afterwards link
+every row by its path again, not only the empty ones; no row may stay empty or name an object twice.
+`PitchSettingsPage.prefab` has the same effect on the rows of the bullpens and the tutorial.
 
 | Old UI | Done |
 |---|---|

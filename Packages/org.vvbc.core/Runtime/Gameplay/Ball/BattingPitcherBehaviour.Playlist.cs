@@ -40,13 +40,15 @@ public partial class BattingPitcherBehaviour
     [UdonSynced] private int _playlistState;
     [UdonSynced] private int _nextItemId = 1;
 
-    // Requests waiting for Ownership. Start/Stop, mode and settings keep only their latest value;
+    // Requests waiting for Ownership. Start/Stop, mode, form and settings keep only their latest value;
     // item edits are applied in order and address items by id, never by index.
     private bool _settingsPending;
     private float _pendingSpeed, _pendingSpin, _pendingReset;
     private bool _pendingTimer;
     private bool _runningPending, _pendingRunning;
     private bool _modePending, _pendingSequence;
+    private bool _formPending;
+    private int _pendingForm;
     private const int OpCapacity = 8;
     private const int OpSave = 1;
     private const int OpMove = 2;
@@ -144,6 +146,14 @@ public partial class BattingPitcherBehaviour
     {
         _modePending = true;
         _pendingSequence = sequence;
+        RequestEdit();
+    }
+
+    // Chooses a pitching form (an index into formStates), from the next pitch preparation.
+    public void RequestForm(int form)
+    {
+        _formPending = true;
+        _pendingForm = form;
         RequestEdit();
     }
 
@@ -304,6 +314,7 @@ public partial class BattingPitcherBehaviour
         _settingsPending = false;
         _runningPending = false;
         _modePending = false;
+        _formPending = false;
         for (int i = 0; i < _opCount; i++)
             if (_opKind[i] == OpSave) FinishSave(_opToken[i], saveResult, 0);
         _opCount = 0;
@@ -311,7 +322,7 @@ public partial class BattingPitcherBehaviour
 
     private bool HasPendingEdits()
     {
-        return _settingsPending || _runningPending || _modePending || _opCount > 0;
+        return _settingsPending || _runningPending || _modePending || _formPending || _opCount > 0;
     }
 
     private void FinishSave(int token, int result, int itemId)
@@ -342,6 +353,12 @@ public partial class BattingPitcherBehaviour
         {
             _modePending = false;
             ApplyMode(_pendingSequence);
+        }
+        if (_formPending)
+        {
+            _formPending = false;
+            _playlistState = PitchPlaylist.WithForm(_playlistState, _pendingForm);
+            RefreshSetPose();
         }
         if (_runningPending)
         {

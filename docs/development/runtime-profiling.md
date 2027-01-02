@@ -146,7 +146,7 @@ GameObject 別の上位 3 つ）、つまりの始まり・終わり・続いた
 | BattingFeedbackBehaviour | None | Start, OnBallReset, OnFlightStarted, OnContactAccessLost, OnContactAccessGained, OnBatContactPose, Update*, OnContactConfirmed, OnFeedbackBatPose, OnFeedbackPreContact |
 | BattingInfoPageBehaviour | None | Start |
 | BattingOrderBehaviour | None | Start, _OnTeamNamesChanged, _OnRosterChanged, OnPlayerJoined, _OnMatchChanged |
-| BattingPitcherBehaviour | Manual | Start, _StartController, OnOwnershipTransferred, _OwnerSettled, _CheckCycle, _BeginPreparation, Update*, _TryReserve, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _OnMotionDue, _OnReleaseDue, _OnCycleReady, _OnBallPresentationChanged, _OnBallGroundContact, RequestEdit, _RetryStateRequest, ResendState |
+| BattingPitcherBehaviour | Manual | Start, _StartController, OnOwnershipTransferred, _OwnerSettled, _CheckCycle, _BeginPreparation, Update*, _TryReserve, OnPreSerialization, OnPostSerialization, _RetrySerialization, OnDeserialization, _OnMotionDue, _OnReleaseDue, _OnReturnDue, _OnCycleReady, _OnBallPresentationChanged, _OnBallGroundContact, RequestEdit, _RetryStateRequest, ResendState |
 | CatcherAdapterBehaviour | None | Start |
 | CountDisplayBehaviour | None | Start, _OnMatchChanged |
 | DeadBallZoneBehaviour | None | OnTriggerEnter |

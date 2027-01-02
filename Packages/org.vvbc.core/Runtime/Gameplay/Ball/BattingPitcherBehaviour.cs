@@ -218,6 +218,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Reset rule of the committed pitch, captured at the reservation.
     [UdonSynced] private bool _resetOnTimer;
     [UdonSynced] private float _resetDelay = 3f;
+    // The pitching form of the committed pitch.
+    [UdonSynced] private int _pitchForm;
     // First catch or bounce of the pitch that started at _eventPitchStart (On Event reset).
     [UdonSynced] private double _eventTime;
     [UdonSynced] private double _eventPitchStart;
@@ -231,6 +233,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     private WakeProfile _appliedWake;
     private bool _appliedOnTimer;
     private float _appliedDelay = 3f;
+    private int _appliedForm;
     private bool _appliedHasEvent;
     private double _appliedEventTime;
     private int _motionStartedId, _releasedId, _localLaunchId, _publishedReleaseId, _readyHandledId;
@@ -254,6 +257,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     private float _speedSnapshot, _resetSnapshot;
     private WakeProfile _wakeSnapshot;
     private bool _timerSnapshot;
+    private int _formSnapshot;
     private int _preparedItemId, _reservedItemId;
     private Vector3 _stagePosition;
     private Vector3 _visualStartPosition;
@@ -301,6 +305,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
             _visualStartRotation = animator.transform.localRotation;
         }
         ball.RegisterPresentationListener(GetComponent<UdonBehaviour>());
+        ShowSetPose(SelectedForm(), 0f);
         _OnBallPresentationChanged();
         _initialized = true;
         _StartController();
@@ -387,7 +392,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         {
             animator.transform.localPosition = _visualStartPosition;
             animator.transform.localRotation = _visualStartRotation;
-            if (animator.isActiveAndEnabled) animator.Play("Pitch Idle", 0, 0f);
+            if (formStates.Length > 0) ShowSetPose(SelectedForm(), 0f);
+            else if (animator.isActiveAndEnabled) animator.Play("Pitch Idle", 0, 0f);
         }
         if (stageBall && ball != null && !ball.IsHeld())
             ball.Stage(ball.body != null ? ball.body.position : ball.transform.position);
@@ -427,7 +433,13 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     // Hides the model while its lane puts the machine away.
     public void SetVisualHidden(bool hidden)
     {
-        if (animator != null && animator.gameObject != gameObject) animator.gameObject.SetActive(!hidden);
+        if (animator == null || animator.gameObject == gameObject) return;
+        bool returning = !hidden && !animator.gameObject.activeSelf;
+        animator.gameObject.SetActive(!hidden);
+        // An Animator switched on again starts over in its default state.
+        if (!returning) return;
+        _poseForm = -1;
+        ShowSetPose(SelectedForm(), 0f);
     }
 
     // The pitch being played counts as finished: its events do nothing and it no longer holds
@@ -438,6 +450,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _releasedId = _appliedId;
         _readyHandledId = _appliedId;
         _publishedReleaseId = _appliedId;
+        _returnedId = _appliedId;
         if (_appliedId == 0) return;
         // _appliedStart stays: schedules are ordered by it, so this one is never taken again.
         _appliedRelease = now - 1.0;
@@ -703,7 +716,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _preparing = true;
         pitchSequence++;
         _solvingSequence = pitchSequence;
-        _stagePosition = releasePoint.position;
+        _formSnapshot = SelectedForm();
+        _stagePosition = ReleasePosition(_formSnapshot);
         _resetSnapshot = Mathf.Clamp(resetSeconds, MinResetSeconds, MaxResetSeconds);
         _timerSnapshot = PitchPlaylist.Has(_playlistState, PitchPlaylist.TimerFlag);
         int index = ChooseNextIndex();
@@ -735,6 +749,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
             speedKmh / 3.6f, spinRpm);
         if (properties.wakeLocal.mode == BallAerodynamics.WakeRotating)
             properties.wakeLocal.initialPhase = PitchPropertiesCalculator.PhaseFromSeed(NextPhaseSeed());
+        if (_formSnapshot < formLeftHanded.Length && formLeftHanded[_formSnapshot])
+            properties = PitchPropertiesCalculator.MirrorForLeftHand(properties);
         _speedSnapshot = properties.speedMps;
         _wakeSnapshot = properties.wakeLocal;
         return properties;
@@ -839,6 +855,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _releaseWakePhase = _wakeSnapshot.initialPhase;
         _resetOnTimer = _timerSnapshot;
         _resetDelay = _resetSnapshot;
+        _pitchForm = _formSnapshot;
         _serializationRetries = 0;
         _reservedItemId = _preparedItemId;
         Reserve();
@@ -853,11 +870,10 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         VRCPlayerApi scheduler = Networking.LocalPlayer;
         _pitchOwner = Utilities.IsValid(scheduler) ? scheduler.playerId : 0;
         _startTime = now + Mathf.Max(0f, leadSeconds);
-        _releaseTime = _startTime + Mathf.Max(0f, releaseOffsetSeconds);
-        float ready = _resetOnTimer
-            ? ReadyOffset(releaseOffsetSeconds, _resetDelay, motionSeconds)
-            : Mathf.Max(Mathf.Max(0f, motionSeconds), Mathf.Max(0f, releaseOffsetSeconds));
-        _readyTime = _startTime + ready;
+        float release = Mathf.Max(0f, ReleaseSeconds(_pitchForm));
+        float motion = Mathf.Max(0f, MotionSeconds(_pitchForm));
+        _releaseTime = _startTime + release;
+        _readyTime = _startTime + (_resetOnTimer ? ReadyOffset(release, _resetDelay, motion) : Mathf.Max(motion, release));
         MarkReservedItem();
         _reserving = true;
         _reserveEpoch = _ownerEpoch;
@@ -981,6 +997,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
             SendCustomEventDelayedSeconds(nameof(_BeginPreparation), Mathf.Max(0.1f, serializationRetrySeconds));
         }
         AdoptSyncedEvent();
+        RefreshSetPose();
         if (!IsRunning()) StopPreparation();
         if (_stateKnown && _ownerReady) ApplyPendingEdits();
         ResumeAwaitedEdits();
@@ -999,6 +1016,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         SendCustomEventDelayedSeconds(nameof(_OnMotionDue), DelayUntil(_appliedStart, now));
         SendCustomEventDelayedSeconds(nameof(_OnReleaseDue), DelayUntil(_appliedRelease, now));
         SendCustomEventDelayedSeconds(nameof(_OnCycleReady), DelayUntil(_appliedReady, now));
+        if (formStates.Length > 0) PrepareForm(DelayUntil(_appliedStart, now));
         return true;
     }
 
@@ -1024,6 +1042,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         _appliedLineagePitcher = MachinePitcher(lineageSlot, _pitchOwner);
         _appliedLineageNumber = _appliedLineagePitcher > 0 ? _pitchId : 0;
         _appliedDelay = _resetDelay;
+        _appliedForm = SafeForm(_pitchForm);
         _appliedHasEvent = false;
         return true;
     }
@@ -1034,6 +1053,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         if (_appliedId == 0 || _appliedHasEvent || _eventPitchStart != _appliedStart) return;
         _appliedHasEvent = true;
         _appliedEventTime = _eventTime;
+        ArmReturn();
     }
 
     // Plays the shared motion, from its middle if the schedule was received late.
@@ -1063,8 +1083,14 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     private void StartMotion(float elapsed)
     {
         _motionStartedId = _appliedId;
-        if (animator == null || elapsed >= motionSeconds) return;
+        float length = MotionSeconds(_appliedForm);
+        if (animator == null || elapsed >= length) return;
         elapsed = Mathf.Max(0f, elapsed);
+        if (formStates.Length > 0)
+        {
+            PlayForm(elapsed / Mathf.Max(0.01f, length));
+            return;
+        }
         PlaceAnimator(elapsed);
         animator.Play("Pitching", 0, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, motionSeconds)));
     }
@@ -1142,7 +1168,8 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         return PitchLineage.MachineBase + Mathf.Clamp(slot, 0, 9) * PitchLineage.MachineSlotStride + owner;
     }
 
-    // Everyone returns to the idle pose; the Owner moves on once the reset rule allows it.
+    // Everyone returns to the idle pose (a model with forms does so earlier, _OnReturnDue); the Owner
+    // moves on once the reset rule allows it.
 #if VVBC_PROFILING
     public void _OnCycleReady()
     {
@@ -1169,7 +1196,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     private void FinishMotion()
     {
         _readyHandledId = _appliedId;
-        if (animator != null)
+        if (animator != null && formStates.Length == 0)
         {
             animator.transform.localPosition = _visualStartPosition;
             animator.transform.localRotation = _visualStartRotation;
@@ -1194,7 +1221,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
     {
         if (ball == null) return;
         bool held = ball.IsHeld();
-        if (animationBall != null) animationBall.SetActive(!ball.flying && !held);
+        ShowHandBall(!ball.flying && !held);
         if (held) RecordContact();
         else TryAdvanceCycle();
         NotifyListeners();
@@ -1222,6 +1249,7 @@ public partial class BattingPitcherBehaviour : TsukimiBehaviour
         double now = ServerNow();
         _appliedHasEvent = true;
         _appliedEventTime = now;
+        ArmReturn();
         if (IsPitchController())
         {
             _eventTime = now;

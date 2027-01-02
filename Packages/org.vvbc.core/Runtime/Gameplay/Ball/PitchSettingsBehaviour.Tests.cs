@@ -88,6 +88,26 @@ public partial class PitchSettingsBehaviour
     }
 
     [TsukimiTest]
+    public void TheFormsOfAPitcherThatHasSomeCanBeChosen()
+    {
+        Mimic.Join();
+        pitcher.localOnly = true;
+        // The pitcher takes edits once it has its state.
+        pitcher.SendCustomEvent("_onDeserialization");
+        _RefreshForm();
+        Assert.AreEqual(-1, shownForm, "a machine has none");
+        pitcher.formStates = new string[] { "A", "B", "C" };
+        pitcher.formLeftHanded = new bool[3];
+        _RefreshForm();
+        Assert.AreEqual(0, shownForm);
+        Assert.AreEqual("Overhand R1", texts[TextForm + shownForm]);
+        _Form2();
+        _RefreshForm();
+        Assert.AreEqual(2, shownForm);
+        Assert.AreEqual("Overhand R3", texts[TextForm + shownForm]);
+    }
+
+    [TsukimiTest]
     public void OnlyCommittedPhasesShowACountdown()
     {
         Assert.IsTrue(HasCountdown(BattingPitcherBehaviour.PhaseScheduled));

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Batting practice: the pitcher of the main field has ten pitching forms, five right-handed overhand, four left-handed
+  overhand and a right-handed underhand one, chosen for everyone in the details of the pitch settings. Each releases the
+  ball from its own hand and height, the breaking balls of the left-handers move the other way, and after the
+  follow-through the pitcher regains balance and stands until shortly before the next pitch.
+
 ## [0.2.0]
 
 The clubhouse and the tutorial, a new main menu in three languages, team colours, player pictures and the batted ball

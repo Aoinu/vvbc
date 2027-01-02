@@ -38,25 +38,26 @@ The model is optional presentation. `BattingPitcherBehaviour` needs `strikeZone`
 `AimSolver` and `ReleasePoint`; without `animator` it runs the same schedule unseen: the motion
 start, the release from `ReleasePoint`, the ready and the next preparation all follow the
 synced server times, and only the playback and the idle pose are skipped. No message is
-logged for a missing model. The machine prefab is the standard visual; a Humanoid pitcher is
-the same gimmick with another model, and the code has no branch for either.
+logged for a missing model. The machine prefab is the standard visual. A Humanoid pitcher is
+the same gimmick with another model, either with one motion, like the machine, or with several
+[pitching forms](#pitching-forms) to choose from, like the Ballpark main pitcher.
 
-To use another model, change only the following, all on the instance:
+To use another model with one motion, change only the following, all on the instance:
 
-| Item | Machine (`BattingPitcherMachine`) | Humanoid (example: the Ballpark main pitcher) |
+| Item | Machine (`BattingPitcherMachine`) | Humanoid with one motion |
 |---|---|---|
 | Model under `Visual` | `PitchingMachine.fbx` | A Humanoid avatar |
 | Animator controller | `Pitch Idle` and `Pitching` states, no automatic transitions | The same two states |
 | Apply Root Motion | Off | On |
 | `animator`, `animationBall` | The model's Animator and its inner `Ball` | The avatar's Animator and a ball under its hand |
-| `releaseOffsetSeconds`, `motionSeconds` | 4.0, 5.0 | From the clip (2.27, 4.1 for the Ballpark clip) |
+| `releaseOffsetSeconds`, `motionSeconds` | 4.0, 5.0 | From the clip |
 | `ReleasePoint` | Where the inner ball is at the release frame | Where the hand ball is at the release frame |
 | Bake Root Motion | Not needed (clear the baked arrays when switching from a Humanoid) | Run after every clip change |
 
 The Ballpark main pitcher (`Assets/VirtualVenueBaseballComponents/Scene/Ballpark.unity`,
 `HomePlateSet/SharedRig/BattingPitcherMachine`) uses a local Humanoid
 (`Assets/VVBCPrivate/Development/Prefabs/Shinano pitching.prefab`, a licensed avatar in the private submodule)
-with the assets package `VVBCBattingPitcher.controller` and its pitching clips. In a clone
+with the assets package `VVBCBattingPitcher.controller` and its clips. In a clone
 without that avatar the reference is missing and the pitcher runs without a model.
 
 Configure the `BattingPitcherBehaviour` Udon component on the prefab root. Players
@@ -106,6 +107,54 @@ clips come from the scene's [common config](config-system.md). The trail appears
 actual flight and is cleared on Stage. Its threshold, sampling distance and
 point limit are adjustable on BallBehaviour.
 
+### Pitching forms
+
+A Humanoid pitcher can have several motions, and the players choose one on the settings page
+(**Details > Pitching form**). `formStates` lists them; an empty list is a machine or a model with one
+motion, and nothing in this section applies to it. The bullpens keep the machine.
+
+`PitchingForms.All` (`Editor/PitchingForms.cs`) is the one list: the settings page draws a button for
+each form, and the menu command below writes them into the pitcher. Forms have a side and a number
+(Overhand R1, Overhand L1, Underhand R1), so more of a kind can follow. To add one:
+
+1. Put the clip beside the controller as `Pitch<State without spaces>.anim` (`PitchOverhandR6.anim`). It runs
+   from the still set position to a still standing position after the follow-through, with the root
+   transform baked into the pose (orientation, Y and XZ): the model itself never moves. Its axes
+   are the pitcher's: origin at the middle of the front edge of the pitcher's plate, +Z toward home.
+2. Add a row to `PitchingForms.All` (state, throwing hand, seconds to the release) and its name to
+   `Editor/MenuTexts.tsv` (`pitchForm.`), in the same order; run `menu_texts.py`.
+3. Run **Tools > VVBC > Pitcher > Set Up Pitching Forms** with the scene open. It adds the two controller
+   states, the motion and its set pose (`<State> Idle`, the first moment of the same clip at speed 0),
+   and writes `formStates`, `formLeftHanded`, `formReleaseSeconds`, `formMotionSeconds` and
+   `formReleasePositions`, the last measured from the ball in the model's hand.
+4. Rebuild the menu for the new button, connect it in the scene and link its network IDs again
+   (see **Network IDs** in [Menu](menu.md#old-world-uis)). There is room for 15, in three lines; the synced number
+   has four bits.
+
+**Validate Open Scenes** and the pitcher's Inspector report forms that are not those of the table.
+
+Runtime rules (`BattingPitcherBehaviour.Forms.cs`):
+
+- The chosen form is shared state like the speed (bits 17-20 of the packed playlist state) and
+  counts from the next preparation. The Owner captures it there, and it travels in the committed
+  snapshot (`_pitchForm`), so every client plays the same motion to the same release point.
+- The release point, the release time and the motion length are the form's own. `ReleasePoint`,
+  `releaseOffsetSeconds` and `motionSeconds` are not used by a pitcher with forms.
+- A left-handed form pitches the mirror image of every pitch type (`MirrorForLeftHand`), as a
+  left-handed player does.
+- The model is made as a right-hander: the glove on its left hand with the fingers inside scaled away,
+  `animationBall` in its right hand. For a left-handed form the pitcher switches to the mirrored glove
+  (`leftHanderGlove`) and ball (`leftAnimationBall`) on the other hands and swaps the scales of the
+  finger roots. This happens only when the throwing hand changes.
+- The ball in the hand is hidden while the real one flies or is held, and until the real one is staged
+  for the next pitch: the hand stays empty after the release.
+- After the motion its end pose stays. `setPoseLeadSeconds` (1 s) before the next pitch may be prepared,
+  the model blends into the set pose of the chosen form over `setPoseBlendSeconds` (0.6 s). Each client
+  times this itself from the schedule and the contact; nothing is synced for it. A new choice
+  changes the set pose at once when no pitch is in play.
+
+### Root motion of a single motion
+
 The Humanoid Animator uses Apply Root Motion so the pitching motion retains its
 translation and rotation. At the start of the next preparation the Behaviour
 restores the Humanoid's local position and rotation captured at startup. This
@@ -135,7 +184,8 @@ holds 0, so a new item never inherits an old build. Both arrays travel in the sa
 serialization. The order of the synced array is
 the playlist order. A second packed `int` holds the count, a done bit per array index, the
 mode (Random/Sequence), Start/Stop and the reset mode (On Event/On Timer). The next item is
-always the first not-done item from the top, so no separate cursor is stored.
+always the first not-done item from the top, so no separate cursor is stored. The same `int`
+holds the chosen [pitching form](#pitching-forms).
 
 Pitch types are the ten `PitchType` ids, listed in id order by the UI. An unknown type
 pitches as the 4-Seam. A course mask of 0 is kept and pitches to zone 5. An empty list
@@ -192,11 +242,11 @@ still waits for the committed pitch's reset.
 `BattingPitcherBehaviour` is Manual sync and the only synchronized state of the pitcher. It
 syncs the settings (speed, spin, reset delay), the packed playlist and state, the id counter,
 the committed pitch snapshot (id, start, release and ready server times, release position,
-velocity and spin, and its reset rule) and the first contact. Settings never alter a
+velocity and spin, its reset rule and its pitching form) and the first contact. Settings never alter a
 committed snapshot; they apply at the next preparation. Settings and pitching are not owned
 separately: there is no settings object.
 
-- Any player may edit. A request (Start/Stop, mode, settings, item save/move/delete) is
+- Any player may edit. A request (Start/Stop, mode, form, settings, item save/move/delete) is
   queued locally and Ownership is taken with `Networking.SetOwner`. Once Owner with a synced
   state (`OnOwnershipTransferred`, `_OwnerSettled` or `OnDeserialization`), the client
   applies the queue in order to the synced arrays and sends the whole state once. Item edits
@@ -235,7 +285,8 @@ separately: there is no settings object.
   still holds the Stage. Release velocity, spin and the seam-shifted wake come only from
   the snapshot; a non-Owner never runs the aim solver. The wake model and its data flow
   are in [Ball flight model](ball-flight-model.md).
-- Cycle ready plays the idle pose on every client. The Owner then enters one cycle gate
+- Cycle ready plays the idle pose on every client (a model with pitching forms has already returned
+  to its set pose by a fourth event, `_OnReturnDue`). The Owner then enters one cycle gate
   (`TryAdvanceCycle`) from every trigger (Start, ready, contact, ball release, Ownership);
   when the gate is not open yet it arms a single check for the earliest time it can open,
   replacing a later one.
@@ -276,7 +327,8 @@ a second one (**Details**):
   marked while the machine runs.
 - Speed: a slider with − / +. The pitch's type (ten buttons) and its courses, a 5 x 5 grid in the batter's view whose
   nine middle cells are the strike zone; the courses outside it are balls.
-- Details: spin rate (default 2000 rpm), order (random or in order), what starts the next pitch (after a catch or on
+- Details: the [pitching form](#pitching-forms) (only on the menu's page; "Machine" for a pitcher without
+  forms), spin rate (default 2000 rpm), order (random or in order), what starts the next pitch (after a catch or on
   a timer) and the wait; then one row per parameter the chosen type uses, with the meaning of both ends.
 - An edit is a local draft, sent as one request `commitDelaySeconds` after the last change (Udon has no
   pointer-up event); there is no save button. A full list, a refused or an interrupted change shows its reason.

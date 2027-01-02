@@ -48,6 +48,12 @@ namespace VVBC.Editor
             return rows;
         }
 
+        // The keys that start with `prefix`, in the table's order.
+        internal static string[] KeysFrom(string prefix)
+        {
+            return Read().Where(r => r.Prefix == null && r.Key.StartsWith(prefix)).Select(r => r.Key).ToArray();
+        }
+
         // The keys of the texts array of <view>Behaviour, in its order (menu_texts.py writes the same).
         private static string[] KeysOf(List<Row> rows, string view)
         {

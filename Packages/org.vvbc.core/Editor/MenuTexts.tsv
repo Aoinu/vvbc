@@ -445,8 +445,21 @@ PitchSettings.Pitch	=pitch.
 PitchSettings.Parameter	=parameter.
 PitchSettings.Low	=parameterLow.
 PitchSettings.High	=parameterHigh.
+PitchSettings.Form	=pitchForm.
 machine.speed	球速	Speed	구속
 machine.spin	回転数	Spin	회전수
+machine.form	投球フォーム	Pitching form	투구 폼
+machine.noForm	マシン	Machine	머신
+pitchForm.overR1	右オーバー１	Overhand R1	우완 오버핸드 1
+pitchForm.overR2	右オーバー２	Overhand R2	우완 오버핸드 2
+pitchForm.overR3	右オーバー３	Overhand R3	우완 오버핸드 3
+pitchForm.overR4	右オーバー４	Overhand R4	우완 오버핸드 4
+pitchForm.overR5	右オーバー５	Overhand R5	우완 오버핸드 5
+pitchForm.overL1	左オーバー１	Overhand L1	좌완 오버핸드 1
+pitchForm.overL2	左オーバー２	Overhand L2	좌완 오버핸드 2
+pitchForm.overL3	左オーバー３	Overhand L3	좌완 오버핸드 3
+pitchForm.overL4	左オーバー４	Overhand L4	좌완 오버핸드 4
+pitchForm.underR1	右アンダー１	Underhand R1	우완 언더핸드 1
 machine.order	順番	Order	순서
 machine.random	ランダム	Random	무작위
 machine.inOrder	上から順	In order	순서대로
