@@ -8,40 +8,6 @@
   overhand and a right-handed underhand one, chosen for everyone in the details of the pitch settings. Each releases the
   ball from its own hand and height, the breaking balls of the left-hander move the other way, and after the
   follow-through the pitcher regains balance and stands until shortly before the next pitch.
-- Main menu, Settings, Sound: the volume of the umpire calls, and one of the play sounds (bat, ball, glove, tags and
-  bases).
-- Main menu, Perks: how many of the four upgrade slots are used, and which of the chosen perks use one. The list shows the
-  paid upgrades first, then the weaker perks, then the free ones (#178).
-- The board at the way to the field lets a player choose Japanese, English or Korean before the tutorial. It is the
-  menu's own setting: both show the same (#175).
-- The broadcast room has an entry behind the third-base dugout too. Its EXIT leads back to the side the player came
-  from.
-- Tutorial, breaking ball: a drawing of the hand shows where to turn the palm for the type, and every pitch is told by
-  its palm and its release, on the panel and in one line at the release plate, with what to put right (#173).
-- Tutorial, release plate: an arrow points at the mound, then at the release plate until it is grabbed.
-
-### Changed
-
-- Tutorial, pitching: the release plate is called by its name and "the mark" in every text, and the pictures show it as
-  it looks on the mound.
-- The required VRChat Worlds SDK is 3.10.7. It asks for the use of AI in the world ("AI Usage") before an upload.
-- Tutorial: the glove comes off when the batting place is entered and goes on when the pitching place is, once per
-  visit (#172).
-- Tutorial, breaking ball: done with three pitches with a good palm, or after eight whatever they were (#173).
-- Main menu and tutorial in Korean: perks are written "Perk" instead of "퍼크" (#178).
-
-### Fixed
-
-- Tutorial, pitching: the mound and its release plate did not work for anyone in Ballpark: a stale object list in the
-  scene made the batting lane hide the parts prefab, and the pitching lane was made from it hidden. Connect now wires
-  the tutorial's lanes from the prefab again, and entering Play or building a world reports a lane wired wrongly.
-- Tutorial, pitching: the release plate did not show up for a player whose PITCHER MODE is "Plate". The tutorial's
-  mound now always works as "Mound"; the setting itself stays.
-- Tutorial: the text and the picture of throwing to the base name the mark's real colour, gray (#171).
-- Broadcast: the larger ball of hits and throws and its trail fit together. The ball is drawn at its real centre and
-  the trail is as wide as the ball (#155).
-- Leaving the broadcast room no longer puts the player into the wall of the corridor.
-- The stairs from the dugouts to the field are a flat slope for players, who no longer catch on the steps (#174).
 
 ## [0.2.0]
 
@@ -146,10 +112,53 @@ that is the same for everyone.
   umpire console's record of the play did the same.
 - A bat turned slowly in the stance, behind the plate, was still ruled as a swing (#105).
 
+### Added since rc.1
+
+- Main menu, Settings, Sound: the volume of the umpire calls, and one of the play sounds (bat, ball, glove, tags and
+  bases).
+- Main menu, Perks: how many of the four upgrade slots are used, and which of the chosen perks use one. The list shows the
+  paid upgrades first, then the weaker perks, then the free ones (#178).
+- The board at the way to the field lets a player choose Japanese, English or Korean before the tutorial. It is the
+  menu's own setting: both show the same (#175).
+- The broadcast room has an entry behind the third-base dugout too. Its EXIT leads back to the side the player came
+  from.
+- Tutorial, breaking ball: a drawing of the hand shows where to turn the palm for the type, and every pitch is told by
+  its palm and its release, on the panel and in one line at the release plate, with what to put right (#173).
+- Tutorial, release plate: an arrow points at the mound, then at the release plate until it is grabbed.
+
+### Changed since rc.1
+
+- Tutorial, pitching: the release plate is called by its name and "the mark" in every text, and the pictures show it as
+  it looks on the mound.
+- The required VRChat Worlds SDK is 3.10.7. It asks for the use of AI in the world ("AI Usage") before an upload.
+- Tutorial: the glove comes off when the batting place is entered and goes on when the pitching place is, once per
+  visit (#172).
+- Tutorial, breaking ball: done with three pitches with a good palm, or after eight whatever they were (#173).
+- Main menu and tutorial in Korean: perks are written "Perk" instead of "퍼크" (#178).
+
+### Fixed since rc.1
+
+- Tutorial, pitching: the mound and its release plate did not work for anyone in Ballpark: a stale object list in the
+  scene made the batting lane hide the parts prefab, and the pitching lane was made from it hidden. Connect now wires
+  the tutorial's lanes from the prefab again, and entering Play or building a world reports a lane wired wrongly.
+- Ballpark, bullpens and tutorial: the catcher's box no longer reaches past the net, and plates and boxes are drawn once.
+  Connect had put the lanes back to the standard parts; it now keeps the scene's own.
+- Tutorial, pitching: the release plate did not show up for a player whose PITCHER MODE is "Plate". The tutorial's
+  mound now always works as "Mound"; the setting itself stays.
+- Tutorial: the text and the picture of throwing to the base name the mark's real colour, gray (#171).
+- Broadcast: the larger ball of hits and throws and its trail fit together. The ball is drawn at its real centre and
+  the trail is as wide as the ball (#155).
+- Leaving the broadcast room no longer puts the player into the wall of the corridor.
+- The stairs from the dugouts to the field are a flat slope for players, who no longer catch on the steps (#174).
+- A full swing was ruled as no swing when the batter's frame rate was low (about 20 to 25 fps), or when the bat rose
+  before it had come around although it was well in front of the plate (#67). A swing stopped only after the bat is more
+  than 0.2 m past the plate's front edge now counts as a swing.
+
 ### Known issues
 
 - Much of this version is not confirmed on devices yet (#102).
-- A full swing is sometimes ruled as no swing when the bat rises steeply before it has come around (#67).
+- A full swing is sometimes ruled as no swing when the bat is pulled up before it is well in front of the plate, or when
+  the batter's picture stops for about 0.1 seconds during it (#67).
 - A hit by pitch is not ruled automatically (#169).
 - Nothing announces a dropped third strike, so umpires overruled some correct rulings by hand.
 - Without a play, runs and bases are confirmed about 5.5 seconds after the touch.

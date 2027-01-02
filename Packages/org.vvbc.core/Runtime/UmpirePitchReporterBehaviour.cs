@@ -304,9 +304,9 @@ public partial class UmpirePitchReporterBehaviour : TsukimiBehaviour
             Vector3.Dot(sweet - _origin, _forward), _length, _barrel, plateWidth, _depth);
         if (_waiting || _tail)
         {
-            // The deep pose is the swing at this pitch, whatever follows it (the follow-through
-            // often leaves the measurable range, and a hand leaving the bat turns it back).
-            if (_stroke.deepAt == time && _stroke.phase >= SwingStroke.Deep && time >= _release &&
+            // The deep pose, or the bat far in front of the plate, is the swing at this pitch, whatever follows
+            // it (the follow-through often leaves the measurable range, and a hand leaving the bat turns it back).
+            if ((_stroke.reached || (_stroke.deepAt == time && _stroke.phase >= SwingStroke.Deep)) && time >= _release &&
                 ((_plate < 0 && _ground < 0 && _caught < 0) || !IsSwing()))
             {
                 _ready = _stroke.readyAt;

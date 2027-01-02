@@ -26,6 +26,13 @@ public static class SwingRules
     // How long the bat may be too steep for a yaw before D without ending the attempt: a low-to-high swing
     // points steeply down or up for a frame or two (device logs 2026-12-25 and 12-27). A stance lasts longer.
     public const double SteepHold = 0.030001;
+    // Up to this time between two poses the root may move one bat length; over a longer time in proportion more.
+    // A swing at 20 to 25 fps moves it farther than the bat's length in one frame (device logs 2027-01-01).
+    public const double JumpTime = 0.033334;
+    // How far past the plate's front edge (towards the pitcher) the sweet spot shows a swing whatever its yaw:
+    // the barrel of a low-to-high swing rises before the yaw is round. The checked swings of the device logs
+    // came 0.03 m past it at most, the swings lost this way 0.24 m or more.
+    public const float SwingReach = 0.2f;
     // Largest yaw step between the poses Sweeps tests between two observations.
     public const float SweepStep = 5f;
     // How far in front of the plate (towards the pitcher) a bat held out still offers at the pitch.
@@ -120,8 +127,8 @@ public static class SwingRules
     }
 }
 
-// Independent of the ball. The deep pose (deepAt) is the swing at a pitch; a complete stroke over
-// the plate is local feedback, also during dry swings.
+// Independent of the ball. The deep pose (deepAt) or a far reach (reached) is the swing at a pitch; a
+// complete stroke over the plate is local feedback, also during dry swings.
 public struct SwingStroke
 {
     public const int Idle = 0, Ready = 1, Started = 2, Deep = 3, Finished = 4;
@@ -129,6 +136,9 @@ public struct SwingStroke
     public int phase, reason, pass, serial;
     public double readyAt, motionAt, startedAt, passAt, deepAt, lastAt;
     public float angle, forward, peak, retreat;
+    // This observation has the sweet spot SwingReach past the plate: a swing at a pitch like the deep pose.
+    // The phase goes on without it, so the sound still needs D and Q.
+    public bool reached;
     private Vector3 _root, _axis;
     private float _readyZ, _deepAngle, _baseAngle, _baseZ, _raw;
     private double _baseAt;
@@ -146,6 +156,7 @@ public struct SwingStroke
         reason = Broken;
         motionAt = -1;
         _previous = false;
+        reached = false;
     }
 
     // Returns true exactly once until a new ready pose has been observed.
@@ -154,6 +165,7 @@ public struct SwingStroke
     {
         reason = Normal;
         retreat = 0f;
+        reached = false;
         float flat = axis.x * axis.x + axis.z * axis.z;
         bool valid = time >= 0 && root.sqrMagnitude < float.MaxValue && axis.sqrMagnitude < float.MaxValue &&
             Mathf.Abs(sweetZ) < float.MaxValue && width > 0f && depth > 0f && length > 0f && barrel.x < barrel.y;
@@ -188,8 +200,9 @@ public struct SwingStroke
             sweetZ > forward && angle + ahead <= 155f;
         if (forwardTurn) turn = ahead;
         float yaw = _previous && phase >= Ready && phase <= Deep ? angle + turn : raw;
+        float jump = dt > SwingRules.JumpTime ? length * (float)(dt / SwingRules.JumpTime) : length;
         if (!valid || (_previous && (dt <= 0 || dt > SwingRules.Gap || (Mathf.Abs(turn) > 155f && !forwardTurn) ||
-            (root - _root).sqrMagnitude > length * length)))
+            (root - _root).sqrMagnitude > jump * jump)))
         {
             // T# cannot call a mutating struct method on this.
             phase = Idle;
@@ -284,7 +297,9 @@ public struct SwingStroke
                      SwingRules.Sweeps(_root, _axis, root, axis, turn, barrel, width, depth))) pass = SwingRules.Bracket;
                 if (pass != 0) passAt = time;
             }
-            if (phase == Ready && yaw >= -10f && yaw <= 155f)
+            bool far = sweetZ >= depth + SwingRules.SwingReach && sweetZ - _readyZ >= 0.2f * length &&
+                time - readyAt <= SwingRules.StartLimit;
+            if (phase == Ready && (far || (yaw >= -10f && yaw <= 155f)))
             {
                 if (time - readyAt <= SwingRules.StartLimit)
                 {
@@ -295,6 +310,7 @@ public struct SwingStroke
                 }
                 else { phase = Idle; reason = Check; }
             }
+            reached = far && phase == Started;
             // The sweet spot has come round in front of the plate's rear tip (z = 0). A bat turned in the stance
             // passes 45 degrees behind it (0.2 to 0.5 m in the device logs); the swings were 0.22 m or more in front.
             if (phase == Started && yaw >= 45f && sweetZ - _readyZ >= 0.2f * length && sweetZ >= 0f)
